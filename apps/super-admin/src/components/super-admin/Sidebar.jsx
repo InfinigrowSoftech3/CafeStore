@@ -54,7 +54,7 @@ export default function Sidebar({
             {(!isCollapsed || isMobileOpen) && (
               <div className="truncate">
                 <span className="font-display text-sm font-bold tracking-tight text-white block truncate">
-                  Brewhaus Core
+                  Infinidine Core
                 </span>
                 <span className="text-[10px] font-bold uppercase tracking-wider text-white/75 block">
                   Super Admin
@@ -164,7 +164,7 @@ export default function Sidebar({
                   {adminUser?.name || 'Platform Admin'}
                 </div>
                 <div className="text-[10px] text-[var(--sidebar-text-muted)] font-mono truncate">
-                  {adminUser?.email || 'admin@brewhaus.com'}
+                  {adminUser?.email || 'admin@infinidine.com'}
                 </div>
               </div>
             )}

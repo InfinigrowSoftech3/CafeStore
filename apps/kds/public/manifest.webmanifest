@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Brewhaus Café Admin",
-  "short_name": "Brewhaus Admin",
-  "description": "Brewhaus Café order and operations dashboard.",
+  "name": "Infinidine KDS",
+  "short_name": "Infinidine KDS",
+  "description": "Infinidine Kitchen Display System (KDS) — Live Ticket Board for Chefs and Baristas.",
   "start_url": "/dashboard",
   "scope": "/",
   "display": "standalone",

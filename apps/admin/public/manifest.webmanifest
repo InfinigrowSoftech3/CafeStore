@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Brewhaus Café Admin",
-  "short_name": "Brewhaus Admin",
-  "description": "Brewhaus Café order and operations dashboard.",
+  "name": "Infinidine Café Admin",
+  "short_name": "Infinidine Admin",
+  "description": "Infinidine Café order and operations dashboard.",
   "start_url": "/dashboard",
   "scope": "/",
   "display": "standalone",

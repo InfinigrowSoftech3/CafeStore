@@ -105,7 +105,7 @@ export default function LoginPage() {
           </div>
           <div>
             <span className="font-display text-xl font-bold tracking-tight text-white block">
-              Brewhaus
+              Infinidine
             </span>
             <span className="text-[10px] font-bold uppercase tracking-widest text-white/75 block">
               Platform Administration
@@ -169,7 +169,7 @@ export default function LoginPage() {
 
         {/* Bottom security assurance */}
         <div className="relative z-10 flex items-center justify-between text-xs text-white/60 border-t border-white/10 pt-6">
-          <span>Brewhaus Platform v2.4 (Enterprise Core)</span>
+          <span>Infinidine Platform v2.4 (Enterprise Core)</span>
           <span className="flex items-center gap-1.5 text-[var(--sa-success)] font-semibold">
             <span className="h-2 w-2 rounded-full bg-[var(--sa-success)] animate-pulse" />
             99.99% Systems Nominal
@@ -243,7 +243,7 @@ export default function LoginPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@brewhaus.com"
+                  placeholder="admin@infinidine.com"
                   className="w-full rounded-none border border-[var(--border-primary)] bg-white pl-11 pr-4 py-3 text-sm text-[var(--text-primary)] placeholder-[var(--input-placeholder)] focus:border-[var(--sa-primary)] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[var(--sa-primary)] shadow-none transition"
                 />
               </div>

@@ -11,7 +11,7 @@ import ConfirmDialog from '../components/common/ConfirmDialog';
 const ALL_PLANS = [
   {
     id: 'starter',
-    name: 'Starter Plan',
+    name: 'Infinidine Starter',
     monthlyPrice: 999,
     annualPrice: 799,
     desc: 'Perfect for small coffee shops and boutique cafés starting out.',
@@ -26,7 +26,7 @@ const ALL_PLANS = [
   },
   {
     id: 'pro',
-    name: 'Pro Plan',
+    name: 'Infinidine Pro',
     monthlyPrice: 2499,
     annualPrice: 1999,
     popular: true,
@@ -43,7 +43,7 @@ const ALL_PLANS = [
   },
   {
     id: 'enterprise',
-    name: 'Enterprise Plan',
+    name: 'Infinidine Enterprise',
     monthlyPrice: 4999,
     annualPrice: 3999,
     desc: 'Designed for large multi-floor venues and multi-outlet chains.',
@@ -155,7 +155,7 @@ export default function BillingPage() {
       {/* Page Header */}
       <PageHeader
         title="Plan, Quotas & Billing"
-        subtitle="Manage your Brewhaus subscription, monitor resource usage quotas, and download tax invoices."
+        subtitle="Manage your Infinidine subscription, monitor resource usage quotas, and download tax invoices."
         breadcrumbs={[
           { label: 'Admin', to: '/team' },
           { label: 'Plan & Billing' }

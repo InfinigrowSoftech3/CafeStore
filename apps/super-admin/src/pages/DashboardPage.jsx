@@ -647,7 +647,7 @@ export default function DashboardPage() {
                   </label>
                   <input
                     type="text"
-                    value={platformSettings?.platformName || 'Brewhaus SaaS'}
+                    value={platformSettings?.platformName || 'Infinidine Platform'}
                     onChange={(e) => setPlatformSettings({ ...platformSettings, platformName: e.target.value })}
                     className="w-full rounded-xl border border-[var(--border-primary)] bg-[var(--hover-bg)] px-3.5 py-2.5 text-xs text-[var(--text-primary)] focus:border-[var(--sa-primary)] focus:ring-1 focus:ring-[var(--sa-primary)] focus:outline-none transition-colors"
                   />
@@ -659,7 +659,7 @@ export default function DashboardPage() {
                   </label>
                   <input
                     type="email"
-                    value={platformSettings?.supportEmail || 'support@brewhaus.com'}
+                    value={platformSettings?.supportEmail || 'support@infinidine.com'}
                     onChange={(e) => setPlatformSettings({ ...platformSettings, supportEmail: e.target.value })}
                     className="w-full rounded-xl border border-[var(--border-primary)] bg-[var(--hover-bg)] px-3.5 py-2.5 text-xs text-[var(--text-primary)] focus:border-[var(--sa-primary)] focus:ring-1 focus:ring-[var(--sa-primary)] focus:outline-none transition-colors"
                   />

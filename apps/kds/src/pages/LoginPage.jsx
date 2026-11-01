@@ -225,7 +225,7 @@ export default function LoginPage() {
               </label>
               <button
                 type="button"
-                onClick={() => handleFillCredentials('manager@sipstack-demo.com', 'Manager@123')}
+                onClick={() => handleFillCredentials('manager@infinidine-demo.com', 'Manager@123')}
                 className="text-xs text-amber-700 hover:underline font-semibold"
               >
                 Auto-fill demo

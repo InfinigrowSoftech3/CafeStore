@@ -215,7 +215,7 @@ export default function TeamPage() {
                 Staff Role Permissions Matrix
               </h3>
               <p className="text-xs text-stone-500">
-                Granular capabilities granted to each operational role in Brewhaus.
+                Granular capabilities granted to each operational role in Infinidine.
               </p>
             </div>
             <button

@@ -93,7 +93,7 @@ async function run() {
       { name: 'screen1-desktop-1024', width: 1024, height: 800, url: 'http://localhost:5173/menu?cafe=velvet-rosiee' },
       { name: 'screen1-desktop-1440', width: 1440, height: 900, url: 'http://localhost:5173/menu?cafe=velvet-rosiee' },
       // Different cafe verifying multi-tenant dynamic branding:
-      { name: 'screen1-cafe-sipstack-demo-390', width: 390, height: 844, url: 'http://localhost:5173/menu?cafe=sipstack-demo' },
+      { name: 'screen1-cafe-infinidine-demo-390', width: 390, height: 844, url: 'http://localhost:5173/menu?cafe=infinidine-demo' },
     ];
 
     for (const vp of viewports) {

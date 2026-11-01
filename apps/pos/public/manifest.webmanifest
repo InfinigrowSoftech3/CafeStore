@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "Brewhaus Café Admin",
-  "short_name": "Brewhaus Admin",
-  "description": "Brewhaus Café order and operations dashboard.",
+  "name": "Infinidine POS",
+  "short_name": "Infinidine POS",
+  "description": "Infinidine POS Counter Terminal — Touch Register & Offline Order Processing.",
   "start_url": "/dashboard",
   "scope": "/",
   "display": "standalone",

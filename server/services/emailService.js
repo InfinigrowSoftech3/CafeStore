@@ -25,7 +25,7 @@ const sendViaHttp = async ({ to, subject, html, text }) => {
   if (!from) {
     const candidate = process.env.SMTP_FROM || '';
     const isPublicWebmail = /@(gmail|googlemail|yahoo|outlook|hotmail|icloud)\.com/i.test(candidate);
-    from = candidate && !isPublicWebmail ? candidate : 'BrewHaus <onboarding@resend.dev>';
+    from = candidate && !isPublicWebmail ? candidate : 'Infinidine <onboarding@resend.dev>';
   }
 
   const res = await fetch('https://api.resend.com/emails', {
@@ -59,7 +59,7 @@ const sendViaBrevo = async ({ to, subject, html, text }) => {
   if (!apiKey) return null;
 
   const senderEmail = String(process.env.BREVO_FROM || process.env.SMTP_USER || 'infinigrowsoftech@gmail.com').trim();
-  const senderName = String(process.env.BREVO_NAME || 'BrewHaus Café').trim();
+  const senderName = String(process.env.BREVO_NAME || 'Infinidine').trim();
 
   const res = await fetch('https://api.brevo.com/v3/smtp/email', {
     method: 'POST',
@@ -100,7 +100,7 @@ const sendViaGoogleScript = async ({ to, subject, html, text, cafeName }) => {
       subject,
       html,
       text,
-      senderName: cafeName || process.env.BREVO_NAME || 'BrewHaus Café',
+      senderName: cafeName || process.env.BREVO_NAME || 'Infinidine',
     }),
   });
 
@@ -204,7 +204,7 @@ export const dispatchEmail = async ({ to, subject, html, text, cafeName }) => {
   // 3. Try Nodemailer SMTP
   const transporter = getTransporter();
   if (transporter) {
-    const from = process.env.SMTP_FROM || process.env.EMAIL_FROM || `"BrewHaus Café" <${process.env.SMTP_USER || process.env.EMAIL_USER || 'noreply@brewhauscafe.com'}>`;
+    const from = process.env.SMTP_FROM || process.env.EMAIL_FROM || `"Infinidine" <${process.env.SMTP_USER || process.env.EMAIL_USER || 'noreply@infinidine.com'}>`;
     try {
       const sendPromise = transporter.sendMail({ from, to, subject, text, html });
       const timeoutPromise = new Promise((_, reject) =>
@@ -236,7 +236,7 @@ export const dispatchEmail = async ({ to, subject, html, text, cafeName }) => {
  * Send Verification Code Email for Café Onboarding
  */
 export const sendVerificationCodeEmail = async ({ to, cafeName, code }) => {
-  const subject = `${code} is your BrewHaus verification code`;
+  const subject = `${code} is your Infinidine verification code`;
   const text = `Your verification code for ${cafeName} is: ${code}. Valid for 15 minutes.`;
 
   const html = `
@@ -262,7 +262,7 @@ export const sendVerificationCodeEmail = async ({ to, cafeName, code }) => {
         <div class="header">
           <div style="font-size: 32px;">☕</div>
           <h1 class="title">Verify Your Café Account</h1>
-          <p class="subtitle">Welcome to BrewHaus! You are setting up <strong>${cafeName}</strong>. Use the verification code below to confirm your email and launch your café:</p>
+          <p class="subtitle">Welcome to Infinidine! You are setting up <strong>${cafeName}</strong>. Use the verification code below to confirm your email and launch your café:</p>
         </div>
         <div class="code-box">
           <div class="code">${code}</div>
@@ -270,7 +270,7 @@ export const sendVerificationCodeEmail = async ({ to, cafeName, code }) => {
         </div>
         <p class="subtitle" style="font-size: 13px;">If you did not request this email, please ignore this message.</p>
         <div class="footer">
-          &copy; ${new Date().getFullYear()} BrewHaus Café Platform. All rights reserved.
+          &copy; ${new Date().getFullYear()} Infinidine. All rights reserved.
         </div>
       </div>
     </body>
@@ -292,23 +292,23 @@ export const sendVerificationCodeEmail = async ({ to, cafeName, code }) => {
  * Send Welcome Email after successful onboarding
  */
 export const sendWelcomeEmail = async ({ to, cafeName, adminUrl }) => {
-  const subject = `Welcome to BrewHaus - ${cafeName} is live!`;
+  const subject = `Welcome to Infinidine - ${cafeName} is live!`;
   const text = `Your café ${cafeName} is live! Visit your dashboard: ${adminUrl}`;
   const html = `
     <!DOCTYPE html>
     <html>
     <head>
       <meta charset="utf-8">
-      <title>Welcome to BrewHaus</title>
+      <title>Welcome to Infinidine</title>
     </head>
     <body style="font-family: sans-serif; background-color: #f7f5f0; padding: 24px;">
       <div style="max-width: 500px; margin: 0 auto; background: #fff; border-radius: 16px; padding: 32px; border: 1px solid #e7e5e4;">
-        <h2 style="color: #1c1917; margin-top: 0;">🎉 Welcome to BrewHaus, ${cafeName}!</h2>
+        <h2 style="color: #1c1917; margin-top: 0;">🎉 Welcome to Infinidine, ${cafeName}!</h2>
         <p style="color: #57534e; font-size: 14px; line-height: 1.5;">Your café has been created with starter menu categories and QR codes ready for your tables.</p>
         <div style="text-align: center; margin: 28px 0;">
-          <a href="${adminUrl}" style="background-color: #d97706; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 10px; font-weight: bold; font-size: 14px; display: inline-block;">Open Café Dashboard</a>
+          <a href="${adminUrl}" style="background-color: #4338CA; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 10px; font-weight: bold; font-size: 14px; display: inline-block;">Open Café Dashboard</a>
         </div>
-        <p style="color: #78716c; font-size: 12px;">Need help? Contact support anytime.</p>
+        <p style="color: #78716c; font-size: 12px;">Need help? Contact support anytime at support@infinidine.com.</p>
       </div>
     </body>
     </html>
@@ -321,7 +321,7 @@ export const sendWelcomeEmail = async ({ to, cafeName, adminUrl }) => {
  * Send Password Reset Email
  */
 export const sendPasswordResetEmail = async ({ to, resetUrl }) => {
-  const subject = `Reset your BrewHaus password`;
+  const subject = `Reset your Infinidine password`;
   const text = `Reset your password by visiting: ${resetUrl}`;
   const html = `
     <!DOCTYPE html>
@@ -335,7 +335,7 @@ export const sendPasswordResetEmail = async ({ to, resetUrl }) => {
         <h2 style="color: #1c1917; margin-top: 0;">Password Reset Request</h2>
         <p style="color: #57534e; font-size: 14px;">We received a request to reset the password for your account. Click the button below to choose a new password:</p>
         <div style="text-align: center; margin: 28px 0;">
-          <a href="${resetUrl}" style="background-color: #d97706; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 10px; font-weight: bold; font-size: 14px; display: inline-block;">Reset Password</a>
+          <a href="${resetUrl}" style="background-color: #4338CA; color: #ffffff; text-decoration: none; padding: 12px 24px; border-radius: 10px; font-weight: bold; font-size: 14px; display: inline-block;">Reset Password</a>
         </div>
         <p style="color: #78716c; font-size: 12px;">This link will expire in 1 hour. If you did not request this, you can safely ignore this email.</p>
       </div>

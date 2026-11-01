@@ -64,7 +64,7 @@ export default function TopBar({
               </span>
             </div>
             <div className="hidden sm:block text-[11px] text-[var(--header-text-muted)] truncate">
-              Brewhaus Cloud Multi-Tenant SaaS Engine
+              Infinidine Cloud Multi-Tenant SaaS Engine
             </div>
           </div>
         </div>
@@ -181,7 +181,7 @@ export default function TopBar({
               >
                 <div className="px-3 py-2 border-b border-[var(--border-primary)] text-[11px]">
                   <div className="font-bold text-[var(--text-primary)] truncate">{adminUser?.name || 'Platform Administrator'}</div>
-                  <div className="text-[var(--text-muted)] font-mono text-[10px] truncate">{adminUser?.email || 'admin@brewhaus.com'}</div>
+                  <div className="text-[var(--text-muted)] font-mono text-[10px] truncate">{adminUser?.email || 'admin@infinidine.com'}</div>
                 </div>
 
                 <button

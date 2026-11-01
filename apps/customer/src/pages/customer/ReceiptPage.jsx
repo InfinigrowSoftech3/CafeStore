@@ -258,6 +258,7 @@ export default function ReceiptPage() {
             </a>
           )}
         </footer>
+        <p className="mt-4 text-center text-[10px] text-stone-400 uppercase tracking-widest font-semibold">Digital Tax Receipt · Powered by Infinidine</p>
       </article>
     </div>
   );

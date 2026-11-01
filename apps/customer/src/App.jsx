@@ -1,5 +1,5 @@
 import { Component, lazy, Suspense, useEffect } from 'react';
-import { BrowserRouter, Routes, Route, Navigate, useSearchParams, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useSearchParams, useLocation, Outlet } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
@@ -10,24 +10,34 @@ import QuickCartPopup from './components/ui/QuickCartPopup';
 import CustomerBottomNav from './components/ui/CustomerBottomNav';
 import WebPushPrompt from './components/ui/WebPushPrompt';
 import Navbar from './components/ui/Navbar';
+import SaaSLayout from './layouts/SaaSLayout';
 
-// Primary customer entry page loaded eagerly
+// Eagerly loaded primary menu for lightning-fast guest QR load
 import MenuPage from './pages/customer/MenuPage';
 
-// Lazy-loaded customer pages
+// SaaS Marketing Pages (Lazy-loaded)
+const HomePage = lazy(() => import('./pages/marketing/HomePage'));
+const ProductsPage = lazy(() => import('./pages/marketing/ProductsPage'));
+const ProductDetailPage = lazy(() => import('./pages/marketing/ProductDetailPage'));
+const FeaturesPage = lazy(() => import('./pages/marketing/FeaturesPage'));
+const PricingPage = lazy(() => import('./pages/marketing/PricingPage'));
+const LiveDemosPage = lazy(() => import('./pages/marketing/LiveDemosPage'));
+const ContactPage = lazy(() => import('./pages/marketing/ContactPage'));
+const AboutPage = lazy(() => import('./pages/marketing/AboutPage'));
+const SecurityPage = lazy(() => import('./pages/marketing/SecurityPage'));
+const LegalPage = lazy(() => import('./pages/marketing/LegalPage'));
+
+// Customer Dining Pages (Lazy-loaded)
 const CartPage = lazy(() => import('./pages/customer/CartPage'));
 const CheckoutPage = lazy(() => import('./pages/customer/CheckoutPage'));
 const OrderConfirmPage = lazy(() => import('./pages/customer/OrderConfirmPage'));
 const TrackOrderPage = lazy(() => import('./pages/customer/TrackOrderPage'));
-const AboutPage = lazy(() => import('./pages/customer/AboutPage'));
 const OffersPage = lazy(() => import('./pages/customer/OffersPage'));
-const ContactPage = lazy(() => import('./pages/customer/ContactPage'));
 const GalleryPage = lazy(() => import('./pages/customer/GalleryPage'));
 const ReceiptPage = lazy(() => import('./pages/customer/ReceiptPage'));
 const OrdersPage = lazy(() => import('./pages/customer/OrdersPage'));
 const BillPage = lazy(() => import('./pages/customer/BillPage'));
 const UnsubscribePage = lazy(() => import('./pages/customer/UnsubscribePage'));
-const LegalPage = lazy(() => import('./pages/customer/LegalPage'));
 const NotFoundPage = lazy(() => import('./pages/customer/NotFoundPage'));
 const QrScannerModal = lazy(() => import('./components/ui/QrScannerModal'));
 
@@ -78,7 +88,7 @@ class ChunkErrorBoundary extends Component {
             </div>
             <h2 className="text-2xl font-bold font-display text-[#2B1810] mb-2 tracking-tight">Updated Version Available</h2>
             <p className="text-sm text-stone-600 max-w-sm mb-6 leading-relaxed">
-              A new version of the café site was just deployed. Please refresh to load the updated page.
+              A new version of Infinidine was just deployed. Please refresh to load the updated page.
             </p>
             <button
               type="button"
@@ -86,7 +96,7 @@ class ChunkErrorBoundary extends Component {
                 sessionStorage.removeItem('chunk_boundary_reload');
                 window.location.reload();
               }}
-              className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#7A3316] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-xs transition hover:bg-[#5E2610] active:scale-95"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#193C32] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-xs transition hover:bg-[#193C32]/90 active:scale-95 cursor-pointer"
             >
               Refresh Now
             </button>
@@ -101,17 +111,17 @@ class ChunkErrorBoundary extends Component {
           </div>
           <h2 className="text-xl font-bold font-display text-[#2B1810] mb-2">Something went wrong</h2>
           <p className="text-sm text-stone-600 max-w-sm mb-6">
-            We encountered a temporary issue. Tap below to return to the menu.
+            We encountered a temporary issue. Tap below to return to the homepage.
           </p>
           <button
             type="button"
             onClick={() => {
               this.setState({ hasError: false, isChunkError: false });
-              window.location.href = '/menu';
+              window.location.href = '/';
             }}
-            className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#7A3316] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-xs transition hover:bg-[#5E2610] active:scale-95"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#193C32] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-xs transition hover:bg-[#193C32]/90 active:scale-95 cursor-pointer"
           >
-            Back to Menu
+            Back to Homepage
           </button>
         </div>
       );
@@ -122,21 +132,46 @@ class ChunkErrorBoundary extends Component {
 
 function PageFallback() {
   return (
-    <div className="min-h-[100dvh] bg-[#FAFAF8] flex items-center justify-center">
-      <div className="w-8 h-8 rounded-full border-2 border-[#7A3316] border-t-transparent animate-spin" />
+    <div className="min-h-[100dvh] bg-[#F5F2E9] flex items-center justify-center">
+      <div className="w-8 h-8 rounded-full border-2 border-[#193C32] border-t-transparent animate-spin" />
     </div>
   );
 }
 
-function RootRedirect() {
+/**
+ * RootHandler:
+ * If a visitor arrives via a QR scan or table link (e.g. ?tableToken=... or ?cafeSlug=... or ?table=...),
+ * smoothly forward them to /menu preserving their search params so physical QR dining works without disruption.
+ * Otherwise, render the full Infinidine SaaS homepage.
+ */
+function RootHandler() {
   const [searchParams] = useSearchParams();
-  const search = searchParams.toString();
-  return <Navigate to={search ? `/menu?${search}` : '/menu'} replace />;
+  const hasQrParam =
+    searchParams.has('tableToken') ||
+    searchParams.has('token') ||
+    searchParams.has('cafeSlug') ||
+    searchParams.has('cafe') ||
+    searchParams.has('slug') ||
+    searchParams.has('table');
+
+  if (hasQrParam) {
+    const search = searchParams.toString();
+    return <Navigate to={`/menu?${search}`} replace />;
+  }
+
+  return <HomePage />;
 }
 
 function MenuRouteWrapper() {
   const [searchParams] = useSearchParams();
-  const slug = searchParams.get('cafeSlug') || searchParams.get('cafe') || searchParams.get('cafeId') || searchParams.get('slug') || searchParams.get('token') || searchParams.get('tableToken') || '';
+  const slug =
+    searchParams.get('cafeSlug') ||
+    searchParams.get('cafe') ||
+    searchParams.get('cafeId') ||
+    searchParams.get('slug') ||
+    searchParams.get('token') ||
+    searchParams.get('tableToken') ||
+    '';
   return <MenuPage key={slug} />;
 }
 
@@ -155,6 +190,26 @@ function GlobalScanner() {
   );
 }
 
+/**
+ * StorefrontLayout:
+ * Wraps customer ordering touchpoints (Menu, Cart, Checkout, Order Tracking)
+ * with the mobile dining navigation, bottom cart bar, and QR scanner.
+ */
+function StorefrontLayout() {
+  return (
+    <div className="flex min-h-[100dvh] w-full flex-col bg-[#FBF6EF] text-[#2B1810]">
+      <Navbar />
+      <CustomerBottomNav />
+      <GlobalScanner />
+      <QuickCartPopup />
+      <WebPushPrompt />
+      <main className="flex-1">
+        <Outlet />
+      </main>
+    </div>
+  );
+}
+
 export default function App() {
   useEffect(() => {
     wakeServer();
@@ -162,67 +217,71 @@ export default function App() {
 
   return (
     <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-      <div className="flex min-h-[100dvh] w-full flex-col bg-[#FBF6EF] text-[#2B1810]">
-        <Navbar />
-        <CustomerBottomNav />
-        <GlobalScanner />
-        <QuickCartPopup />
-        <WebPushPrompt />
-        {typeof window !== 'undefined' && !['localhost', '127.0.0.1'].includes(window.location.hostname) && (
-          <>
-            <Analytics />
-            <SpeedInsights dsn="CmYU8C4o7QrHziabP83DyQ2CEd" />
-          </>
-        )}
+      <ChunkErrorBoundary>
+        <Suspense fallback={<PageFallback />}>
+          <Routes>
+            {/* SaaS Marketing & Corporate Routes (Wrapped in SaaSLayout) */}
+            <Route element={<SaaSLayout />}>
+              <Route path="/" element={<RootHandler />} />
+              <Route path="/products" element={<ProductsPage />} />
+              <Route path="/products/:slug" element={<ProductDetailPage />} />
+              <Route path="/features" element={<FeaturesPage />} />
+              <Route path="/pricing" element={<PricingPage />} />
+              <Route path="/demo" element={<LiveDemosPage />} />
+              <Route path="/contact" element={<ContactPage />} />
+              <Route path="/about" element={<AboutPage />} />
+              <Route path="/security" element={<SecurityPage />} />
+              <Route path="/privacy" element={<LegalPage />} />
+              <Route path="/terms" element={<LegalPage />} />
+              <Route path="/refund-policy" element={<LegalPage />} />
+            </Route>
 
-        <div className="flex-1">
-          <ChunkErrorBoundary>
-            <Suspense fallback={<PageFallback />}>
-              <Routes>
-                <Route path="/" element={<RootRedirect />} />
-                <Route path="/menu" element={<MenuRouteWrapper />} />
-                <Route path="/about" element={<AboutPage />} />
-                <Route path="/offers" element={<OffersPage />} />
-                <Route path="/contact" element={<ContactPage />} />
-                <Route path="/gallery" element={<GalleryPage />} />
-                <Route path="/cart" element={<CartPage />} />
-                <Route path="/checkout" element={<CheckoutPage />} />
-                <Route path="/bill" element={<BillPage />} />
-                <Route path="/unsubscribe" element={<UnsubscribePage />} />
-                <Route path="/privacy" element={<LegalPage />} />
-                <Route path="/terms" element={<LegalPage />} />
-                <Route path="/refund-policy" element={<LegalPage />} />
+            {/* Storefront Dining & Ordering Routes (Wrapped in StorefrontLayout) */}
+            <Route element={<StorefrontLayout />}>
+              <Route path="/menu" element={<MenuRouteWrapper />} />
+              <Route path="/cart" element={<CartPage />} />
+              <Route path="/checkout" element={<CheckoutPage />} />
+              <Route path="/bill" element={<BillPage />} />
+              <Route path="/offers" element={<OffersPage />} />
+              <Route path="/gallery" element={<GalleryPage />} />
+              <Route path="/receipt" element={<ReceiptPage />} />
+              <Route path="/receipt/:orderId" element={<ReceiptPage />} />
+              <Route path="/orders" element={<OrdersPage />} />
+              <Route path="/order-confirm/:orderId" element={<OrderConfirmPage />} />
+              <Route path="/track/:orderId" element={<TrackOrderPage />} />
+              <Route path="/unsubscribe" element={<UnsubscribePage />} />
+            </Route>
 
-                <Route path="/receipt" element={<ReceiptPage />} />
-                <Route path="/receipt/:orderId" element={<ReceiptPage />} />
-                <Route path="/orders" element={<OrdersPage />} />
-                <Route path="/order-confirm/:orderId" element={<OrderConfirmPage />} />
-                <Route path="/track/:orderId" element={<TrackOrderPage />} />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </Suspense>
+      </ChunkErrorBoundary>
 
-                <Route path="*" element={<NotFoundPage />} />
-              </Routes>
-            </Suspense>
-          </ChunkErrorBoundary>
-        </div>
+      {/* Global Analytics & Toast Notifications */}
+      {typeof window !== 'undefined' && !['localhost', '127.0.0.1'].includes(window.location.hostname) && (
+        <>
+          <Analytics />
+          <SpeedInsights dsn="CmYU8C4o7QrHziabP83DyQ2CEd" />
+        </>
+      )}
 
-        <Toaster
-          position="top-center"
-          toastOptions={{
-            duration: 3000,
-            style: {
-              background: '#2B1810',
-              color: '#FFFDF9',
-              border: '1px solid #3E2419',
-              borderRadius: '16px',
-              fontFamily: 'Inter, sans-serif',
-              fontSize: '14px',
-              boxShadow: '0 10px 25px -5px rgba(43, 24, 16, 0.25)',
-            },
-            success: { iconTheme: { primary: '#F3E9DC', secondary: '#7A3316' } },
-            error: { iconTheme: { primary: '#ef4444', secondary: '#ffffff' } },
-          }}
-        />
-      </div>
+      <Toaster
+        position="top-center"
+        toastOptions={{
+          duration: 3000,
+          style: {
+            background: '#193C32',
+            color: '#F5F2E9',
+            border: '1px solid #252A27',
+            borderRadius: '12px',
+            fontFamily: 'Inter, sans-serif',
+            fontSize: '14px',
+            boxShadow: '0 10px 25px -5px rgba(25, 60, 50, 0.25)',
+          },
+          success: { iconTheme: { primary: '#F5F2E9', secondary: '#193C32' } },
+          error: { iconTheme: { primary: '#ef4444', secondary: '#ffffff' } },
+        }}
+      />
     </BrowserRouter>
   );
 }

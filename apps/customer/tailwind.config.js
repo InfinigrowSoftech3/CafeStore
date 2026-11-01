@@ -6,7 +6,73 @@ export default {
   },
   theme: {
     extend: {
+      maxWidth: {
+        'site': '1240px',
+      },
       colors: {
+        // INFINIDINE Brand Design System Palette
+        forest: {
+          DEFAULT: '#193C32',
+          50: '#F2F6F4',
+          100: '#E1ECE7',
+          200: '#C0D8CE',
+          300: '#94BEB0',
+          400: '#5E9A86',
+          500: '#3D7A66',
+          600: '#2A5C4D',
+          700: '#1F473B',
+          800: '#193C32', // Brand primary Forest Green
+          900: '#132F27',
+          950: '#0B1C17',
+        },
+        ivory: {
+          DEFAULT: '#F5F2E9',
+          50: '#FAF8F3',
+          100: '#F5F2E9', // Warm Ivory
+          200: '#ECE6D6',
+          300: '#DFD5BD',
+          400: '#CEBE9D',
+          500: '#BBA47E',
+        },
+        charcoal: {
+          DEFAULT: '#252A27',
+          50: '#F6F7F6',
+          100: '#E5E7E6',
+          200: '#C7CBC9',
+          300: '#A4AAA7',
+          400: '#69726E',
+          500: '#4D5451',
+          600: '#3A403D',
+          700: '#2D322F',
+          800: '#252A27', // Brand Charcoal
+          900: '#1B1E1C',
+          950: '#111312',
+        },
+        sage: {
+          DEFAULT: '#A7B6A6',
+          50: '#F6F8F6',
+          100: '#E9EFE9',
+          200: '#D5DFD5',
+          300: '#BFCEBE',
+          400: '#A7B6A6', // Brand Sage
+          500: '#8A9C89',
+          600: '#6E806D',
+          700: '#556454',
+        },
+        copper: {
+          DEFAULT: '#C47B51',
+          50: '#FBF5F1',
+          100: '#F5E6DD',
+          200: '#EBCFBF',
+          300: '#DEB29B',
+          400: '#D29574',
+          500: '#C47B51', // Brand Copper Accent
+          600: '#B0653B',
+          700: '#914E29',
+          800: '#753E21',
+          900: '#5E331C',
+        },
+        // Storefront backward-compatibility colors
         cream: '#FBF6EF',
         surface: '#FFFDF9',
         espresso: {
@@ -54,42 +120,35 @@ export default {
       },
       fontFamily: {
         sora: ['Sora', 'sans-serif'],
-        display: ['"Playfair Display"', 'Georgia', 'serif'],
-        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        inter: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        heading: ['Sora', 'sans-serif'],
         body: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-        jakarta: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+        display: ['Sora', 'sans-serif'],
         mono: ['JetBrains Mono', 'monospace'],
       },
       boxShadow: {
+        'subtle': '0 1px 3px rgba(37, 42, 39, 0.05), 0 1px 2px rgba(37, 42, 39, 0.03)',
+        'card': '0 4px 16px -2px rgba(25, 60, 50, 0.06), 0 2px 6px -1px rgba(25, 60, 50, 0.03)',
+        'card-hover': '0 12px 28px -4px rgba(25, 60, 50, 0.10), 0 4px 12px -2px rgba(25, 60, 50, 0.05)',
+        'dropdown': '0 10px 30px -5px rgba(25, 60, 50, 0.12), 0 4px 12px -2px rgba(25, 60, 50, 0.06)',
+        'copper': '0 4px 14px 0 rgba(196, 123, 81, 0.28)',
+        'copper-hover': '0 6px 20px 0 rgba(196, 123, 81, 0.38)',
         'warm': '0 8px 24px rgba(90, 50, 20, 0.08)',
         'warm-lg': '0 12px 32px rgba(90, 50, 20, 0.12)',
         'sheet': '0 -8px 28px rgba(90, 50, 20, 0.06)',
         '2xs': '0 1px 2px 0 rgba(15, 23, 42, 0.04)',
         'xs': '0 1px 2px 0 rgba(15, 23, 42, 0.06)',
       },
-      animation: {
-        'float': 'float 6s ease-in-out infinite',
-        'float-slow': 'float 8s ease-in-out infinite',
-        'spin-slow': 'spin 20s linear infinite',
-        'steam': 'steam 2s ease-in-out infinite',
-        'fade-up': 'fadeUp 0.5s ease-out',
+      borderRadius: {
+        'sm': '6px',
+        'md': '8px',
+        'lg': '10px',
+        'xl': '14px',
+        '2xl': '18px',
+        '3xl': '24px',
       },
-      keyframes: {
-        float: {
-          '0%, 100%': { transform: 'translateY(0px)' },
-          '50%': { transform: 'translateY(-20px)' },
-        },
-        steam: {
-          '0%': { opacity: 0, transform: 'translateY(0) scaleX(1)' },
-          '50%': { opacity: 1, transform: 'translateY(-10px) scaleX(1.2)' },
-          '100%': { opacity: 0, transform: 'translateY(-20px) scaleX(0.8)' },
-        },
-        fadeUp: {
-          from: { opacity: 0, transform: 'translateY(20px)' },
-          to: { opacity: 1, transform: 'translateY(0)' },
-        }
-      }
     },
   },
   plugins: [],
-}
+};
