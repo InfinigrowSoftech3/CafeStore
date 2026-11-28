@@ -76,3 +76,55 @@ export const verifyTableQrTokenDetailed = (token, now = Date.now()) => {
 };
 
 export const TABLE_QR_TTL_SECONDS = TOKEN_TTL_SECONDS;
+
+export const DEFAULT_CUSTOMER_APP_URL = 'https://cafestore-customer.vercel.app';
+
+export const LEGACY_CUSTOMER_HOSTS = new Set([
+  'client-ten-peach-93.vercel.app',
+  'cafestore-ruddy.vercel.app',
+  'cafe-client-app.vercel.app',
+  'client-seven-sigma-26.vercel.app',
+  'admincafe-panel.vercel.app',
+]);
+
+/** Returns true when a URL points to a retired Vercel preview host. */
+export const isLegacyCustomerUrl = (url) => {
+  try {
+    const host = new URL(String(url || '').trim()).hostname.toLowerCase();
+    return LEGACY_CUSTOMER_HOSTS.has(host);
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * Resolves the canonical customer storefront base URL from env, ignoring
+ * retired Vercel hosts so stale env vars cannot re-poison table QR codes.
+ */
+export const resolveTrustedCustomerUrl = ({ defaultUrl = DEFAULT_CUSTOMER_APP_URL } = {}) => {
+  const candidates = [process.env.CUSTOMER_APP_URL, process.env.CLIENT_URL]
+    .flatMap((value) => String(value || '').split(','))
+    .map((value) => value.trim().replace(/\/$/, ''))
+    .filter(Boolean);
+
+  for (const candidate of candidates) {
+    let parsed;
+    try {
+      parsed = new URL(candidate);
+    } catch {
+      throw new Error('CUSTOMER_APP_URL is invalid.');
+    }
+    if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password) {
+      throw new Error('CUSTOMER_APP_URL is invalid.');
+    }
+    if (process.env.NODE_ENV === 'production' && parsed.hostname === 'localhost') {
+      throw new Error('Production QR codes cannot use localhost. Configure CUSTOMER_APP_URL with the live customer domain.');
+    }
+    if (LEGACY_CUSTOMER_HOSTS.has(parsed.hostname.toLowerCase())) {
+      continue;
+    }
+    return candidate;
+  }
+
+  return String(defaultUrl).trim().replace(/\/$/, '');
+};

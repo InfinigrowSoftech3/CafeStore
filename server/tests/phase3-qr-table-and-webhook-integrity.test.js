@@ -20,7 +20,7 @@ import Product from '../models/Product.js';
 import Category from '../models/Category.js';
 import Order from '../models/Order.js';
 import BillingWebhookEvent from '../models/BillingWebhookEvent.js';
-import { createTableQrToken } from '../utils/tableQr.js';
+import { createTableQrToken, resolveTrustedCustomerUrl, isLegacyCustomerUrl } from '../utils/tableQr.js';
 import { runWithTenant, runWithSystemTenantAccess } from '../utils/tenantContext.js';
 
 test('PHASE 3 & 4: QR Table Resolution & Webhook Signature Hardening', async (t) => {
@@ -418,6 +418,26 @@ test('PHASE 3 & 4: QR Table Resolution & Webhook Signature Hardening', async (t)
       else delete process.env.PAYMENT_MODE;
       if (origEnabled !== undefined) process.env.PAYMENTS_ENABLED = origEnabled;
       else delete process.env.PAYMENTS_ENABLED;
+    }
+  });
+
+  await t.test('14. Legacy Vercel URLs (e.g. client-ten-peach-93) are rejected when resolving customer QR base URL', async () => {
+    const origCustomerUrl = process.env.CUSTOMER_APP_URL;
+    const origClientUrl = process.env.CLIENT_URL;
+    try {
+      process.env.CUSTOMER_APP_URL = 'https://client-ten-peach-93.vercel.app';
+      process.env.CLIENT_URL = 'https://client-ten-peach-93.vercel.app';
+      assert.equal(isLegacyCustomerUrl('https://client-ten-peach-93.vercel.app/menu?cafe=velvet-rosiee'), true);
+      assert.equal(resolveTrustedCustomerUrl(), 'https://cafestore-customer.vercel.app');
+
+      process.env.CUSTOMER_APP_URL = 'https://cafestore-customer.vercel.app/';
+      assert.equal(resolveTrustedCustomerUrl(), 'https://cafestore-customer.vercel.app');
+      assert.equal(isLegacyCustomerUrl('https://cafestore-customer.vercel.app/menu'), false);
+    } finally {
+      if (origCustomerUrl !== undefined) process.env.CUSTOMER_APP_URL = origCustomerUrl;
+      else delete process.env.CUSTOMER_APP_URL;
+      if (origClientUrl !== undefined) process.env.CLIENT_URL = origClientUrl;
+      else delete process.env.CLIENT_URL;
     }
   });
 });

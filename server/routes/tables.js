@@ -6,7 +6,12 @@ import Tenant from '../models/Tenant.js';
 import Order from '../models/Order.js';
 import { adminOnly, ownerOrManager, protect, staffOrAdmin } from '../middleware/auth.js';
 import { checkTableLimit } from '../middleware/planLimits.js';
-import { createTableQrToken, verifyTableQrToken } from '../utils/tableQr.js';
+import {
+  createTableQrToken,
+  isLegacyCustomerUrl,
+  resolveTrustedCustomerUrl,
+  verifyTableQrToken,
+} from '../utils/tableQr.js';
 import { getTenantContext } from '../utils/tenantContext.js';
 import { writeAuditLog } from '../services/auditLog.js';
 import { parsePagination, formatPagination } from '../utils/pagination.js';
@@ -24,22 +29,7 @@ const router = express.Router();
 // SSE Live Stream for Table & Floor Plan updates
 router.get('/events', protect, ownerOrManager, (req, res) => openLiveStream(req, res, tenantChannel(req.tenantId, 'admin')));
 
-const getTrustedClientUrl = () => {
-  let configured = String(process.env.CUSTOMER_APP_URL || process.env.CLIENT_URL || 'https://cafestore-customer.vercel.app').trim();
-  if (!configured) {
-    configured = 'https://cafestore-customer.vercel.app';
-  }
-
-  const parsed = new URL(configured);
-  if (!['http:', 'https:'].includes(parsed.protocol) || parsed.username || parsed.password) {
-    throw new Error('CUSTOMER_APP_URL is invalid.');
-  }
-  if (process.env.NODE_ENV === 'production' && parsed.hostname === 'localhost') {
-    throw new Error('Production QR codes cannot use localhost. Configure CUSTOMER_APP_URL with the live customer domain.');
-  }
-
-  return configured.replace(/\/$/, '');
-};
+const getTrustedClientUrl = () => resolveTrustedCustomerUrl();
 
 const generateQR = async (table, tenantId = table.tenantId, tenantSlug = null) => {
   const effectiveTenantId = tenantId || table.tenantId || getTenantContext()?.tenantId;
@@ -84,7 +74,7 @@ const refreshStaleQrCodes = async (tables, tenantId = null, tenantSlug = null) =
       table.qrUrl &&
       table.qrUrl.startsWith(trustedClientUrl) &&
       !table.qrUrl.includes('infinigrowsoftech.com') &&
-      !table.qrUrl.includes('client-ten-peach-93') &&
+      !isLegacyCustomerUrl(table.qrUrl) &&
       existingClaims?.tableId === String(table._id) &&
       String(existingClaims?.tenantId) === String(effectiveTenantId) &&
       existingCafe &&

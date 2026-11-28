@@ -6,7 +6,7 @@ import Order from '../models/Order.js';
 import Table from '../models/Table.js';
 import Tenant from '../models/Tenant.js';
 import User from '../models/User.js';
-import { createTableQrToken } from '../utils/tableQr.js';
+import { createTableQrToken, resolveTrustedCustomerUrl } from '../utils/tableQr.js';
 import { runWithTenant, runWithSystemTenantAccess } from '../utils/tenantContext.js';
 import { sendApiSuccess, sendApiError } from '../utils/apiResponse.js';
 
@@ -146,9 +146,8 @@ router.post('/cafes/:cafeId/tables/:tableId/qr', requireAdminCafeAuth, async (re
     }
 
     const token = createTableQrToken(table._id, cafeId);
-    const clientUrl =
-      process.env.CUSTOMER_APP_URL || process.env.CLIENT_URL || 'https://cafestore-customer.vercel.app';
-    const qrUrl = `${clientUrl.replace(/\/$/, '')}/menu?token=${encodeURIComponent(token)}`;
+    const clientUrl = resolveTrustedCustomerUrl();
+    const qrUrl = `${clientUrl}/menu?token=${encodeURIComponent(token)}`;
 
     const qrDataUrl = await QRCode.toDataURL(qrUrl, {
       width: 400,

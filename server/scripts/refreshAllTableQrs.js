@@ -3,13 +3,10 @@ import mongoose from 'mongoose';
 import QRCode from 'qrcode';
 import Tenant from '../models/Tenant.js';
 import Table from '../models/Table.js';
-import { createTableQrToken } from '../utils/tableQr.js';
+import { createTableQrToken, resolveTrustedCustomerUrl } from '../utils/tableQr.js';
 import { runWithSystemTenantAccess } from '../utils/tenantContext.js';
 
-const getClientBaseUrl = () => {
-  const configured = String(process.env.CUSTOMER_APP_URL || process.env.CLIENT_URL || 'https://cafestore-customer.vercel.app').trim();
-  return configured.replace(/\/$/, '');
-};
+const getClientBaseUrl = () => resolveTrustedCustomerUrl();
 
 async function migrate() {
   const mongoUri = process.env.MONGO_URI || 'mongodb://localhost:27017/cafe-db';

@@ -10,7 +10,7 @@ import Table from '../models/Table.js';
 import PendingSignup from '../models/PendingSignup.js';
 import { RESERVED_SLUGS } from '../config/plans.js';
 import { runWithSystemTenantAccess } from '../utils/tenantContext.js';
-import { createTableQrToken } from '../utils/tableQr.js';
+import { createTableQrToken, resolveTrustedCustomerUrl } from '../utils/tableQr.js';
 import {
   createAccessToken,
   createRefreshToken,
@@ -223,7 +223,11 @@ router.post('/verify-email', async (req, res, next) => {
       return res.status(400).json({ error: 'Invalid or expired verification code. Please request a new one.' });
     }
 
-    const clientUrl = String(process.env.CUSTOMER_APP_URL || process.env.CLIENT_URL || 'http://localhost:5173').replace(/\/$/, '');
+    const clientUrl = resolveTrustedCustomerUrl({
+      defaultUrl: process.env.NODE_ENV === 'production'
+        ? 'https://cafestore-customer.vercel.app'
+        : 'http://localhost:5173',
+    });
 
     const result = await runWithSystemTenantAccess(async () => {
         // Re-verify slug and email uniqueness
