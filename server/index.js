@@ -117,8 +117,6 @@ export const createApp = ({ razorpayFactory, errorTracker } = {}) => {
     'https://cafestore-kds.vercel.app',
     'https://cafestore-customer.vercel.app',
     'https://cafestore-superadmin.vercel.app',
-    'https://cafe-client-app.vercel.app',
-    'https://admincafe-panel.vercel.app',
 
     'https://cafe.infinigrowsoftech.com',
     'https://admin-cafe.infinigrowsoftech.com',

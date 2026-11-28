@@ -113,7 +113,7 @@ export function getResolvedTenantSlug() {
       return '';
     }
 
-    // DO NOT treat deployment platforms (e.g. cafe-client-app.vercel.app) or IP literals as custom tenant subdomains!
+    // DO NOT treat deployment platforms (e.g. cafestore-customer.vercel.app) or IP literals as custom tenant subdomains!
     const isPlatformDomain = isIpv4OrLocalhost || EXCLUDED_PLATFORM_DOMAINS.some((d) => host === d || host.endsWith(`.${d}`));
     if (!isPlatformDomain) {
       const parts = host.split('.');

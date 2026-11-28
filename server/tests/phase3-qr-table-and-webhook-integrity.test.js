@@ -9,8 +9,8 @@ process.env.MONGO_URI = process.env.MONGO_TEST_URI || `mongodb://127.0.0.1:27017
 process.env.JWT_SECRET ||= 'phase3-qr-webhook-test-jwt-secret-min32chars';
 process.env.TABLE_QR_SECRET ||= 'phase3-qr-webhook-table-qr-signing-secret-32';
 process.env.RAZORPAY_WEBHOOK_SECRET ||= 'test-platform-webhook-secret-min32chars';
-process.env.CLIENT_URL ||= 'https://client-seven-sigma-26.vercel.app';
-process.env.CUSTOMER_APP_URL ||= 'https://client-seven-sigma-26.vercel.app';
+process.env.CLIENT_URL ||= 'https://cafestore-customer.vercel.app';
+process.env.CUSTOMER_APP_URL ||= 'https://cafestore-customer.vercel.app';
 
 const { createApp } = await import('../index.js');
 const { setRedisClient, closeRedis } = await import('../config/redis.js');
