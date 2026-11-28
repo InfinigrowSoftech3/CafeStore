@@ -10,6 +10,32 @@ const warnOnce = (message) => {
   console.warn(message);
 };
 
+export const isStagingEnvironment = (env = process.env) => {
+  const appEnv = String(env.APP_ENV || env.ENVIRONMENT || '').trim().toLowerCase();
+  const nodeEnv = String(env.NODE_ENV || '').trim().toLowerCase();
+  return (
+    appEnv === 'staging' ||
+    appEnv === 'stage' ||
+    nodeEnv === 'staging' ||
+    env.IS_STAGING === 'true' ||
+    /staging/i.test(String(env.RENDER_SERVICE_NAME || ''))
+  );
+};
+
+export const isExplicitTestPaymentMode = (env = process.env) => {
+  const rawPaymentMode = String(env.PAYMENT_MODE || '').trim().toLowerCase();
+  return (
+    rawPaymentMode === 'test' ||
+    env.ALLOW_TEST_PAYMENTS === 'true' ||
+    env.ALLOW_TEST_KEYS === 'true' ||
+    env.DEMO_PAYMENTS_ENABLED === 'true'
+  );
+};
+
+export const isLivePaymentKeyForbidden = (keyId, env = process.env) =>
+  String(keyId || '').trim().startsWith('rzp_live_') &&
+  (isStagingEnvironment(env) || isExplicitTestPaymentMode(env));
+
 export const isPaymentsEnabled = (env = process.env) => {
   const mode = String(env.PAYMENT_MODE || '').trim().toLowerCase();
   if (mode === 'disabled') return false;
@@ -18,6 +44,15 @@ export const isPaymentsEnabled = (env = process.env) => {
 };
 
 export const validateEnv = (env = process.env) => {
+  if (isLivePaymentKeyForbidden(env.RAZORPAY_KEY_ID, env) && env.NODE_ENV !== 'production') {
+    const err = new Error(
+      '[Brewhaus Config Error] Refusing to boot: live Razorpay credentials (rzp_live_*) are forbidden in staging or test payment mode.'
+    );
+    err.code = 'UNSAFE_PRODUCTION_CONFIG';
+    err.errors = [err.message];
+    throw err;
+  }
+
   if (env.NODE_ENV !== 'production') {
     return { valid: true, errors: [] };
   }
@@ -115,11 +150,8 @@ export const validateEnv = (env = process.env) => {
 
   // Explicit test/sandbox mode requires deliberate opt-in.
   // Hosting on Render or Vercel must NEVER automatically authorize test payment credentials!
-  const isExplicitTestMode =
-    rawPaymentMode === 'test' ||
-    env.ALLOW_TEST_PAYMENTS === 'true' ||
-    env.ALLOW_TEST_KEYS === 'true' ||
-    env.DEMO_PAYMENTS_ENABLED === 'true';
+  const isExplicitTestMode = isExplicitTestPaymentMode(env);
+  const isStagingEnv = isStagingEnvironment(env);
 
   if (rawPaymentMode === 'live' && env.ALLOW_TEST_PAYMENTS === 'true') {
     errors.push("Conflicting payment configuration: PAYMENT_MODE is set to 'live' but ALLOW_TEST_PAYMENTS is 'true'.");
@@ -151,6 +183,8 @@ export const validateEnv = (env = process.env) => {
       } else {
         warnOnce('[Brewhaus Config Warning] Running in production with Razorpay TEST key (rzp_test_...). Sandbox payments enabled.');
       }
+    } else if (isLivePaymentKeyForbidden(razorpayKeyId, env) || (razorpayKeyId.startsWith('rzp_live_') && (isStagingEnv || isExplicitTestMode))) {
+      errors.push('RAZORPAY_KEY_ID cannot be a live key (rzp_live_*) in staging or test payment mode.');
     } else if (razorpayKeyId.includes('xxxx') || razorpayKeyId.includes('placeholder')) {
       errors.push('RAZORPAY_KEY_ID cannot contain placeholder characters (xxxx).');
     }

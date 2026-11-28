@@ -6,23 +6,32 @@ import Order from '../models/Order.js';
 import { protect, ownerOrManager } from '../middleware/auth.js';
 import { enforceUsageLimit } from '../services/usageLimitService.js';
 import { parsePagination, formatPagination } from '../utils/pagination.js';
+import { getVersionedCache, setVersionedCache, bumpCacheVersion } from '../utils/cache.js';
 
 const router = express.Router();
 
 // Helper to ensure tenant has at least a Main Branch
 export const ensureMainBranch = async (tenantId, tenantName = 'Main') => {
-  let mainBranch = await Branch.findOne({ isMain: true });
+  if (tenantId) {
+    const cached = await getVersionedCache('branch', tenantId, 'main', 120);
+    if (cached) return cached;
+  }
+  let mainBranch = await Branch.findOne({ isMain: true }).lean();
   if (!mainBranch) {
-    mainBranch = await Branch.findOne();
+    mainBranch = await Branch.findOne().lean();
   }
   if (!mainBranch) {
-    mainBranch = await Branch.create({
+    const created = await Branch.create({
       tenantId,
       name: `${tenantName} (Main Branch)`,
       code: 'MAIN-01',
       isMain: true,
       active: true,
     });
+    mainBranch = created.toObject ? created.toObject() : created;
+  }
+  if (tenantId && mainBranch) {
+    await setVersionedCache('branch', tenantId, 'main', mainBranch, 120);
   }
   return mainBranch;
 };
@@ -111,6 +120,7 @@ router.post('/', protect, ownerOrManager, enforceUsageLimit('branches'), async (
       active: true,
     });
 
+    await bumpCacheVersion('branch', req.tenantId);
     return res.status(201).json({ success: true, branch });
   } catch (error) {
     next(error);
@@ -154,6 +164,7 @@ router.put('/:id', protect, ownerOrManager, async (req, res, next) => {
     }
 
     await branch.save();
+    await bumpCacheVersion('branch', req.tenantId);
     return res.json({ success: true, branch });
   } catch (error) {
     next(error);
@@ -191,6 +202,7 @@ router.patch('/:id/set-main', protect, ownerOrManager, async (req, res, next) =>
     branch.active = true;
     await branch.save();
 
+    await bumpCacheVersion('branch', req.tenantId);
     return res.json({ success: true, branch, message: `${branch.name} is now the primary branch.` });
   } catch (error) {
     next(error);

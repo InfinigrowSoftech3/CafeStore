@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { bumpCacheVersion } from '../utils/cache.js';
 import bcrypt from 'bcryptjs';
 import { tenantIsolationPlugin } from '../utils/tenantContext.js';
 
@@ -58,4 +59,11 @@ userSchema.methods.toJSON = function () {
 userSchema.plugin(tenantIsolationPlugin);
 userSchema.index({ email: 1 });
 userSchema.index({ tenantId: 1, email: 1 }, { unique: true });
+const invalidateUserAuthCache = () => {
+  bumpCacheVersion('authUser', 'global').catch(() => {});
+};
+for (const hookOp of ['save', 'findOneAndUpdate', 'findOneAndDelete', 'updateOne', 'updateMany', 'deleteOne', 'deleteMany', 'insertMany', 'replaceOne', 'findOneAndReplace']) {
+  userSchema.post(hookOp, invalidateUserAuthCache);
+}
+
 export default mongoose.model('User', userSchema);

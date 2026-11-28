@@ -1,17 +1,25 @@
 import express from 'express';
 import mongoose from 'mongoose';
-import Order from '../models/Order.js';
+import Order, { getNextOrderNumber } from '../models/Order.js';
 import Product from '../models/Product.js';
 import Customer from '../models/Customer.js';
 import Table from '../models/Table.js';
 import Counter from '../models/Counter.js';
 import Branch from '../models/Branch.js';
+import InventoryItem from '../models/InventoryItem.js';
+import InventoryTransaction from '../models/InventoryTransaction.js';
 import Payment from '../models/Payment.js';
 import PaymentLedger from '../models/PaymentLedger.js';
 import { protect, cashiers, ownerOrManager } from '../middleware/auth.js';
 import { generateOrderAccessToken, hashAccessToken } from '../utils/orderSecurity.js';
 import { normalizePhoneNumber } from '../utils/phoneNormalizer.js';
-import { validateInventoryForOrder, confirmOrderAndDeduct } from '../services/inventoryService.js';
+import {
+  validateInventoryForOrder,
+  confirmOrderAndDeduct,
+  computeOrderInventoryRequirements,
+  computeOrderMappingNeedsOnly,
+  syncProductAvailability,
+} from '../services/inventoryService.js';
 import { formatGstInvoiceNumber } from '../services/gstService.js';
 import { calculateOrderPricing } from '../services/pricingService.js';
 import { claimCoupon } from '../services/couponService.js';
@@ -20,22 +28,22 @@ import { publishNewOrder, publishOrderUpdate } from '../services/liveUpdates.js'
 import { awardLoyaltyPoints } from '../services/loyaltyService.js';
 import { ensureMainBranch } from './branches.js';
 import { withMongoTransaction } from '../utils/mongoTransaction.js';
+import { allocateNextSequence } from '../utils/counterAllocator.js';
 import { parsePagination, formatPagination } from '../utils/pagination.js';
-import { syncTableStatusForOrder } from '../services/tableLifecycle.js';
+import { syncTableStatusForOrder, markTableOccupiedFast } from '../services/tableLifecycle.js';
+import { handlePaidOrderFulfilment, retryOrderFulfilment } from '../services/fulfilmentService.js';
+import Coupon from '../models/Coupon.js';
 import { writeAuditLog } from '../services/auditLog.js';
+import { getVersionedCache, setVersionedCache, invalidateOrderCaches, coalesceInFlight } from '../utils/cache.js';
 
 const router = express.Router();
 
-// Helper to generate next GST invoice number for tenant
+// Helper to generate next GST invoice number for tenant (range-batched atomic sequence)
 const getNextInvoiceNumber = async (tenantId, prefix = 'INV') => {
-  const counter = await Counter.findOneAndUpdate(
-    { _id: 'gstInvoiceNumber' },
-    { $inc: { seq: 1 } },
-    { upsert: true, new: true, setDefaultsOnInsert: true }
-  );
+  const seq = await allocateNextSequence(tenantId, 'gstInvoiceNumber', { defaultBase: 0 });
   return formatGstInvoiceNumber({
     prefix,
-    sequenceNumber: counter.seq,
+    sequenceNumber: seq,
     date: new Date(),
   });
 };
@@ -103,12 +111,24 @@ router.post('/orders', protect, cashiers, async (req, res, next) => {
         return res.status(400).json({ error: 'Branch does not exist or is inactive for this café.' });
       }
     } else {
-      const mainBranch = await ensureMainBranch(req.tenantId, req.tenant?.name);
-      effectiveBranchId = mainBranch?._id;
+      const cachedMainBranch = await getVersionedCache('mainBranch', req.tenantId, 'id', 60);
+      if (cachedMainBranch) {
+        effectiveBranchId = cachedMainBranch;
+      } else {
+        effectiveBranchId = await coalesceInFlight(`mainBranch:${String(req.tenantId)}`, async () => {
+          const mainBranch = await ensureMainBranch(req.tenantId, req.tenant?.name);
+          const id = mainBranch?._id;
+          if (id) {
+            await setVersionedCache('mainBranch', req.tenantId, 'id', id, 60);
+          }
+          return id;
+        });
+      }
     }
 
-    // 3. Table validation for Dine-in
+    // 3. Validate Table number syntax synchronously
     let resolvedTableNumber = 0;
+    let dineInTableNum = null;
     if (orderType === 'dine_in') {
       if (tableNumber === undefined || tableNumber === null || tableNumber === '') {
         return res.status(400).json({ error: 'Table number is required for Dine-in orders.' });
@@ -117,37 +137,52 @@ router.post('/orders', protect, cashiers, async (req, res, next) => {
       if (!Number.isInteger(num) || num <= 0) {
         return res.status(400).json({ error: 'Table number must be a positive integer.' });
       }
-      const tableDoc = await Table.findOne({ tableNumber: num, tenantId: req.tenantId, active: true });
-      if (!tableDoc) {
-        return res.status(400).json({ error: `Table ${num} does not exist or is inactive for this café.` });
-      }
-      if (tableDoc.status === 'DISABLED') {
-        return res.status(400).json({ error: `Table ${num} is currently disabled.` });
-      }
-      if (effectiveBranchId && tableDoc.branchId && String(tableDoc.branchId) !== String(effectiveBranchId)) {
-        return res.status(400).json({ error: `Table ${num} belongs to a different branch.` });
-      }
+      dineInTableNum = num;
       resolvedTableNumber = num;
-      // Do NOT mark table occupied before order is created!
     }
 
     // 4. Customer details normalization
-    const customerPhone = normalizePhoneNumber(rawCustomer.phone || '9999999999') || '9999999999';
+    const rawCustomerPhone = String(rawCustomer.phone || '').trim();
+    const normalizedCustomerPhone = rawCustomerPhone ? normalizePhoneNumber(rawCustomerPhone) : null;
+    const customerPhone = normalizedCustomerPhone || '9999999999';
+    const hasNamedCustomer = Boolean(
+      rawCustomerPhone &&
+      customerPhone &&
+      customerPhone !== '9999999999' &&
+      customerPhone !== '+919999999999'
+    );
     const customerName = String(rawCustomer.name || 'Walk-in Customer').trim().slice(0, 100);
     const customerEmail = String(rawCustomer.email || '').trim().toLowerCase().slice(0, 150);
 
-    // 5. Pricing, discount, coupon, and GST calculation via shared pricing engine
-    const pricing = await calculateOrderPricing({
-      items: rawItems,
-      tenant: req.tenant,
-      tenantId: req.tenantId,
-      customerGstin,
-      manualDiscount,
-      discountReason,
-      couponCode: rawCoupon,
-      actor: req.user,
-      managerApproval,
-    });
+    // 5. Parallelize Table lookup & shared server-side pricing engine
+    const [tableDoc, pricing] = await Promise.all([
+      dineInTableNum
+        ? Table.findOne({ tableNumber: dineInTableNum, tenantId: req.tenantId, active: true }).lean()
+        : Promise.resolve(null),
+      calculateOrderPricing({
+        items: rawItems,
+        tenant: req.tenant,
+        tenantId: req.tenantId,
+        customerGstin,
+        manualDiscount,
+        discountReason,
+        couponCode: rawCoupon,
+        actor: req.user,
+        managerApproval,
+      }),
+    ]);
+
+    if (dineInTableNum) {
+      if (!tableDoc) {
+        return res.status(400).json({ error: `Table ${dineInTableNum} does not exist or is inactive for this café.` });
+      }
+      if (tableDoc.status === 'DISABLED') {
+        return res.status(400).json({ error: `Table ${dineInTableNum} is currently disabled.` });
+      }
+      if (effectiveBranchId && tableDoc.branchId && String(tableDoc.branchId) !== String(effectiveBranchId)) {
+        return res.status(400).json({ error: `Table ${dineInTableNum} belongs to a different branch.` });
+      }
+    }
 
     const {
       validatedItems,
@@ -164,14 +199,24 @@ router.post('/orders', protect, cashiers, async (req, res, next) => {
       currency,
     } = pricing;
 
-    // 6. Pre-check inventory
-    const inventoryErrors = await validateInventoryForOrder(validatedItems);
-    if (inventoryErrors.length > 0) {
-      return res.status(409).json({
-        error: 'Insufficient inventory for some items.',
-        code: 'INVENTORY_INSUFFICIENT',
-        details: inventoryErrors,
-      });
+    // 6. Compute inventory mapping requirements from cache; only pre-query InventoryItem stock for multi-ingredient/named/unpaid orders
+    const mappingNeedsMap = await computeOrderMappingNeedsOnly(validatedItems, req.tenantId);
+    const useFastSingleStockPath =
+      ['cash', 'upi', 'card', 'split'].includes(paymentMethod) &&
+      !hasNamedCustomer &&
+      mappingNeedsMap.size <= 1;
+
+    let requiredMap = mappingNeedsMap;
+    if (!useFastSingleStockPath && mappingNeedsMap.size > 0) {
+      const computed = await computeOrderInventoryRequirements(validatedItems, req.tenantId);
+      requiredMap = computed.requiredMap;
+      if (computed.errors.length > 0) {
+        return res.status(409).json({
+          error: 'Insufficient inventory for some items.',
+          code: 'INVENTORY_INSUFFICIENT',
+          details: computed.errors,
+        });
+      }
     }
 
     // 7. Payment validation & cashier attestation
@@ -277,14 +322,13 @@ router.post('/orders', protect, cashiers, async (req, res, next) => {
       orderStatus = 'pending';
     }
 
-    // 8. Generate GST invoice number if paid
-    let invoiceNumber = '';
-    let invoiceDate = null;
-    if (isPaid) {
-      const prefix = req.tenant?.settings?.gstSettings?.invoicePrefix || 'INV';
-      invoiceNumber = await getNextInvoiceNumber(req.tenantId, prefix);
-      invoiceDate = new Date();
-    }
+    // 8. Pre-allocate orderNumber + GST invoice number in parallel BEFORE opening snapshot transaction
+    const gstPrefix = req.tenant?.settings?.gstSettings?.invoicePrefix || 'INV';
+    const [preAllocatedOrderNumber, invoiceNumber] = await Promise.all([
+      getNextOrderNumber(req.tenantId),
+      isPaid ? getNextInvoiceNumber(req.tenantId, gstPrefix) : Promise.resolve(''),
+    ]);
+    const invoiceDate = isPaid ? new Date() : null;
 
     // 9. Receipt access token
     const accessToken = generateOrderAccessToken();
@@ -293,6 +337,7 @@ router.post('/orders', protect, cashiers, async (req, res, next) => {
     // 10. Create Order in MongoDB
     let order;
     const orderDocPayload = {
+      orderNumber: preAllocatedOrderNumber,
       tenantId: req.tenantId,
       branchId: effectiveBranchId,
       orderType,
@@ -336,7 +381,8 @@ router.post('/orders', protect, cashiers, async (req, res, next) => {
       paymentStatus,
       paymentVerifiedAt: isPaid ? new Date() : null,
       cashVerificationStatus,
-      orderStatus,
+      orderStatus: isPaid ? 'pending' : orderStatus,
+      fulfilmentStatus: 'pending',
       inventoryProcessed: false,
       inventoryProcessingStatus: 'pending',
       statusHistory: [{
@@ -361,99 +407,91 @@ router.post('/orders', protect, cashiers, async (req, res, next) => {
       accessTokenHash,
     };
 
-    await withMongoTransaction(
-      async (session) => {
-        const created = await Order.create([orderDocPayload], { session });
-        order = created[0];
+    // Fast path for synchronous paid counter walk-in orders with 0 or 1 mapped ingredient:
+    // Atomic single-document conditional $inc BEFORE inserting Order -> single parallel commit batch
+    // (eliminates 2nd Order write, duplicate MenuInventoryMapping query, and sequential payment/ledger waits).
+    if (isPaid && !hasNamedCustomer && requiredMap.size <= 1) {
+      const nowFast = new Date();
+      const preOrderId = new mongoose.Types.ObjectId();
+      const prePaymentId = new mongoose.Types.ObjectId();
+      let decrementedEntry = null;
+      let updatedInvDoc = null;
 
-        if (customerPhone && customerPhone !== '9999999999') {
-          await Customer.findOneAndUpdate(
-            { phone: customerPhone },
-            {
-              $setOnInsert: { firstOrderAt: new Date(), status: 'active' },
-              $set: { name: customerName, email: customerEmail, lastOrderAt: new Date() },
-              $inc: { totalOrders: 1, totalSpent: isPaid ? total : 0 },
-            },
-            { upsert: true, session }
-          );
-        }
-      },
-      async () => {
-        order = await Order.create(orderDocPayload);
-        if (customerPhone && customerPhone !== '9999999999') {
-          await Customer.findOneAndUpdate(
-            { phone: customerPhone },
-            {
-              $setOnInsert: { firstOrderAt: new Date(), status: 'active' },
-              $set: { name: customerName, email: customerEmail, lastOrderAt: new Date() },
-              $inc: { totalOrders: 1, totalSpent: isPaid ? total : 0 },
-            },
-            { upsert: true }
-          );
-        }
-      }
-    );
-
-    // Atomically claim coupon if used
-    if (coupon) {
-      await claimCoupon(coupon).catch(() => {});
-    }
-
-    // 11. Deduct Inventory & Award Loyalty if order is paid
-    if (isPaid) {
-      try {
-        await confirmOrderAndDeduct(order, { performedBy: req.user?._id });
-        order.inventoryProcessed = true;
-        order.inventoryProcessingStatus = 'processed';
-        order.inventoryProcessedAt = new Date();
-        await awardLoyaltyPoints(order._id);
-      } catch (stockErr) {
-        console.error('[POS] Stock deduction error for order:', order.orderNumber, stockErr.message);
-        // Preserve order as confirmed sale, but mark inventory processing as failed
-        await Order.updateOne(
-          { _id: order._id, tenantId: req.tenantId },
+      if (requiredMap.size === 1) {
+        const entry = requiredMap.values().next().value;
+        updatedInvDoc = await InventoryItem.findOneAndUpdate(
           {
-            $set: {
-              inventoryProcessed: false,
-              inventoryProcessingStatus: 'failed',
-              inventoryError: {
-                message: stockErr.message,
-                code: stockErr.code || 'INSUFFICIENT_STOCK',
-                failedAt: new Date(),
-                details: stockErr.details || null,
-              },
-            },
-          }
-        );
-        order.inventoryProcessed = false;
-        order.inventoryProcessingStatus = 'failed';
-        order.inventoryError = {
-          message: stockErr.message,
-          code: stockErr.code || 'INSUFFICIENT_STOCK',
-          failedAt: new Date(),
-        };
+            _id: entry.invId,
+            active: true,
+            currentQuantity: { $gte: entry.qtyNeeded },
+          },
+          { $inc: { currentQuantity: -entry.qtyNeeded } },
+          { new: true }
+        ).lean();
 
-        await writeAuditLog({
-          actor: req.user,
-          action: 'inventory.deduction_failed',
-          targetType: 'Order',
-          targetId: order._id,
-          details: { orderNumber: order.orderNumber, error: stockErr.message, code: stockErr.code },
-          req,
-        }).catch(() => {});
+        if (!updatedInvDoc) {
+          const current = await InventoryItem.findById(entry.invId).select('name unit currentQuantity').lean();
+          const avail = current ? current.currentQuantity : 0;
+          const invName = current?.name || 'mapped ingredient';
+          const invUnit = current?.unit || 'units';
+          writeAuditLog({
+            actor: req.user,
+            action: 'pos.order_rejected_insufficient_stock',
+            targetType: 'Order',
+            targetId: preOrderId,
+            details: {
+              orderNumber: preAllocatedOrderNumber,
+              error: `Insufficient inventory for ${invName}. Only ${avail} units are currently available.`,
+              code: 'INSUFFICIENT_STOCK',
+            },
+            req,
+          }).catch(() => {});
+          return res.status(409).json({
+            success: false,
+            code: 'INVENTORY_INSUFFICIENT',
+            error: `Insufficient inventory for ${invName}. Only ${avail} units are currently available.`,
+            details: {
+              inventoryItem: invName,
+              available: avail,
+              needed: entry.qtyNeeded,
+              unit: invUnit,
+            },
+          });
+        }
+        decrementedEntry = entry;
       }
 
-      // Record Payment and PaymentLedger entries
-      try {
-        const paymentRecord = await Payment.create([{
-          orderId: order._id,
+      if (coupon) {
+        await claimCoupon(coupon).catch(() => {});
+      }
+
+      const finalOrderPayload = {
+        ...orderDocPayload,
+        _id: preOrderId,
+        orderStatus: 'completed',
+        fulfilmentStatus: 'fulfilled',
+        fulfilmentUpdatedAt: nowFast,
+        fulfilmentError: null,
+        inventoryProcessed: true,
+        inventoryProcessingStatus: 'processed',
+        inventoryProcessedAt: nowFast,
+        inventoryError: null,
+        createdAt: nowFast,
+        updatedAt: nowFast,
+      };
+
+      const batchWrites = [
+        Order.create([finalOrderPayload]),
+        Payment.create([{
+          _id: prePaymentId,
+          orderId: preOrderId,
           tenantId: req.tenantId,
-          idempotencyKey: idempotencyKey || `pos_pay_${order._id}`,
+          idempotencyKey: idempotencyKey || `pos_pay_${preOrderId}`,
           provider: paymentMethod,
           amount: total,
           currency,
           status: 'captured',
-          capturedAt: new Date(),
+          capturedAt: nowFast,
           ledger: [{
             eventType: 'payment_captured',
             amount: total,
@@ -464,34 +502,228 @@ router.post('/orders', protect, cashiers, async (req, res, next) => {
               method: paymentMethod,
               splits: splitPayments,
             },
-            timestamp: new Date(),
+            timestamp: nowFast,
           }],
-        }]);
-
-        await PaymentLedger.create([{
+        }]),
+        PaymentLedger.create([{
           tenantId: req.tenantId,
-          paymentId: paymentRecord[0]?._id,
-          orderId: order._id,
+          paymentId: prePaymentId,
+          orderId: preOrderId,
           eventType: 'payment_captured',
           amount: total,
           currency,
           gatewayTransactionId: externalTerminalAttestation?.reference || '',
           reason: `POS ${paymentMethod.toUpperCase()} settlement`,
           metadata: { settledBy: req.user?._id },
-          recordedAt: new Date(),
-        }]);
-      } catch (payErr) {
-        console.warn('[POS] Payment record ledger warning:', payErr.message);
+          recordedAt: nowFast,
+        }]),
+      ];
+
+      if (decrementedEntry && updatedInvDoc) {
+        const balanceBefore = Number((updatedInvDoc.currentQuantity + decrementedEntry.qtyNeeded).toFixed(6));
+        const balanceAfter = Number(updatedInvDoc.currentQuantity.toFixed(6));
+        batchWrites.push(
+          InventoryTransaction.create([{
+            tenantId: req.tenantId,
+            inventoryItem: decrementedEntry.invId,
+            type: 'order_consumption',
+            quantity: -decrementedEntry.qtyNeeded,
+            balanceBefore,
+            balanceAfter,
+            orderId: preOrderId,
+            orderItemId: null,
+            reference: preAllocatedOrderNumber,
+            reason: `Auto-deducted for confirmed order ${preAllocatedOrderNumber}`,
+            performedBy: req.user?._id || null,
+          }])
+        );
+      }
+
+      if (orderType === 'dine_in' && resolvedTableNumber) {
+        batchWrites.push(markTableOccupiedFast(resolvedTableNumber, req.tenantId));
+      }
+
+      try {
+        const [createdOrders] = await Promise.all(batchWrites);
+        order = createdOrders[0];
+        if (updatedInvDoc && decrementedEntry) {
+          const crossedLowStock =
+            updatedInvDoc.currentQuantity <= Math.max(20, decrementedEntry.qtyNeeded * 5) ||
+            updatedInvDoc.currentQuantity <= Number(updatedInvDoc.minimumStock || 0);
+          if (crossedLowStock) {
+            await syncProductAvailability(validatedItems.map((i) => i.product).filter(Boolean), req.tenantId);
+          }
+        }
+      } catch (fastErr) {
+        if (decrementedEntry) {
+          await InventoryItem.updateOne(
+            { _id: decrementedEntry.invId },
+            { $inc: { currentQuantity: decrementedEntry.qtyNeeded } }
+          ).catch(() => {});
+        }
+        await Promise.all([
+          Order.deleteOne({ _id: preOrderId }).catch(() => {}),
+          Payment.deleteOne({ _id: prePaymentId }).catch(() => {}),
+          PaymentLedger.deleteMany({ paymentId: prePaymentId }).catch(() => {}),
+          InventoryTransaction.deleteMany({ orderId: preOrderId }).catch(() => {}),
+        ]);
+        throw fastErr;
+      }
+    } else {
+      if (hasNamedCustomer) {
+        await withMongoTransaction(
+          async (session) => {
+            const created = await Order.create([orderDocPayload], { session });
+            order = created[0];
+            await Customer.findOneAndUpdate(
+              { phone: customerPhone },
+              {
+                $setOnInsert: { firstOrderAt: new Date(), status: 'active' },
+                $set: { name: customerName, email: customerEmail, lastOrderAt: new Date() },
+                $inc: { totalOrders: 1, totalSpent: isPaid ? total : 0 },
+              },
+              { upsert: true, session }
+            );
+          },
+          async () => {
+            order = await Order.create(orderDocPayload);
+            await Customer.findOneAndUpdate(
+              { phone: customerPhone },
+              {
+                $setOnInsert: { firstOrderAt: new Date(), status: 'active' },
+                $set: { name: customerName, email: customerEmail, lastOrderAt: new Date() },
+                $inc: { totalOrders: 1, totalSpent: isPaid ? total : 0 },
+              },
+              { upsert: true }
+            );
+          }
+        );
+      } else {
+        order = await Order.create(orderDocPayload);
+      }
+
+      // Detach ended transaction session from document before downstream reads/serialization
+      if (typeof order?.$session === 'function') {
+        order.$session(null);
+      }
+
+      // Atomically claim coupon if used
+      if (coupon) {
+        await claimCoupon(coupon).catch(() => {});
+      }
+
+      // 11 & 12. Parallelize inventory deduction + payment/ledger persistence + table sync
+      const prePaymentId = new mongoose.Types.ObjectId();
+      const recordPaymentAndLedger = async () => {
+        try {
+          await Promise.all([
+            Payment.create([{
+              _id: prePaymentId,
+              orderId: order._id,
+              tenantId: req.tenantId,
+              idempotencyKey: idempotencyKey || `pos_pay_${order._id}`,
+              provider: paymentMethod,
+              amount: total,
+              currency,
+              status: 'captured',
+              capturedAt: new Date(),
+              ledger: [{
+                eventType: 'payment_captured',
+                amount: total,
+                currency,
+                gatewayTransactionId: externalTerminalAttestation?.reference || '',
+                metadata: {
+                  settledBy: req.user?._id,
+                  method: paymentMethod,
+                  splits: splitPayments,
+                },
+                timestamp: new Date(),
+              }],
+            }]),
+            PaymentLedger.create([{
+              tenantId: req.tenantId,
+              paymentId: prePaymentId,
+              orderId: order._id,
+              eventType: 'payment_captured',
+              amount: total,
+              currency,
+              gatewayTransactionId: externalTerminalAttestation?.reference || '',
+              reason: `POS ${paymentMethod.toUpperCase()} settlement`,
+              metadata: { settledBy: req.user?._id },
+              recordedAt: new Date(),
+            }]),
+          ]);
+        } catch (payErr) {
+          console.warn('[POS] Payment record ledger warning:', payErr.message);
+        }
+      };
+
+      if (isPaid) {
+        try {
+          const deductRes = await confirmOrderAndDeduct(order, {
+            performedBy: req.user?._id,
+            isNewOrder: true,
+            precomputedRequiredMap: requiredMap,
+            additionalUpdates: {
+              orderStatus: 'completed',
+              fulfilmentStatus: 'fulfilled',
+              fulfilmentUpdatedAt: new Date(),
+            },
+          });
+          if (deductRes?.order) {
+            order = deductRes.order;
+          } else {
+            order.orderStatus = 'completed';
+            order.fulfilmentStatus = 'fulfilled';
+            order.inventoryProcessed = true;
+            order.inventoryProcessingStatus = 'processed';
+            order.inventoryProcessedAt = new Date();
+          }
+        } catch (stockErr) {
+          // Atomic contention rollback: never leave an unfulfilled synchronous POS order marked completed or charged
+          await Order.deleteOne({ _id: order._id, tenantId: req.tenantId }).catch(() => {});
+          if (hasNamedCustomer) {
+            await Customer.updateOne(
+              { phone: customerPhone, totalOrders: { $gt: 0 } },
+              { $inc: { totalOrders: -1, totalSpent: -total } }
+            ).catch(() => {});
+          }
+          if (coupon) {
+            await Coupon.updateOne({ _id: coupon._id, usageCount: { $gt: 0 } }, { $inc: { usageCount: -1 } }).catch(() => {});
+          }
+          writeAuditLog({
+            actor: req.user,
+            action: 'pos.order_rejected_insufficient_stock',
+            targetType: 'Order',
+            targetId: order._id,
+            details: { orderNumber: order.orderNumber, error: stockErr.message, code: stockErr.code || 'INSUFFICIENT_STOCK' },
+            req,
+          }).catch(() => {});
+          return res.status(409).json({
+            success: false,
+            code: 'INVENTORY_INSUFFICIENT',
+            error: stockErr.message || 'Insufficient inventory to complete order.',
+            details: stockErr.details || null,
+          });
+        }
+
+        const postTasks = [recordPaymentAndLedger()];
+        if (order.customerId) {
+          postTasks.push(awardLoyaltyPoints(order._id));
+        }
+        if (orderType === 'dine_in' && resolvedTableNumber) {
+          postTasks.push(markTableOccupiedFast(resolvedTableNumber, req.tenantId));
+        }
+        await Promise.all(postTasks);
+      } else if (orderType === 'dine_in' && resolvedTableNumber) {
+        await markTableOccupiedFast(resolvedTableNumber, req.tenantId);
       }
     }
 
-    // 12. Sync Table status AFTER successful order creation
-    if (orderType === 'dine_in' && resolvedTableNumber) {
-      await syncTableStatusForOrder(resolvedTableNumber, req.tenantId);
-    }
+    invalidateOrderCaches(req.tenantId, { todayOnly: true }).catch(() => {});
 
-    // 13. Audit Log
-    await writeAuditLog({
+    // 13. Audit Log (async non-blocking on hot POS path)
+    writeAuditLog({
       actor: req.user,
       action: isPaid ? 'pos.order_created_and_settled' : 'pos.order_created',
       targetType: 'Order',
@@ -748,7 +980,8 @@ router.post('/orders/:id/pay', protect, cashiers, async (req, res, next) => {
           splitPayments: Array.isArray(splitPayments) && splitPayments.length > 0 ? splitPayments : order.splitPayments,
           paymentStatus: 'paid',
           paymentVerifiedAt: new Date(),
-          orderStatus: 'completed',
+          orderStatus: 'pending',
+          fulfilmentStatus: 'pending',
           cashVerificationStatus,
           'gstDetails.invoiceNumber': invoiceNumber,
           'gstDetails.invoiceDate': invoiceDate,
@@ -770,58 +1003,54 @@ router.post('/orders/:id/pay', protect, cashiers, async (req, res, next) => {
       }
     );
 
-    const updatedOrder = await Order.findOne({ _id: order._id, tenantId: req.tenantId });
+    let updatedOrder = await Order.findOne({ _id: order._id, tenantId: req.tenantId });
 
-    // Deduct inventory & award loyalty
-    try {
-      await confirmOrderAndDeduct(updatedOrder, { performedBy: req.user?._id });
-      updatedOrder.inventoryProcessed = true;
-      updatedOrder.inventoryProcessingStatus = 'processed';
-      updatedOrder.inventoryProcessedAt = new Date();
+    // Deduct inventory & track fulfilment separately — never leave failed fulfilment marked completed
+    const fulfilRes = await handlePaidOrderFulfilment(updatedOrder, {
+      performedBy: req.user?._id,
+      targetCompletedStatus: true,
+      req,
+      context: 'pos_pay',
+    });
+    if (fulfilRes?.order) {
+      updatedOrder = fulfilRes.order;
+    }
+    if (fulfilRes?.fulfilled) {
       await awardLoyaltyPoints(updatedOrder._id);
-    } catch (stockErr) {
-      console.error('[POS] Stock deduction error on payment:', updatedOrder.orderNumber, stockErr.message);
-      await Order.updateOne(
-        { _id: updatedOrder._id, tenantId: req.tenantId },
-        {
-          $set: {
-            inventoryProcessed: false,
-            inventoryProcessingStatus: 'failed',
-            inventoryError: {
-              message: stockErr.message,
-              code: stockErr.code || 'INSUFFICIENT_STOCK',
-              failedAt: new Date(),
-            },
-          },
-        }
-      );
-      updatedOrder.inventoryProcessingStatus = 'failed';
     }
 
-    // Record Payment and PaymentLedger
+    // Record/capture Payment and PaymentLedger safely (supports existing pending Payment doc from QR orders)
     try {
-      await Payment.create([{
-        orderId: updatedOrder._id,
-        tenantId: req.tenantId,
-        idempotencyKey: `pos_settle_${updatedOrder._id}`,
-        provider: paymentMethod,
+      const ledgerEntry = {
+        eventType: 'payment_captured',
         amount: updatedOrder.total,
         currency: updatedOrder.currency || 'INR',
-        status: 'captured',
-        capturedAt: new Date(),
-        ledger: [{
-          eventType: 'payment_captured',
-          amount: updatedOrder.total,
-          currency: updatedOrder.currency || 'INR',
-          gatewayTransactionId: externalTerminalAttestation?.reference || '',
-          metadata: { settledBy: req.user?._id, method: paymentMethod },
-          timestamp: new Date(),
-        }],
-      }]);
+        gatewayTransactionId: externalTerminalAttestation?.reference || '',
+        metadata: { settledBy: req.user?._id, method: paymentMethod },
+        timestamp: new Date(),
+      };
+      const capturedPayment = await Payment.findOneAndUpdate(
+        { orderId: updatedOrder._id },
+        {
+          $set: {
+            provider: paymentMethod,
+            amount: updatedOrder.total,
+            currency: updatedOrder.currency || 'INR',
+            status: 'captured',
+            capturedAt: new Date(),
+          },
+          $setOnInsert: {
+            orderId: updatedOrder._id,
+            idempotencyKey: `pos_settle_${updatedOrder._id}`,
+          },
+          $push: { ledger: ledgerEntry },
+        },
+        { upsert: true, new: true, runValidators: true }
+      );
 
       await PaymentLedger.create([{
         tenantId: req.tenantId,
-        paymentId: new mongoose.Types.ObjectId(),
+        paymentId: capturedPayment._id,
         orderId: updatedOrder._id,
         eventType: 'payment_captured',
         amount: updatedOrder.total,
@@ -873,63 +1102,22 @@ router.post('/orders/:id/pay', protect, cashiers, async (req, res, next) => {
 // POST /api/pos/orders/:id/retry-inventory — Reconcile & retry failed stock deduction (Role: Manager, Owner)
 router.post('/orders/:id/retry-inventory', protect, ownerOrManager, async (req, res, next) => {
   try {
-    const order = await Order.findOne({ _id: req.params.id, tenantId: req.tenantId });
-    if (!order) {
-      return res.status(404).json({ error: 'Order not found.' });
+    const result = await retryOrderFulfilment(req.params.id, {
+      tenantId: req.tenantId,
+      performedBy: req.user._id,
+      promoteCompletedForPos: true,
+      req,
+    });
+    return res.json(result);
+  } catch (err) {
+    if (err.statusCode === 404) {
+      return res.status(404).json({ error: err.message });
     }
-
-    if (order.inventoryProcessed && order.inventoryProcessingStatus === 'processed') {
-      return res.json({ success: true, alreadyProcessed: true, message: 'Inventory was already processed for this order.', order });
-    }
-
-    try {
-      await confirmOrderAndDeduct(order, { performedBy: req.user._id });
-      await Order.updateOne(
-        { _id: order._id, tenantId: req.tenantId },
-        {
-          $set: {
-            inventoryProcessed: true,
-            inventoryProcessingStatus: 'processed',
-            inventoryProcessedAt: new Date(),
-            inventoryError: null,
-          },
-        }
-      );
-
-      await writeAuditLog({
-        actor: req.user,
-        action: 'inventory.retry_succeeded',
-        targetType: 'Order',
-        targetId: order._id,
-        details: { orderNumber: order.orderNumber },
-        req,
-      }).catch(() => {});
-
-      const updated = await Order.findOne({ _id: order._id, tenantId: req.tenantId });
-      return res.json({ success: true, message: 'Stock deduction successfully reconciled.', order: updated });
-    } catch (stockErr) {
-      await Order.updateOne(
-        { _id: order._id, tenantId: req.tenantId },
-        {
-          $set: {
-            inventoryProcessed: false,
-            inventoryProcessingStatus: 'failed',
-            inventoryError: {
-              message: stockErr.message,
-              code: stockErr.code || 'INSUFFICIENT_STOCK',
-              failedAt: new Date(),
-            },
-          },
-        }
-      );
-      return res.status(400).json({
-        error: `Inventory deduction failed: ${stockErr.message}`,
-        code: stockErr.code || 'INSUFFICIENT_STOCK',
-        details: stockErr.details,
-      });
-    }
-  } catch (error) {
-    next(error);
+    return res.status(400).json({
+      error: `Inventory deduction failed: ${err.message}`,
+      code: err.code || 'INSUFFICIENT_STOCK',
+      details: err.details,
+    });
   }
 });
 
@@ -1104,7 +1292,8 @@ router.post('/sync', protect, cashiers, async (req, res, next) => {
           paymentMethod: intendedMethod,
           paymentStatus,
           cashVerificationStatus,
-          orderStatus: paymentStatus === 'paid' ? 'completed' : 'confirmed',
+          orderStatus: paymentStatus === 'paid' ? 'pending' : 'confirmed',
+          fulfilmentStatus: 'pending',
           inventoryProcessed: false,
           inventoryProcessingStatus: 'pending',
           paymentReconciliationStatus: reconciliationRequired ? 'reconciliation_required' : 'not_required',
@@ -1120,29 +1309,19 @@ router.post('/sync', protect, cashiers, async (req, res, next) => {
           accessTokenHash,
         });
 
-        // Deduct inventory if marked paid
+        // Deduct inventory if marked paid via shared fulfilment recovery handler
         if (paymentStatus === 'paid') {
-          try {
-            await confirmOrderAndDeduct(order, { performedBy: req.user?._id });
-            order.inventoryProcessed = true;
-            order.inventoryProcessingStatus = 'processed';
-            order.inventoryProcessedAt = new Date();
-          } catch (stockErr) {
-            console.error('[POS Sync] Stock deduction error:', order.orderNumber, stockErr.message);
-            await Order.updateOne(
-              { _id: order._id, tenantId: req.tenantId },
-              {
-                $set: {
-                  inventoryProcessed: false,
-                  inventoryProcessingStatus: 'failed',
-                  inventoryError: {
-                    message: stockErr.message,
-                    code: stockErr.code || 'INSUFFICIENT_STOCK',
-                    failedAt: new Date(),
-                  },
-                },
-              }
-            );
+          const syncFulfil = await handlePaidOrderFulfilment(order, {
+            performedBy: req.user?._id,
+            targetCompletedStatus: true,
+            req,
+            context: 'pos_offline_sync',
+          });
+          if (syncFulfil?.order) {
+            order.orderStatus = syncFulfil.order.orderStatus;
+            order.fulfilmentStatus = syncFulfil.order.fulfilmentStatus;
+            order.inventoryProcessed = syncFulfil.order.inventoryProcessed;
+            order.inventoryProcessingStatus = syncFulfil.order.inventoryProcessingStatus;
           }
         }
 

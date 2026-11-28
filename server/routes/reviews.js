@@ -1,4 +1,5 @@
 import express from 'express';
+import mongoose from 'mongoose';
 import Review from '../models/Review.js';
 import Order from '../models/Order.js';
 import { protect, ownerOrManager } from '../middleware/auth.js';
@@ -118,6 +119,7 @@ router.post('/', async (req, res, next) => {
 // POST /api/reviews/:id/reply — Management reply to review
 router.post('/:id/reply', protect, ownerOrManager, async (req, res, next) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid review ID.' });
     const { text } = req.body;
     if (!text || !text.trim()) {
       return res.status(400).json({ error: 'Reply text cannot be empty.' });
@@ -151,6 +153,7 @@ router.post('/:id/reply', protect, ownerOrManager, async (req, res, next) => {
 // PATCH /api/reviews/:id/status — Moderate review visibility
 router.patch('/:id/status', protect, ownerOrManager, async (req, res, next) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid review ID.' });
     const { status } = req.body;
     if (!['published', 'hidden', 'flagged'].includes(status)) {
       return res.status(400).json({ error: 'Status must be published, hidden, or flagged.' });

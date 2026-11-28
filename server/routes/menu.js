@@ -6,25 +6,22 @@ import { adminOnly, ownerOrManager, protect } from '../middleware/auth.js';
 import { checkMenuItemLimit } from '../middleware/planLimits.js';
 import { escapeRegex } from '../utils/orderSecurity.js';
 import { checkAvailability } from '../services/inventoryService.js';
-import { openLiveStream, publishLiveUpdate } from '../services/liveUpdates.js';
+import { openLiveStream, publishLiveUpdate, tenantChannel } from '../services/liveUpdates.js';
 import { isProductScheduledAvailable } from '../utils/productAvailability.js';
 import { writeAuditLog } from '../services/auditLog.js';
-import { getRedisClient } from '../config/redis.js';
+import { invalidateMenuCaches, serveVersionedJson } from '../utils/cache.js';
 import { parsePagination, formatPagination } from '../utils/pagination.js';
 
 const router = express.Router();
 
-router.get('/events', (req, res) => openLiveStream(req, res, 'menu'));
+router.get('/events', (req, res) => {
+  if (!req.tenantId) return res.status(404).json({ error: 'Café not found.', code: 'TENANT_NOT_FOUND' });
+  return openLiveStream(req, res, tenantChannel(req.tenantId, 'menu'));
+});
 
 export const clearMenuCache = async (tenantId) => {
-  const redis = getRedisClient();
-  if (!redis) return;
   try {
-    if (tenantId) {
-      await redis.incr(`menu:version:${tenantId}`);
-    } else {
-      await redis.incr('menu:version:global');
-    }
+    await invalidateMenuCaches(tenantId);
   } catch (err) {
     console.warn('[Menu Cache] Invalidation error:', err.message);
   }
@@ -42,99 +39,72 @@ router.get('/', async (req, res) => {
     const { category, search, sort, popular, veg, vegOnly } = req.query;
     const { page, limit, skip } = parsePagination(req.query, { defaultLimit: 20, maxLimit: 100 });
 
-    const redis = getRedisClient();
-    let cacheKey = null;
+    if (search && String(search).length > 100) {
+      return res.status(400).json({ error: 'Search query is too long.' });
+    }
 
-    if (redis) {
-      try {
-        const tenantId = String(req.tenantId || req.tenant?._id || 'global');
-        const versionKey = `menu:version:${tenantId}`;
-        let version = await redis.get(versionKey);
-        if (!version) {
-          version = '1';
-          await redis.set(versionKey, '1');
+    const menuScope = req.tenantId || req.tenant?._id || 'global';
+    const queryHash = (!category && !search && !sort && !popular && !veg && !vegOnly)
+      ? `d:${page}:${limit}`
+      : crypto.createHash('sha256').update(JSON.stringify({ category, search, sort, popular, veg: veg || vegOnly, page, limit })).digest('hex').slice(0, 16);
+
+    return serveVersionedJson(req, res, {
+      namespace: 'menu',
+      scope: menuScope,
+      subKey: queryHash,
+      ttlSeconds: 20,
+      loader: async () => {
+        const query = {};
+        if (category && category !== 'all') query.category = category;
+        if (popular === 'true') query.popular = true;
+        if (veg === 'true' || vegOnly === 'true') query.isVeg = true;
+        if (search) {
+          const escapedSearch = escapeRegex(search);
+          query.$or = [
+            { name: { $regex: escapedSearch, $options: 'i' } },
+            { description: { $regex: escapedSearch, $options: 'i' } },
+          ];
         }
 
-        const querySignature = JSON.stringify({ category, search, sort, popular, veg: veg || vegOnly, page, limit });
-        const queryHash = crypto.createHash('sha256').update(querySignature).digest('hex').slice(0, 16);
-        cacheKey = `menu:cache:${tenantId}:v${version}:${queryHash}`;
+        let sortObj = { createdAt: -1, _id: -1 };
+        if (sort === 'price_asc') sortObj = { price: 1, _id: 1 };
+        if (sort === 'price_desc') sortObj = { price: -1, _id: -1 };
+        if (sort === 'popular') sortObj = { popular: -1, rating: -1, _id: -1 };
 
-        const cached = await redis.get(cacheKey);
-        if (cached) {
-          return res.json(JSON.parse(cached));
+        const [products, total] = await Promise.all([
+          Product.find(query)
+            .populate('category', 'name icon')
+            .sort(sortObj)
+            .skip(skip)
+            .limit(limit)
+            .lean(),
+          Product.countDocuments(query),
+        ]);
+
+        let availability = {};
+        try {
+          const productIds = products.map(p => p._id);
+          availability = await checkAvailability(productIds);
+        } catch (err) {
+          console.error('[Inventory] Availability check failed:', err.message);
         }
-      } catch (err) {
-        console.warn('[Menu Cache] Redis check error, proceeding to DB:', err.message);
-        cacheKey = null;
-      }
-    }
 
-    let query = {};
+        const productsWithAvailability = products.map(p => {
+          const maxQty = availability[String(p._id)];
+          return {
+            ...p,
+            scheduledAvailable: isProductScheduledAvailable(p),
+            maxOrderableQty: maxQty === Infinity ? null : (maxQty ?? null),
+            inventoryAvailable: maxQty === undefined || maxQty === Infinity || maxQty > 0,
+          };
+        });
 
-    if (category && category !== 'all') query.category = category;
-    if (popular === 'true') query.popular = true;
-    if (veg === 'true' || vegOnly === 'true') query.isVeg = true;
-    if (search) {
-      // SECURITY: Escape regex special characters and limit search length
-      if (String(search).length > 100) {
-        return res.status(400).json({ error: 'Search query is too long.' });
-      }
-      const escapedSearch = escapeRegex(search);
-      query.$or = [
-        { name: { $regex: escapedSearch, $options: 'i' } },
-        { description: { $regex: escapedSearch, $options: 'i' } },
-      ];
-    }
-
-    let sortObj = { createdAt: -1, _id: -1 };
-    if (sort === 'price_asc') sortObj = { price: 1, _id: 1 };
-    if (sort === 'price_desc') sortObj = { price: -1, _id: -1 };
-    if (sort === 'popular') sortObj = { popular: -1, rating: -1, _id: -1 };
-
-    const [products, total] = await Promise.all([
-      Product.find(query)
-        .populate('category', 'name icon')
-        .sort(sortObj)
-        .skip(skip)
-        .limit(limit)
-        .lean(),
-      Product.countDocuments(query),
-    ]);
-
-    // Attach inventory availability to each product
-    let availability = {};
-    try {
-      const productIds = products.map(p => p._id);
-      availability = await checkAvailability(productIds);
-    } catch (err) {
-      // Non-fatal: if inventory check fails, don't break the menu
-      console.error('[Inventory] Availability check failed:', err.message);
-    }
-
-    const productsWithAvailability = products.map(p => {
-      const maxQty = availability[String(p._id)];
-      // null = no inventory mapping (unlimited), 0 = out of stock
-      return {
-        ...p,
-        scheduledAvailable: isProductScheduledAvailable(p),
-        maxOrderableQty: maxQty === Infinity ? null : (maxQty ?? null),
-        inventoryAvailable: maxQty === undefined || maxQty === Infinity || maxQty > 0,
-      };
+        return {
+          products: productsWithAvailability,
+          pagination: formatPagination({ page, limit, total }),
+        };
+      },
     });
-
-    const responsePayload = {
-      products: productsWithAvailability,
-      pagination: formatPagination({ page, limit, total }),
-    };
-    if (redis && cacheKey) {
-      try {
-        await redis.set(cacheKey, JSON.stringify(responsePayload), 'EX', 20);
-      } catch (err) {
-        console.warn('[Menu Cache] Redis save error:', err.message);
-      }
-    }
-
-    res.json(responsePayload);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -171,7 +141,7 @@ router.post('/', protect, ownerOrManager, checkMenuItemLimit, async (req, res) =
     await product.populate('category', 'name icon');
     await writeAuditLog({ actor: req.user, action: 'menu.product_created', targetType: 'Product', targetId: product._id, details: { name: product.name, price: product.price } });
     await clearMenuCache(req.tenantId || req.tenant?._id);
-    publishLiveUpdate('menu', 'availability', { productId: String(product._id), available: product.available });
+    publishLiveUpdate(tenantChannel(req.tenantId, 'menu'), 'availability', { productId: String(product._id), available: product.available });
     res.status(201).json({ product });
   } catch (error) {
     res.status(400).json({ error: error.message });
@@ -210,7 +180,7 @@ router.put('/:id', protect, ownerOrManager, async (req, res) => {
     }
     await clearMenuCache(req.tenantId || req.tenant?._id);
     if (Object.prototype.hasOwnProperty.call(update, 'available')) {
-      publishLiveUpdate('menu', 'availability', { productId: String(product._id), available: product.available });
+      publishLiveUpdate(tenantChannel(req.tenantId, 'menu'), 'availability', { productId: String(product._id), available: product.available });
     }
     res.json({ product });
   } catch (error) {
@@ -225,7 +195,7 @@ router.delete('/:id', protect, ownerOrManager, async (req, res) => {
     if (!product) return res.status(404).json({ error: 'Item not found.' });
     await writeAuditLog({ actor: req.user, action: 'menu.product_deleted', targetType: 'Product', targetId: product._id, details: { name: product.name } });
     await clearMenuCache(req.tenantId || req.tenant?._id);
-    publishLiveUpdate('menu', 'removed', { productId: String(product._id) });
+    publishLiveUpdate(tenantChannel(req.tenantId, 'menu'), 'removed', { productId: String(product._id) });
     res.json({ message: 'Item deleted.' });
   } catch (error) {
     res.status(500).json({ error: error.message });

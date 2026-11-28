@@ -4,6 +4,11 @@ import { RedisStore } from 'rate-limit-redis';
 
 let redisClient = null;
 let isClosing = false;
+const closeHooks = new Set();
+export const registerRedisCloseHook = (fn) => {
+  if (typeof fn === 'function') closeHooks.add(fn);
+  return () => closeHooks.delete(fn);
+};
 
 /**
  * Allows injecting a custom or mock Redis client (useful in tests)
@@ -79,6 +84,9 @@ export const getRedisClient = () => {
  */
 export const closeRedis = async () => {
   isClosing = true;
+  for (const fn of closeHooks) {
+    try { await fn(); } catch { /* ignore */ }
+  }
   if (redisClient) {
     try {
       if (typeof redisClient.quit === 'function') {

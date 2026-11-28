@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
-import { tenantIsolationPlugin } from '../utils/tenantContext.js';
+import { tenantIsolationPlugin, getTenantContext } from '../utils/tenantContext.js';
+import { bumpCacheVersion, invalidateMenuCaches } from '../utils/cache.js';
 
 export const INVENTORY_UNITS = [
   'piece', 'cup', 'glass', 'bottle',
@@ -34,11 +35,29 @@ inventoryItemSchema.virtual('stockValue').get(function () {
   return Number((this.currentQuantity * this.costPerUnit).toFixed(2));
 });
 
-inventoryItemSchema.index({ active: 1, currentQuantity: 1 });
+inventoryItemSchema.index({ tenantId: 1, active: 1, currentQuantity: 1 });
 inventoryItemSchema.index({ name: 'text' });
 inventoryItemSchema.index({ tenantId: 1, branchId: 1, active: 1 });
 inventoryItemSchema.index({ tenantId: 1, category: 1 });
 inventoryItemSchema.index({ tenantId: 1, currentQuantity: 1 });
+
+const invalidateInventoryMetaCaches = function (doc) {
+  const op = this?.op;
+  if (op === 'updateOne' || op === 'updateMany' || op === 'findOneAndUpdate') {
+    const upd = this.getUpdate?.() || {};
+    const sets = upd.$set || upd;
+    const touchesMeta = ('name' in sets) || ('unit' in sets) || ('active' in sets);
+    if (!touchesMeta) return;
+  }
+  const tid = doc?.tenantId || this?.getFilter?.()?.tenantId || getTenantContext()?.tenantId;
+  if (tid) {
+    bumpCacheVersion('menuMappings', String(tid)).catch(() => {});
+    invalidateMenuCaches(String(tid)).catch(() => {});
+  }
+};
+for (const hookOp of ['save', 'findOneAndUpdate', 'findOneAndDelete', 'updateOne', 'updateMany', 'deleteOne', 'deleteMany', 'insertMany']) {
+  inventoryItemSchema.post(hookOp, invalidateInventoryMetaCaches);
+}
 
 inventoryItemSchema.plugin(tenantIsolationPlugin);
 export default mongoose.model('InventoryItem', inventoryItemSchema);

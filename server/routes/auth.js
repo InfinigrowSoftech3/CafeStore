@@ -273,7 +273,9 @@ router.post('/login', async (req, res) => {
 router.post('/logout', async (req, res) => {
   const refreshToken = req.cookies?.brewhaus_refresh_token;
   if (refreshToken) {
-    await User.updateOne({ refreshTokenHash: hashRefreshToken(refreshToken) }, { $set: { refreshTokenHash: '', refreshTokenExpiresAt: null } }).catch(() => {});
+    await runWithSystemTenantAccess(async () => {
+      await User.updateOne({ refreshTokenHash: hashRefreshToken(refreshToken) }, { $set: { refreshTokenHash: '', refreshTokenExpiresAt: null } });
+    }).catch(() => {});
   }
   clearAuthCookie(res);
   res.json({ success: true });
@@ -311,12 +313,7 @@ router.post('/refresh', async (req, res) => {
       return res.status(401).json({ error: 'Session invalidated due to token reuse. Please log in again.' });
     }
 
-    // Rotate: generate new refresh token, invalidate old
-    const newRefreshToken = createRefreshToken();
-    user.refreshTokenHash = hashRefreshToken(newRefreshToken);
-    user.refreshTokenExpiresAt = new Date(Date.now() + REFRESH_TOKEN_TTL_MS);
-    await user.save();
-
+    // issueSession rotates the refresh token atomically inside runWithSystemTenantAccess
     const token = await issueSession(user, res);
     const tenant = user.tenantId
       ? await runWithSystemTenantAccess(async () => Tenant.findById(user.tenantId).lean())
@@ -335,7 +332,7 @@ router.get('/me', protect, async (req, res) => {
   res.json({
     user: {
       ...publicUser(req.user, tenant),
-      impersonatedBy: req.impersonatedBy || null,
+      permissions: Array.isArray(req.user?.permissions) ? req.user.permissions : [], impersonatedBy: req.impersonatedBy || null,
     },
   });
 });
@@ -742,7 +739,7 @@ router.post('/setup', async (req, res) => {
     }
 
     // Check if admin already exists
-    const existingAdmin = await User.findOne({ role: { $in: ['owner', 'admin'] } });
+    const existingAdmin = await runWithSystemTenantAccess(() => User.findOne({ role: { $in: ['owner', 'admin'] } }));
     if (existingAdmin) {
       return res.status(400).json({ error: 'Admin already exists. Setup cannot be repeated.' });
     }
@@ -760,12 +757,13 @@ router.post('/setup', async (req, res) => {
         return res.status(400).json({ error: 'Password must be at least 12 characters with uppercase, lowercase, number, and symbol.' });
       }
 
-    const user = await User.create({
+    const user = await runWithSystemTenantAccess(() => User.create({
+      tenantId: req.tenantId || undefined,
       name: String(name).trim(),
       email: String(email).trim().toLowerCase(),
       password,
       role: 'owner',
-    });
+    }));
 
     const token = await issueSession(user, res);
 
@@ -966,39 +964,49 @@ const verifyOtpHash = (inputCode, storedHash) => {
 // POST /api/auth/send-otp — Send OTP to phone for login
 router.post('/send-otp', async (req, res) => {
   try {
+    if (!req.tenantId) {
+      return res.status(400).json({ error: 'Cafe tenant context is required for OTP login.' });
+    }
     const { phone } = req.body;
     if (!phone) return res.status(400).json({ error: 'Phone number is required.' });
 
     const normalizedPhone = normalizePhoneNumber(phone);
     if (!normalizedPhone) return res.status(400).json({ error: 'Invalid phone number format.' });
 
-    // Check resend cooldown
-    const cooldownActive = await getOtpCooldown(normalizedPhone);
+    // Check resend cooldown (Redis + MongoDB fallback)
+    const cooldownKey = `${req.tenantId}:${normalizedPhone}`;
+    const cooldownActive = await getOtpCooldown(cooldownKey);
     if (cooldownActive) {
       return res.status(429).json({ error: 'Please wait a minute before requesting another OTP.' });
     }
 
     // Find or create customer
-    let customer = await Customer.findOne({ phone: normalizedPhone });
+    let customer = await Customer.findOne({ phone: normalizedPhone }).select('+otpLastSentAt +otpAttempts');
+    if (customer?.otpLastSentAt && (Date.now() - customer.otpLastSentAt.getTime()) < OTP_RESEND_COOLDOWN_SEC * 1000) {
+      return res.status(429).json({ error: 'Please wait a minute before requesting another OTP.' });
+    }
     if (!customer) {
       customer = await Customer.create({
+        tenantId: req.tenantId,
         name: 'Guest',
         phone: normalizedPhone,
       });
     }
 
-    // Generate 6-digit OTP
-    const otpCode = String(Math.floor(100000 + Math.random() * 900000));
+    // Generate cryptographically random 6-digit OTP
+    const otpCode = String(crypto.randomInt(100000, 1000000));
     const otpExpiresAt = new Date(Date.now() + OTP_EXPIRY_MS); // 5 minutes
 
     customer.otpCode = hashOtp(otpCode);
     customer.otpExpiresAt = otpExpiresAt;
+    customer.otpAttempts = 0;
+    customer.otpLastSentAt = new Date();
     customer.otpVerified = false;
     await customer.save();
 
     // Reset attempt counter on fresh OTP issue
-    await clearOtpAttempts(normalizedPhone);
-    await setOtpCooldown(normalizedPhone, OTP_RESEND_COOLDOWN_SEC);
+    await clearOtpAttempts(cooldownKey);
+    await setOtpCooldown(cooldownKey, OTP_RESEND_COOLDOWN_SEC);
 
     const isProduction = process.env.NODE_ENV === 'production';
     const canLogDevCode = !isProduction && (process.env.NODE_ENV === 'test' || (process.env.NODE_ENV === 'development' && process.env.ALLOW_DEV_OTP === 'true'));
@@ -1039,23 +1047,38 @@ router.post('/send-otp', async (req, res) => {
 // POST /api/auth/verify-otp — Verify OTP and login
 router.post('/verify-otp', async (req, res) => {
   try {
+    if (!req.tenantId) {
+      return res.status(400).json({ error: 'Cafe tenant context is required for OTP verification.' });
+    }
     const { phone, otp } = req.body;
     if (!phone || !otp) return res.status(400).json({ error: 'Phone and OTP are required.' });
 
     const normalizedPhone = normalizePhoneNumber(phone);
     if (!normalizedPhone) return res.status(400).json({ error: 'Invalid phone number format.' });
 
-    const attempts = await incrementOtpAttempts(normalizedPhone, 300);
-    if (attempts > OTP_MAX_ATTEMPTS) {
+    const attemptKey = `${req.tenantId}:${normalizedPhone}`;
+    const redisAttempts = await incrementOtpAttempts(attemptKey, 300);
+
+    // Atomic MongoDB attempt increment fallback so brute-force lockout works even without Redis
+    const customer = await Customer.findOneAndUpdate(
+      { phone: normalizedPhone, otpCode: { $ne: '' } },
+      { $inc: { otpAttempts: 1 } },
+      { new: true }
+    ).select('+otpCode +otpExpiresAt +otpAttempts');
+
+    if (!customer) {
+      const existingCustomer = await Customer.findOne({ phone: normalizedPhone }).select('_id');
+      if (!existingCustomer) return res.status(404).json({ error: 'No account found with this phone number.' });
+      return res.status(400).json({ error: 'No active OTP found. Please request a new OTP.' });
+    }
+
+    if (redisAttempts > OTP_MAX_ATTEMPTS || (customer.otpAttempts || 0) > OTP_MAX_ATTEMPTS) {
       await Customer.updateOne(
-        { phone: normalizedPhone },
-        { $set: { otpCode: '', otpExpiresAt: null } }
+        { _id: customer._id },
+        { $set: { otpCode: '', otpExpiresAt: null, otpAttempts: 0 } }
       );
       return res.status(429).json({ error: 'Maximum verification attempts exceeded. Please request a new OTP.' });
     }
-
-    const customer = await Customer.findOne({ phone: normalizedPhone }).select('+otpCode +otpExpiresAt');
-    if (!customer) return res.status(404).json({ error: 'No account found with this phone number.' });
 
     if (!customer.otpCode || !customer.otpExpiresAt) {
       return res.status(400).json({ error: 'No active OTP found. Please request a new OTP.' });
@@ -1072,22 +1095,34 @@ router.post('/verify-otp', async (req, res) => {
     }
 
     // Mark OTP as verified and reset attempts
-    await clearOtpAttempts(normalizedPhone);
+    await clearOtpAttempts(attemptKey);
     customer.otpVerified = true;
     customer.otpCode = '';
     customer.otpExpiresAt = null;
+    customer.otpAttempts = 0;
     await customer.save();
 
-    // Issue session tokens (reuse issueSession from User auth)
-    const User = (await import('../models/User.js')).default;
-    const tempUser = await User.create({
-      tenantId: req.tenantId,
-      name: customer.name,
-      email: customer.email || `${customer.phone}@guest.local`,
-      password: crypto.randomBytes(32).toString('hex'), // Random password for guest accounts
-      role: 'customer',
-      roleAssignments: [{ role: 'customer' }],
-    });
+    // Reuse or create customer User record to prevent E11000 duplicate key crash on repeat logins
+    const guestEmail = (customer.email || `${customer.phone}@guest.local`).trim().toLowerCase();
+    let tempUser = await User.findOne({ tenantId: req.tenantId, email: guestEmail });
+    if (!tempUser) {
+      try {
+        tempUser = await User.create({
+          tenantId: req.tenantId,
+          name: customer.name || 'Guest',
+          email: guestEmail,
+          password: crypto.randomBytes(32).toString('hex'),
+          role: 'customer',
+          roleAssignments: [{ role: 'customer' }],
+        });
+      } catch (err) {
+        if (err?.code === 11000) {
+          tempUser = await User.findOne({ tenantId: req.tenantId, email: guestEmail });
+        } else {
+          throw err;
+        }
+      }
+    }
 
     const token = await issueSession(tempUser, res);
     

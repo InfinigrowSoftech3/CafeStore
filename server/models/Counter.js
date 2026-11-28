@@ -33,6 +33,12 @@ counterSchema.pre(/^find|count|update|delete|replace|distinct/, function counter
   }
 });
 
+counterSchema.post(['deleteMany', 'deleteOne', 'findOneAndDelete'], async function () {
+  const tid = this?.getFilter?.()?.tenantId || getTenantContext()?.tenantId || null;
+  const { clearCounterLeases } = await import('../utils/counterAllocator.js');
+  clearCounterLeases(tid);
+});
+
 counterSchema.plugin(tenantIsolationPlugin);
 counterSchema.index({ tenantId: 1, _id: 1 }, { unique: true });
 

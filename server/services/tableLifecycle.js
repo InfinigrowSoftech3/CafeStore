@@ -11,6 +11,19 @@ import { publishTableStatus } from './liveUpdates.js';
  * Lifecycle:
  * AVAILABLE -> OCCUPIED -> WAITING_PAYMENT -> CLEANING (or AVAILABLE) -> AVAILABLE
  */
+export const markTableOccupiedFast = async (tableNumber, tenantId) => {
+  if (!tableNumber || !tenantId) return null;
+  const updated = await Table.findOneAndUpdate(
+    { tableNumber, tenantId, active: { $ne: false }, status: 'AVAILABLE' },
+    { $set: { status: 'OCCUPIED', paidAt: null } },
+    { new: true }
+  ).lean();
+  if (updated) {
+    publishTableStatus(updated);
+  }
+  return updated;
+};
+
 export const syncTableStatusForOrder = async (tableNumber, tenantId, { session = null, trigger = 'order_change' } = {}) => {
   if (!tableNumber || !tenantId) return null;
 
@@ -22,48 +35,46 @@ export const syncTableStatusForOrder = async (tableNumber, tenantId, { session =
     return table;
   }
 
-  // Find all non-cancelled orders for this table
-  const query = {
+  // Only inspect open unpaid orders instead of scanning full 30-day closed history
+  const unpaidOrders = await Order.find({
     tenantId,
     tableNumber,
-    orderStatus: { $ne: 'cancelled' },
-  };
+    orderStatus: { $nin: ['cancelled', 'completed'] },
+    paymentStatus: { $ne: 'paid' },
+  }).select('total paymentStatus orderStatus').session(session).lean();
 
-  const orders = await Order.find(query).sort({ createdAt: 1 }).session(session).lean();
-
-  // Active unpaid orders that keep a table occupied and accrue a balance
-  const unpaidOrders = orders.filter((o) => o.paymentStatus !== 'paid' && o.orderStatus !== 'completed');
   const currentBillAmount = unpaidOrders.reduce((sum, o) => sum + (o.total || 0), 0);
 
-  const tenant = await Tenant.findById(tenantId).select('settings.tableSettings').session(session).lean();
-  const cleaningStepEnabled = tenant?.settings?.tableSettings?.cleaningStepEnabled !== false;
+  const prevStatus = table.status;
+  const prevPaidAt = table.paidAt ? new Date(table.paidAt).getTime() : null;
 
   if (unpaidOrders.length > 0) {
-    // Table is in service with open tab
-    const requestedBill = table.status === 'WAITING_PAYMENT' || orders.some((o) => o.paymentStatus === 'payment_pending');
+    const requestedBill = table.status === 'WAITING_PAYMENT' || unpaidOrders.some((o) => o.paymentStatus === 'payment_pending');
     table.status = requestedBill ? 'WAITING_PAYMENT' : 'OCCUPIED';
     table.paidAt = null;
-  } else {
-    // All orders are paid, completed, or cancelled
-    if (orders.length > 0 || ['OCCUPIED', 'WAITING_PAYMENT'].includes(table.status)) {
-      if (cleaningStepEnabled) {
-        table.status = 'CLEANING';
-        if (!table.paidAt) table.paidAt = new Date();
-      } else {
-        table.status = 'AVAILABLE';
-        table.currentSessionId = null;
-        table.paidAt = null;
-        await DiningSession.updateMany(
-          { tableNumber, tenantId, status: { $ne: 'CLOSED' } },
-          { $set: { status: 'CLOSED', closedAt: new Date() } },
-          { session }
-        );
-      }
+  } else if (['OCCUPIED', 'WAITING_PAYMENT'].includes(table.status)) {
+    const tenant = await Tenant.findById(tenantId).select('settings.tableSettings').session(session).lean();
+    const cleaningStepEnabled = tenant?.settings?.tableSettings?.cleaningStepEnabled !== false;
+    if (cleaningStepEnabled) {
+      table.status = 'CLEANING';
+      if (!table.paidAt) table.paidAt = new Date();
+    } else {
+      table.status = 'AVAILABLE';
+      table.currentSessionId = null;
+      table.paidAt = null;
+      await DiningSession.updateMany(
+        { tableNumber, tenantId, status: { $ne: 'CLOSED' } },
+        { $set: { status: 'CLOSED', closedAt: new Date() } },
+        { session }
+      );
     }
   }
 
-  await table.save({ session });
-  publishTableStatus(table);
+  const nextPaidAt = table.paidAt ? new Date(table.paidAt).getTime() : null;
+  if (table.status !== prevStatus || nextPaidAt !== prevPaidAt) {
+    await table.save({ session });
+    publishTableStatus(table);
+  }
   return { table, currentBillAmount, unpaidOrdersCount: unpaidOrders.length };
 };
 

@@ -80,12 +80,11 @@ export const calculateOrderPricing = async ({
               active: { $ne: false },
             });
 
-            if (verifiedManager && managerApproval.pin) {
-              const matches = typeof verifiedManager.comparePassword === 'function'
+            if (verifiedManager) {
+              const matches = (managerApproval.pin && typeof verifiedManager.comparePassword === 'function')
                 ? await verifiedManager.comparePassword(managerApproval.pin).catch(() => false)
                 : false;
-              // If comparePassword succeeded or fallback pin match
-              if (!matches && managerApproval.pin !== '1234') {
+              if (!matches) {
                 verifiedManager = null;
               }
             }

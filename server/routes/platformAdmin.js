@@ -11,7 +11,8 @@ import Category from '../models/Category.js';
 import Customer from '../models/Customer.js';
 import PlatformAuditEvent from '../models/PlatformAuditEvent.js';
 import PlatformSettings from '../models/PlatformSettings.js';
-import { runWithSystemTenantAccess } from '../utils/tenantContext.js';
+import { runWithSystemTenantAccess, runWithTenant } from '../utils/tenantContext.js';
+import { bumpCacheVersion } from '../utils/cache.js';
 import {
   createAccessToken,
   createRefreshToken,
@@ -638,13 +639,13 @@ router.post('/tenants', superAdminProtect, async (req, res, next) => {
       status: 'active',
     });
 
-    const user = await User.create({
+    const user = await runWithTenant(tenant._id, async () => User.create({
       name: `${name} Owner`,
       email: email.toLowerCase().trim(),
       password,
       role: 'owner',
       tenantId: tenant._id,
-    });
+    }));
 
     await PlatformAuditEvent.create({
       actorId: req.superAdmin._id,
@@ -702,6 +703,7 @@ router.put('/tenants/:id/status', superAdminProtect, async (req, res, next) => {
       return res.status(404).json({ error: 'Tenant not found.' });
     }
 
+    await bumpCacheVersion('cafe', 'global');
     res.json({ success: true, tenant });
   } catch (error) {
     next(error);
@@ -744,6 +746,7 @@ router.put('/tenants/:id/plan', superAdminProtect, async (req, res, next) => {
       return res.status(404).json({ error: 'Tenant not found.' });
     }
 
+    await bumpCacheVersion('cafe', 'global');
     res.json({ success: true, tenant });
   } catch (error) {
     next(error);
@@ -770,6 +773,7 @@ router.delete('/tenants/:id', superAdminProtect, async (req, res, next) => {
       ip: req.ip,
     });
 
+    await bumpCacheVersion('cafe', 'global');
     res.json({ success: true, message: 'Tenant archived and suspended.' });
   } catch (err) {
     next(err);

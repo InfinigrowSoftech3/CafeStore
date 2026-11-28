@@ -1,7 +1,9 @@
 import jwt from 'jsonwebtoken';
 import mongoose from 'mongoose';
 import Tenant from '../models/Tenant.js';
-import { runWithTenant } from '../utils/tenantContext.js';
+import User from '../models/User.js';
+import { getVersionedCache, setVersionedCache, coalesceInFlight } from '../utils/cache.js';
+import { runWithTenant, runWithSystemTenantAccess } from '../utils/tenantContext.js';
 import { verifyTableQrToken, verifyTableQrTokenDetailed } from '../utils/tableQr.js';
 
 const cleanHost = (value) => String(value || '').split(',')[0].trim().split(':')[0].toLowerCase();
@@ -62,6 +64,29 @@ const isAllowedTenantHost = (host) => {
 
 const cleanTenantError = (res, status, message) => res.status(status).json({ error: message, code: status === 423 ? 'TENANT_SUSPENDED' : 'TENANT_NOT_FOUND' });
 
+const findTenantByIdCached = async (id) => {
+  const key = `id:${String(id)}`;
+  const cached = await getVersionedCache('cafe', 'global', key, 20);
+  if (cached) return cached;
+  return coalesceInFlight(`cafe:${key}`, async () => {
+    const doc = await Tenant.findById(id).lean();
+    if (doc) await setVersionedCache('cafe', 'global', key, doc, 20);
+    return doc;
+  });
+};
+
+const findTenantBySlugCached = async (slug) => {
+  const lower = String(slug).trim().toLowerCase();
+  const key = `slug:${lower}`;
+  const cached = await getVersionedCache('cafe', 'global', key, 20);
+  if (cached) return cached;
+  return coalesceInFlight(`cafe:${key}`, async () => {
+    const doc = await Tenant.findOne({ slug: lower }).lean();
+    if (doc) await setVersionedCache('cafe', 'global', key, doc, 20);
+    return doc;
+  });
+};
+
 /**
  * Checks whether a request path is customer-facing.
  * Customer routes are strictly unauthenticated and tenant-scoped by slug or tableToken.
@@ -77,8 +102,9 @@ export const isCustomerPublicRoute = (req) => {
     return req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS';
   }
   if (p === '/api/orders' && req.method === 'POST') return true;
-  if (p.startsWith('/api/orders/') && (p.endsWith('/receipt') || req.query.accessToken)) return true;
-  if (p === '/api/tables/qr/validate') return true;
+  if (p.startsWith('/api/orders/') && !p.startsWith('/api/orders/admin/') && (p.endsWith('/receipt') || p.endsWith('/receipt-data') || req.query.accessToken || req.get('x-order-access-token'))) return true;
+  if (p === '/api/tables/qr/validate' || p === '/api/tables/verify') return true;
+  if (/^\/api\/tables\/\d+\/validate$/.test(p) && req.method === 'GET') return true;
   if (p.startsWith('/api/tables/') && (p.endsWith('/call-waiter') || p.endsWith('/request-bill'))) return true;
   // Customer-scoped dining-session endpoints (unauthenticated, tenant-scoped by
   // slug/tableToken). Staff-only session endpoints are intentionally excluded below
@@ -97,6 +123,9 @@ export const isCustomerPublicRoute = (req) => {
   if (p === '/api/reviews' && (req.method === 'GET' || req.method === 'POST')) return true;
   if (p === '/api/coupons/validate') return true;
   if (p === '/api/contact' && req.method === 'POST') return true;
+  if (p === '/api/customers/public-unsubscribe' && req.method === 'POST') return true;
+  if (p === '/api/notifications/subscribe' || p === '/api/notifications/unsubscribe' || p === '/api/notifications/channels' || p === '/api/notifications/vapid-public-key') return true;
+  if (p.startsWith('/api/push/') && (p.endsWith('/subscribe') || p.endsWith('/unsubscribe') || p.endsWith('/vapid-public-key'))) return true;
   if (p === '/api/tenant' && req.method === 'GET') return true;
   if (p.startsWith('/api/payment/') && p !== '/api/payment/webhook') return true;
   return false;
@@ -121,7 +150,10 @@ export const tenantResolver = async (req, res, next) => {
     req.path === '/api/auth/reset-password' ||
     req.path.startsWith('/api/public') ||
     req.path.startsWith('/public') ||
-    req.path === '/api/cafes'
+    req.path === '/api/cafes' ||
+    req.path === '/api/notifications/vapid-public-key' ||
+    req.path === '/api/notifications/channels' ||
+    req.path === '/api/push/vapid-public-key'
   ) {
     return next();
   }
@@ -141,10 +173,10 @@ export const tenantResolver = async (req, res, next) => {
 
     if (querySlug) {
       if (mongoose.isValidObjectId(querySlug)) {
-        tenant = await Tenant.findById(querySlug).lean();
+        tenant = await findTenantByIdCached(querySlug);
       }
       if (!tenant) {
-        tenant = await Tenant.findOne({ slug: querySlug.toLowerCase() }).lean();
+        tenant = await findTenantBySlugCached(querySlug);
       }
       if (!tenant) {
         // Explicit slug requested but not found -> strictly return 404. Never fall back to anything else!
@@ -159,10 +191,10 @@ export const tenantResolver = async (req, res, next) => {
       if (headerTenantSlug) {
         const rawSlug = String(headerTenantSlug).trim();
         if (mongoose.isValidObjectId(rawSlug)) {
-          tenant = await Tenant.findById(rawSlug).lean();
+          tenant = await findTenantByIdCached(rawSlug);
         }
         if (!tenant) {
-          tenant = await Tenant.findOne({ slug: rawSlug.toLowerCase() }).lean();
+          tenant = await findTenantBySlugCached(rawSlug);
         }
         if (tenant) {
           tenantId = tenant._id;
@@ -177,7 +209,7 @@ export const tenantResolver = async (req, res, next) => {
       const headerTenantId = req.headers['x-tenant-id'] || req.headers['x-cafe-id'] || req.body?.tenantId;
       if (headerTenantId) {
         if (mongoose.isValidObjectId(headerTenantId)) {
-          tenant = await Tenant.findById(headerTenantId).lean();
+          tenant = await findTenantByIdCached(headerTenantId);
           if (tenant) tenantId = tenant._id;
         }
         if (!tenant) {
@@ -186,16 +218,16 @@ export const tenantResolver = async (req, res, next) => {
       }
     }
 
-    // 3b. Order ID lookup (for payment / receipt / order-confirm actions)
-    if (!tenant && (req.body?.orderId || req.query?.orderId)) {
-      const oId = req.body?.orderId || req.query?.orderId;
-      if (mongoose.isValidObjectId(oId)) {
+    // 3b. Order ID lookup (for payment actions where customer already holds orderId in body/query)
+    const lookupOrderId = req.body?.orderId || req.query?.orderId || null;
+    if (!tenant && lookupOrderId) {
+      if (mongoose.isValidObjectId(lookupOrderId)) {
         const existingOrder = await mongoose.connection.collection('orders').findOne(
-          { _id: new mongoose.Types.ObjectId(oId) },
+          { _id: new mongoose.Types.ObjectId(lookupOrderId) },
           { projection: { tenantId: 1 } }
         );
         if (existingOrder?.tenantId) {
-          tenant = await Tenant.findById(existingOrder.tenantId).lean();
+          tenant = await findTenantByIdCached(existingOrder.tenantId);
           if (tenant) tenantId = tenant._id;
         }
       }
@@ -211,7 +243,7 @@ export const tenantResolver = async (req, res, next) => {
         try {
           const decoded = jwt.verify(token, process.env.JWT_SECRET || '');
           if (decoded.tokenUse === 'access' && decoded.tenantId) {
-            tenant = await Tenant.findById(decoded.tenantId).lean();
+            tenant = await findTenantByIdCached(decoded.tenantId);
             if (tenant) tenantId = tenant._id;
           }
         } catch { /* Handled later by auth middleware */ }
@@ -246,7 +278,7 @@ export const tenantResolver = async (req, res, next) => {
         explicitTenantSubdomain(refererHost);
 
       if (extractedSubdomain) {
-        tenant = await Tenant.findOne({ slug: extractedSubdomain }).lean();
+        tenant = await findTenantBySlugCached(extractedSubdomain);
         if (tenant) {
           tenantId = tenant._id;
         } else {
@@ -259,7 +291,7 @@ export const tenantResolver = async (req, res, next) => {
           : (isCustomerTenantHost(originHost) ? originHost : requestHost);
         const slug = getSlugFromHost(host);
         if (slug) {
-          tenant = await Tenant.findOne({ slug }).lean();
+          tenant = await findTenantBySlugCached(slug);
           if (tenant) tenantId = tenant._id;
         }
       }
@@ -272,13 +304,31 @@ export const tenantResolver = async (req, res, next) => {
       if (queryTableToken) {
         const result = verifyTableQrTokenDetailed(queryTableToken);
         if (result?.valid && result.tenantId && mongoose.isValidObjectId(result.tenantId)) {
-          tenant = await Tenant.findById(result.tenantId).lean();
+          tenant = await findTenantByIdCached(result.tenantId);
           if (tenant) tenantId = tenant._id;
         } else if (isCustomerPublicRoute(req)) {
           if (result?.reason === 'EXPIRED') {
             return res.status(410).json({ error: 'This QR code has expired or has been disabled.', code: 'QR_EXPIRED' });
           }
           return cleanTenantError(res, 404, 'QR code was not found or is no longer valid.');
+        }
+      }
+    }
+
+    // 5b. Order ID path fallback for shared-domain customer order confirmation/receipt/SSE
+    // Runs only after query, header, host/origin/referer, and tableToken checks so
+    // explicit café origins enforce 404 isolation against cross-tenant order IDs.
+    if (!tenant && isCustomerPublicRoute(req)) {
+      const orderPathMatch = req.path.match(/^\/api\/orders\/([0-9a-fA-F]{24})(?:\/|$)/);
+      const pathOrderId = orderPathMatch?.[1] || null;
+      if (pathOrderId && mongoose.isValidObjectId(pathOrderId)) {
+        const existingOrder = await mongoose.connection.collection('orders').findOne(
+          { _id: new mongoose.Types.ObjectId(pathOrderId) },
+          { projection: { tenantId: 1 } }
+        );
+        if (existingOrder?.tenantId) {
+          tenant = await findTenantByIdCached(existingOrder.tenantId);
+          if (tenant) tenantId = tenant._id;
         }
       }
     }
@@ -291,9 +341,34 @@ export const tenantResolver = async (req, res, next) => {
       let record = payment?.order_id ? await collection.findOne({ razorpayOrderId: String(payment.order_id) }, { projection: { tenantId: 1 } }) : null;
       if (!record && refund?.payment_id) record = await collection.findOne({ razorpayPaymentId: String(refund.payment_id) }, { projection: { tenantId: 1 } });
       if (!record?.tenantId) return cleanTenantError(res, 404, 'Payment tenant not found.');
-      tenant = await Tenant.findById(record.tenantId).lean();
+      tenant = await findTenantByIdCached(record.tenantId);
       if (!tenant) return cleanTenantError(res, 404, 'Payment tenant not found.');
       tenantId = tenant._id;
+    }
+
+    // 7. Staff/Admin shared-origin SPA fallback (POS/Admin on shared Vercel origins calling GET /api/menu or /api/categories with explicit Bearer JWT and no storefront slug/host/tableToken)
+    if (!tenant && (req.path === '/api/menu' || req.path === '/api/categories') && req.headers.authorization?.startsWith('Bearer ')) {
+      try {
+        const decoded = jwt.verify(req.headers.authorization.slice(7), process.env.JWT_SECRET || '');
+        if (decoded.tokenUse === 'access' && decoded.tenantId && decoded.id) {
+          let actor = await getVersionedCache('authUser', 'global', String(decoded.id), 20);
+          if (!actor) {
+            actor = await coalesceInFlight(`authUser:${String(decoded.id)}`, async () => {
+              const fetched = await runWithSystemTenantAccess(async () =>
+                User.findById(decoded.id).select('-password -twoFactorSecretEncrypted -twoFactorPendingSecretEncrypted -twoFactorLastCodeStep -recoveryCodes').lean()
+              );
+              if (fetched) {
+                await setVersionedCache('authUser', 'global', String(decoded.id), fetched, 20);
+              }
+              return fetched;
+            });
+          }
+          if (actor && actor.active !== false && String(actor.tenantId) === String(decoded.tenantId)) {
+            tenant = await findTenantByIdCached(decoded.tenantId);
+            if (tenant) tenantId = tenant._id;
+          }
+        }
+      } catch { /* Handled as unauthenticated/not-found */ }
     }
 
     if (!tenant) {

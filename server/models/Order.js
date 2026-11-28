@@ -1,7 +1,8 @@
 import crypto from 'crypto';
 import mongoose from 'mongoose';
-import { tenantIsolationPlugin } from '../utils/tenantContext.js';
+import { runWithTenant, tenantIsolationPlugin } from '../utils/tenantContext.js';
 import Counter from './Counter.js';
+import { allocateNextSequence, clearCounterLeases } from '../utils/counterAllocator.js';
 
 const orderItemSchema = new mongoose.Schema({
   product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product' },
@@ -116,6 +117,18 @@ const orderSchema = new mongoose.Schema({
     couponDiscount: { type: Number, default: 0 },
   },
   inventoryProcessed: { type: Boolean, default: false },
+  fulfilmentStatus: {
+    type: String,
+    enum: ['pending', 'fulfilled', 'failed', 'refund_required', 'cancelled'],
+    default: 'pending',
+  },
+  fulfilmentUpdatedAt: { type: Date, default: null },
+  fulfilmentError: {
+    code: { type: String, default: '' },
+    message: { type: String, default: '' },
+    failedAt: { type: Date, default: null },
+    details: { type: mongoose.Schema.Types.Mixed, default: null },
+  },
   inventoryProcessingStatus: {
     type: String,
     enum: ['not_required', 'pending', 'processed', 'failed', 'restored'],
@@ -152,6 +165,11 @@ const orderSchema = new mongoose.Schema({
   accessTokenHash: { type: String, required: true },
 }, { timestamps: true });
 
+export const getNextOrderNumber = async (tenantId) => {
+  const seq = await allocateNextSequence(tenantId, 'orderNumber', { defaultBase: 1000 });
+  return `CAF${String(seq).padStart(4, '0')}`;
+};
+
 // Generate accessTokenHash and order number before required-field validation runs.
 orderSchema.pre('validate', async function (next) {
   if (!this.accessTokenHash) {
@@ -162,20 +180,7 @@ orderSchema.pre('validate', async function (next) {
   if (this.orderNumber) return next();
 
   try {
-    // First, ensure the counter exists with the initial sequence
-    // Note: tenantIsolationPlugin automatically adds tenantId to the query
-    await Counter.findOneAndUpdate(
-      { _id: 'orderNumber' },
-      { $setOnInsert: { seq: 1000 } },
-      { upsert: true, setDefaultsOnInsert: true }
-    );
-    // Then increment and get the new value
-    const counter = await Counter.findOneAndUpdate(
-      { _id: 'orderNumber' },
-      { $inc: { seq: 1 } },
-      { new: true }
-    );
-    this.orderNumber = `CAF${String(counter.seq).padStart(4, '0')}`;
+    this.orderNumber = await getNextOrderNumber(this.tenantId);
     return next();
   } catch (error) {
     next(error);
@@ -185,26 +190,23 @@ orderSchema.pre('validate', async function (next) {
 orderSchema.index({ tenantId: 1, orderNumber: 1 }, { unique: true });
 orderSchema.index({ tenantId: 1, idempotencyKey: 1 }, { unique: true, partialFilterExpression: { idempotencyKey: { $type: 'string' } } });
 orderSchema.index({ tenantId: 1, accessTokenHash: 1 }, { unique: true });
-orderSchema.index({ diningSessionId: 1, createdAt: -1 });
-orderSchema.index({ tenantId: 1, orderStatus: 1, createdAt: -1 });
+orderSchema.index({ tenantId: 1, orderStatus: 1, createdAt: -1, _id: -1 });
 orderSchema.index({ tenantId: 1, paymentStatus: 1, createdAt: -1 });
 orderSchema.index({ tenantId: 1, branchId: 1, createdAt: -1 });
 orderSchema.index({ tenantId: 1, branchId: 1, orderStatus: 1 });
 orderSchema.index({ tenantId: 1, 'customer.phone': 1 });
-orderSchema.index({ tenantId: 1, createdAt: -1 });
+orderSchema.index({ tenantId: 1, createdAt: -1, _id: -1 });
 orderSchema.index({ tenantId: 1, tableNumber: 1, createdAt: -1 });
 orderSchema.index({ tenantId: 1, diningSessionId: 1, createdAt: -1 });
 orderSchema.index({ tenantId: 1, customerId: 1, createdAt: -1 });
-orderSchema.index({ tableNumber: 1, createdAt: -1 });
-orderSchema.index({ orderStatus: 1, createdAt: -1 });
-orderSchema.index({ paymentStatus: 1 });
-orderSchema.index({ createdAt: -1 });
 orderSchema.index({ tenantId: 1, 'posMetadata.offlineSyncId': 1 }, { sparse: true });
 orderSchema.index({ tenantId: 1, inventoryProcessingStatus: 1 });
+orderSchema.index({ tenantId: 1, fulfilmentStatus: 1, createdAt: -1 });
 orderSchema.index({ razorpayOrderId: 1 }, { sparse: true });
 
 export const initializeOrderNumberCounter = async (tenantId) => {
   if (!tenantId) return;
+  clearCounterLeases(tenantId, 'orderNumber');
   await Counter.findOneAndUpdate(
     { _id: 'orderNumber', tenantId },
     { $max: { seq: 1000 } },

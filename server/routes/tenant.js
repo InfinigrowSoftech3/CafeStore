@@ -4,6 +4,8 @@ import jwt from 'jsonwebtoken';
 import Tenant from '../models/Tenant.js';
 import { protect, authorizeRoles } from '../middleware/auth.js';
 import { decryptTenantCredentials, encryptTenantCredentials, publicTenantSettings } from '../utils/tenantSecrets.js';
+import { isLivePaymentKeyForbidden } from '../config/env.js';
+import { bumpCacheVersion } from '../utils/cache.js';
 import { verifyTableQrToken } from '../utils/tableQr.js';
 
 const router = express.Router();
@@ -284,6 +286,12 @@ const updateTenantSettings = async (req, res, next, { isPartial = false } = {}) 
         if (!/^rzp_(?:test|live)_[a-zA-Z0-9]+$/.test(finalKeyId)) {
           return res.status(400).json({ error: 'Razorpay Key ID must start with rzp_test_ or rzp_live_.', field: 'keyId' });
         }
+        if (isLivePaymentKeyForbidden(finalKeyId)) {
+          return res.status(400).json({ error: 'Live Razorpay keys (rzp_live_*) cannot be configured in staging or test payment mode.', field: 'keyId' });
+        }
+        if (isLivePaymentKeyForbidden(finalKeyId)) {
+          return res.status(400).json({ error: 'Live Razorpay keys (rzp_live_*) cannot be configured in staging or test payment mode.', field: 'keyId' });
+        }
         if (!finalKeySecret) {
           return res.status(400).json({ error: 'Razorpay Key Secret is required when configuring payments.', field: 'keySecret' });
         }
@@ -311,6 +319,11 @@ const updateTenantSettings = async (req, res, next, { isPartial = false } = {}) 
     }
     const keyId = credentials.keyId || '';
     const configured = Boolean(credentials.keyId && credentials.keySecret && credentials.webhookSecret);
+
+    await Promise.all([
+      bumpCacheVersion('cafe', 'global'),
+      bumpCacheVersion('paymentConfig', req.tenantId),
+    ]);
 
     res.json({
       tenant: publicTenantSettings(tenant),

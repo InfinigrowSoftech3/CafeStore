@@ -1,4 +1,9 @@
 import mongoose from 'mongoose';
+import { incrementMetric } from '../utils/metrics.js';
+
+// Note: Request-boundary $-operator & prototype-key filtering is enforced by
+// middleware/requestValidation.js (global mongoose.set('sanitizeFilter', true)
+// breaks internal server $in / $gte / $lt queries without mongoose.trusted()).
 
 const dropObsoleteTenantIndexes = async (db) => {
   const legacyUniqueIndexes = [
@@ -42,25 +47,54 @@ export const connectDB = async () => {
 
   if (!cached.promise) {
     const startTime = Date.now();
+    const allowAutoIndex = process.env.MONGO_AUTO_INDEX === 'true' || process.env.NODE_ENV === 'development';
     const opts = {
-      autoIndex: process.env.NODE_ENV !== 'test',
-      maxPoolSize: Number(process.env.MONGO_MAX_POOL_SIZE) || 10,
-      minPoolSize: Number(process.env.MONGO_MIN_POOL_SIZE) || 2,
+      autoIndex: allowAutoIndex,
+      maxPoolSize: Number(process.env.MONGO_MAX_POOL_SIZE) || 150,
+      minPoolSize: Number(process.env.MONGO_MIN_POOL_SIZE) || 15,
+      maxIdleTimeMS: Number(process.env.MONGO_MAX_IDLE_TIME_MS) || 30000,
       serverSelectionTimeoutMS: Number(process.env.MONGO_CONNECT_TIMEOUT_MS) || 10000,
       socketTimeoutMS: Number(process.env.MONGO_SOCKET_TIMEOUT_MS) || 45000,
+      compressors: ['zlib'],
       retryWrites: true,
       w: 'majority',
     };
 
-    if (process.env.NODE_ENV === 'test') {
+    if (!allowAutoIndex) {
       mongoose.set('autoIndex', false);
     }
 
     cached.promise = mongoose.connect(mongoUri, opts).then(async (conn) => {
       const duration = Date.now() - startTime;
       console.log(`DB connected in ${duration}ms`);
-      console.log(`✅ MongoDB Connected: ${conn.connection.host} (pool: ${conn.connection.client?.options?.maxPoolSize || 10})`);
-      if (process.env.NODE_ENV !== 'test') {
+      console.log(`✅ MongoDB Connected: ${conn.connection.host} (pool: ${conn.connection.client?.options?.maxPoolSize || opts.maxPoolSize})`);
+
+      // Slow-query observability via MongoDB driver command monitoring (> 150ms)
+      const slowThresholdMs = Number(process.env.MONGO_SLOW_QUERY_MS) || 150;
+      const client = conn.connection.getClient?.();
+      if (client && !client.__slowQueryListenerAttached) {
+        client.__slowQueryListenerAttached = true;
+        try {
+          client.on('commandSucceeded', (ev) => {
+            if (ev.duration >= slowThresholdMs && !['hello', 'isMaster', 'ping', 'saslStart', 'saslContinue'].includes(ev.commandName)) {
+              incrementMetric('slowQueriesTotal', 1);
+              if (process.env.NODE_ENV !== 'test') {
+                process.stderr.write(`${JSON.stringify({
+                  timestamp: new Date().toISOString(),
+                  level: 'warn',
+                  event: 'db.slow_query',
+                  command: ev.commandName,
+                  durationMs: ev.duration,
+                })}\n`);
+              }
+            }
+          });
+        } catch {
+          // Command monitoring optional across driver versions
+        }
+      }
+
+      if (process.env.ALLOW_DESTRUCTIVE_INDEX_CLEANUP === 'true') {
         await dropObsoleteTenantIndexes(conn.connection.db);
       }
       return conn;

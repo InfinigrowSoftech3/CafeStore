@@ -20,6 +20,10 @@ services:
         sync: false
       - key: RAZORPAY_KEY_SECRET
         sync: false
+      - key: RAZORPAY_WEBHOOK_SECRET
+        sync: false
+      - key: METRICS_SECRET
+        sync: false
       - key: CLIENT_URL
         value: https://cafestore-customer.vercel.app
       - key: TENANT_DEFAULT_SLUG
@@ -46,17 +50,19 @@ services:
         sync: false
       - key: REDIS_URL
         sync: false
+      - key: REQUIRE_REDIS
+        value: "true"
+      - key: PAYMENT_MODE
+        value: live
       - key: TABLE_QR_SECRET
         sync: false
       - key: TENANT_CREDENTIALS_ENCRYPTION_KEY
         sync: false
-      - key: ALLOW_TEST_PAYMENTS
-        value: "true"
       - key: TRUST_PROXY_HOPS
         value: "1"
   - type: redis
     name: brewhaus-redis
     region: singapore
     ipAllowList: []
-    plan: free
-    maxmemoryPolicy: allkeys-lru
+    plan: starter
+    maxmemoryPolicy: noeviction

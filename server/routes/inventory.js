@@ -13,6 +13,7 @@ import {
 } from '../services/inventoryService.js';
 import { parsePagination, formatPagination } from '../utils/pagination.js';
 import { withMongoTransaction } from '../utils/mongoTransaction.js';
+import { invalidateMenuCaches, serveVersionedJson } from '../utils/cache.js';
 
 const router = express.Router();
 
@@ -25,17 +26,27 @@ const router = express.Router();
  */
 router.get('/availability', async (req, res) => {
   try {
-    const products = await Product.find({ available: true }).select('_id').lean();
-    const productIds = products.map(p => p._id);
-    const availability = await checkAvailability(productIds);
+    const computeAvailability = async () => {
+      const products = await Product.find({ available: true }).select('_id').lean();
+      const productIds = products.map(p => p._id);
+      const availability = await checkAvailability(productIds);
+      const result = {};
+      for (const [id, qty] of Object.entries(availability)) {
+        result[id] = qty === Infinity ? null : qty;
+      }
+      return { availability: result };
+    };
 
-    // Convert Infinity to null for JSON (means "unlimited / no inventory constraint")
-    const result = {};
-    for (const [id, qty] of Object.entries(availability)) {
-      result[id] = qty === Infinity ? null : qty;
+    if (req.tenantId) {
+      return serveVersionedJson(req, res, {
+        namespace: 'availability',
+        scope: req.tenantId,
+        subKey: 'all',
+        ttlSeconds: 15,
+        loader: computeAvailability,
+      });
     }
-
-    return res.json({ availability: result });
+    return res.json(await computeAvailability());
   } catch (error) {
     console.error('Availability check error:', error);
     return res.status(500).json({ error: 'Failed to check inventory availability.' });
@@ -433,7 +444,7 @@ router.post('/stock/add', async (req, res) => {
 
     // Recheck product availability (automatically marks product available again)
     const mappings = await MenuInventoryMapping.find({ inventoryItem: itemId }).distinct('product');
-    await syncProductAvailability(mappings);
+    await syncProductAvailability(mappings, req.tenantId);
 
     return res.json({ item, transaction: txn });
   } catch (error) {
@@ -456,28 +467,28 @@ router.post('/stock/remove', async (req, res) => {
     let updated;
     let txn;
     const removeWork = async (session) => {
-      const query = InventoryItem.findById(itemId);
-      if (session) query.session(session);
-      const currentItem = await query;
-      if (!currentItem || !currentItem.active) {
-        const err = new Error('Inventory item not found.');
-        err.status = 404;
-        throw err;
-      }
+      updated = await InventoryItem.findOneAndUpdate(
+        { _id: itemId, active: true, currentQuantity: { $gte: qty } },
+        { $inc: { currentQuantity: -qty } },
+        { new: true, ...(session ? { session } : {}) }
+      ).populate('category', 'name icon').lean({ virtuals: true });
 
-      const balanceBefore = currentItem.currentQuantity;
-      if (balanceBefore < qty) {
-        const err = new Error(`Cannot remove ${qty}. Current stock is only ${balanceBefore}.`);
+      if (!updated) {
+        const existingQuery = InventoryItem.findById(itemId).select('active currentQuantity');
+        if (session) existingQuery.session(session);
+        const existing = await existingQuery.lean();
+        if (!existing || !existing.active) {
+          const err = new Error('Inventory item not found.');
+          err.status = 404;
+          throw err;
+        }
+        const err = new Error(`Cannot remove ${qty}. Current stock is only ${existing.currentQuantity}.`);
         err.status = 400;
         throw err;
       }
 
-      const newQty = Math.max(0, balanceBefore - qty);
-      updated = await InventoryItem.findByIdAndUpdate(
-        itemId,
-        { currentQuantity: newQty },
-        { new: true, ...(session ? { session } : {}) }
-      ).populate('category', 'name icon').lean({ virtuals: true });
+      const balanceAfter = Number(updated.currentQuantity.toFixed(4));
+      const balanceBefore = Number((balanceAfter + qty).toFixed(4));
 
       const cleanReason = reason.trim().toLowerCase();
       let txnType = 'manual_removal';
@@ -492,7 +503,7 @@ router.post('/stock/remove', async (req, res) => {
         type: txnType,
         quantity: -qty,
         balanceBefore,
-        balanceAfter: newQty,
+        balanceAfter,
         reference: 'Manual Removal',
         reason: reason.trim(),
         notes: notes?.trim() || '',
@@ -511,7 +522,7 @@ router.post('/stock/remove', async (req, res) => {
 
     // Recheck product availability (if stock hit 0, product becomes out of stock automatically)
     const mappings = await MenuInventoryMapping.find({ inventoryItem: itemId }).distinct('product');
-    await syncProductAvailability(mappings);
+    await syncProductAvailability(mappings, req.tenantId);
 
     return res.json({ item: updated, transaction: txn });
   } catch (error) {
@@ -531,29 +542,69 @@ router.post('/stock/adjust', async (req, res) => {
     if (adj === 0 || isNaN(adj)) return res.status(400).json({ error: 'Adjustment must be a non-zero number.' });
     if (adj < 0 && !reason?.trim()) return res.status(400).json({ error: 'Reason is required for negative adjustments.' });
 
-    const item = await InventoryItem.findById(itemId);
-    if (!item || !item.active) return res.status(404).json({ error: 'Item not found.' });
+    let updatedItem;
+    let txn;
+    const adjustWork = async (session) => {
+      if (adj > 0) {
+        updatedItem = await InventoryItem.findOneAndUpdate(
+          { _id: itemId, active: true },
+          { $inc: { currentQuantity: adj } },
+          { new: true, ...(session ? { session } : {}) }
+        ).populate('category', 'name icon').lean({ virtuals: true });
+      } else {
+        updatedItem = await InventoryItem.findOneAndUpdate(
+          { _id: itemId, active: true, currentQuantity: { $gte: Math.abs(adj) } },
+          { $inc: { currentQuantity: adj } },
+          { new: true, ...(session ? { session } : {}) }
+        ).populate('category', 'name icon').lean({ virtuals: true });
+        if (!updatedItem) {
+          const checkQuery = InventoryItem.findById(itemId).select('active currentQuantity');
+          if (session) checkQuery.session(session);
+          const existing = await checkQuery.lean();
+          if (!existing || !existing.active) {
+            const err = new Error('Item not found.');
+            err.status = 404;
+            throw err;
+          }
+          // Clamp to 0 atomically only when requested negative adjustment exceeds remaining stock
+          updatedItem = await InventoryItem.findOneAndUpdate(
+            { _id: itemId, active: true, currentQuantity: existing.currentQuantity },
+            { $set: { currentQuantity: 0 } },
+            { new: true, ...(session ? { session } : {}) }
+          ).populate('category', 'name icon').lean({ virtuals: true });
+        }
+      }
+      if (!updatedItem) {
+        const err = new Error('Item not found.');
+        err.status = 404;
+        throw err;
+      }
+      const balanceAfter = Number(updatedItem.currentQuantity.toFixed(4));
+      const balanceBefore = Math.max(0, Number((balanceAfter - adj).toFixed(4)));
+      const txnData = {
+        tenantId: req.tenantId,
+        inventoryItem: itemId,
+        type: 'adjustment',
+        quantity: adj,
+        balanceBefore,
+        balanceAfter,
+        reason: reason || 'Manual adjustment',
+        notes,
+        performedBy: req.user._id,
+      };
+      if (session) {
+        const created = await InventoryTransaction.create([txnData], { session });
+        txn = created[0];
+      } else {
+        txn = await InventoryTransaction.create(txnData);
+      }
+    };
 
-    const balanceBefore = item.currentQuantity;
-    const newQty = Math.max(0, balanceBefore + adj);
-
-    await InventoryItem.findByIdAndUpdate(itemId, { currentQuantity: newQty });
-
-    const txn = await InventoryTransaction.create({
-      inventoryItem: itemId,
-      type: 'adjustment',
-      quantity: adj,
-      balanceBefore,
-      balanceAfter: newQty,
-      reason: reason || 'Manual adjustment',
-      notes,
-      performedBy: req.user._id,
-    });
+    await withMongoTransaction(adjustWork, () => adjustWork(undefined));
 
     const mappings = await MenuInventoryMapping.find({ inventoryItem: itemId }).distinct('product');
-    await syncProductAvailability(mappings);
+    await syncProductAvailability(mappings, req.tenantId);
 
-    const updatedItem = await InventoryItem.findById(itemId).populate('category', 'name icon').lean({ virtuals: true });
     return res.json({ item: updatedItem, transaction: txn });
   } catch (error) {
     return res.status(400).json({ error: error.message });
@@ -573,28 +624,56 @@ router.post('/stock/waste', async (req, res) => {
     if (!['waste', 'damaged'].includes(type)) return res.status(400).json({ error: 'Type must be waste or damaged.' });
     if (!reason?.trim()) return res.status(400).json({ error: 'Reason is required for waste recording.' });
 
-    const item = await InventoryItem.findById(itemId);
-    if (!item || !item.active) return res.status(404).json({ error: 'Item not found.' });
+    let updated;
+    let txn;
+    const wasteWork = async (session) => {
+      updated = await InventoryItem.findOneAndUpdate(
+        { _id: itemId, active: true, currentQuantity: { $gte: qty } },
+        { $inc: { currentQuantity: -qty } },
+        { new: true, ...(session ? { session } : {}) }
+      ).lean();
 
-    const balanceBefore = item.currentQuantity;
-    const newQty = Math.max(0, balanceBefore - qty);
-    await InventoryItem.findByIdAndUpdate(itemId, { currentQuantity: newQty });
+      if (!updated) {
+        const existingQuery = InventoryItem.findById(itemId).select('active currentQuantity');
+        if (session) existingQuery.session(session);
+        const existing = await existingQuery.lean();
+        if (!existing || !existing.active) {
+          const err = new Error('Item not found.');
+          err.status = 404;
+          throw err;
+        }
+        const err = new Error(`Cannot record ${qty} waste. Current stock is only ${existing.currentQuantity}.`);
+        err.status = 400;
+        throw err;
+      }
 
-    const txn = await InventoryTransaction.create({
-      inventoryItem: itemId,
-      type,
-      quantity: -qty,
-      balanceBefore,
-      balanceAfter: newQty,
-      reason,
-      notes,
-      performedBy: req.user._id,
-    });
+      const balanceAfter = Number(updated.currentQuantity.toFixed(4));
+      const balanceBefore = Number((balanceAfter + qty).toFixed(4));
+      const txnData = {
+        tenantId: req.tenantId,
+        inventoryItem: itemId,
+        type,
+        quantity: -qty,
+        balanceBefore,
+        balanceAfter,
+        reason,
+        notes,
+        performedBy: req.user._id,
+      };
+      if (session) {
+        const created = await InventoryTransaction.create([txnData], { session });
+        txn = created[0];
+      } else {
+        txn = await InventoryTransaction.create(txnData);
+      }
+    };
+
+    await withMongoTransaction(wasteWork, () => wasteWork(undefined));
 
     const mappings = await MenuInventoryMapping.find({ inventoryItem: itemId }).distinct('product');
-    await syncProductAvailability(mappings);
+    await syncProductAvailability(mappings, req.tenantId);
 
-    return res.json({ transaction: txn, newQuantity: newQty });
+    return res.json({ transaction: txn, newQuantity: updated.currentQuantity });
   } catch (error) {
     return res.status(400).json({ error: error.message });
   }
@@ -670,6 +749,7 @@ router.post('/mappings', ownerOrManager, async (req, res) => {
       { path: 'product', select: 'name image' },
       { path: 'inventoryItem', select: 'name unit currentQuantity' },
     ]);
+    await invalidateMenuCaches(req.tenantId);
     return res.status(201).json({ mapping });
   } catch (error) {
     if (error.code === 11000) return res.status(409).json({ error: 'This inventory item is already mapped to this menu item.' });
@@ -699,6 +779,7 @@ router.put('/mappings/:id', ownerOrManager, async (req, res) => {
         { path: 'inventoryItem', select: 'name unit currentQuantity' },
       ]);
     if (!mapping) return res.status(404).json({ error: 'Mapping not found.' });
+    await invalidateMenuCaches(req.tenantId);
     return res.json({ mapping });
   } catch (error) {
     return res.status(400).json({ error: error.message });
@@ -713,6 +794,7 @@ router.delete('/mappings/:id', ownerOrManager, async (req, res) => {
     if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid ID.' });
     const mapping = await MenuInventoryMapping.findByIdAndDelete(req.params.id);
     if (!mapping) return res.status(404).json({ error: 'Mapping not found.' });
+    await invalidateMenuCaches(req.tenantId);
     return res.json({ message: 'Mapping deleted.' });
   } catch (error) {
     return res.status(500).json({ error: error.message });

@@ -1,4 +1,5 @@
 import express from 'express';
+import mongoose from 'mongoose';
 import Purchase from '../models/Purchase.js';
 import InventoryItem from '../models/InventoryItem.js';
 import InventoryTransaction from '../models/InventoryTransaction.js';
@@ -7,6 +8,7 @@ import { protect, ownerOrManager } from '../middleware/auth.js';
 import { writeAuditLog } from '../services/auditLog.js';
 import { parsePagination, formatPagination } from '../utils/pagination.js';
 import { withMongoTransaction } from '../utils/mongoTransaction.js';
+import { escapeRegex } from '../utils/orderSecurity.js';
 
 const router = express.Router();
 
@@ -22,7 +24,7 @@ router.get('/', protect, ownerOrManager, async (req, res, next) => {
     if (paidStatus && paidStatus !== 'ALL') query.paidStatus = paidStatus;
     if (branchId) query.branchId = branchId;
     if (search) {
-      const regex = { $regex: search.trim(), $options: 'i' };
+      const regex = { $regex: escapeRegex(search.trim()), $options: 'i' };
       query.$or = [{ poNumber: regex }, { invoiceNumber: regex }];
     }
 
@@ -150,32 +152,46 @@ router.post('/', protect, ownerOrManager, async (req, res, next) => {
 // PATCH /api/purchases/:id/status — Transition PO status & auto-replenish stock on receive
 router.patch('/:id/status', protect, ownerOrManager, async (req, res, next) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid purchase ID.' });
     const { status } = req.body;
     const allowed = ['draft', 'ordered', 'received', 'cancelled'];
     if (!allowed.includes(status)) {
       return res.status(400).json({ error: `Invalid status. Must be one of: ${allowed.join(', ')}` });
     }
 
-    const purchase = await Purchase.findById(req.params.id);
+    let purchase = await Purchase.findById(req.params.id);
     if (!purchase) return res.status(404).json({ error: 'Purchase order not found.' });
 
-    // Handle stock replenishment if transitioning to 'received' for the first time
+    // Atomically claim transition to 'received' so concurrent retries cannot double-replenish stock
     if (status === 'received' && purchase.status !== 'received') {
       const receiveStock = async (session) => {
+        const claimed = await Purchase.findOneAndUpdate(
+          { _id: purchase._id, status: { $ne: 'received' } },
+          {
+            $set: {
+              status: 'received',
+              receivedAt: new Date(),
+              receivedBy: req.user?._id || null,
+            },
+          },
+          { new: true, ...(session ? { session } : {}) }
+        );
+        if (!claimed) return;
+        purchase = claimed;
+
         for (const lineItem of purchase.items) {
-          const query = InventoryItem.findById(lineItem.inventoryItem);
-          if (session) query.session(session);
-          const invItem = await query;
+          const updateSpec = {
+            $inc: { currentQuantity: lineItem.quantity },
+            ...(lineItem.unitCost > 0 ? { $set: { costPerUnit: lineItem.unitCost } } : {}),
+          };
+          const invItem = await InventoryItem.findOneAndUpdate(
+            { _id: lineItem.inventoryItem },
+            updateSpec,
+            { new: true, ...(session ? { session } : {}) }
+          );
           if (invItem) {
-            const balanceBefore = invItem.currentQuantity || 0;
-            const balanceAfter = Number((balanceBefore + lineItem.quantity).toFixed(3));
-
-            invItem.currentQuantity = balanceAfter;
-            if (lineItem.unitCost > 0) {
-              invItem.costPerUnit = lineItem.unitCost;
-            }
-            await invItem.save(session ? { session } : undefined);
-
+            const balanceAfter = Number((invItem.currentQuantity || 0).toFixed(3));
+            const balanceBefore = Number((balanceAfter - lineItem.quantity).toFixed(3));
             const txnData = {
               tenantId: req.tenantId,
               inventoryItem: invItem._id,
@@ -194,11 +210,6 @@ router.patch('/:id/status', protect, ownerOrManager, async (req, res, next) => {
             }
           }
         }
-
-        purchase.receivedAt = new Date();
-        purchase.receivedBy = req.user?._id || null;
-        purchase.status = status;
-        await purchase.save(session ? { session } : undefined);
       };
 
       await withMongoTransaction(receiveStock, () => receiveStock(undefined));
@@ -224,6 +235,7 @@ router.patch('/:id/status', protect, ownerOrManager, async (req, res, next) => {
 // DELETE /api/purchases/:id — Remove draft purchase order
 router.delete('/:id', protect, ownerOrManager, async (req, res, next) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid purchase ID.' });
     const purchase = await Purchase.findById(req.params.id);
     if (!purchase) return res.status(404).json({ error: 'Purchase order not found.' });
 

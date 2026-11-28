@@ -73,7 +73,9 @@ const orderStatusLabel = (orders) => {
 };
 
 export const createReceiptData = async ({ orders, bill, tableNumber, tenantSettings = {} }) => {
-  const safeOrders = (orders || []).filter((order) => order.orderStatus !== 'cancelled');
+  const safeOrders = (orders || [])
+    .map((order) => (typeof order?.toObject === 'function' ? order.toObject() : order))
+    .filter((order) => order && order.orderStatus !== 'cancelled');
   if (!safeOrders.length) throw new Error('No billable orders found.');
 
   const firstOrder = safeOrders[0];

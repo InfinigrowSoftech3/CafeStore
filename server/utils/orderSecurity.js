@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import mongoose from 'mongoose';
 import { isProductScheduledAvailable } from './productAvailability.js';
 import { runWithSystemTenantAccess } from './tenantContext.js';
+import { getVersionedCache, setVersionedCache, coalesceInFlight } from './cache.js';
 
 /**
  * Generate a cryptographically secure access token for order retrieval.
@@ -50,7 +51,7 @@ export const escapeRegex = (value) => {
 };
 
 /**
- * Validate and fetch product prices from database.
+ * Validate and fetch product prices from database in a single batched query.
  * Never trust client-supplied prices.
  */
 export const validateAndFetchProductPrices = async (items, Product, expectedTenantId = null) => {
@@ -62,19 +63,15 @@ export const validateAndFetchProductPrices = async (items, Product, expectedTena
     throw new Error('Order cannot have more than 100 items.');
   }
 
-  const validatedItems = [];
+  const uniqueProductIds = [];
+  const seenProductIds = new Set();
 
   for (const item of items) {
     if (!item || typeof item !== 'object') {
       throw new Error('Invalid item structure.');
     }
 
-    const { productId, quantity, variantId, addonIds } = item;
-    const specialInstructions = typeof item.specialInstructions === 'string'
-      ? item.specialInstructions.trim().slice(0, 120)
-      : '';
-
-    // Validate quantity
+    const { productId, quantity } = item;
     const qty = Number(quantity);
     if (!Number.isInteger(qty) || qty < 1 || qty > 999) {
       const err = new Error('Quantity must be an integer between 1 and 999.');
@@ -83,7 +80,6 @@ export const validateAndFetchProductPrices = async (items, Product, expectedTena
       throw err;
     }
 
-    // Validate productId
     if (!productId || typeof productId !== 'string' || !mongoose.isValidObjectId(productId)) {
       const err = new Error('Product ID is required and must be a string.');
       err.status = 400;
@@ -91,8 +87,52 @@ export const validateAndFetchProductPrices = async (items, Product, expectedTena
       throw err;
     }
 
-    // Fetch product from database
-    const product = await Product.findById(productId);
+    if (!seenProductIds.has(productId)) {
+      seenProductIds.add(productId);
+      uniqueProductIds.push(productId);
+    }
+  }
+
+  const productsById = new Map();
+  if (typeof Product.find === 'function' && expectedTenantId) {
+    let productMapObj = await getVersionedCache('products', expectedTenantId, 'byId', 15);
+    if (!productMapObj) {
+      productMapObj = await coalesceInFlight(`products:${String(expectedTenantId)}:byId`, async () => {
+        const allProducts = await Product.find({}).lean();
+        const obj = {};
+        for (const p of allProducts) {
+          obj[String(p._id)] = p;
+        }
+        await setVersionedCache('products', expectedTenantId, 'byId', obj, 15);
+        return obj;
+      });
+    }
+    for (const pid of uniqueProductIds) {
+      const p = productMapObj[String(pid)];
+      if (p) productsById.set(String(pid), p);
+    }
+  } else if (typeof Product.find === 'function') {
+    const foundProducts = await Product.find({ _id: { $in: uniqueProductIds } }).lean();
+    for (const p of foundProducts) {
+      productsById.set(String(p._id), p);
+    }
+  } else {
+    for (const pid of uniqueProductIds) {
+      const p = await Product.findById(pid);
+      if (p) productsById.set(String(p._id), p);
+    }
+  }
+
+  const validatedItems = [];
+
+  for (const item of items) {
+    const { productId, quantity, variantId, addonIds } = item;
+    const specialInstructions = typeof item.specialInstructions === 'string'
+      ? item.specialInstructions.trim().slice(0, 120)
+      : '';
+    const qty = Number(quantity);
+    const product = productsById.get(productId);
+
     if (!product) {
       if (expectedTenantId) {
         const foreignProduct = await runWithSystemTenantAccess(async () => Product.findById(productId).lean());
@@ -125,18 +165,14 @@ export const validateAndFetchProductPrices = async (items, Product, expectedTena
     let variant = null;
     let addons = [];
 
-    // Validate and fetch variant if provided
     if (variantId) {
       variant = product.variants.find(v => String(v._id) === String(variantId));
       if (!variant) {
         throw new Error(`Invalid variant for product: ${product.name}`);
       }
-      // Variant prices are the complete price for that choice, as reflected
-      // by the customer menu. Never add a client-provided value here.
       basePrice = variant.price;
     }
 
-    // Validate and fetch addons if provided
     if (Array.isArray(addonIds) && addonIds.length > 0) {
       for (const addonId of addonIds) {
         const addon = product.addons.find(a => String(a._id) === String(addonId));
@@ -147,7 +183,6 @@ export const validateAndFetchProductPrices = async (items, Product, expectedTena
       }
     }
 
-    // Calculate server-side total (never trust client)
     const addonPrice = addons.reduce((sum, a) => sum + a.price, 0);
     const itemTotal = Number(((basePrice + addonPrice) * qty).toFixed(2));
 
@@ -171,7 +206,6 @@ export const validateAndFetchProductPrices = async (items, Product, expectedTena
 
 /**
  * Calculate order totals server-side.
- * Input: validated items with server-calculated prices.
  */
 export const calculateServerTotals = (items, taxRate = 5) => {
   if (!Array.isArray(items) || items.length === 0) {
@@ -182,7 +216,6 @@ export const calculateServerTotals = (items, taxRate = 5) => {
     items.reduce((sum, item) => sum + item.itemTotal, 0).toFixed(2)
   );
 
-  // 5% GST
   const normalizedTaxRate = Number(taxRate);
   const tax = Number((subtotal * normalizedTaxRate / 100).toFixed(2));
   const total = Number((subtotal + tax).toFixed(2));
@@ -219,7 +252,7 @@ export const verifyRazorpaySignature = ({
       Buffer.from(expectedSignature),
       Buffer.from(providedSignature)
     );
-  } catch (e) {
+  } catch {
     return false;
   }
 };

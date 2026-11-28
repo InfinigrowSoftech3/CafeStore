@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { bumpCacheVersion } from '../utils/cache.js';
 
 const tenantSchema = new mongoose.Schema({
   name: { type: String, required: true, trim: true },
@@ -63,5 +64,14 @@ const tenantSchema = new mongoose.Schema({
   deletionRequestedAt: { type: Date, default: null },
   scheduledPurgeAt: { type: Date, default: null },
 }, { timestamps: { createdAt: true, updatedAt: true } });
+
+const invalidateTenantCaches = function (doc) {
+  bumpCacheVersion('cafe', 'global').catch(() => {});
+  const id = doc?._id || (typeof this?.getFilter === 'function' ? this.getFilter()?._id : null);
+  if (id) bumpCacheVersion('paymentConfig', String(id)).catch(() => {});
+};
+for (const hookOp of ['save', 'findOneAndUpdate', 'findOneAndDelete', 'updateOne', 'updateMany', 'deleteOne', 'deleteMany', 'insertMany', 'replaceOne', 'findOneAndReplace']) {
+  tenantSchema.post(hookOp, invalidateTenantCaches);
+}
 
 export default mongoose.model('Tenant', tenantSchema);

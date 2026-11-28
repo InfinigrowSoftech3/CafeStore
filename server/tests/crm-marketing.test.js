@@ -26,7 +26,7 @@ let baseUrl;
 let httpServer;
 
 const request = async (route, { method = 'GET', body, token, headers = {} } = {}) => {
-  const reqHeaders = { ...headers };
+  const reqHeaders = { ...(token ? {} : { 'x-tenant-slug': 'brewhaus' }), ...headers };
   if (token) reqHeaders.Authorization = `Bearer ${token}`;
 
   let reqBody = body;

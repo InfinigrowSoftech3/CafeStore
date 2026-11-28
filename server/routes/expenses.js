@@ -1,8 +1,10 @@
 import express from 'express';
+import mongoose from 'mongoose';
 import Expense, { EXPENSE_CATEGORIES } from '../models/Expense.js';
 import { protect, ownerOrManager } from '../middleware/auth.js';
 import { writeAuditLog } from '../services/auditLog.js';
 import { parsePagination, formatPagination } from '../utils/pagination.js';
+import { escapeRegex } from '../utils/orderSecurity.js';
 
 const router = express.Router();
 
@@ -21,7 +23,7 @@ router.get('/', protect, ownerOrManager, async (req, res, next) => {
       if (endDate) query.date.$lte = new Date(endDate);
     }
     if (search) {
-      query.description = { $regex: search.trim(), $options: 'i' };
+      query.description = { $regex: escapeRegex(search.trim()), $options: 'i' };
     }
 
     const [expenses, totalCount, aggregateData] = await Promise.all([
@@ -137,6 +139,7 @@ router.post('/', protect, ownerOrManager, async (req, res, next) => {
 // PUT /api/expenses/:id — Edit expense
 router.put('/:id', protect, ownerOrManager, async (req, res, next) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid expense ID.' });
     const { category, amount, description, paymentMethod, date, branchId, receiptUrl } = req.body;
     const expense = await Expense.findById(req.params.id);
     if (!expense) return res.status(404).json({ error: 'Expense not found.' });
@@ -168,6 +171,7 @@ router.put('/:id', protect, ownerOrManager, async (req, res, next) => {
 // DELETE /api/expenses/:id — Delete expense
 router.delete('/:id', protect, ownerOrManager, async (req, res, next) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid expense ID.' });
     const expense = await Expense.findByIdAndDelete(req.params.id);
     if (!expense) return res.status(404).json({ error: 'Expense not found.' });
 

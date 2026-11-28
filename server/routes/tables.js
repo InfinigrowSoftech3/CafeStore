@@ -4,7 +4,7 @@ import QRCode from 'qrcode';
 import Table from '../models/Table.js';
 import Tenant from '../models/Tenant.js';
 import Order from '../models/Order.js';
-import { adminOnly, ownerOrManager, protect } from '../middleware/auth.js';
+import { adminOnly, ownerOrManager, protect, staffOrAdmin } from '../middleware/auth.js';
 import { checkTableLimit } from '../middleware/planLimits.js';
 import { createTableQrToken, verifyTableQrToken } from '../utils/tableQr.js';
 import { getTenantContext } from '../utils/tenantContext.js';
@@ -17,12 +17,12 @@ import {
   clearTableTab,
   resetStuckTables,
 } from '../services/tableLifecycle.js';
-import { openLiveStream, publishTableStatus } from '../services/liveUpdates.js';
+import { openLiveStream, publishTableStatus, tenantChannel } from '../services/liveUpdates.js';
 
 const router = express.Router();
 
 // SSE Live Stream for Table & Floor Plan updates
-router.get('/events', protect, ownerOrManager, (req, res) => openLiveStream(req, res, 'admin'));
+router.get('/events', protect, ownerOrManager, (req, res) => openLiveStream(req, res, tenantChannel(req.tenantId, 'admin')));
 
 const getTrustedClientUrl = () => {
   let configured = String(process.env.CUSTOMER_APP_URL || process.env.CLIENT_URL || 'https://cafestore-customer.vercel.app').trim();
@@ -126,18 +126,25 @@ router.get('/', async (req, res) => {
 
 // Resolve signed table QR tokens on the server. The signature and expiry are
 // checked before a table number is returned to the customer app.
-router.get('/qr/validate', async (req, res) => {
+const validateTableTokenHandler = async (req, res) => {
   try {
     const claims = verifyTableQrToken(req.query.token);
     if (!claims) return res.status(400).json({ valid: false, error: 'Invalid or expired table QR code.', code: 'INVALID_TABLE_QR' });
     if (String(claims.tenantId) !== String(req.tenantId)) return res.status(404).json({ valid: false, error: 'Invalid or expired table QR code.', code: 'INVALID_TABLE_QR' });
     const table = await Table.findOne({ _id: claims.tableId, active: true }).select('tableNumber label').lean();
     if (!table) return res.status(404).json({ valid: false, error: 'Invalid or expired table QR code.', code: 'INVALID_TABLE_QR' });
-    return res.json({ valid: true, table: { tableNumber: table.tableNumber, label: table.label }, expiresAt: claims.expiresAt });
+    return res.json({
+      valid: true,
+      tableNumber: table.tableNumber,
+      table: { tableNumber: table.tableNumber, label: table.label },
+      expiresAt: claims.expiresAt,
+    });
   } catch (error) {
     return res.status(400).json({ valid: false, error: 'Invalid or expired table QR code.', code: 'INVALID_TABLE_QR' });
   }
-});
+};
+router.get('/qr/validate', validateTableTokenHandler);
+router.get('/verify', validateTableTokenHandler);
 
 // GET /api/tables/floor-plan — admin/staff (Visual Floor Plan with live table metrics)
 router.get('/floor-plan', protect, ownerOrManager, async (req, res) => {
@@ -275,7 +282,7 @@ router.get('/floor-plan', protect, ownerOrManager, async (req, res) => {
 });
 
 // GET all tables — admin/staff
-router.get('/all', protect, ownerOrManager, async (req, res) => {
+router.get('/all', protect, staffOrAdmin, async (req, res) => {
   try {
     const { page, limit, skip } = parsePagination(req, 50, 100);
     const [rawTables, total] = await Promise.all([

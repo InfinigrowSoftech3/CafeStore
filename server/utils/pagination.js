@@ -20,9 +20,14 @@ export const parsePagination = (reqOrQuery, defaultLimitOrOptions = 20, maxLimit
   return { page, limit, skip };
 };
 
-export const formatPagination = (page, limit, total) => ({
-  page,
-  limit,
-  total,
-  pages: Math.max(1, Math.ceil(total / limit)) || 1,
-});
+export const formatPagination = (pageOrObj, limit, total) => {
+  const p = pageOrObj && typeof pageOrObj === 'object' ? Number(pageOrObj.page) || 1 : Number(pageOrObj) || 1;
+  const l = pageOrObj && typeof pageOrObj === 'object' ? Number(pageOrObj.limit) || 20 : Number(limit) || 20;
+  const t = pageOrObj && typeof pageOrObj === 'object' ? Number(pageOrObj.total) || 0 : Number(total) || 0;
+  return {
+    page: p,
+    limit: l,
+    total: t,
+    pages: Math.max(1, Math.ceil(t / l)) || 1,
+  };
+};

@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
-import { tenantIsolationPlugin } from '../utils/tenantContext.js';
+import { tenantIsolationPlugin, getTenantContext } from '../utils/tenantContext.js';
+import { bumpCacheVersion, invalidateMenuCaches } from '../utils/cache.js';
 
 /**
  * MenuInventoryMapping — links a menu Product to one or more InventoryItems
@@ -17,8 +18,20 @@ const menuInventoryMappingSchema = new mongoose.Schema({
 
 // Prevent duplicate mappings for the same product-inventoryItem pair
 menuInventoryMappingSchema.index({ tenantId: 1, product: 1, inventoryItem: 1 }, { unique: true });
-menuInventoryMappingSchema.index({ product: 1, active: 1 });
-menuInventoryMappingSchema.index({ inventoryItem: 1 });
+menuInventoryMappingSchema.index({ tenantId: 1, product: 1, active: 1 });
+menuInventoryMappingSchema.index({ tenantId: 1, active: 1, product: 1, inventoryItem: 1 });
+menuInventoryMappingSchema.index({ tenantId: 1, inventoryItem: 1 });
+
+const invalidateMappingCache = function (doc) {
+  const tid = doc?.tenantId || getTenantContext()?.tenantId;
+  if (tid) {
+    bumpCacheVersion('menuMappings', String(tid)).catch(() => {});
+    invalidateMenuCaches(String(tid)).catch(() => {});
+  }
+};
+for (const hookOp of ['save', 'findOneAndUpdate', 'findOneAndDelete', 'updateOne', 'updateMany', 'deleteOne', 'deleteMany', 'insertMany']) {
+  menuInventoryMappingSchema.post(hookOp, invalidateMappingCache);
+}
 
 menuInventoryMappingSchema.plugin(tenantIsolationPlugin);
 export default mongoose.model('MenuInventoryMapping', menuInventoryMappingSchema);

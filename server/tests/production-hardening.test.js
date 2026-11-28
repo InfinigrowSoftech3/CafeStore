@@ -158,6 +158,27 @@ test('validateEnv enforces payment mode policy and rejects test keys in producti
     (err) => err.code === 'UNSAFE_PRODUCTION_CONFIG'
   );
 
+  // 8. Staging or test payment mode must NEVER allow live Razorpay keys (rzp_live_*)
+  for (const stagingOverride of [
+    { APP_ENV: 'staging' },
+    { IS_STAGING: 'true' },
+    { NODE_ENV: 'staging' },
+    { RENDER_SERVICE_NAME: 'cafestore-backend-staging' },
+    { PAYMENT_MODE: 'test' },
+  ]) {
+    assert.throws(
+      () => {
+        validateEnv({
+          ...baseConfig,
+          RAZORPAY_KEY_ID: 'rzp_live_samplekey123',
+          RAZORPAY_KEY_SECRET: 'live_sample_secret_123',
+          ...stagingOverride,
+        });
+      },
+      (err) => err.code === 'UNSAFE_PRODUCTION_CONFIG'
+    );
+  }
+
   // 8. Intentionally disabled payments via PAYMENT_MODE=disabled must succeed without credentials
   const disabledRes1 = validateEnv({
     ...baseConfig,

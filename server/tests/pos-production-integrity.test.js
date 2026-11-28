@@ -43,7 +43,12 @@ test('POS PRODUCTION INTEGRITY & SECURITY SUITE', async (t) => {
     });
   });
 
-  t.after(() => new Promise((resolve) => server.close(resolve)));
+  t.after(async () => {
+    await new Promise((resolve) => server.close(resolve));
+    if (mongoose.connection.readyState !== 0) {
+      await mongoose.disconnect();
+    }
+  });
 
   const request = async (path, options = {}) => {
     const headers = {

@@ -19,7 +19,7 @@ import {
 import { verifyTableQrToken } from '../utils/tableQr.js';
 import { withMongoTransaction } from '../utils/mongoTransaction.js';
 import TableServiceRequest from '../models/TableServiceRequest.js';
-import { publishLiveUpdate, publishTableStatus } from '../services/liveUpdates.js';
+import { publishLiveUpdate, publishTableStatus, tenantChannel } from '../services/liveUpdates.js';
 import { awardLoyaltyPoints } from '../services/loyaltyService.js';
 import { parsePagination, formatPagination } from '../utils/pagination.js';
 import { syncTableStatusForOrder } from '../services/tableLifecycle.js';
@@ -174,7 +174,7 @@ router.post('/request', async (req, res) => {
     let request = await TableServiceRequest.findOne({ diningSessionId: session._id, type, status: 'open' });
     const created = !request;
     if (!request) request = await TableServiceRequest.create({ diningSessionId: session._id, tableNumber: session.tableNumber, type });
-    if (created) publishLiveUpdate('admin', 'service-request', { request: request.toObject() });
+    if (created) publishLiveUpdate(tenantChannel(req.tenantId, 'admin'), 'service-request', { request: request.toObject() });
 
     if (type === 'bill') {
       const tableDoc = await Table.findOne({ tableNumber: session.tableNumber, tenantId: req.tenantId });
@@ -208,7 +208,7 @@ router.put('/requests/:id/served', protect, tableServiceStaff, async (req, res) 
     { new: true, runValidators: true },
   );
   if (!request) return res.status(404).json({ error: 'Open table request not found.' });
-  publishLiveUpdate('admin', 'service-request-served', { request });
+  publishLiveUpdate(tenantChannel(req.tenantId, 'admin'), 'service-request-served', { request });
   return res.json({ request });
 });
 

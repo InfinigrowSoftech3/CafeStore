@@ -3,6 +3,7 @@ import User from '../models/User.js';
 import { tenantFromAuthenticatedUser } from './tenant.js';
 import { runWithSystemTenantAccess } from '../utils/tenantContext.js';
 import { getRedisClient } from '../config/redis.js';
+import { getVersionedCache, setVersionedCache, coalesceInFlight } from '../utils/cache.js';
 
 const getJwtSecret = () => {
   const secret = process.env.JWT_SECRET;
@@ -145,9 +146,20 @@ export const protect = async (req, res, next) => {
       return res.status(404).json({ error: 'Café not found.', code: 'TENANT_NOT_FOUND' });
     }
 
-    const user = await runWithSystemTenantAccess(async () => {
-      return User.findById(decoded.id).select('-password');
-    });
+    let user = await getVersionedCache('authUser', 'global', String(decoded.id), 20);
+    if (!user) {
+      user = await coalesceInFlight(`authUser:${String(decoded.id)}`, async () => {
+        const fetched = await runWithSystemTenantAccess(async () =>
+          User.findById(decoded.id)
+            .select('-password -twoFactorSecretEncrypted -twoFactorPendingSecretEncrypted -twoFactorLastCodeStep -recoveryCodes')
+            .lean()
+        );
+        if (fetched) {
+          await setVersionedCache('authUser', 'global', String(decoded.id), fetched, 20);
+        }
+        return fetched;
+      });
+    }
     if (!user) {
       return res.status(401).json({
         success: false,
@@ -156,6 +168,17 @@ export const protect = async (req, res, next) => {
           message: 'User not found.',
         },
         message: 'User not found.',
+      });
+    }
+
+    if (user.active === false) {
+      return res.status(401).json({
+        success: false,
+        error: {
+          code: 'ACCOUNT_SUSPENDED',
+          message: 'User account is suspended or inactive.',
+        },
+        message: 'User account is suspended or inactive.',
       });
     }
 

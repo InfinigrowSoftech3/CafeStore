@@ -6,6 +6,7 @@ import { authorizeRoles, protect } from '../middleware/auth.js';
 import { checkStaffUserLimit } from '../middleware/planLimits.js';
 import { writeAuditLog } from '../services/auditLog.js';
 import { parsePagination, formatPagination } from '../utils/pagination.js';
+import { escapeRegex } from '../utils/orderSecurity.js';
 
 const router = express.Router();
 const ownerOnly = [protect, authorizeRoles('owner')];
@@ -68,8 +69,8 @@ router.get('/audit', ...ownerOnly, async (req, res) => {
     const { action, actorEmail, targetType, startDate, endDate } = req.query;
 
     const query = {};
-    if (action) query.action = { $regex: action, $options: 'i' };
-    if (actorEmail) query.actorEmail = { $regex: actorEmail, $options: 'i' };
+    if (action) query.action = { $regex: escapeRegex(action), $options: 'i' };
+    if (actorEmail) query.actorEmail = { $regex: escapeRegex(actorEmail), $options: 'i' };
     if (targetType) query.targetType = targetType;
     if (startDate || endDate) {
       query.createdAt = {};

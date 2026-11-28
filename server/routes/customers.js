@@ -54,23 +54,27 @@ router.get('/stats', protect, ownerOrManager, async (req, res) => {
     const now = new Date();
     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
 
-    const [
-      totalCustomers,
-      notificationEnabled,
-      notificationDisabled,
-      marketingOptedIn,
-      marketingOptedOut,
-      activeCustomers,
-      newThisMonth,
-    ] = await Promise.all([
-      Customer.countDocuments(),
-      Customer.countDocuments({ notificationPermission: true }),
-      Customer.countDocuments({ notificationPermission: { $ne: true } }),
-      Customer.countDocuments({ marketingConsent: true }),
-      Customer.countDocuments({ marketingConsent: false }),
-      Customer.countDocuments({ status: 'active' }),
-      Customer.countDocuments({ createdAt: { $gte: startOfMonth } }),
+    const [aggStats] = await Customer.aggregate([
+      {
+        $group: {
+          _id: null,
+          totalCustomers: { $sum: 1 },
+          notificationEnabled: { $sum: { $cond: [{ $eq: ['$notificationPermission', true] }, 1, 0] } },
+          notificationDisabled: { $sum: { $cond: [{ $ne: ['$notificationPermission', true] }, 1, 0] } },
+          marketingOptedIn: { $sum: { $cond: [{ $eq: ['$marketingConsent', true] }, 1, 0] } },
+          marketingOptedOut: { $sum: { $cond: [{ $eq: ['$marketingConsent', false] }, 1, 0] } },
+          activeCustomers: { $sum: { $cond: [{ $eq: ['$status', 'active'] }, 1, 0] } },
+          newThisMonth: { $sum: { $cond: [{ $gte: ['$createdAt', startOfMonth] }, 1, 0] } },
+        },
+      },
     ]);
+    const totalCustomers = aggStats?.totalCustomers || 0;
+    const notificationEnabled = aggStats?.notificationEnabled || 0;
+    const notificationDisabled = aggStats?.notificationDisabled || 0;
+    const marketingOptedIn = aggStats?.marketingOptedIn || 0;
+    const marketingOptedOut = aggStats?.marketingOptedOut || 0;
+    const activeCustomers = aggStats?.activeCustomers || 0;
+    const newThisMonth = aggStats?.newThisMonth || 0;
 
     res.json({
       stats: {
@@ -100,7 +104,11 @@ router.get('/stats', protect, ownerOrManager, async (req, res) => {
  */
 router.get('/export', protect, ownerOrManager, async (req, res) => {
   try {
-    const customers = await Customer.find().sort({ createdAt: -1 }).lean();
+    const customers = await Customer.find()
+      .select('name phone email marketingConsent status totalOrders totalSpent firstOrderAt lastOrderAt createdAt')
+      .sort({ createdAt: -1 })
+      .limit(50000)
+      .lean();
 
     const headers = [
       'Customer Name',
@@ -115,10 +123,14 @@ router.get('/export', protect, ownerOrManager, async (req, res) => {
       'Customer Since',
     ];
 
+    // Guard against spreadsheet CSV formula injection (=, +, -, @, tab, CR)
     const escapeCsv = (val) => {
       if (val === null || val === undefined) return '""';
-      const str = String(val).replace(/"/g, '""');
-      return `"${str}"`;
+      let str = String(val);
+      if (/^[=+\-@\t\r]/.test(str)) {
+        str = `'${str}`;
+      }
+      return `"${str.replace(/"/g, '""')}"`;
     };
 
     const rows = customers.map((c) => [

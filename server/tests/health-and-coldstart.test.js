@@ -50,14 +50,13 @@ test('Health and Readiness Endpoints', async (t) => {
   });
 
   await t.test('GET /ready returns 200 when MongoDB is connected and ping succeeds', async () => {
-    if (process.env.MONGO_URI) {
-      await connectDB();
-      const res = await fetch(`${baseUrl}/ready`);
-      const body = await res.json();
-      assert.equal(res.status, 200);
-      assert.equal(body.status, 'ok');
-      assert.equal(body.database, 'connected');
-    }
+    process.env.MONGO_URI ||= process.env.MONGO_TEST_URI || `mongodb://127.0.0.1:27017/cafe_health_test_${process.pid}`;
+    await connectDB();
+    const res = await fetch(`${baseUrl}/ready`);
+    const body = await res.json();
+    assert.equal(res.status, 200);
+    assert.equal(body.status, 'ok');
+    assert.equal(body.database, 'connected');
   });
 
   await t.test('Wrong password on /api/auth/login fails immediately with 401', async () => {

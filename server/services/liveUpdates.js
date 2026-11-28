@@ -9,6 +9,10 @@ const subscribers = new Map();
 let redisPublisher = null;
 let redisSubscriber = null;
 
+export const tenantChannel = (tenantId, channel) => (
+  tenantId ? `tenant:${String(tenantId)}:${channel}` : channel
+);
+
 export const closeLiveUpdatesRedis = async () => {
   if (redisPublisher) {
     try { redisPublisher.disconnect(); } catch { /* ignore */ }
@@ -80,13 +84,20 @@ const dispatchToLocalSubscribers = (channel, type, data = {}) => {
   if (!listeners) return;
   const payload = `event: ${type}\ndata: ${JSON.stringify(data)}\n\n`;
   for (const response of listeners) {
-    if (!response.writableEnded) response.write(payload);
+    if (!response.writableEnded && !response.destroyed) {
+      try {
+        response.write(payload);
+      } catch {
+        // Ignore write error on closing socket
+      }
+    }
   }
 };
 
 export const getSubscribers = () => subscribers;
 
 export const publishLiveUpdate = (channel, type, data = {}) => {
+  if (!channel) return;
   // 1. Dispatch locally on this instance
   dispatchToLocalSubscribers(channel, type, data);
 
@@ -115,6 +126,7 @@ const orderForLiveUpdate = (order) => {
   if (!source?._id) return null;
   const {
     _id,
+    tenantId,
     orderNumber,
     tableNumber,
     branchId,
@@ -132,6 +144,7 @@ const orderForLiveUpdate = (order) => {
   } = source;
   return {
     _id,
+    tenantId,
     orderNumber,
     tableNumber,
     branchId,
@@ -149,84 +162,104 @@ const orderForLiveUpdate = (order) => {
   };
 };
 
-// Event Publishers
+// Event Publishers (strictly tenant-scoped when tenantId is present)
 export const publishNewOrder = (order) => {
   const safeOrder = orderForLiveUpdate(order);
-  if (!safeOrder) return;
-  publishLiveUpdate('admin', 'new-order', { order: safeOrder });
+  if (!safeOrder || !safeOrder.tenantId) return;
+  const tid = safeOrder.tenantId;
+  publishLiveUpdate(tenantChannel(tid, 'admin'), 'new-order', { order: safeOrder });
   if (safeOrder.branchId) {
-    publishLiveUpdate(`branch:${safeOrder.branchId}`, 'new-order', { order: safeOrder });
+    publishLiveUpdate(tenantChannel(tid, `branch:${safeOrder.branchId}`), 'new-order', { order: safeOrder });
   }
 };
 
 export const publishOrderUpdate = (order) => {
   const safeOrder = orderForLiveUpdate(order);
-  if (!safeOrder) return;
-  publishLiveUpdate('admin', 'order-update', { order: safeOrder });
-  publishLiveUpdate(`order:${safeOrder._id}`, 'order-update', { order: safeOrder });
+  if (!safeOrder || !safeOrder.tenantId) return;
+  const tid = safeOrder.tenantId;
+  publishLiveUpdate(tenantChannel(tid, 'admin'), 'order-update', { order: safeOrder });
+  publishLiveUpdate(tenantChannel(tid, `order:${safeOrder._id}`), 'order-update', { order: safeOrder });
   if (safeOrder.branchId) {
-    publishLiveUpdate(`branch:${safeOrder.branchId}`, 'order-update', { order: safeOrder });
+    publishLiveUpdate(tenantChannel(tid, `branch:${safeOrder.branchId}`), 'order-update', { order: safeOrder });
   }
 };
 
 export const publishPaymentUpdate = (payment) => {
   const data = typeof payment?.toObject === 'function' ? payment.toObject() : payment;
-  publishLiveUpdate('admin', 'payment-update', { payment: data });
+  if (!data?.tenantId) return;
+  const tid = data.tenantId;
+  publishLiveUpdate(tenantChannel(tid, 'admin'), 'payment-update', { payment: data });
   if (data?.orderId) {
-    publishLiveUpdate(`order:${data.orderId}`, 'payment-update', { payment: data });
+    publishLiveUpdate(tenantChannel(tid, `order:${data.orderId}`), 'payment-update', { payment: data });
   }
 };
 
 export const publishKdsUpdate = (kdsData) => {
-  publishLiveUpdate('kitchen', 'kds-update', kdsData);
-  publishLiveUpdate('admin', 'kds-update', kdsData);
+  if (!kdsData?.tenantId) return;
+  const tid = kdsData.tenantId;
+  publishLiveUpdate(tenantChannel(tid, 'kitchen'), 'kds-update', kdsData);
+  publishLiveUpdate(tenantChannel(tid, 'admin'), 'kds-update', kdsData);
   if (kdsData?.branchId) {
-    publishLiveUpdate(`branch:${kdsData.branchId}`, 'kds-update', kdsData);
+    publishLiveUpdate(tenantChannel(tid, `branch:${kdsData.branchId}`), 'kds-update', kdsData);
   }
 };
 
 export const publishTableStatus = (table) => {
   const data = typeof table?.toObject === 'function' ? table.toObject() : table;
-  publishLiveUpdate('admin', 'table-status', { table: data });
-  publishLiveUpdate('floor', 'table-status', { table: data });
+  if (!data?.tenantId) return;
+  const tid = data.tenantId;
+  publishLiveUpdate(tenantChannel(tid, 'admin'), 'table-status', { table: data });
+  publishLiveUpdate(tenantChannel(tid, 'floor'), 'table-status', { table: data });
   if (data?.branchId) {
-    publishLiveUpdate(`branch:${data.branchId}`, 'table-status', { table: data });
+    publishLiveUpdate(tenantChannel(tid, `branch:${data.branchId}`), 'table-status', { table: data });
   }
 };
 
 export const publishInventoryUpdate = (inventoryItem) => {
   const data = typeof inventoryItem?.toObject === 'function' ? inventoryItem.toObject() : inventoryItem;
-  publishLiveUpdate('admin', 'inventory-update', { inventoryItem: data });
+  if (!data?.tenantId) return;
+  const tid = data.tenantId;
+  publishLiveUpdate(tenantChannel(tid, 'admin'), 'inventory-update', { inventoryItem: data });
   if (data?.branchId) {
-    publishLiveUpdate(`branch:${data.branchId}`, 'inventory-update', { inventoryItem: data });
+    publishLiveUpdate(tenantChannel(tid, `branch:${data.branchId}`), 'inventory-update', { inventoryItem: data });
   }
 };
 
 export const publishServiceRequest = (request) => {
   const data = typeof request?.toObject === 'function' ? request.toObject() : request;
-  publishLiveUpdate('admin', 'service-request', { request: data });
-  publishLiveUpdate('waiter', 'service-request', { request: data });
+  if (!data?.tenantId) return;
+  const tid = data.tenantId;
+  publishLiveUpdate(tenantChannel(tid, 'admin'), 'service-request', { request: data });
+  publishLiveUpdate(tenantChannel(tid, 'waiter'), 'service-request', { request: data });
   if (data?.branchId) {
-    publishLiveUpdate(`branch:${data.branchId}`, 'service-request', { request: data });
+    publishLiveUpdate(tenantChannel(tid, `branch:${data.branchId}`), 'service-request', { request: data });
   }
 };
 
-export const publishNotification = (notification, targetChannel = 'admin') => {
-  publishLiveUpdate(targetChannel, 'notification', { notification });
+export const publishNotification = (notification, targetChannel = 'admin', tenantId = null) => {
+  if (!tenantId && !String(targetChannel).startsWith('tenant:')) return;
+  const resolved = tenantId ? tenantChannel(tenantId, targetChannel) : targetChannel;
+  publishLiveUpdate(resolved, 'notification', { notification });
 };
 
 export const publishBillUpdate = (bill) => {
   const data = typeof bill?.toObject === 'function' ? bill.toObject() : bill;
-  publishLiveUpdate('admin', 'bill-updated', { bill: data });
+  if (!data?.tenantId) return;
+  const tid = data.tenantId;
+  publishLiveUpdate(tenantChannel(tid, 'admin'), 'bill-updated', { bill: data });
   if (data?.tableNumber) {
-    publishLiveUpdate(`table:${data.tableNumber}`, 'bill-updated', { bill: data });
+    publishLiveUpdate(tenantChannel(tid, `table:${data.tableNumber}`), 'bill-updated', { bill: data });
   }
   if (data?.branchId) {
-    publishLiveUpdate(`branch:${data.branchId}`, 'bill-updated', { bill: data });
+    publishLiveUpdate(tenantChannel(tid, `branch:${data.branchId}`), 'bill-updated', { bill: data });
   }
 };
 
 export const openLiveStream = (req, res, channel) => {
+  // Keep SSE stream alive beyond global HTTP requestTimeout
+  req.setTimeout?.(0);
+  res.setTimeout?.(0);
+
   res.status(200);
   res.set({
     'Content-Type': 'text/event-stream; charset=utf-8',
@@ -241,12 +274,17 @@ export const openLiveStream = (req, res, channel) => {
   listeners.add(res);
   subscribers.set(channel, listeners);
   const heartbeat = setInterval(() => {
-    if (!res.writableEnded) res.write(': keep-alive\n\n');
+    if (!res.writableEnded && !res.destroyed) {
+      try { res.write(': keep-alive\n\n'); } catch { /* ignore */ }
+    }
   }, 25000);
   heartbeat.unref?.();
   res._heartbeat = heartbeat;
 
+  let cleaned = false;
   const cleanup = () => {
+    if (cleaned) return;
+    cleaned = true;
     if (res._heartbeat) {
       clearInterval(res._heartbeat);
       res._heartbeat = null;
@@ -255,16 +293,17 @@ export const openLiveStream = (req, res, channel) => {
     if (listeners.size === 0) subscribers.delete(channel);
   };
   res.on('close', cleanup);
+  req.on?.('close', cleanup);
 };
 
 export const closeAllLiveStreams = () => {
-  for (const [channel, listeners] of subscribers.entries()) {
+  for (const [, listeners] of subscribers.entries()) {
     for (const res of listeners) {
       if (res._heartbeat) {
         clearInterval(res._heartbeat);
         res._heartbeat = null;
       }
-      if (!res.writableEnded) {
+      if (!res.writableEnded && !res.destroyed) {
         try {
           res.write('event: shutdown\ndata: {"message":"server shutting down"}\n\n');
           res.end();

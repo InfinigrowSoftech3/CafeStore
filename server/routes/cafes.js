@@ -7,16 +7,27 @@ import Category from '../models/Category.js';
 import { runWithSystemTenantAccess } from '../utils/tenantContext.js';
 import { sendApiSuccess, sendApiError } from '../utils/apiResponse.js';
 import { parsePagination, formatPagination } from '../utils/pagination.js';
+import { getRedisClient } from '../config/redis.js';
 
 const router = express.Router();
 
-// ── GET /api/cafes - List All Cafes with Profiles ─────────────────────────────
+// ── GET /api/cafes - List All Cafes with Profiles (batched counts, zero N+1) ───
 router.get('/', async (req, res, next) => {
   try {
     const { page, limit, skip } = parsePagination(req);
+    const redis = getRedisClient();
+    const cacheKey = `cafes:list:p${page}:l${limit}`;
+    if (redis) {
+      try {
+        const cached = await redis.get(cacheKey);
+        if (cached) return res.status(200).json(JSON.parse(cached));
+      } catch { /* fallback to DB */ }
+    }
+
     const { list, total } = await runWithSystemTenantAccess(async () => {
       const [tenants, count] = await Promise.all([
         Tenant.find()
+          .select('name slug status plan settings createdAt')
           .sort({ name: 1, _id: 1 })
           .skip(skip)
           .limit(limit)
@@ -24,50 +35,67 @@ router.get('/', async (req, res, next) => {
         Tenant.countDocuments(),
       ]);
 
-      const cafesList = await Promise.all(
-        tenants.map(async (t) => {
-          const [tableCount, productCount] = await Promise.all([
-            Table.countDocuments({ tenantId: t._id }),
-            Product.countDocuments({ tenantId: t._id }),
-          ]);
+      const tenantIds = tenants.map((t) => t._id);
+      const [tableCounts, productCounts] = tenantIds.length > 0
+        ? await Promise.all([
+            Table.aggregate([
+              { $match: { tenantId: { $in: tenantIds } } },
+              { $group: { _id: '$tenantId', count: { $sum: 1 } } },
+            ]),
+            Product.aggregate([
+              { $match: { tenantId: { $in: tenantIds } } },
+              { $group: { _id: '$tenantId', count: { $sum: 1 } } },
+            ]),
+          ])
+        : [[], []];
 
-          return {
-            id: String(t._id),
-            name: t.settings?.cafeName || t.name,
-            slug: t.slug,
-            status: t.status,
-            plan: t.plan,
-            branding: {
-              primaryColor: t.settings?.primaryColor || '#c96b18',
-              secondaryColor: t.settings?.accentColor || '#1a0f08',
-            },
-            settings: {
-              cafeName: t.settings?.cafeName || t.name,
-              logoUrl: t.settings?.logoUrl || '',
-              tagline: t.settings?.tagline || '',
-              primaryColor: t.settings?.primaryColor || '#c96b18',
-              accentColor: t.settings?.accentColor || '#1a0f08',
-              currency: t.settings?.currency || 'INR',
-              taxRate: Number(t.settings?.taxRate ?? 5),
-              address: t.settings?.address || '',
-              contactEmail: t.settings?.contactEmail || '',
-              contactPhone: t.settings?.contactPhone || '',
-              openingHours: t.settings?.openingHours || {},
-            },
-            tableCount,
-            productCount,
-            createdAt: t.createdAt,
-          };
-        })
-      );
+      const tableCountMap = new Map(tableCounts.map((r) => [String(r._id), r.count]));
+      const productCountMap = new Map(productCounts.map((r) => [String(r._id), r.count]));
+
+      const cafesList = tenants.map((t) => ({
+        id: String(t._id),
+        name: t.settings?.cafeName || t.name,
+        slug: t.slug,
+        status: t.status,
+        plan: t.plan,
+        branding: {
+          primaryColor: t.settings?.primaryColor || '#c96b18',
+          secondaryColor: t.settings?.accentColor || '#1a0f08',
+        },
+        settings: {
+          cafeName: t.settings?.cafeName || t.name,
+          logoUrl: t.settings?.logoUrl || '',
+          tagline: t.settings?.tagline || '',
+          primaryColor: t.settings?.primaryColor || '#c96b18',
+          accentColor: t.settings?.accentColor || '#1a0f08',
+          currency: t.settings?.currency || 'INR',
+          taxRate: Number(t.settings?.taxRate ?? 5),
+          address: t.settings?.address || '',
+          contactEmail: t.settings?.contactEmail || '',
+          contactPhone: t.settings?.contactPhone || '',
+          openingHours: t.settings?.openingHours || {},
+        },
+        tableCount: tableCountMap.get(String(t._id)) || 0,
+        productCount: productCountMap.get(String(t._id)) || 0,
+        createdAt: t.createdAt,
+      }));
 
       return { list: cafesList, total: count };
     });
 
-    return sendApiSuccess(res, 200, {
-      cafes: list,
-      pagination: formatPagination(page, limit, total),
-    });
+    const payload = {
+      success: true,
+      data: {
+        cafes: list,
+        pagination: formatPagination(page, limit, total),
+      },
+    };
+    if (redis) {
+      try {
+        await redis.set(cacheKey, JSON.stringify(payload), 'EX', 15);
+      } catch { /* non-fatal */ }
+    }
+    return res.status(200).json(payload);
   } catch (error) {
     next(error);
   }
@@ -95,7 +123,6 @@ router.post('/', async (req, res, next) => {
     const candidateSlug = slugify(trimmedName);
     const normalizedEmail = ownerEmail ? String(ownerEmail).trim().toLowerCase() : '';
 
-    // Check slug duplication
     const existingTenant = await runWithSystemTenantAccess(async () => {
       return Tenant.findOne({ slug: candidateSlug }).lean();
     });
@@ -103,7 +130,6 @@ router.post('/', async (req, res, next) => {
       return sendApiError(res, 409, 'CAFE_SLUG_EXISTS', 'A cafe with this slug already exists.');
     }
 
-    // Check owner email duplication
     if (normalizedEmail) {
       const existingUser = await runWithSystemTenantAccess(async () => {
         return User.findOne({ email: normalizedEmail }).lean();
@@ -142,7 +168,6 @@ router.post('/', async (req, res, next) => {
         },
       });
 
-      // Seed starter categories and items with images
       try {
         const catCoffee = await Category.create({
           tenantId: tenant._id,
@@ -260,7 +285,7 @@ router.post('/', async (req, res, next) => {
             kitchenStation: 'BAKERY',
           },
         ]);
-      } catch (seedErr) {
+      } catch {
         // Non-blocking in case of partial creation
       }
 

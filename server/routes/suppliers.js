@@ -1,8 +1,11 @@
 import express from 'express';
+import mongoose from 'mongoose';
 import Supplier from '../models/Supplier.js';
+import Purchase from '../models/Purchase.js';
 import { protect, ownerOrManager } from '../middleware/auth.js';
 import { writeAuditLog } from '../services/auditLog.js';
 import { parsePagination, formatPagination } from '../utils/pagination.js';
+import { escapeRegex } from '../utils/orderSecurity.js';
 
 const router = express.Router();
 
@@ -17,7 +20,7 @@ router.get('/', protect, ownerOrManager, async (req, res, next) => {
       query.active = active === 'true';
     }
     if (search) {
-      const regex = { $regex: search.trim(), $options: 'i' };
+      const regex = { $regex: escapeRegex(search.trim()), $options: 'i' };
       query.$or = [{ name: regex }, { contactPerson: regex }, { phone: regex }, { email: regex }];
     }
 
@@ -76,6 +79,7 @@ router.post('/', protect, ownerOrManager, async (req, res, next) => {
 // PUT /api/suppliers/:id — Update supplier
 router.put('/:id', protect, ownerOrManager, async (req, res, next) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid supplier ID.' });
     const supplier = await Supplier.findById(req.params.id);
     if (!supplier) return res.status(404).json({ error: 'Supplier not found.' });
 
@@ -98,6 +102,11 @@ router.put('/:id', protect, ownerOrManager, async (req, res, next) => {
 // DELETE /api/suppliers/:id — Delete supplier
 router.delete('/:id', protect, ownerOrManager, async (req, res, next) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid supplier ID.' });
+    const linkedPurchases = await Purchase.countDocuments({ supplier: req.params.id });
+    if (linkedPurchases > 0) {
+      return res.status(409).json({ error: 'Cannot delete a supplier with existing purchase orders. Deactivate it instead.' });
+    }
     const supplier = await Supplier.findByIdAndDelete(req.params.id);
     if (!supplier) return res.status(404).json({ error: 'Supplier not found.' });
 

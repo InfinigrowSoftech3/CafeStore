@@ -1,8 +1,10 @@
 import express from 'express';
 import mongoose from 'mongoose';
 import Razorpay from 'razorpay';
-import Order from '../models/Order.js';
+import Order, { getNextOrderNumber } from '../models/Order.js';
 import Payment from '../models/Payment.js';
+import PaymentLedger from '../models/PaymentLedger.js';
+import FulfilmentAlert from '../models/FulfilmentAlert.js';
 import Tenant from '../models/Tenant.js';
 import { decryptTenantCredentials } from '../utils/tenantSecrets.js';
 import Product from '../models/Product.js';
@@ -24,12 +26,21 @@ import { confirmOrderAndDeduct, restoreForOrder, validateInventoryForOrder } fro
 import { requireActiveDiningSession } from '../utils/diningSession.js';
 import { verifyTableQrToken } from '../utils/tableQr.js';
 import { withMongoTransaction } from '../utils/mongoTransaction.js';
-import { openLiveStream, publishLiveUpdate, publishNewOrder, publishOrderUpdate, publishTableStatus } from '../services/liveUpdates.js';
+import { openLiveStream, publishLiveUpdate, publishNewOrder, publishOrderUpdate, publishTableStatus, tenantChannel } from '../services/liveUpdates.js';
 import { writeAuditLog } from '../services/auditLog.js';
+import { incrementMetric } from '../utils/metrics.js';
 import Coupon from '../models/Coupon.js';
 import { calculateCouponDiscount, claimCoupon, findAvailableCoupon, normalizeCouponCode } from '../services/couponService.js';
 import { awardLoyaltyPoints, reverseLoyaltyPoints } from '../services/loyaltyService.js';
 import { syncTableStatusForOrder } from '../services/tableLifecycle.js';
+import {
+  getVersionedCache,
+  setVersionedCache,
+  invalidateOrderCaches,
+  coalesceInFlight,
+  serveVersionedJson,
+} from '../utils/cache.js';
+import { resolveFulfilmentAlerts, retryOrderFulfilment } from '../services/fulfilmentService.js';
 
 const router = express.Router();
 
@@ -109,8 +120,28 @@ router.post('/', async (req, res) => {
       return res.status(400).json({ error: 'Invalid payment method.' });
     }
 
-    // Validate the table exists and is active
-    const table = await Table.findOne({ _id: tableClaims.tableId, active: true });
+    // Check idempotency key and phone syntax synchronously before hitting MongoDB
+    const rawIdempotencyKey = req.body?.idempotencyKey || req.headers['idempotency-key'];
+    if (typeof rawIdempotencyKey !== 'string' || rawIdempotencyKey.trim().length < 8 || rawIdempotencyKey.trim().length > 100) {
+      return res.status(400).json({ error: 'A unique idempotency key between 8 and 100 characters is required.' });
+    }
+    const idempotencyKey = rawIdempotencyKey.trim();
+
+    const normalizedPhone = normalizePhoneNumber(customer.phone);
+    if (!normalizedPhone) {
+      return res.status(400).json({ error: 'Customer phone number is invalid.' });
+    }
+    const customerName = String(customer.name).trim();
+    const customerEmail = typeof customer.email === 'string' ? customer.email.trim().toLowerCase() : '';
+    const explicitMarketingConsent = customer.marketingConsent === true;
+
+    // Fetch table, idempotent order, and product prices in parallel
+    const [table, existingOrder, validatedItems] = await Promise.all([
+      Table.findOne({ _id: tableClaims.tableId, active: true }).lean(),
+      Order.findOne({ idempotencyKey }).lean(),
+      validateAndFetchProductPrices(items, Product, req.tenantId),
+    ]);
+
     if (!table) {
       return res.status(400).json({ error: 'Invalid or inactive table.' });
     }
@@ -122,62 +153,46 @@ router.post('/', async (req, res) => {
       return res.status(400).json({ error: 'Table number does not match the signed table QR token.' });
     }
 
-    // Check for idempotency key to prevent duplicate orders
-    const rawIdempotencyKey = req.body?.idempotencyKey || req.headers['idempotency-key'];
-    if (typeof rawIdempotencyKey !== 'string' || rawIdempotencyKey.trim().length < 8 || rawIdempotencyKey.trim().length > 100) {
-      return res.status(400).json({ error: 'A unique idempotency key between 8 and 100 characters is required.' });
-    }
-    const idempotencyKey = rawIdempotencyKey.trim();
-
-    if (idempotencyKey) {
-      const existingOrder = await Order.findOne({ idempotencyKey });
-      if (existingOrder) {
-        const derivedToken = generateIdempotentAccessToken(idempotencyKey);
-        if (verifyAccessToken(derivedToken, existingOrder.accessTokenHash)) {
-          return res.status(200).json({
-            order: {
-              _id: existingOrder._id,
-              orderNumber: existingOrder.orderNumber,
-              tableNumber: existingOrder.tableNumber,
-              customer: existingOrder.customer,
-              items: existingOrder.items,
-              subtotal: existingOrder.subtotal,
-              discount: existingOrder.discount || 0,
-              couponCode: existingOrder.couponCode || '',
-              tax: existingOrder.tax,
-              total: existingOrder.total,
-              paymentMethod: existingOrder.paymentMethod,
-              paymentStatus: existingOrder.paymentStatus,
-              cashVerificationStatus: existingOrder.cashVerificationStatus,
-              orderStatus: existingOrder.orderStatus,
-              createdAt: existingOrder.createdAt,
-            },
-            accessToken: derivedToken,
-            idempotent: true,
-          });
-        }
+    if (existingOrder) {
+      const derivedToken = generateIdempotentAccessToken(idempotencyKey);
+      if (verifyAccessToken(derivedToken, existingOrder.accessTokenHash)) {
+        return res.status(200).json({
+          order: {
+            _id: existingOrder._id,
+            orderNumber: existingOrder.orderNumber,
+            tableNumber: existingOrder.tableNumber,
+            customer: existingOrder.customer,
+            items: existingOrder.items,
+            subtotal: existingOrder.subtotal,
+            discount: existingOrder.discount || 0,
+            couponCode: existingOrder.couponCode || '',
+            tax: existingOrder.tax,
+            total: existingOrder.total,
+            paymentMethod: existingOrder.paymentMethod,
+            paymentStatus: existingOrder.paymentStatus,
+            cashVerificationStatus: existingOrder.cashVerificationStatus,
+            orderStatus: existingOrder.orderStatus,
+            createdAt: existingOrder.createdAt,
+          },
+          accessToken: derivedToken,
+          idempotent: true,
+        });
       }
     }
 
-    // Sanitize and normalize customer data
-    const normalizedPhone = normalizePhoneNumber(customer.phone);
-    if (!normalizedPhone) {
-      return res.status(400).json({ error: 'Customer phone number is invalid.' });
-    }
-    const customerName = String(customer.name).trim();
-    const customerEmail = typeof customer.email === 'string' ? customer.email.trim().toLowerCase() : '';
-    const explicitMarketingConsent = customer.marketingConsent === true;
-
-    // Validate and fetch all product prices from database (with strict tenant isolation)
-    const validatedItems = await validateAndFetchProductPrices(items, Product, req.tenantId);
-
-    // Guard against rapid duplicate clicks (exact same name, phone, table, within 2 seconds)
-    const recentDuplicate = await Order.findOne({
-      tableNumber: normalizedTableNumber,
-      'customer.name': customerName,
-      'customer.phone': { $in: [normalizedPhone, String(customer.phone).trim()] },
-      createdAt: { $gte: new Date(Date.now() - 2000) },
-    }).sort({ createdAt: -1 });
+    // Parallelize recent-duplicate guard, inventory pre-check, and optional dining session lookup
+    const [recentDuplicate, inventoryErrors, resolvedSession] = await Promise.all([
+      Order.findOne({
+        tableNumber: normalizedTableNumber,
+        'customer.name': customerName,
+        'customer.phone': { $in: [normalizedPhone, String(customer.phone).trim()] },
+        createdAt: { $gte: new Date(Date.now() - 2000) },
+      }).sort({ createdAt: -1 }).select('items').lean(),
+      validateInventoryForOrder(validatedItems),
+      req.body?.diningSessionToken
+        ? requireActiveDiningSession(req.body.diningSessionToken).catch(() => null)
+        : Promise.resolve(null),
+    ]);
 
     if (recentDuplicate && recentDuplicate.items?.length === validatedItems.length) {
       const sameItems = validatedItems.every((item, idx) => {
@@ -193,21 +208,10 @@ router.post('/', async (req, res) => {
       }
     }
 
-    // Optional dining session linkage if valid dining session token provided
     let diningSessionId = null;
-    if (req.body?.diningSessionToken) {
-      try {
-        const session = await requireActiveDiningSession(req.body.diningSessionToken);
-        if (session && Number(session.tableNumber) === normalizedTableNumber) {
-          diningSessionId = session._id;
-        }
-      } catch {
-        // Invalid or expired token does not block basic order creation
-      }
+    if (resolvedSession && Number(resolvedSession.tableNumber) === normalizedTableNumber) {
+      diningSessionId = resolvedSession._id;
     }
-
-    // Inventory pre-check — verify stock before accepting order
-    const inventoryErrors = await validateInventoryForOrder(validatedItems);
     if (inventoryErrors.length > 0) {
       return res.status(409).json({
         error: 'Some items are no longer available in the requested quantity.',
@@ -232,52 +236,79 @@ router.post('/', async (req, res) => {
     const tax = Number(((subtotal - discount) * taxRate / 100).toFixed(2));
     const total = Number((subtotal - discount + tax).toFixed(2));
 
-    // Find or create Customer document
+    // Atomically upsert/increment Customer stats to eliminate concurrent read-modify-write lost updates
     const now = new Date();
-    let customerDoc = await Customer.findOne({ phone: normalizedPhone });
-
-    if (!customerDoc) {
-      customerDoc = await Customer.create({
-        name: customerName,
+    const customerUpsertOps = {
+      $setOnInsert: {
+        tenantId: req.tenantId,
+        name: customerName || 'Guest',
         phone: normalizedPhone,
-        email: customerEmail,
+        email: customerEmail || '',
         marketingConsent: explicitMarketingConsent,
         marketingConsentAt: explicitMarketingConsent ? now : null,
         firstOrderAt: now,
-        lastOrderAt: now,
-        totalOrders: 1,
-        totalSpent: total,
         status: 'active',
-      });
-    } else {
-      customerDoc.lastOrderAt = now;
-      customerDoc.totalOrders = (customerDoc.totalOrders || 0) + 1;
-      customerDoc.totalSpent = (customerDoc.totalSpent || 0) + total;
-
-      if (customerName && (!customerDoc.name || customerDoc.name.toLowerCase() === 'guest')) {
-        customerDoc.name = customerName;
-      }
-      if (customerEmail && !customerDoc.email) {
-        customerDoc.email = customerEmail;
-      }
-
-      // Preserve existing consent; never silently change false to true unless explicit
-      if (explicitMarketingConsent && !customerDoc.marketingConsent && customerDoc.status !== 'blocked') {
-        customerDoc.marketingConsent = true;
-        customerDoc.marketingConsentAt = now;
-        customerDoc.marketingOptOutAt = null;
-        if (customerDoc.status === 'unsubscribed') {
-          customerDoc.status = 'active';
+      },
+      $set: { lastOrderAt: now },
+      $inc: { totalOrders: 1, totalSpent: total },
+    };
+    let customerDoc;
+    const upsertCustomerPromise = (async () => {
+      try {
+        return await Customer.findOneAndUpdate(
+          { phone: normalizedPhone },
+          customerUpsertOps,
+          { new: true, upsert: true }
+        );
+      } catch (upsertErr) {
+        if (upsertErr?.code === 11000) {
+          return Customer.findOneAndUpdate(
+            { phone: normalizedPhone },
+            { $set: { lastOrderAt: now }, $inc: { totalOrders: 1, totalSpent: total } },
+            { new: true }
+          );
         }
+        throw upsertErr;
       }
-      await customerDoc.save();
-    }
+    })();
 
-    // Generate secure access token (deterministic if idempotencyKey supplied)
+    // Generate secure access token & allocate order number in parallel with Customer stats upsert
     const accessToken = idempotencyKey
       ? generateIdempotentAccessToken(idempotencyKey)
       : generateOrderAccessToken();
     const accessTokenHash = hashAccessToken(accessToken);
+
+    const [upsertedCustomer, preAllocatedOrderNumber] = await Promise.all([
+      upsertCustomerPromise,
+      getNextOrderNumber(req.tenantId),
+    ]);
+    customerDoc = upsertedCustomer;
+
+    const customerPatch = {};
+    if (customerName && (!customerDoc.name || customerDoc.name.toLowerCase() === 'guest')) {
+      customerPatch.name = customerName;
+    }
+    if (customerEmail && !customerDoc.email) {
+      customerPatch.email = customerEmail;
+    }
+    if (explicitMarketingConsent && !customerDoc.marketingConsent && customerDoc.status !== 'blocked') {
+      customerPatch.marketingConsent = true;
+      customerPatch.marketingConsentAt = now;
+      customerPatch.marketingOptOutAt = null;
+      if (customerDoc.status === 'unsubscribed') {
+        customerPatch.status = 'active';
+      }
+    }
+    if (Object.keys(customerPatch).length > 0) {
+      customerDoc = await Customer.findOneAndUpdate(
+        { _id: customerDoc._id },
+        { $set: customerPatch },
+        { new: true }
+      ) || customerDoc;
+    }
+
+    const needsTableUpdate = table.status !== 'OCCUPIED' ||
+      (diningSessionId && String(table.currentSessionId || '') !== String(diningSessionId));
 
     // Create order with server-calculated totals only
     let order;
@@ -294,6 +325,7 @@ router.post('/', async (req, res) => {
           couponClaimed = true;
         }
         [order] = await Order.create([{
+      orderNumber: preAllocatedOrderNumber,
       tableNumber: normalizedTableNumber,
       diningSessionId: diningSessionId || undefined,
       customerId: customerDoc._id,
@@ -335,9 +367,6 @@ router.post('/', async (req, res) => {
           status: 'pending',
         }], { session });
 
-        table.status = 'OCCUPIED';
-        if (diningSessionId) table.currentSessionId = diningSessionId;
-        await table.save({ session });
         } catch (error) {
           if (!session && couponClaimed) {
             await Coupon.updateOne({ _id: coupon._id, usageCount: { $gt: 0 } }, { $inc: { usageCount: -1 } });
@@ -350,8 +379,20 @@ router.post('/', async (req, res) => {
     };
     await withMongoTransaction(createOrderAndPayment, () => createOrderAndPayment(undefined));
 
+    if (needsTableUpdate) {
+      const tableUpdate = await Table.updateOne(
+        {
+          _id: table._id,
+          ...(diningSessionId ? {} : { status: { $ne: 'OCCUPIED' } }),
+        },
+        { $set: { status: 'OCCUPIED', ...(diningSessionId ? { currentSessionId: diningSessionId } : {}) } }
+      ).catch(() => null);
+      if (tableUpdate?.modifiedCount > 0) {
+        publishTableStatus({ ...table, status: 'OCCUPIED', ...(diningSessionId ? { currentSessionId: diningSessionId } : {}) });
+      }
+    }
     publishNewOrder(order);
-    publishTableStatus(table);
+    invalidateOrderCaches(req.tenantId, { todayOnly: true }).catch(() => {});
 
     // Return order with access token (only on creation)
     res.status(201).json({
@@ -409,11 +450,48 @@ router.post('/', async (req, res) => {
         }
       }
     }
+    if ((error.status || 400) >= 500) {
+      incrementMetric('orderCreationFailures');
+    }
     res.status(error.status || 400).json({ error: error.message, code: error.code || 'ORDER_ERROR' });
   }
 });
 
-router.get('/events/admin', protect, orderReaders, (req, res) => openLiveStream(req, res, 'admin'));
+router.get('/events/admin', protect, orderReaders, (req, res) => openLiveStream(req, res, tenantChannel(req.tenantId, 'admin')));
+
+// GET /api/orders/fulfilment-alerts — List failed fulfilment alerts for admins/managers
+router.get('/fulfilment-alerts', protect, ownerOrManager, async (req, res) => {
+  try {
+    const statusParam = String(req.query.status || 'open').trim();
+    const filter = {};
+    if (statusParam !== 'all' && ['open', 'resolved', 'dismissed'].includes(statusParam)) {
+      filter.status = statusParam;
+    }
+    const alerts = await FulfilmentAlert.find(filter).sort({ createdAt: -1 }).limit(100).lean();
+    return res.json({ success: true, alerts });
+  } catch (error) {
+    return res.status(500).json({ error: error.message || 'Failed to load fulfilment alerts.' });
+  }
+});
+
+// POST /api/orders/:id/retry-fulfilment — Safe idempotent admin retry for paid unfulfilled orders
+router.post('/:id([0-9a-fA-F]{24})/retry-fulfilment', protect, ownerOrManager, async (req, res) => {
+  try {
+    const result = await retryOrderFulfilment(req.params.id, {
+      tenantId: req.tenantId,
+      performedBy: req.user?._id,
+      req,
+    });
+    return res.json(result);
+  } catch (error) {
+    return res.status(error.statusCode || 400).json({
+      success: false,
+      error: error.message || 'Failed to retry order fulfilment.',
+      code: error.code || 'FULFILMENT_RETRY_FAILED',
+      details: error.details || null,
+    });
+  }
+});
 
 router.get('/:id([0-9a-fA-F]{24})/events', async (req, res) => {
   try {
@@ -421,7 +499,7 @@ router.get('/:id([0-9a-fA-F]{24})/events', async (req, res) => {
     if (!order) return res.status(404).json({ error: 'Order not found.' });
     const suppliedToken = req.get('x-order-access-token');
     if (!verifyAccessToken(suppliedToken, order.accessTokenHash)) return res.status(403).json({ error: 'Invalid access token.' });
-    return openLiveStream(req, res, `order:${req.params.id}`);
+    return openLiveStream(req, res, tenantChannel(req.tenantId, `order:${req.params.id}`));
   } catch {
     return res.status(500).json({ error: 'Unable to open order updates.' });
   }
@@ -510,31 +588,87 @@ router.get(['/', '/list/all'], protect, orderReaders, async (req, res) => {
       query.createdAt = { $lt: today };
     }
 
-    const [orders, total, todayRows, previousRows] = await Promise.all([
-      Order.find(query).sort({ createdAt: -1, _id: -1 }).skip((pageNumber - 1) * limitNumber).limit(limitNumber).lean(),
-      Order.countDocuments(query),
-      Order.aggregate([
-        { $match: { createdAt: { $gte: today } } },
-        { $group: { _id: null, count: { $sum: 1 }, revenue: { $sum: { $cond: [{ $eq: ['$paymentStatus', 'paid'] }, '$total', 0] } }, pending: { $sum: { $cond: [{ $in: ['$orderStatus', ['pending', 'confirmed', 'preparing']] }, 1, 0] } }, completed: { $sum: { $cond: [{ $eq: ['$orderStatus', 'completed'] }, 1, 0] } } } },
-      ]),
-      Order.aggregate([
-        { $match: { createdAt: { $lt: today } } },
-        { $group: { _id: null, count: { $sum: 1 }, revenue: { $sum: { $cond: [{ $eq: ['$paymentStatus', 'paid'] }, '$total', 0] } } } },
-      ]),
-    ]);
-    const todayStats = todayRows[0] || {};
-    const previousStats = previousRows[0] || {};
+    const todayKey = `summary:${today.getFullYear()}-${today.getMonth() + 1}-${today.getDate()}`;
+    const computeOrdersResponse = async () => {
+      const [cachedStats, cachedPrev] = req.tenantId
+        ? await Promise.all([
+            getVersionedCache('orderStats', req.tenantId, todayKey, 5),
+            getVersionedCache('orderPrevStats', req.tenantId, todayKey, 300),
+          ])
+        : [null, null];
 
-    const stats = {
-      todayCount: todayStats.count || 0,
-      todayRevenue: todayStats.revenue || 0,
-      previousCount: previousStats.count || 0,
-      previousRevenue: previousStats.revenue || 0,
-      pending: todayStats.pending || 0,
-      completed: todayStats.completed || 0,
+      const [orders, total, todayAgg, prevAgg] = await Promise.all([
+        Order.find(query).sort({ createdAt: -1, _id: -1 }).skip((pageNumber - 1) * limitNumber).limit(limitNumber).lean(),
+        Order.countDocuments(query),
+        cachedStats
+          ? Promise.resolve(null)
+          : coalesceInFlight(`orderStats:${String(req.tenantId || 'global')}:${todayKey}`, () =>
+              Order.aggregate([
+                { $match: { createdAt: { $gte: today } } },
+                {
+                  $group: {
+                    _id: null,
+                    count: { $sum: 1 },
+                    revenue: { $sum: { $cond: [{ $eq: ['$paymentStatus', 'paid'] }, '$total', 0] } },
+                    pending: { $sum: { $cond: [{ $in: ['$orderStatus', ['pending', 'confirmed', 'preparing']] }, 1, 0] } },
+                    completed: { $sum: { $cond: [{ $eq: ['$orderStatus', 'completed'] }, 1, 0] } },
+                  },
+                },
+              ])
+            ),
+        cachedStats || cachedPrev
+          ? Promise.resolve(null)
+          : coalesceInFlight(`orderPrev:${String(req.tenantId || 'global')}:${todayKey}`, () =>
+              Order.aggregate([
+                { $match: { createdAt: { $lt: today } } },
+                {
+                  $group: {
+                    _id: null,
+                    count: { $sum: 1 },
+                    revenue: { $sum: { $cond: [{ $eq: ['$paymentStatus', 'paid'] }, '$total', 0] } },
+                  },
+                },
+              ])
+            ),
+      ]);
+
+      let stats = cachedStats;
+      if (!stats) {
+        const todayStats = todayAgg?.[0] || {};
+        const previousStats = cachedPrev || prevAgg?.[0] || { count: 0, revenue: 0 };
+        stats = {
+          todayCount: todayStats.count || 0,
+          todayRevenue: todayStats.revenue || 0,
+          previousCount: previousStats.count || 0,
+          previousRevenue: previousStats.revenue || 0,
+          pending: todayStats.pending || 0,
+          completed: todayStats.completed || 0,
+        };
+        if (req.tenantId) {
+          const saves = [setVersionedCache('orderStats', req.tenantId, todayKey, stats, 5)];
+          if (!cachedPrev) {
+            saves.push(setVersionedCache('orderPrevStats', req.tenantId, todayKey, { count: previousStats.count || 0, revenue: previousStats.revenue || 0 }, 300));
+          }
+          await Promise.all(saves);
+        }
+      }
+
+      return { orders, stats, pagination: { page: pageNumber, limit: limitNumber, total, pages: Math.max(1, Math.ceil(total / limitNumber)) } };
     };
 
-    res.json({ orders, stats, pagination: { page: pageNumber, limit: limitNumber, total, pages: Math.max(1, Math.ceil(total / limitNumber)) } });
+    if (req.tenantId && pageNumber <= 3) {
+      const listSubKey = `s:${status || 'all'}:d:${date || 'all'}:p:${pageNumber}:l:${limitNumber}:${todayKey}`;
+      return await serveVersionedJson(req, res, {
+        namespace: 'orderList',
+        scope: req.tenantId,
+        subKey: listSubKey,
+        ttlSeconds: 10,
+        loader: computeOrdersResponse,
+      });
+    }
+
+    const payload = await computeOrdersResponse();
+    res.json(payload);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -668,6 +802,7 @@ const updateOrderStatusHandler = async (req, res) => {
     );
 
     publishOrderUpdate(order);
+    invalidateOrderCaches(req.tenantId).catch(() => {});
     if (['completed', 'cancelled'].includes(orderStatus) && order.tableNumber > 0) {
       await syncTableStatusForOrder(order.tableNumber, req.tenantId);
     }
@@ -749,6 +884,7 @@ router.put('/:id/cash-payment', protect, cashiers, async (req, res) => {
     );
 
     publishOrderUpdate(result.order);
+    invalidateOrderCaches(req.tenantId).catch(() => {});
     if (result.order.tableNumber > 0) {
       await syncTableStatusForOrder(result.order.tableNumber, req.tenantId);
     }
@@ -793,12 +929,14 @@ router.put('/:id/cash-confirmation', protect, cashiers, async (req, res) => {
         performedBy: req.user?._id,
       });
       publishOrderUpdate(result.order);
+      invalidateOrderCaches(req.tenantId).catch(() => {});
       return res.json({ order: result.order });
     } else {
       order.cashVerificationStatus = 'rejected';
       order.orderStatus = 'cancelled';
       await order.save();
       publishOrderUpdate(order);
+      invalidateOrderCaches(req.tenantId).catch(() => {});
       return res.json({ order });
     }
   } catch (error) {
@@ -884,40 +1022,77 @@ router.post('/:id/refund', protect, authorizeRoles('owner', 'manager'), async (r
     const paymentRecord = await Payment.findOne({ orderId: order._id });
     if (!paymentRecord || paymentRecord.status !== 'captured') return res.status(409).json({ error: 'The captured payment record is unavailable.' });
 
-    if (paymentRecord.provider === 'cash') {
-      if (req.body?.confirmCashRefund !== true || Object.keys(req.body || {}).some((key) => key !== 'confirmCashRefund')) {
+    const isUnfulfilled = !order.inventoryProcessed && ['failed', 'refund_required', 'pending'].includes(order.fulfilmentStatus);
+    if (paymentRecord.provider === 'cash' || ['upi', 'card', 'split'].includes(paymentRecord.provider)) {
+      if (paymentRecord.provider === 'cash' && (req.body?.confirmCashRefund !== true || Object.keys(req.body || {}).some((key) => !['confirmCashRefund', 'reason'].includes(key)))) {
         return res.status(400).json({ error: 'Confirm that cash was returned before recording this refund.' });
       }
-      const session = await mongoose.startSession();
-      try {
-        await session.withTransaction(async () => {
-          const result = await Order.updateOne({ _id: order._id, paymentStatus: 'paid' }, { $set: { paymentStatus: 'refunded' } }, { session });
-          if (result.modifiedCount !== 1) throw new Error('Order refund is already being processed.');
-          await reverseLoyaltyPoints(order._id, session);
-          const paymentUpdate = await Payment.updateOne({ _id: paymentRecord._id, status: 'captured' }, { $set: { status: 'refunded', refundId: `cash-${Date.now()}` } }, { session });
-          if (paymentUpdate.modifiedCount !== 1) throw new Error('Payment refund is already being processed.');
-        });
-      } finally {
-        await session.endSession();
-      }
+      const refundId = `${paymentRecord.provider}-${Date.now()}`;
+      const orderSet = {
+        paymentStatus: 'refunded',
+        ...(isUnfulfilled ? { orderStatus: 'cancelled', fulfilmentStatus: 'cancelled', fulfilmentUpdatedAt: new Date() } : {}),
+      };
+      const cashRefundWork = async (session) => {
+        const result = await Order.updateOne(
+          { _id: order._id, paymentStatus: 'paid' },
+          { $set: orderSet },
+          session ? { session } : undefined
+        );
+        if (result.modifiedCount !== 1) throw new Error('Order refund is already being processed.');
+        await reverseLoyaltyPoints(order._id, session);
+        const paymentUpdate = await Payment.updateOne(
+          { _id: paymentRecord._id, status: 'captured' },
+          { $set: { status: 'refunded', refundId } },
+          session ? { session } : undefined
+        );
+        if (paymentUpdate.modifiedCount !== 1) throw new Error('Payment refund is already being processed.');
+      };
+      await withMongoTransaction(cashRefundWork, () => cashRefundWork(undefined));
+      await resolveFulfilmentAlerts(order._id, order.tenantId || req.tenantId, {
+        resolvedBy: req.user?._id,
+        resolvedAction: 'refunded',
+        resolutionNotes: String(req.body?.reason || 'Refunded unfulfilled order').slice(0, 300),
+      }).catch(() => {});
+      await PaymentLedger.create([{
+        tenantId: order.tenantId || req.tenantId,
+        paymentId: paymentRecord._id,
+        orderId: order._id,
+        eventType: 'refund_processed',
+        amount: order.total,
+        currency: paymentRecord.currency || order.currency || 'INR',
+        gatewayTransactionId: refundId,
+        reason: String(req.body?.reason || 'Order refund processed'),
+        metadata: { actorId: req.user?._id, unfulfilledOrder: isUnfulfilled },
+        recordedAt: new Date(),
+      }]).catch(() => {});
       const refundedOrder = await Order.findById(order._id);
-      await writeAuditLog({ actor: req.user, action: 'order.refunded', targetType: 'Order', targetId: order._id, details: { provider: 'cash', amount: order.total } });
-      publishOrderUpdate(refundedOrder);
-      return res.json({ order: refundedOrder });
+    await writeAuditLog({ actor: req.user, action: 'order.refunded', targetType: 'Order', targetId: order._id, details: { provider: paymentRecord.provider, amount: order.total, unfulfilledOrder: isUnfulfilled } });
+    publishOrderUpdate(refundedOrder);
+    invalidateOrderCaches(req.tenantId).catch(() => {});
+    return res.json({ order: refundedOrder });
     }
 
     if (!order.razorpayPaymentId) return res.status(409).json({ error: 'Razorpay payment ID is unavailable.' });
-    const claimSession = await mongoose.startSession();
-    try {
-      await claimSession.withTransaction(async () => {
-        const orderClaim = await Order.updateOne({ _id: order._id, paymentStatus: 'paid' }, { $set: { paymentStatus: 'refund_pending' } }, { session: claimSession });
-        if (orderClaim.modifiedCount !== 1) throw new Error('Order refund is already being processed.');
-        const paymentClaim = await Payment.updateOne({ _id: paymentRecord._id, status: 'captured' }, { $set: { status: 'refunding' } }, { session: claimSession });
-        if (paymentClaim.modifiedCount !== 1) throw new Error('Payment refund is already being processed.');
-      });
-    } finally {
-      await claimSession.endSession();
-    }
+    const claimWork = async (session) => {
+      const orderClaim = await Order.updateOne(
+        { _id: order._id, paymentStatus: 'paid' },
+        {
+          $set: {
+            paymentStatus: 'refund_pending',
+            ...(isUnfulfilled ? { orderStatus: 'cancelled', fulfilmentStatus: 'refund_required', fulfilmentUpdatedAt: new Date() } : {}),
+          },
+        },
+        session ? { session } : undefined
+      );
+      if (orderClaim.modifiedCount !== 1) throw new Error('Order refund is already being processed.');
+      const paymentClaim = await Payment.updateOne(
+        { _id: paymentRecord._id, status: 'captured' },
+        { $set: { status: 'refunding' } },
+        session ? { session } : undefined
+      );
+      if (paymentClaim.modifiedCount !== 1) throw new Error('Payment refund is already being processed.');
+    };
+    await withMongoTransaction(claimWork, () => claimWork(undefined));
     // A network failure cannot prove the provider did not accept the request.
     // Keep the claim pending to prevent duplicate refunds; the signed webhook
     // resolves the final state.
@@ -940,6 +1115,23 @@ router.post('/:id/refund', protect, authorizeRoles('owner', 'manager'), async (r
     });
     if (!refund?.id) throw new Error('Razorpay refund result is uncertain; the order remains pending webhook confirmation.');
     await Payment.updateOne({ _id: paymentRecord._id, status: 'refunding' }, { $set: { refundId: refund.id } });
+    await resolveFulfilmentAlerts(order._id, order.tenantId || req.tenantId, {
+      resolvedBy: req.user?._id,
+      resolvedAction: 'refund_requested',
+      resolutionNotes: String(req.body?.reason || 'Razorpay refund initiated').slice(0, 300),
+    }).catch(() => {});
+    await PaymentLedger.create([{
+      tenantId: order.tenantId || req.tenantId,
+      paymentId: paymentRecord._id,
+      orderId: order._id,
+      eventType: 'refund_requested',
+      amount: order.total,
+      currency: paymentRecord.currency || order.currency || 'INR',
+      gatewayTransactionId: refund.id,
+      reason: String(req.body?.reason || 'Customer refund'),
+      metadata: { actorId: req.user?._id },
+      recordedAt: new Date(),
+    }]).catch(() => {});
     await writeAuditLog({ actor: req.user, action: 'order.refund_requested', targetType: 'Order', targetId: order._id, details: { provider: 'razorpay', amount: order.total, refundId: refund.id, status: refund.status } });
     const pendingOrder = await Order.findById(order._id);
     publishOrderUpdate(pendingOrder);
@@ -953,6 +1145,7 @@ router.get('/admin/:id/receipt', protect, cashiers, async (req, res) => {
   try {
     if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid order ID.' });
     const order = await Order.findById(req.params.id).lean();
+    if (!order) return res.status(404).json({ error: 'Order not found.' });
     let bill = null;
     if (order.diningSessionId) {
       bill = await DiningBill.findOne({ diningSessionId: order.diningSessionId });

@@ -24,8 +24,7 @@ let httpServer;
 let adminToken;
 
 const request = async (route, { method = 'GET', body, token } = {}) => {
-  const headers = {};
-  if (token) headers.Authorization = `Bearer ${token}`;
+  const headers = token ? { Authorization: `Bearer ${token}` } : { 'x-tenant-slug': 'brewhaus' };
   let reqBody;
   if (body !== undefined) {
     headers['Content-Type'] = 'application/json';

@@ -44,13 +44,20 @@ import publicCafesRoutes from './routes/publicCafes.js';
 import cafesRoutes from './routes/cafes.js';
 import adminCafesRoutes from './routes/adminCafes.js';
 import { startCampaignScheduler, stopCampaignScheduler } from './services/campaignRunner.js';
+import {
+  recoverPendingPaidOrders,
+  startFulfilmentRecoveryWorker,
+  stopFulfilmentRecoveryWorker,
+} from './services/fulfilmentService.js';
 import { closeAllLiveStreams, closeLiveUpdatesRedis } from './services/liveUpdates.js';
 import { isEmailConfigured } from './services/emailService.js';
 import { requestContext } from './middleware/requestContext.js';
+import { compressionMiddleware } from './middleware/compression.js';
 import { validateRequestEnvelope } from './middleware/requestValidation.js';
 import { tenantResolver } from './middleware/tenant.js';
 import { validateEnv, isPaymentsEnabled } from './config/env.js';
 import { logRouteNotFound } from './utils/logger.js';
+import { getMetricsSnapshot } from './utils/metrics.js';
 
 dotenv.config();
 
@@ -76,6 +83,7 @@ export const createApp = ({ razorpayFactory, errorTracker } = {}) => {
     app.set('trust proxy', 1);
   }
   app.use(requestContext);
+  app.use(compressionMiddleware);
 
   // Security middleware
   app.use(helmet({
@@ -406,6 +414,43 @@ export const createApp = ({ razorpayFactory, errorTracker } = {}) => {
     }
   });
 
+  // Observability metrics endpoint (protected in production via METRICS_SECRET)
+  app.get('/api/metrics', (req, res) => {
+    const metricsSecret = process.env.METRICS_SECRET;
+    if (process.env.NODE_ENV === 'production') {
+      if (!metricsSecret || req.headers['x-metrics-secret'] !== metricsSecret) {
+        return res.status(403).json({ error: 'Metrics access forbidden.', code: 'FORBIDDEN' });
+      }
+    }
+    return res.status(200).json({
+      ...getMetricsSnapshot(),
+      database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected',
+    });
+  });
+
+  app.use(['/api/payment', '/api/billing/webhook'], (req, res, next) => {
+    if (!isPaymentsEnabled()) {
+      return res.status(503).json({ error: 'Online payments are currently disabled on this server.', code: 'PAYMENTS_DISABLED' });
+    }
+    next();
+  });
+
+  // Fast-fail DB readiness guard so disconnected database never stalls requests for 10s
+  app.use('/api', (req, res, next) => {
+    if (['/health', '/livez', '/ready', '/readyz', '/metrics', '/debug/ip'].includes(req.path)) {
+      return next();
+    }
+    if (mongoose.connection.readyState !== 1) {
+      return res.status(503).json({
+        success: false,
+        code: 'DATABASE_UNAVAILABLE',
+        error: { code: 'DATABASE_UNAVAILABLE', message: 'Database connection is unavailable. Please retry shortly.' },
+        message: 'Database connection is unavailable. Please retry shortly.',
+      });
+    }
+    return next();
+  });
+
   app.use(express.json({
     limit: '100kb',
     verify: (req, res, buffer) => {
@@ -415,12 +460,6 @@ export const createApp = ({ razorpayFactory, errorTracker } = {}) => {
   }));
   app.use(express.urlencoded({ extended: false, limit: '100kb' }));
   app.use(validateRequestEnvelope);
-  app.use('/api/payment', (req, res, next) => {
-    if (!isPaymentsEnabled()) {
-      return res.status(503).json({ error: 'Online payments are currently disabled on this server.', code: 'PAYMENTS_DISABLED' });
-    }
-    next();
-  });
   app.use(tenantResolver);
   app.use('/uploads', express.static('uploads', { maxAge: '1d', immutable: true, setHeaders: (res) => res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=604800, immutable') }));
 
@@ -651,8 +690,9 @@ export const setupGracefulShutdown = (server) => {
     forceTimeout.unref();
 
     try {
-      // 1. Stop background campaign scheduler
+      // 1. Stop background campaign scheduler & durable fulfilment sweeper
       stopCampaignScheduler();
+      stopFulfilmentRecoveryWorker();
       console.log('[Shutdown] Campaign scheduler stopped.');
 
       // 2. End SSE streams cleanly and close Redis pub/sub
@@ -702,12 +742,20 @@ export const startServer = async () => {
   }
   if (process.env.RUN_SCHEDULER !== 'false') {
     startCampaignScheduler();
+    // Run immediate crash-recovery sweep on startup, then keep background durable sweeper active
+    recoverPendingPaidOrders({ minAgeMs: 0 }).catch((err) => {
+      console.warn('[Startup] Durable fulfilment recovery warning:', err.message);
+    });
+    startFulfilmentRecoveryWorker();
   }
   const server = app.listen(port, () => {
     console.log(`Server running on port ${port}`);
     console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
     console.log('Server ready');
   });
+  server.keepAliveTimeout = Number(process.env.HTTP_KEEP_ALIVE_TIMEOUT_MS) || 65000;
+  server.headersTimeout = Number(process.env.HTTP_HEADERS_TIMEOUT_MS) || 66000;
+  server.requestTimeout = Number(process.env.HTTP_REQUEST_TIMEOUT_MS) || 30000;
   setupGracefulShutdown(server);
   return server;
 };

@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
-import { tenantIsolationPlugin } from '../utils/tenantContext.js';
+import { tenantIsolationPlugin, getTenantContext } from '../utils/tenantContext.js';
+import { bumpCacheVersion, invalidateMenuCaches } from '../utils/cache.js';
 
 const addonSchema = new mongoose.Schema({
   name: { type: String, required: true },
@@ -38,12 +39,10 @@ const productSchema = new mongoose.Schema({
 
 productSchema.index({ name: 'text', description: 'text' });
 productSchema.index({ tenantId: 1, category: 1, available: 1 });
-productSchema.index({ tenantId: 1, available: 1 });
+productSchema.index({ tenantId: 1, available: 1, _id: 1 });
 productSchema.index({ tenantId: 1, popular: 1 });
 productSchema.index({ tenantId: 1, kitchenStation: 1 });
-productSchema.index({ tenantId: 1, createdAt: -1 });
-productSchema.index({ category: 1, available: 1 });
-productSchema.index({ popular: 1 });
+productSchema.index({ tenantId: 1, createdAt: -1, _id: -1 });
 productSchema.index({ availableFrom: 1, availableUntil: 1 });
 
 productSchema.pre('validate', function (next) {
@@ -52,6 +51,17 @@ productSchema.pre('validate', function (next) {
   }
   next();
 });
+
+const invalidateProductCaches = function (doc) {
+  const tid = doc?.tenantId || this?.getFilter?.()?.tenantId || getTenantContext()?.tenantId;
+  if (tid) {
+    bumpCacheVersion('products', String(tid)).catch(() => {});
+    invalidateMenuCaches(String(tid)).catch(() => {});
+  }
+};
+for (const hookOp of ['save', 'findOneAndUpdate', 'findOneAndDelete', 'updateOne', 'updateMany', 'deleteOne', 'deleteMany', 'insertMany']) {
+  productSchema.post(hookOp, invalidateProductCaches);
+}
 
 productSchema.plugin(tenantIsolationPlugin);
 export default mongoose.model('Product', productSchema);

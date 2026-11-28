@@ -18,9 +18,9 @@ const auditEventSchema = new mongoose.Schema({
   },
 }, { timestamps: { createdAt: true, updatedAt: false } });
 
-auditEventSchema.index({ createdAt: -1 });
-auditEventSchema.index({ actorId: 1, createdAt: -1 });
-auditEventSchema.index({ targetType: 1, targetId: 1, createdAt: -1 });
+auditEventSchema.index({ tenantId: 1, createdAt: -1 });
+auditEventSchema.index({ tenantId: 1, actorId: 1, createdAt: -1 });
+auditEventSchema.index({ tenantId: 1, targetType: 1, targetId: 1, createdAt: -1 });
 
 auditEventSchema.plugin(tenantIsolationPlugin);
 export default mongoose.model('AuditEvent', auditEventSchema);

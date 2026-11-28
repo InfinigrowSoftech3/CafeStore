@@ -40,20 +40,20 @@ const inventoryTransactionSchema = new mongoose.Schema({
   performedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
 }, { timestamps: true });
 
-// Prevent duplicate order consumption for the same order
-// sparse:true allows multiple docs with orderId=null
+// Prevent duplicate order consumption or restoration for the same order
 inventoryTransactionSchema.index(
   { tenantId: 1, orderId: 1, inventoryItem: 1, type: 1 },
   { unique: true, partialFilterExpression: { orderId: { $type: 'objectId' }, type: 'order_consumption' } }
+);
+inventoryTransactionSchema.index(
+  { tenantId: 1, orderId: 1, inventoryItem: 1, type: 1 },
+  { unique: true, name: 'uniq_tenant_order_item_restoration', partialFilterExpression: { orderId: { $type: 'objectId' }, type: 'order_restoration' } }
 );
 
 inventoryTransactionSchema.index({ tenantId: 1, inventoryItem: 1, createdAt: -1 });
 inventoryTransactionSchema.index({ tenantId: 1, type: 1, createdAt: -1 });
 inventoryTransactionSchema.index({ tenantId: 1, createdAt: -1 });
 inventoryTransactionSchema.index({ tenantId: 1, orderId: 1 });
-inventoryTransactionSchema.index({ inventoryItem: 1, createdAt: -1 });
-inventoryTransactionSchema.index({ orderId: 1 });
-inventoryTransactionSchema.index({ type: 1, createdAt: -1 });
 
 inventoryTransactionSchema.plugin(tenantIsolationPlugin);
 export default mongoose.model('InventoryTransaction', inventoryTransactionSchema);

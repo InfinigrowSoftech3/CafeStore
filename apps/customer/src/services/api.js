@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { getResolvedTenantSlug, getCustomerStorageKey } from '../utils/tenantHelper';
+import { getResolvedTenantSlug, getCustomerStorageKey, getUrlTableToken } from '../utils/tenantHelper';
 import useCartStore from '../context/cartStore';
 
 const defaultApiUrl = import.meta.env.PROD
@@ -68,8 +68,7 @@ api.interceptors.request.use((config) => {
   }
 
   try {
-    const params = new URLSearchParams(window.location.search);
-    const urlToken = params.get('tableToken') || params.get('token');
+    const urlToken = getUrlTableToken();
     const storeToken = useCartStore.getState()?.tableToken;
     const sessionToken = tenantSlug
       ? sessionStorage.getItem(getCustomerStorageKey(tenantSlug, 'table_token'))

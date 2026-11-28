@@ -87,14 +87,14 @@ let baseUrl;
 const uploadedFiles = [];
 
 const request = async (route, { method = 'GET', body, token, headers = {}, origin } = {}) => {
-  const requestHeaders = { ...headers };
+  const requestHeaders = { ...(token ? {} : { 'x-tenant-slug': 'brewhaus' }), ...headers };
   if (token) requestHeaders.Authorization = `Bearer ${token}`;
   if (origin) requestHeaders.Origin = origin;
 
   let requestBody = body;
   if (['/api/orders', '/api/session'].includes(route) && body && typeof body === 'object' && !Object.prototype.hasOwnProperty.call(body, 'tableToken')) {
     const table = await Table.findOne({ tableNumber: Number(body.tableNumber) });
-    if (table) requestBody = { ...body, tableToken: createTableQrToken(table._id) };
+    if (table) requestBody = { ...body, tableToken: createTableQrToken(table._id, table.tenantId) };
   }
   if (route === '/api/orders' && requestBody && typeof requestBody === 'object' && !Object.prototype.hasOwnProperty.call(requestBody, 'idempotencyKey')) {
     requestBody = { ...requestBody, idempotencyKey: crypto.randomUUID() };
@@ -263,10 +263,10 @@ test('real security integration suite', async (t) => {
 
     await t.test('signed table QR tokens reject tampering, expiry, and table substitution', async () => {
       const activeTable = await Table.findOne({ tableNumber: 1 });
-      const token = createTableQrToken(activeTable._id);
+      const token = createTableQrToken(activeTable._id, activeTable.tenantId);
       assert.equal((await request(`/api/tables/qr/validate?token=${encodeURIComponent(token)}`)).data.valid, true);
       assert.equal((await request(`/api/tables/qr/validate?token=${encodeURIComponent(`${token.slice(0, -1)}x`)}`)).status, 400);
-      const expired = createTableQrToken(activeTable._id, Date.now() - (3 * 365 * 24 * 60 * 60 * 1000));
+      const expired = createTableQrToken(activeTable._id, activeTable.tenantId, Date.now() - (3 * 365 * 24 * 60 * 60 * 1000));
       assert.equal(verifyTableQrToken(expired), null);
       const mismatch = await json('/api/orders', {
         tableNumber: 9,

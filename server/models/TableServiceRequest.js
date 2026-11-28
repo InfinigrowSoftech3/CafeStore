@@ -10,8 +10,8 @@ const tableServiceRequestSchema = new mongoose.Schema({
   servedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
 }, { timestamps: true });
 
-tableServiceRequestSchema.index({ status: 1, createdAt: -1 });
-tableServiceRequestSchema.index({ diningSessionId: 1, type: 1, status: 1 });
+tableServiceRequestSchema.index({ tenantId: 1, status: 1, createdAt: -1 });
+tableServiceRequestSchema.index({ tenantId: 1, diningSessionId: 1, type: 1, status: 1 });
 
 tableServiceRequestSchema.plugin(tenantIsolationPlugin);
 export default mongoose.model('TableServiceRequest', tableServiceRequestSchema);

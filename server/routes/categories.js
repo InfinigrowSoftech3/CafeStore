@@ -1,9 +1,10 @@
 import express from 'express';
 import Category from '../models/Category.js';
 import Product from '../models/Product.js';
-import { adminOnly, ownerOrManager, protect } from '../middleware/auth.js';
+import { adminOnly, ownerOrManager, protect, staffOrAdmin } from '../middleware/auth.js';
 import { writeAuditLog } from '../services/auditLog.js';
 import { parsePagination, formatPagination } from '../utils/pagination.js';
+import { invalidateMenuCaches } from '../utils/cache.js';
 
 const router = express.Router();
 
@@ -37,7 +38,7 @@ router.get('/', async (req, res) => {
 });
 
 // GET all (admin/staff)
-router.get('/all', protect, ownerOrManager, async (req, res) => {
+router.get('/all', protect, staffOrAdmin, async (req, res) => {
   try {
     const { page, limit, skip } = parsePagination(req);
     const filter = {};
@@ -72,6 +73,7 @@ router.post('/', protect, ownerOrManager, async (req, res) => {
     }
 
     const category = await Category.create(update);
+    await invalidateMenuCaches(req.tenantId || req.tenant?._id);
     res.status(201).json({ category });
   } catch (error) {
     res.status(400).json({ error: error.message });
@@ -94,6 +96,7 @@ router.put('/:id', protect, ownerOrManager, async (req, res) => {
       new: true, runValidators: true
     });
     if (!category) return res.status(404).json({ error: 'Category not found.' });
+    await invalidateMenuCaches(req.tenantId || req.tenant?._id);
     res.json({ category });
   } catch (error) {
     res.status(400).json({ error: error.message });
@@ -115,6 +118,7 @@ router.delete('/:id', protect, adminOnly, async (req, res) => {
     const category = await Category.findByIdAndDelete(req.params.id);
     if (!category) return res.status(404).json({ error: 'Category not found.' });
     await writeAuditLog({ actor: req.user, action: 'menu.category_deleted', targetType: 'Category', targetId: category._id, details: { name: category.name } });
+    await invalidateMenuCaches(req.tenantId || req.tenant?._id);
     res.json({ message: 'Category deleted.' });
   } catch (error) {
     res.status(500).json({ error: error.message });

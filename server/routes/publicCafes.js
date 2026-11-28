@@ -6,11 +6,14 @@ import Product from '../models/Product.js';
 import Category from '../models/Category.js';
 import Order from '../models/Order.js';
 import { createTableQrToken, verifyTableQrTokenDetailed } from '../utils/tableQr.js';
-import { generateOrderAccessToken, hashAccessToken } from '../utils/orderSecurity.js';
+import { generateOrderAccessToken, generateIdempotentAccessToken, hashAccessToken } from '../utils/orderSecurity.js';
+import { validateInventoryForOrder } from '../services/inventoryService.js';
+import { publishNewOrder } from '../services/liveUpdates.js';
 import { runWithTenant, runWithSystemTenantAccess } from '../utils/tenantContext.js';
 import { sendApiSuccess, sendApiError } from '../utils/apiResponse.js';
 import { parsePagination, formatPagination } from '../utils/pagination.js';
 import { isPaymentsEnabled } from '../config/env.js';
+import { getVersionedCache, setVersionedCache, serveVersionedJson } from '../utils/cache.js';
 
 const router = express.Router();
 
@@ -20,18 +23,21 @@ const SLUG_REGEX = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 const resolveCafe = async (cafeIdOrSlug) => {
   if (!cafeIdOrSlug) return { error: 'INVALID_ID' };
   const trimmed = String(cafeIdOrSlug).trim();
-  if (mongoose.isValidObjectId(trimmed)) {
-    const cafe = await Tenant.findById(trimmed).lean();
-    if (!cafe) return { error: 'NOT_FOUND' };
-    return { cafe };
-  }
-  // Try slug lookup - strictly require exact slug match without fallback to default
-  if (SLUG_REGEX.test(trimmed.toLowerCase())) {
-    const cafe = await Tenant.findOne({ slug: trimmed.toLowerCase() }).lean();
-    if (!cafe) return { error: 'NOT_FOUND' };
-    return { cafe };
-  }
-  return { error: 'INVALID_ID' };
+  const isObjId = mongoose.isValidObjectId(trimmed);
+  const lower = trimmed.toLowerCase();
+  if (!isObjId && !SLUG_REGEX.test(lower)) return { error: 'INVALID_ID' };
+
+  const cacheSubKey = isObjId ? `id:${trimmed}` : `slug:${lower}`;
+  const cached = await getVersionedCache('cafe', 'global', cacheSubKey, 15);
+  if (cached) return { cafe: cached };
+
+  const cafe = isObjId
+    ? await Tenant.findById(trimmed).lean()
+    : await Tenant.findOne({ slug: lower }).lean();
+  if (!cafe) return { error: 'NOT_FOUND' };
+
+  await setVersionedCache('cafe', 'global', cacheSubKey, cafe, 15);
+  return { cafe };
 };
 
 // ── 1. Resolve Cafe From QR ──────────────────────────────────────────────────
@@ -262,66 +268,75 @@ router.get('/cafes/:cafeId/menu', async (req, res, next) => {
       return sendApiError(res, 404, 'CAFE_NOT_FOUND', 'Cafe not found.');
     }
 
-    const productFilter = { available: true };
-    if (req.query.veg === 'true' || req.query.vegOnly === 'true') {
-      productFilter.isVeg = true;
-    }
-    if (req.query.category && mongoose.isValidObjectId(req.query.category)) {
-      productFilter.category = req.query.category;
-    }
+    const vegFlag = req.query.veg === 'true' || req.query.vegOnly === 'true';
+    const catIdParam = req.query.category && mongoose.isValidObjectId(req.query.category) ? String(req.query.category) : '';
+    const publicMenuKey = `public:${vegFlag}:${catIdParam || 'all'}`;
 
-    const [categories, products] = await runWithTenant(cafe._id, async () => {
-      return Promise.all([
-        Category.find({ active: { $ne: false } }).sort({ order: 1, name: 1 }).lean(),
-        Product.find(productFilter).sort({ order: 1, name: 1 }).lean(),
-      ]);
-    });
+    return serveVersionedJson(req, res, {
+      namespace: 'menu',
+      scope: cafe._id,
+      subKey: publicMenuKey,
+      ttlSeconds: 20,
+      wrapEnvelope: (data) => ({ success: true, data }),
+      loader: async () => {
+        const productFilter = { available: true };
+        if (vegFlag) productFilter.isVeg = true;
+        if (catIdParam) productFilter.category = catIdParam;
 
-    const categoryMap = new Map();
-    for (const cat of categories) {
-      categoryMap.set(String(cat._id), {
-        id: String(cat._id),
-        name: cat.name,
-        items: [],
-      });
-    }
+        const [categories, products] = await runWithTenant(cafe._id, async () =>
+          Promise.all([
+            Category.find({ active: { $ne: false } }).sort({ order: 1, name: 1 }).lean(),
+            Product.find(productFilter).sort({ order: 1, name: 1 }).lean(),
+          ])
+        );
 
-    const uncategorizedItems = [];
-    for (const prod of products) {
-      const catId = prod.category ? String(prod.category) : null;
-      const item = {
-        id: String(prod._id),
-        name: prod.name,
-        description: prod.description || '',
-        price: prod.price,
-        image: prod.image || '',
-        available: prod.available !== false,
-        isVeg: prod.isVeg !== false,
-        variants: prod.variants || [],
-        addons: prod.addons || [],
-        popular: Boolean(prod.popular),
-        prepTime: prod.prepTime,
-        rating: prod.rating,
-      };
-      if (catId && categoryMap.has(catId)) {
-        categoryMap.get(catId).items.push(item);
-      } else {
-        uncategorizedItems.push(item);
-      }
-    }
+        const categoryMap = new Map();
+        for (const cat of categories) {
+          categoryMap.set(String(cat._id), {
+            id: String(cat._id),
+            name: cat.name,
+            items: [],
+          });
+        }
 
-    const formattedCategories = Array.from(categoryMap.values());
-    if (uncategorizedItems.length > 0) {
-      formattedCategories.push({
-        id: 'general',
-        name: 'General',
-        items: uncategorizedItems,
-      });
-    }
+        const uncategorizedItems = [];
+        for (const prod of products) {
+          const catId = prod.category ? String(prod.category) : null;
+          const item = {
+            id: String(prod._id),
+            name: prod.name,
+            description: prod.description || '',
+            price: prod.price,
+            image: prod.image || '',
+            available: prod.available !== false,
+            isVeg: prod.isVeg !== false,
+            variants: prod.variants || [],
+            addons: prod.addons || [],
+            popular: Boolean(prod.popular),
+            prepTime: prod.prepTime,
+            rating: prod.rating,
+          };
+          if (catId && categoryMap.has(catId)) {
+            categoryMap.get(catId).items.push(item);
+          } else {
+            uncategorizedItems.push(item);
+          }
+        }
 
-    return sendApiSuccess(res, 200, {
-      cafeId: String(cafe._id),
-      categories: formattedCategories,
+        const formattedCategories = Array.from(categoryMap.values());
+        if (uncategorizedItems.length > 0) {
+          formattedCategories.push({
+            id: 'general',
+            name: 'General',
+            items: uncategorizedItems,
+          });
+        }
+
+        return {
+          cafeId: String(cafe._id),
+          categories: formattedCategories,
+        };
+      },
     });
   } catch (error) {
     next(error);
@@ -464,7 +479,7 @@ router.post('/orders', async (req, res, next) => {
     }
 
     // Validate Table
-    const { tableId, items, customer, paymentMethod } = req.body;
+    const { tableId, items, customer, paymentMethod, idempotencyKey } = req.body;
     if ((paymentMethod === 'ONLINE' || paymentMethod === 'razorpay') && !isPaymentsEnabled()) {
       return sendApiError(res, 400, 'PAYMENTS_DISABLED', 'Online payments are currently disabled. Please select cash or another payment method.');
     }
@@ -494,6 +509,9 @@ router.post('/orders', async (req, res, next) => {
 
     if (String(table.tenantId) !== String(cafe._id)) {
       return sendApiError(res, 409, 'TABLE_CAFE_MISMATCH', 'The selected table does not belong to this cafe.');
+    }
+    if (table.active === false || table.status === 'DISABLED') {
+      return sendApiError(res, 400, 'TABLE_DISABLED', 'This table is currently disabled.');
     }
 
     // Validate Items
@@ -551,7 +569,7 @@ router.post('/orders', async (req, res, next) => {
       const itemTotal = price * qty;
       subtotal += itemTotal;
       orderItems.push({
-        productId: prod._id,
+        product: prod._id,
         name: prod.name,
         price,
         quantity: qty,
@@ -564,27 +582,60 @@ router.post('/orders', async (req, res, next) => {
     const total = Math.round((subtotal + tax) * 100) / 100;
 
     let createdOrder = null;
-    await runWithTenant(cafe._id, async () => {
-      const token = generateOrderAccessToken();
-      const orderDoc = new Order({
-        tenantId: cafe._id,
-        tableNumber: table.tableNumber,
-        customer: {
-          name: String(customer?.name || 'Customer').trim(),
-          phone: String(customer?.phone || '').trim(),
-        },
-        items: orderItems,
-        subtotal,
-        tax,
-        total,
-        paymentMethod: paymentMethod === 'ONLINE' || paymentMethod === 'razorpay' ? 'razorpay' : 'cash',
-        paymentStatus: 'pending',
-        orderStatus: 'pending',
-        accessTokenHash: hashAccessToken(token),
+    try {
+      await runWithTenant(cafe._id, async () => {
+        if (idempotencyKey && String(idempotencyKey).trim()) {
+          const existing = await Order.findOne({ idempotencyKey: String(idempotencyKey).trim() }).lean();
+          if (existing) {
+            createdOrder = existing;
+            return;
+          }
+        }
+        const stockErrors = await validateInventoryForOrder(orderItems);
+        if (stockErrors.length > 0) {
+          const err = new Error(stockErrors[0]);
+          err.status = 400;
+          err.code = 'INSUFFICIENT_STOCK';
+          throw err;
+        }
+        const cleanIdempotencyKey = idempotencyKey ? String(idempotencyKey).trim().slice(0, 128) : undefined;
+        const token = cleanIdempotencyKey
+          ? generateIdempotentAccessToken(cleanIdempotencyKey)
+          : generateOrderAccessToken();
+        const orderDoc = new Order({
+          tenantId: cafe._id,
+          tableNumber: table.tableNumber,
+          customer: {
+            name: String(customer?.name || 'Customer').trim(),
+            phone: String(customer?.phone || '').trim(),
+          },
+          items: orderItems,
+          subtotal,
+          tax,
+          total,
+          paymentMethod: paymentMethod === 'ONLINE' || paymentMethod === 'razorpay' ? 'razorpay' : 'cash',
+          paymentStatus: 'pending',
+          orderStatus: 'pending',
+          accessTokenHash: hashAccessToken(token),
+          ...(cleanIdempotencyKey ? { idempotencyKey: cleanIdempotencyKey } : {}),
+        });
+        await orderDoc.save();
+        createdOrder = orderDoc;
+        publishNewOrder(createdOrder);
       });
-      await orderDoc.save();
-      createdOrder = orderDoc;
-    });
+    } catch (err) {
+      if (err?.code === 11000 && idempotencyKey) {
+        const existing = await runWithTenant(cafe._id, async () =>
+          Order.findOne({ idempotencyKey: String(idempotencyKey).trim() }).lean()
+        );
+        if (existing) createdOrder = existing;
+        else return sendApiError(res, 409, 'DUPLICATE_ORDER', 'Duplicate order request.');
+      } else if (err?.status) {
+        return sendApiError(res, err.status, err.code || 'ORDER_ERROR', err.message);
+      } else {
+        throw err;
+      }
+    }
 
     return sendApiSuccess(res, 201, {
       order: {

@@ -34,6 +34,20 @@ const EXCLUDED_PLATFORM_DOMAINS = [
   'run.app',
 ];
 
+const ORDER_ACCESS_TOKEN_ROUTES = ['/order-confirm', '/receipt', '/track', '/orders'];
+
+/**
+ * Extract table QR token from URL query string, ignoring ?token= on routes where ?token= holds an order accessToken.
+ */
+export function getUrlTableToken(search = null, pathname = null) {
+  if (typeof window === 'undefined') return null;
+  const searchStr = search !== null ? search : window.location.search;
+  const pathStr = pathname !== null ? pathname : (window.location.pathname || '');
+  const params = new URLSearchParams(searchStr);
+  const isOrderRoute = ORDER_ACCESS_TOKEN_ROUTES.some((p) => pathStr.startsWith(p));
+  return params.get('tableToken') || (!isOrderRoute ? params.get('token') : null);
+}
+
 /**
  * Authoritative customer tenant slug resolver.
  * Strictly adheres to priority:
@@ -64,15 +78,16 @@ export function getResolvedTenantSlug() {
       return urlTenant.toLowerCase();
     }
 
-    // 2. Signed QR token resolved and verified by backend
-    const token = params.get('tableToken') || params.get('token');
+    // 2. Signed QR token resolved and verified by backend (exclude order-access-token ?token= routes)
+    const token = getUrlTableToken(window.location.search, window.location.pathname);
     if (token) {
       const extracted = extractTenantFromTableToken(token);
       if (extracted) return extracted.toLowerCase();
     }
 
-    // 3. Verified custom cafe subdomain
+    // 3. Verified custom cafe subdomain (never treat IPv4 addresses like 127.0.0.1 as a tenant subdomain)
     const host = window.location.hostname.toLowerCase();
+    const isIpv4OrLocalhost = host === 'localhost' || host === '::1' || /^\d{1,3}(\.\d{1,3}){3}$/.test(host);
     const baseDomain = String(
       (typeof import.meta !== 'undefined' && import.meta.env?.VITE_TENANT_BASE_DOMAIN) ||
       'cafestore.infinigrowsoftech.com'
@@ -98,8 +113,8 @@ export function getResolvedTenantSlug() {
       return '';
     }
 
-    // DO NOT treat deployment platforms (e.g. cafe-client-app.vercel.app) as custom tenant subdomains!
-    const isPlatformDomain = EXCLUDED_PLATFORM_DOMAINS.some((d) => host === d || host.endsWith(`.${d}`));
+    // DO NOT treat deployment platforms (e.g. cafe-client-app.vercel.app) or IP literals as custom tenant subdomains!
+    const isPlatformDomain = isIpv4OrLocalhost || EXCLUDED_PLATFORM_DOMAINS.some((d) => host === d || host.endsWith(`.${d}`));
     if (!isPlatformDomain) {
       const parts = host.split('.');
       if (parts.length > 2 && parts[0] !== 'www' && parts[0] !== 'admin' && parts[0] !== 'cafe') {
