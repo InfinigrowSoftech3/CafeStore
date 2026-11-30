@@ -135,16 +135,18 @@ export default function KDSHeader({
             />
           </button>
 
-          {/* New Ticket Button */}
-          <button
-            type="button"
-            onClick={onNewTicket}
-            title="Create test kitchen ticket"
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[#064E35] px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition-all duration-200 hover:bg-[#087443] active:scale-[0.98] cursor-pointer"
-          >
-            <Plus size={15} />
-            <span>New Ticket</span>
-          </button>
+          {/* New Ticket Button (Opens POS Terminal) */}
+          {onNewTicket && (
+            <button
+              type="button"
+              onClick={onNewTicket}
+              title="Create new order ticket in POS Terminal"
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[#064E35] px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition-all duration-200 hover:bg-[#087443] active:scale-[0.98] cursor-pointer"
+            >
+              <Plus size={15} />
+              <span>New Ticket</span>
+            </button>
+          )}
 
           {/* Station Navigation & Exit */}
           <div className="hidden h-6 w-px bg-[#DCE8DF] md:block" aria-hidden="true" />

@@ -42,7 +42,7 @@ export default function AboutPage() {
   const tenant = useTenant();
   const [searchParams] = useSearchParams();
   const currentSearch = searchParams.toString() ? `?${searchParams.toString()}` : '';
-  const cafeName = tenant?.name || 'Brewhaus Café';
+  const cafeName = tenant?.name || 'Our Café';
 
   usePageMeta(
     `${cafeName} · Scroll to Pour`,

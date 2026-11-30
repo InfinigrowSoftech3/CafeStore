@@ -67,7 +67,7 @@ export default function ShiftReportsModal({
       isOpen={isOpen}
       onClose={onClose}
       title="Daily Register Summary"
-      subtitle={`${tenant?.name || 'VelvetRosiee'} • Today's Station Performance`}
+      subtitle={`${tenant?.name || 'Café'} • Today's Station Performance`}
       maxWidth="max-w-md"
       footer={
         <div className="flex gap-2.5 w-full">

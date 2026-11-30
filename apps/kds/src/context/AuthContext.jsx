@@ -62,29 +62,7 @@ export function AuthProvider({ children }) {
     return authUser;
   };
 
-  const demoLogin = (role = 'kitchen') => {
-    const demoUser = {
-      _id: 'demo-staff-kds',
-      name: role === 'kitchen' ? 'Chef Vikram (Kitchen Lead)' : 'Barista Arjun',
-      email: role === 'kitchen' ? 'chef@brewhaus.com' : 'barista@brewhaus.com',
-      role: role,
-      tenantName: 'Brewhaus Café',
-      tenantId: 'demo-tenant',
-      tenant: {
-        name: 'Brewhaus Café',
-        currency: '₹',
-        primaryColor: '#f59e0b',
-      },
-    };
-    setUser(demoUser);
-    return demoUser;
-  };
-
   const logout = async () => {
-    if (user?._id?.startsWith('demo')) {
-      setUser(null);
-      return;
-    }
     try {
       await api.post('/auth/logout');
     } catch {
@@ -102,7 +80,6 @@ export function AuthProvider({ children }) {
     user,
     loading,
     login,
-    demoLogin,
     logout,
     updateUser,
     isAuthenticated: Boolean(user),

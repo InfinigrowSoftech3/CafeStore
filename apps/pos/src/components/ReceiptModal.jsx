@@ -15,15 +15,14 @@ export default function ReceiptModal({
   if (!lastReceipt) return null;
 
   const order = lastReceipt.order || lastReceipt;
-  const isDemo = lastReceipt.isDemo || order?.isDemo;
   const items = order.items || [];
 
   return (
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={isDemo ? 'Demo Simulation Ticket' : 'Order Confirmed'}
-      subtitle={isDemo ? 'DEMO — NOT A REAL SALE' : 'Receipt generated successfully'}
+      title="Order Confirmed"
+      subtitle="Receipt generated successfully"
       maxWidth="max-w-md"
       showClose={false}
       footer={
@@ -50,34 +49,15 @@ export default function ReceiptModal({
       }
     >
       <div className="text-center space-y-4 py-1">
-        {/* Demo transaction banner if applicable */}
-        {isDemo && (
-          <div className="p-3 rounded-2xl bg-amber-500/15 border-2 border-dashed border-amber-500 text-amber-900 text-center space-y-1">
-            <div className="flex items-center justify-center gap-1.5 font-black text-xs uppercase tracking-wider text-amber-800">
-              <AlertCircle size={15} className="text-amber-700 shrink-0" />
-              <span>SIMULATION MODE — NOT A REAL SALE</span>
-            </div>
-            <div className="text-[11px] font-semibold text-amber-900/80">
-              Training transaction only. No real payment or live stock deducted.
-            </div>
-          </div>
-        )}
-
         {/* Success checkmark */}
-        <div
-          className={`flex items-center justify-center w-14 h-14 rounded-full mx-auto border ${
-            isDemo
-              ? 'bg-amber-500/10 text-amber-700 border-amber-500/30'
-              : 'bg-emerald-500/10 text-[#059669] border-emerald-500/30'
-          }`}
-        >
+        <div className="flex items-center justify-center w-14 h-14 rounded-full mx-auto border bg-emerald-500/10 text-[#059669] border-emerald-500/30">
           <CheckCircle2 size={32} />
         </div>
 
         {/* Cafe Name & Order Number */}
         <div>
           <span className="font-display font-extrabold text-lg text-pos-text block">
-            {tenant?.name || 'VelvetRosiee'}
+            {tenant?.name || 'Café'}
           </span>
           <span className="text-[10px] font-bold uppercase tracking-widest text-pos-muted">
             CAFE & BISTRO • TAX INVOICE

@@ -229,14 +229,14 @@ export default function AdminLayout({ children, title }) {
               {tenant.logoUrl ? (
                 <img src={tenant.logoUrl} alt="" className="h-full w-full object-cover" />
               ) : (
-                ((tenant.name && tenant.name !== 'Café') ? tenant.name : user?.tenantName || tenant.name || 'VelvetRosiee').charAt(0).toUpperCase()
+                ((tenant.name && tenant.name !== 'Café') ? tenant.name : user?.tenantName || tenant.name || 'Café').charAt(0).toUpperCase()
               )}
             </div>
 
             {!isCollapsed && (
               <div className="min-w-0 truncate">
                 <div className="truncate font-display text-[15px] font-bold text-[#F5FFF9] tracking-tight leading-tight">
-                  {(tenant.name && tenant.name !== 'Café') ? tenant.name : user?.tenantName || tenant.name || 'VelvetRosiee'}
+                  {(tenant.name && tenant.name !== 'Café') ? tenant.name : user?.tenantName || tenant.name || 'Café'}
                 </div>
                 <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#A9C7B8] mt-0.5">
                   <span className="relative flex h-2 w-2">
@@ -407,12 +407,12 @@ export default function AdminLayout({ children, title }) {
                     {tenant.logoUrl ? (
                       <img src={tenant.logoUrl} alt="" className="h-full w-full object-cover" />
                     ) : (
-                      ((tenant.name && tenant.name !== 'Café') ? tenant.name : user?.tenantName || tenant.name || 'VelvetRosiee').charAt(0).toUpperCase()
+                      ((tenant.name && tenant.name !== 'Café') ? tenant.name : user?.tenantName || tenant.name || 'Café').charAt(0).toUpperCase()
                     )}
                   </div>
                   <div>
                     <div className="font-bold text-[15px] text-[#F5FFF9]">
-                      {(tenant.name && tenant.name !== 'Café') ? tenant.name : user?.tenantName || tenant.name || 'VelvetRosiee'}
+                      {(tenant.name && tenant.name !== 'Café') ? tenant.name : user?.tenantName || tenant.name || 'Café'}
                     </div>
                     <div className="flex items-center gap-1.5 text-[11px] text-[#20D99A] font-medium">
                       <span className="relative flex h-2 w-2">

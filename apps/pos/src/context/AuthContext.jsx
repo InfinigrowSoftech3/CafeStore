@@ -62,32 +62,7 @@ export function AuthProvider({ children }) {
     return authUser;
   };
 
-  const demoLogin = (role = 'cashier') => {
-    // Clear any production access token to prevent demo user from performing authenticated backend actions
-    setAccessToken(null);
-    const demoUser = {
-      _id: 'demo-staff-pos',
-      name: role === 'cashier' ? 'Pooja (Cashier Demo)' : 'Rahul (Store Manager Demo)',
-      email: role === 'cashier' ? 'cashier@brewhaus.com' : 'manager@brewhaus.com',
-      role: role,
-      isDemo: true,
-      tenantName: 'Brewhaus Café (DEMO)',
-      tenantId: 'demo-tenant',
-      tenant: {
-        name: 'Brewhaus Café (DEMO)',
-        currency: '₹',
-        primaryColor: '#0F3D2E',
-      },
-    };
-    setUser(demoUser);
-    return demoUser;
-  };
-
   const logout = async () => {
-    if (user?._id?.startsWith('demo')) {
-      setUser(null);
-      return;
-    }
     try {
       await api.post('/auth/logout');
     } catch {
@@ -105,7 +80,6 @@ export function AuthProvider({ children }) {
     user,
     loading,
     login,
-    demoLogin,
     logout,
     updateUser,
     isAuthenticated: Boolean(user),

@@ -13,11 +13,6 @@ import {
   cacheCatalog,
   getCachedCatalog,
 } from '../utils/posOfflineStorage';
-import {
-  SAMPLE_CATEGORIES,
-  SAMPLE_PRODUCTS,
-  SAMPLE_TABLES,
-} from '../data/sampleCatalog';
 
 // Modular POS Components
 import POSHeader from '../components/POSHeader';
@@ -260,11 +255,7 @@ export default function POSPage({ onLogout, user: propUser }) {
         ? tablesRes.data
         : [];
 
-      const finalCats = catList.length > 0 ? catList : SAMPLE_CATEGORIES;
-      const finalProds = prodList.length > 0 ? prodList : SAMPLE_PRODUCTS;
-      const rawTables = tableList.length > 0 ? tableList : SAMPLE_TABLES;
-
-      const finalTables = rawTables.map((t, idx) => ({
+      const finalTables = tableList.map((t, idx) => ({
         _id: t._id || t.id || `table_${t.tableNumber || t.number || idx + 1}`,
         tableNumber: Number(t.tableNumber || t.number || idx + 1),
         label: t.label || t.name || `Table ${t.tableNumber || t.number || idx + 1}`,
@@ -272,31 +263,25 @@ export default function POSPage({ onLogout, user: propUser }) {
         status: t.status || 'AVAILABLE',
       }));
 
-      setCategories(finalCats);
-      setProducts(finalProds);
+      setCategories(catList);
+      setProducts(prodList);
       setTables(finalTables);
       setHeldOrders(Array.isArray(heldRes.data?.orders) ? heldRes.data.orders : []);
 
-      await cacheCatalog(finalCats, finalProds);
+      await cacheCatalog(catList, prodList);
     } catch {
       const cached = await getCachedCatalog().catch(() => ({ products: [], categories: [] }));
-      const normalizedSampleTables = SAMPLE_TABLES.map((t, idx) => ({
-        _id: t._id || `table_${t.tableNumber || idx + 1}`,
-        tableNumber: Number(t.tableNumber || idx + 1),
-        label: `Table ${t.tableNumber || idx + 1}`,
-        seats: Number(t.capacity || 4),
-        status: t.status || 'AVAILABLE',
-      }));
 
       if (cached?.products?.length > 0) {
-        setCategories(cached.categories || SAMPLE_CATEGORIES);
-        setProducts(cached.products || SAMPLE_PRODUCTS);
-        setTables(normalizedSampleTables);
+        setCategories(cached.categories || []);
+        setProducts(cached.products || []);
+        setTables([]);
         toast('Loaded menu from offline cache', { icon: '📦' });
       } else {
-        setCategories(SAMPLE_CATEGORIES);
-        setProducts(SAMPLE_PRODUCTS);
-        setTables(normalizedSampleTables);
+        setCategories([]);
+        setProducts([]);
+        setTables([]);
+        toast.error('Unable to load menu catalog from server.');
       }
     } finally {
       setLoadingCatalog(false);
@@ -642,45 +627,6 @@ export default function POSPage({ onLogout, user: propUser }) {
     setProcessingOrder(true);
     setCheckoutError(null);
 
-    if (user?.isDemo || user?._id?.startsWith('demo')) {
-      const demoOrderNumber = `DEMO-${Math.floor(1000 + Math.random() * 9000)}`;
-      const demoOrder = {
-        _id: `sim_${Date.now()}`,
-        isDemo: true,
-        orderNumber: demoOrderNumber,
-        orderType,
-        tableNumber: Number(tableNumber) || null,
-        items: cart.map((i) => ({
-          name: i.name,
-          quantity: i.quantity,
-          price: i.unitPrice,
-          itemTotal: i.itemTotal,
-          variant: i.variant,
-          addons: i.addons,
-        })),
-        subtotal,
-        taxAmount,
-        totalAmount,
-        discountAmount,
-        paymentMethod,
-        createdAt: new Date().toISOString(),
-        customer: {
-          name: customerName || 'Walk-in Guest',
-          phone: customerPhone || '9999999999',
-        },
-      };
-
-      playCashRegisterChime();
-      toast.success(`Demo Ticket #${demoOrderNumber} completed!`, { icon: '🧪' });
-      setLastReceipt({ isDemo: true, order: demoOrder });
-      setShowReceiptModal(true);
-      setShowCashModal(false);
-      setShowSplitModal(false);
-      clearCart();
-      setProcessingOrder(false);
-      return;
-    }
-
     const syncId =
       activeCheckoutSyncId ||
       `pos_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
@@ -741,7 +687,6 @@ export default function POSPage({ onLogout, user: propUser }) {
         icon: '✅',
       });
       setLastReceipt({
-        isDemo: false,
         order: data.order,
         receipt: data.receipt,
       });
@@ -849,14 +794,6 @@ export default function POSPage({ onLogout, user: propUser }) {
         onToggleMobileSidebar={() => setIsMobileSidebarOpen((prev) => !prev)}
         onLogout={onLogout || logout}
       />
-
-      {/* Persistent Demo Mode Watermark */}
-      {(user?.isDemo || user?._id?.startsWith('demo')) && (
-        <div className="z-20 flex shrink-0 items-center justify-center gap-2 border-b border-amber-300 bg-amber-50 px-4 py-1.5 text-center text-xs font-bold text-amber-900 select-none">
-          <AlertCircle size={14} className="shrink-0 text-amber-700" />
-          <span>DEMO WORKSTATION — TRAINING SIMULATION ONLY (NO LIVE BILLING)</span>
-        </div>
-      )}
 
       {/* 4. Main Two-Panel POS Workspace */}
       <div className="relative flex min-h-0 flex-1 overflow-hidden">
@@ -1040,7 +977,7 @@ export default function POSPage({ onLogout, user: propUser }) {
         onClose={() => setShowRecentOrdersModal(false)}
         currency={currency}
         onViewReceipt={(ord) => {
-          setLastReceipt({ isDemo: ord.isDemo, order: ord });
+          setLastReceipt({ order: ord });
           setShowReceiptModal(true);
         }}
       />

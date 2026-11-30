@@ -115,7 +115,7 @@ const runUpload = (req, res, next) => {
 
 export const uploadBufferToCloudinary = (buffer, options = {}) => {
   if (!process.env.CLOUDINARY_URL) {
-    if (process.env.NODE_ENV === 'test' || process.env.NODE_ENV !== 'production') {
+    if (process.env.NODE_ENV === 'test') {
       const mockId = `mock_${crypto.randomBytes(12).toString('hex')}`;
       const folder = options.folder ? `${options.folder}/` : '';
       return Promise.resolve({

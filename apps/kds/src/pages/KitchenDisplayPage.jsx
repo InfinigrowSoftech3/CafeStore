@@ -5,7 +5,6 @@ import { getAccessToken, subscribeToLiveStream } from '@cafe/shared';
 import api from '../services/api';
 import { env } from '../config/env';
 import { useTenant } from '../context/TenantContext';
-import { getSampleOrders } from '../data/sampleOrders';
 import KDSHeader from '../components/kds/KDSHeader';
 import KDSStatistics from '../components/kds/KDSStatistics';
 import StationFilters from '../components/kds/StationFilters';
@@ -152,98 +151,25 @@ export default function KitchenDisplayPage({
       const params = new URLSearchParams();
       params.set('limit', '250');
       const { data } = await api.get(`/orders?${params.toString()}`);
-      if (data?.orders && data.orders.length > 0) {
-        setOrders(data.orders);
-      } else {
-        setOrders(getSampleOrders());
-      }
+      setOrders(Array.isArray(data?.orders) ? data.orders : []);
     } catch (err) {
       setLoadError(err?.message || 'Unable to sync live kitchen orders.');
-      setOrders((prev) => (prev.length > 0 ? prev : getSampleOrders()));
     } finally {
       setLoading(false);
     }
   }, []);
 
-  // Add a test simulated kitchen ticket
-  const addSimulatedOrder = useCallback(() => {
-    const sampleItemsPool = [
-      {
-        name: 'Tiramisu Classico',
-        description: 'Classic Italian dessert with coffee and mascarpone.',
-        quantity: 1,
-        kitchenStation: 'DESSERT',
-        specialInstructions: 'Dust with cocoa powder',
-      },
-      {
-        name: 'Artisan Flat White',
-        description: 'Double ristretto with steamed silky oat milk.',
-        quantity: 2,
-        kitchenStation: 'BAR',
-        variant: { name: 'Oat Milk' },
-        specialInstructions: 'Extra hot',
-      },
-      {
-        name: 'Avocado Sourdough Toast',
-        description: 'Toasted artisan sourdough with Hass avocado and feta.',
-        quantity: 1,
-        kitchenStation: 'KITCHEN',
-        specialInstructions: 'Poached egg soft runny yolk',
-      },
-      {
-        name: 'Truffle Mushroom Croissant',
-        description: 'Flaky butter croissant filled with wild mushrooms.',
-        quantity: 1,
-        kitchenStation: 'BAKERY',
-        specialInstructions: 'Warm toasted crisp',
-      },
-      {
-        name: 'Margherita Sourdough Pizza',
-        description: 'San Marzano tomatoes, fresh mozzarella and sweet basil.',
-        quantity: 1,
-        kitchenStation: 'KITCHEN',
-        specialInstructions: 'Extra basil',
-      },
-      {
-        name: 'Kyoto Ceremonial Matcha',
-        description: 'Japanese ceremonial grade matcha tonic.',
-        quantity: 1,
-        kitchenStation: 'BAR',
-        specialInstructions: '',
-      },
-    ];
-
-    const randomItems = [];
-    const count = 1 + Math.floor(Math.random() * 2);
-    for (let i = 0; i < count; i++) {
-      randomItems.push(
-        sampleItemsPool[Math.floor(Math.random() * sampleItemsPool.length)]
-      );
+  const openNewTicketInPos = useCallback(() => {
+    if (!posUrl) {
+      toast.error('POS URL is not configured for ticket creation.');
+      return;
     }
-
-    const nextNum = Math.floor(1000 + Math.random() * 9000);
-    const tableOptions = [1, 2, 3, 4, 5, 6, 7, 8, null];
-    const pickedTable =
-      tableOptions[Math.floor(Math.random() * tableOptions.length)];
-
-    const newTicket = {
-      _id: `ticket_live_${Date.now()}`,
-      orderNumber: nextNum,
-      orderType: pickedTable ? 'dine_in' : 'takeaway',
-      tableNumber: pickedTable,
-      orderStatus: 'confirmed',
-      createdAt: new Date().toISOString(),
-      customer: { name: 'Dhruvil Kyada', phone: '9876543210' },
-      notes: '',
-      items: randomItems,
-    };
-
-    mergeOrder(newTicket);
-    if (audioEnabledRef.current) playSound('new-order');
-    toast.success(
-      `Ticket #CAF${nextNum} received (${pickedTable ? `Table ${pickedTable}` : 'Takeaway'})`
-    );
-  }, [mergeOrder]);
+    const token = getAccessToken();
+    const targetUrl = token
+      ? `${posUrl}${posUrl.includes('?') ? '&' : '?'}sso=${encodeURIComponent(token)}`
+      : posUrl;
+    window.open(targetUrl, '_blank', 'noopener,noreferrer');
+  }, [posUrl]);
 
   useEffect(() => {
     fetchOrders();
@@ -307,20 +233,8 @@ export default function KitchenDisplayPage({
           STATUS_LABEL[newStatus] || newStatus
         }`
       );
-    } catch {
-      // Optimistic fallback for simulated or offline tickets
-      setOrders((current) =>
-        current.map((order) =>
-          String(order._id) === String(orderId)
-            ? { ...order, orderStatus: newStatus }
-            : order
-        )
-      );
-      if (audioEnabledRef.current) {
-        if (newStatus === 'ready') playSound('ready');
-        if (newStatus === 'completed') playSound('complete');
-      }
-      toast.success(`Order moved to ${STATUS_LABEL[newStatus] || newStatus}`);
+    } catch (err) {
+      toast.error(err?.response?.data?.error || err?.message || 'Failed to update order status.');
     } finally {
       setUpdatingOrderId(null);
     }
@@ -403,7 +317,7 @@ export default function KitchenDisplayPage({
         onToggleFullscreen={toggleFullscreen}
         loading={loading}
         onRefresh={fetchOrders}
-        onNewTicket={addSimulatedOrder}
+        onNewTicket={posUrl ? openNewTicketInPos : null}
         onOpenMobileMenu={onOpenMobileMenu}
         user={user}
         onLogout={onLogout}

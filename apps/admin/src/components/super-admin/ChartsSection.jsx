@@ -26,27 +26,8 @@ export default function ChartsSection({
 }) {
   const [timeRange, setTimeRange] = useState('30d'); // '7d' | '30d'
 
-  // Mock trend data for Orders + GMV over time
-  const trendData30d = [
-    { date: 'Sep 10', orders: 120, gmv: 28400 },
-    { date: 'Sep 14', orders: 145, gmv: 34200 },
-    { date: 'Sep 18', orders: 190, gmv: 46100 },
-    { date: 'Sep 22', orders: 210, gmv: 52000 },
-    { date: 'Sep 26', orders: 240, gmv: 59800 },
-    { date: 'Sep 30', orders: 280, gmv: 71200 },
-    { date: 'Oct 04', orders: 310, gmv: 82500 },
-    { date: 'Oct 08', orders: 345, gmv: 91000 },
-  ];
-
-  const trendData7d = [
-    { date: 'Oct 03', orders: 42, gmv: 9800 },
-    { date: 'Oct 04', orders: 50, gmv: 12400 },
-    { date: 'Oct 05', orders: 48, gmv: 11900 },
-    { date: 'Oct 06', orders: 58, gmv: 15200 },
-    { date: 'Oct 07', orders: 62, gmv: 16800 },
-    { date: 'Oct 08', orders: 65, gmv: 17400 },
-    { date: 'Oct 09', orders: 70, gmv: 18900 },
-  ];
+  const trendData30d = Array.isArray(metrics?.trendData30d) ? metrics.trendData30d : [];
+  const trendData7d = Array.isArray(metrics?.trendData7d) ? metrics.trendData7d : trendData30d.slice(-7);
 
   const activeTrendData = timeRange === '7d' ? trendData7d : trendData30d;
 
@@ -101,34 +82,40 @@ export default function ChartsSection({
         </div>
 
         <div className="h-56 sm:h-64 w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={activeTrendData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-              <defs>
-                <linearGradient id="gmvGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#D4AF37" stopOpacity={0.35} />
-                  <stop offset="95%" stopColor="#D4AF37" stopOpacity={0.0} />
-                </linearGradient>
-                <linearGradient id="orderGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#1E3FAE" stopOpacity={0.25} />
-                  <stop offset="95%" stopColor="#1E3FAE" stopOpacity={0.0} />
-                </linearGradient>
-              </defs>
-              <XAxis dataKey="date" stroke="var(--text-muted,#8E9BBF)" fontSize={11} tickLine={false} axisLine={false} />
-              <YAxis stroke="var(--text-muted,#8E9BBF)" fontSize={11} tickLine={false} axisLine={false} />
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: 'var(--popover-bg,#FFFFFF)',
-                  border: '1px solid var(--border-primary,#E3E8F5)',
-                  borderRadius: '12px',
-                  color: 'var(--text-primary,#1B2559)',
-                  fontSize: '12px',
-                  boxShadow: '0 4px 20px rgba(0,0,0,0.08)',
-                }}
-              />
-              <Area type="monotone" dataKey="gmv" stroke="#D4AF37" strokeWidth={2.5} fillOpacity={1} fill="url(#gmvGradient)" name="GMV (₹)" />
-              <Area type="monotone" dataKey="orders" stroke="#1E3FAE" strokeWidth={2} fillOpacity={1} fill="url(#orderGradient)" name="Orders" />
-            </AreaChart>
-          </ResponsiveContainer>
+          {activeTrendData.length === 0 ? (
+            <div className="flex h-full items-center justify-center rounded-2xl border border-dashed border-[var(--border-primary,#E3E8F5)] text-xs text-[var(--text-muted,#8E9BBF)]">
+              No order telemetry recorded in this window yet.
+            </div>
+          ) : (
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={activeTrendData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="gmvGradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#D4AF37" stopOpacity={0.35} />
+                    <stop offset="95%" stopColor="#D4AF37" stopOpacity={0.0} />
+                  </linearGradient>
+                  <linearGradient id="orderGradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#1E3FAE" stopOpacity={0.25} />
+                    <stop offset="95%" stopColor="#1E3FAE" stopOpacity={0.0} />
+                  </linearGradient>
+                </defs>
+                <XAxis dataKey="date" stroke="var(--text-muted,#8E9BBF)" fontSize={11} tickLine={false} axisLine={false} />
+                <YAxis stroke="var(--text-muted,#8E9BBF)" fontSize={11} tickLine={false} axisLine={false} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: 'var(--popover-bg,#FFFFFF)',
+                    border: '1px solid var(--border-primary,#E3E8F5)',
+                    borderRadius: '12px',
+                    color: 'var(--text-primary,#1B2559)',
+                    fontSize: '12px',
+                    boxShadow: '0 4px 20px rgba(0,0,0,0.08)',
+                  }}
+                />
+                <Area type="monotone" dataKey="gmv" stroke="#D4AF37" strokeWidth={2.5} fillOpacity={1} fill="url(#gmvGradient)" name="GMV (₹)" />
+                <Area type="monotone" dataKey="orders" stroke="#1E3FAE" strokeWidth={2} fillOpacity={1} fill="url(#orderGradient)" name="Orders" />
+              </AreaChart>
+            </ResponsiveContainer>
+          )}
         </div>
 
         <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-t border-[var(--border-primary,#E3E8F5)]/80 pt-3 text-xs text-[var(--text-muted,#8E9BBF)]">

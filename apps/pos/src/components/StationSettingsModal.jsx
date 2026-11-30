@@ -97,7 +97,7 @@ export default function StationSettingsModal({
         <div className="p-3.5 rounded-xl bg-pos-raised border border-pos-border text-xs space-y-1.5 text-pos-muted">
           <div className="flex justify-between">
             <span>Café Tenant:</span>
-            <span className="font-bold text-pos-text">{tenant?.name || 'VelvetRosiee'}</span>
+            <span className="font-bold text-pos-text">{tenant?.name || 'Café'}</span>
           </div>
           <div className="flex justify-between">
             <span>Logged Staff:</span>

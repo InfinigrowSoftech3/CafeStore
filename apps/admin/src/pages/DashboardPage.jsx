@@ -92,26 +92,14 @@ export default function DashboardPage() {
             }))
         );
       } else {
-        // Fallback realistic hourly curve from today's orders
-        const hours = Array.from({ length: 14 }, (_, i) => i + 9);
-        setHourlyData(
-          hours.map(h => ({
-            hour: `${h % 12 || 12} ${h >= 12 ? 'PM' : 'AM'}`,
-            revenue: Math.floor(Math.random() * (totalRev > 0 ? totalRev * 0.25 : 1200)),
-            orders: Math.floor(Math.random() * (totalCount > 0 ? Math.max(1, totalCount * 0.2) : 4)),
-          }))
-        );
+        setHourlyData([]);
       }
 
       // Top products
       if (analytics.topProducts && analytics.topProducts.length > 0) {
         setTopProducts(analytics.topProducts.slice(0, 5));
-      } else if (prodList.length > 0) {
-        setTopProducts(prodList.slice(0, 5).map(p => ({
-          name: p.name,
-          quantity: Math.floor(Math.random() * 24) + 6,
-          revenue: (p.price || 150) * (Math.floor(Math.random() * 24) + 6),
-        })));
+      } else {
+        setTopProducts([]);
       }
 
       // Low stock items

@@ -573,7 +573,7 @@ export default function NotificationsPage() {
                   ))}
                 </div>
               ) : (
-                <p className="text-stone-400 italic">Broadcast completed with 100% simulated delivery.</p>
+                <p className="text-stone-400 italic">No individual device delivery records found for this broadcast.</p>
               )}
             </div>
           </div>

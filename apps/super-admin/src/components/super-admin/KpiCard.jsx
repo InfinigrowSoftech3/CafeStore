@@ -10,7 +10,7 @@ export default function KpiCard({
   semantic = 'healthy', // 'healthy' (green) | 'problem' (red) | 'neutral' (amber/blue)
   icon: Icon,
   subtitle,
-  sparklineData = [12, 14, 18, 15, 22, 28, 25, 32],
+  sparklineData = [],
   loading = false,
 }) {
   if (loading) {
@@ -26,15 +26,16 @@ export default function KpiCard({
     );
   }
 
-  // Generate SVG path for sparkline
-  const min = Math.min(...sparklineData);
-  const max = Math.max(...sparklineData);
+  // Generate SVG path for sparkline only when telemetry series is provided
+  const safeSeries = Array.isArray(sparklineData) && sparklineData.length > 1 ? sparklineData : [];
+  const min = safeSeries.length ? Math.min(...safeSeries) : 0;
+  const max = safeSeries.length ? Math.max(...safeSeries) : 0;
   const range = max - min || 1;
   const width = 80;
   const height = 24;
-  const points = sparklineData
+  const points = safeSeries
     .map((val, idx) => {
-      const x = (idx / (sparklineData.length - 1)) * width;
+      const x = (idx / (safeSeries.length - 1)) * width;
       const y = height - ((val - min) / range) * (height - 4) - 2;
       return `${x.toFixed(1)},${y.toFixed(1)}`;
     })
@@ -96,18 +97,20 @@ export default function KpiCard({
         </div>
 
         {/* Sparkline */}
-        <div className="hidden sm:block">
-          <svg width={width} height={height} className="overflow-visible">
-            <polyline
-              fill="none"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              points={points}
-              className={colors.stroke}
-            />
-          </svg>
-        </div>
+        {safeSeries.length > 1 && (
+          <div className="hidden sm:block">
+            <svg width={width} height={height} className="overflow-visible">
+              <polyline
+                fill="none"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                points={points}
+                className={colors.stroke}
+              />
+            </svg>
+          </div>
+        )}
       </div>
 
       <div className="mt-2.5 flex items-center justify-between text-[11px]">

@@ -243,7 +243,7 @@ export default function SuperAdminLoginPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@brewhaus.com"
+                  placeholder="superadmin@cafestore.com"
                   className="w-full rounded-none border border-slate-200 bg-white pl-11 pr-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:border-[#1E3FAE] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1E3FAE] shadow-none transition"
                 />
               </div>

@@ -334,60 +334,52 @@ export default function SuperAdminDashboard() {
                 <KpiCard
                   title="Total Cafés"
                   value={metrics?.totalTenants ?? tenants.length}
-                  changePercent={12.5}
-                  trend="up"
+                  trend="neutral"
                   semantic="healthy"
                   icon={Store}
                   subtitle="Registered SaaS tenants"
-                  sparklineData={[10, 11, 13, 14, 15, 17, 18, 18]}
                   loading={loading}
                 />
 
                 <KpiCard
                   title="Active Cafés"
                   value={metrics?.activeTenants ?? tenants.filter((t) => t.status === 'active').length}
-                  changePercent={8.4}
-                  trend="up"
+                  trend="neutral"
                   semantic="healthy"
                   icon={Activity}
                   subtitle="Serving live QR diners"
-                  sparklineData={[9, 10, 12, 13, 15, 16, 17, 18]}
                   loading={loading}
                 />
 
                 <KpiCard
                   title="Suspended"
                   value={metrics?.suspendedTenants ?? tenants.filter((t) => t.status === 'suspended').length}
-                  changePercent={metrics?.suspendedTenants > 0 ? 0 : 0}
                   trend="neutral"
                   semantic={metrics?.suspendedTenants > 0 ? 'problem' : 'healthy'}
                   icon={AlertTriangle}
                   subtitle="Halted or overdue accounts"
-                  sparklineData={[1, 1, 0, 0, 0, 0, 0, metrics?.suspendedTenants || 0]}
                   loading={loading}
                 />
 
                 <KpiCard
                   title="Platform Orders"
-                  value={metrics?.totalOrders?.toLocaleString() ?? '1,280'}
-                  changePercent={18.2}
-                  trend="up"
+                  value={(metrics?.totalOrders ?? 0).toLocaleString()}
+                  trend="neutral"
                   semantic="healthy"
                   icon={ShoppingBag}
                   subtitle="Total processed orders"
-                  sparklineData={[120, 140, 160, 210, 240, 280, 310, 345]}
+                  sparklineData={(metrics?.trendData7d || []).map((d) => d.orders || 0)}
                   loading={loading}
                 />
 
                 <KpiCard
                   title="Gross GMV"
-                  value={`₹${(metrics?.totalGmv || 842500).toLocaleString()}`}
-                  changePercent={22.4}
-                  trend="up"
+                  value={`₹${(metrics?.totalGmv ?? 0).toLocaleString()}`}
+                  trend="neutral"
                   semantic="neutral"
                   icon={TrendingUp}
                   subtitle="Processed platform volume"
-                  sparklineData={[42000, 48000, 53000, 61000, 69000, 78000, 85000, 92000]}
+                  sparklineData={(metrics?.trendData7d || []).map((d) => d.gmv || 0)}
                   loading={loading}
                 />
               </div>
@@ -477,7 +469,7 @@ export default function SuperAdminDashboard() {
                 <div className="rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-card)] p-5 shadow-xs">
                   <div className="text-xs font-semibold uppercase text-slate-500 dark:text-stone-400">Monthly Recurring (MRR)</div>
                   <div className="text-2xl font-black text-[#1E3FAE] dark:text-[#D4AF37] mt-1 tabular-nums">
-                    ₹{(metrics?.mrr || 42800).toLocaleString()}
+                    ₹{(metrics?.mrr ?? 0).toLocaleString()}
                   </div>
                   <div className="text-[11px] text-slate-400 dark:text-stone-500 mt-1">Based on active plan tiers</div>
                 </div>
@@ -485,7 +477,7 @@ export default function SuperAdminDashboard() {
                 <div className="rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-card)] p-5 shadow-xs">
                   <div className="text-xs font-semibold uppercase text-slate-500 dark:text-stone-400">Annual Run-Rate (ARR)</div>
                   <div className="text-2xl font-black text-slate-900 dark:text-white mt-1 tabular-nums">
-                    ₹{((metrics?.mrr || 42800) * 12).toLocaleString()}
+                    ₹{((metrics?.mrr ?? 0) * 12).toLocaleString()}
                   </div>
                   <div className="text-[11px] text-slate-400 dark:text-stone-500 mt-1">Projected annual platform revenue</div>
                 </div>
@@ -493,7 +485,7 @@ export default function SuperAdminDashboard() {
                 <div className="rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-card)] p-5 shadow-xs">
                   <div className="text-xs font-semibold uppercase text-slate-500 dark:text-stone-400">Average Order Value (AOV)</div>
                   <div className="text-2xl font-black text-[#0EA5E9] dark:text-[#38bdf8] mt-1 tabular-nums">
-                    ₹{metrics?.avgOrderValue || 385}
+                    ₹{(metrics?.avgOrderValue ?? 0).toLocaleString()}
                   </div>
                   <div className="text-[11px] text-slate-400 dark:text-stone-500 mt-1">Per dining transaction</div>
                 </div>
@@ -501,7 +493,7 @@ export default function SuperAdminDashboard() {
                 <div className="rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-card)] p-5 shadow-xs">
                   <div className="text-xs font-semibold uppercase text-slate-500 dark:text-stone-400">Customer Churn Rate</div>
                   <div className="text-2xl font-black text-[#12A37A] dark:text-[#34d399] mt-1 tabular-nums">
-                    {metrics?.churnRate || 0}%
+                    {metrics?.churnRate ?? 0}%
                   </div>
                   <div className="text-[11px] text-slate-400 dark:text-stone-500 mt-1">Over past 90 days</div>
                 </div>

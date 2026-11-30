@@ -25,7 +25,7 @@ import { wakeServer } from '../services/api';
 
 export default function LoginPage() {
   const tenant = useTenant();
-  const { login, demoLogin } = useAuth();
+  const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [twoFactorCode, setTwoFactorCode] = useState('');
@@ -107,12 +107,6 @@ export default function LoginPage() {
       clearTimeout(wakeTimer);
       setLoading(false);
     }
-  };
-
-  const handleFillCredentials = (demoEmail, demoPass) => {
-    setEmail(demoEmail);
-    setPassword(demoPass);
-    setError('');
   };
 
   const isButtonDisabled = loading || rateLimitCountdown > 0;
@@ -274,45 +268,7 @@ export default function LoginPage() {
             </p>
           </div>
 
-          {/* 1-Click Quick Display Login */}
-          <div className="mb-6 rounded-2xl border border-[#DCE8DF] bg-[#F4F8F5] p-4">
-            <div className="mb-2.5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#087443]">
-              <Sparkles size={14} className="text-[#087443]" />
-              <span>Quick Display Login (1-Click)</span>
-            </div>
-            <div className="grid grid-cols-2 gap-2.5">
-              <button
-                type="button"
-                disabled={loading}
-                onClick={() => demoLogin('kitchen')}
-                className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#DCE8DF] bg-white px-3 py-2.5 text-xs font-bold text-[#102A20] shadow-2xs transition-all duration-200 hover:border-[#087443] hover:bg-[#DCFCE7]/40 hover:text-[#064E35] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
-              >
-                <ChefHat size={15} className="text-[#087443]" />
-                <span>Kitchen Staff</span>
-              </button>
-              <button
-                type="button"
-                disabled={loading}
-                onClick={() => demoLogin('manager')}
-                className="flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-[#DCE8DF] bg-white px-3 py-2.5 text-xs font-bold text-[#102A20] shadow-2xs transition-all duration-200 hover:border-[#087443] hover:bg-[#DCFCE7]/40 hover:text-[#064E35] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
-              >
-                <ShieldCheck size={15} className="text-[#087443]" />
-                <span>Manager</span>
-              </button>
-            </div>
-            <p className="mt-2 text-center text-[11px] font-medium text-[#64748B]">
-              Instantly enters board with live kitchen staff privileges
-            </p>
-          </div>
-
-          <div className="relative mb-5">
-            <div className="absolute inset-0 flex items-center" aria-hidden="true">
-              <div className="w-full border-t border-[#DCE8DF]" />
-            </div>
-            <div className="relative flex justify-center text-[11px] font-bold uppercase tracking-wider">
-              <span className="bg-white px-3 text-[#64748B]">Or sign in with email</span>
-            </div>
-          </div>
+          {/* Standard Staff Sign In */}
 
           {/* Cold start waking notice */}
           {isWaking && loading && (
@@ -372,13 +328,6 @@ export default function LoginPage() {
                 >
                   Staff Email
                 </label>
-                <button
-                  type="button"
-                  onClick={() => handleFillCredentials('manager@infinidine-demo.com', 'Manager@123')}
-                  className="text-xs font-semibold text-[#087443] transition hover:text-[#064E35] hover:underline cursor-pointer"
-                >
-                  Auto-fill demo
-                </button>
               </div>
               <div className="relative flex items-center">
                 <Mail size={17} className="pointer-events-none absolute left-3.5 text-[#64748B]" />

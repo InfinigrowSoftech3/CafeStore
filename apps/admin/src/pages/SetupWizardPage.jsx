@@ -564,7 +564,7 @@ export default function SetupWizardPage() {
                   </div>
 
                   <div className="rounded-2xl border border-blue-200 bg-blue-50/70 p-4 text-xs text-blue-900">
-                    💡 <strong>Test Mode Friendly:</strong> You can leave these fields blank to test cash/counter ordering and demo payments right away, or enter Razorpay Test keys.
+                    💡 <strong>Optional Step:</strong> You can leave these fields blank to accept cash/counter orders right away, or enter your Razorpay API keys for online payments.
                   </div>
 
                   <div className="space-y-4 pt-2">

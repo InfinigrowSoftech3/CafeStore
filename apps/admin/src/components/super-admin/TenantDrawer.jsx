@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   X, Store, ArrowUpRight, ShieldAlert, CheckCircle2, Eye, ExternalLink,
   Layers, Copy, Calendar, Mail, MapPin, Phone, DollarSign, Clock, Check
 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import api from '../../services/api';
 import { env } from '../../config/env';
 
 export default function TenantDrawer({
@@ -19,6 +20,29 @@ export default function TenantDrawer({
 }) {
   const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'settings' | 'orders' | 'audit'
   const [copied, setCopied] = useState(false);
+  const [recentOrders, setRecentOrders] = useState([]);
+  const [ordersLoading, setOrdersLoading] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen || !tenant?.id || activeTab !== 'orders') return;
+    let active = true;
+    const loadTenantOrders = async () => {
+      setOrdersLoading(true);
+      try {
+        const token = sessionStorage.getItem('brewhaus_superadmin_token');
+        const { data } = await api.get(`/platform/admin/tenants/${tenant.id}/orders`, {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        });
+        if (active) setRecentOrders(Array.isArray(data?.orders) ? data.orders : []);
+      } catch {
+        if (active) setRecentOrders([]);
+      } finally {
+        if (active) setOrdersLoading(false);
+      }
+    };
+    loadTenantOrders();
+    return () => { active = false; };
+  }, [isOpen, tenant?.id, activeTab]);
 
   if (!isOpen || !tenant) return null;
 
@@ -41,14 +65,6 @@ export default function TenantDrawer({
       String(log.targetTenantId) === String(tenant.id) ||
       (log.details && log.details.targetTenantSlug === tenant.slug)
   );
-
-  // Realistic mock recent orders for this tenant
-  const mockRecentOrders = [
-    { id: 'ORD-8921', table: 'Table 4', total: '₹480', status: 'completed', time: '12m ago', items: 3 },
-    { id: 'ORD-8920', table: 'Table 2', total: '₹720', status: 'preparing', time: '28m ago', items: 4 },
-    { id: 'ORD-8919', table: 'Table 6', total: '₹340', status: 'completed', time: '1h ago', items: 2 },
-    { id: 'ORD-8918', table: 'Table 1', total: '₹950', status: 'completed', time: '2h ago', items: 5 },
-  ];
 
   return (
     <AnimatePresence>
@@ -270,21 +286,35 @@ export default function TenantDrawer({
               {/* TAB 3: Recent Orders */}
               {activeTab === 'orders' && (
                 <div className="space-y-3">
-                  {mockRecentOrders.map((ord) => (
-                    <div
-                      key={ord.id}
-                      className="p-3.5 rounded-xl border border-[var(--border-primary,#E3E8F5)] bg-[var(--hover-bg,#EEF2FA)] text-xs flex items-center justify-between"
-                    >
-                      <div>
-                        <div className="font-bold text-[var(--text-primary,#1B2559)]">{ord.id} · {ord.table}</div>
-                        <div className="text-[11px] text-[var(--text-muted,#8E9BBF)]">{ord.items} items · {ord.time}</div>
+                  {ordersLoading ? (
+                    <div className="py-8 text-center text-xs text-[var(--text-muted,#8E9BBF)]">Loading recent orders...</div>
+                  ) : recentOrders.length === 0 ? (
+                    <div className="py-8 text-center text-xs text-[var(--text-muted,#8E9BBF)]">No orders placed for this café yet.</div>
+                  ) : (
+                    recentOrders.map((ord) => (
+                      <div
+                        key={ord._id}
+                        className="p-3.5 rounded-xl border border-[var(--border-primary,#E3E8F5)] bg-[var(--hover-bg,#EEF2FA)] text-xs flex items-center justify-between"
+                      >
+                        <div>
+                          <div className="font-bold text-[var(--text-primary,#1B2559)]">
+                            #{ord.orderNumber || String(ord._id).slice(-6)} · {ord.tableNumber ? `Table ${ord.tableNumber}` : 'Counter / Takeaway'}
+                          </div>
+                          <div className="text-[11px] text-[var(--text-muted,#8E9BBF)]">
+                            {Array.isArray(ord.items) ? ord.items.length : 0} items · {ord.createdAt ? new Date(ord.createdAt).toLocaleString() : ''}
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <div className="font-black text-[#1E3FAE] tabular-nums">
+                            ₹{Number(ord.total || 0).toLocaleString('en-IN')}
+                          </div>
+                          <div className="text-[10px] text-[var(--text-muted,#8E9BBF)] capitalize">
+                            {ord.paymentStatus || 'pending'} · {ord.orderStatus || 'pending'}
+                          </div>
+                        </div>
                       </div>
-                      <div className="text-right">
-                        <div className="font-black text-[#1E3FAE] tabular-nums">{ord.total}</div>
-                        <div className="text-[10px] text-[var(--text-muted,#8E9BBF)]">Paid online</div>
-                      </div>
-                    </div>
-                  ))}
+                    ))
+                  )}
                 </div>
               )}
 

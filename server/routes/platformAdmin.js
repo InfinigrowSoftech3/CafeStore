@@ -481,6 +481,10 @@ router.get('/metrics', superAdminProtect, async (req, res, next) => {
     }
 
     const data = await runWithSystemTenantAccess(async () => {
+      const thirtyDaysAgo = new Date();
+      thirtyDaysAgo.setHours(0, 0, 0, 0);
+      thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 29);
+
       const [
         totalTenants,
         activeTenants,
@@ -493,6 +497,7 @@ router.get('/metrics', superAdminProtect, async (req, res, next) => {
         gmvAgg,
         recentOrdersCount,
         paymentFailuresCount,
+        dailyTrendRaw,
       ] = await Promise.all([
         Tenant.countDocuments(),
         Tenant.countDocuments({ status: 'active' }),
@@ -510,7 +515,30 @@ router.get('/metrics', superAdminProtect, async (req, res, next) => {
           createdAt: { $gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) },
         }),
         PlatformAuditEvent.countDocuments({ action: { $regex: 'fail|lock|error', $options: 'i' } }),
+        Order.aggregate([
+          { $match: { createdAt: { $gte: thirtyDaysAgo }, orderStatus: { $ne: 'cancelled' } } },
+          {
+            $group: {
+              _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } },
+              orders: { $sum: 1 },
+              gmv: { $sum: { $cond: [{ $eq: ['$paymentStatus', 'paid'] }, '$total', 0] } },
+            },
+          },
+          { $sort: { _id: 1 } },
+        ]),
       ]);
+
+      const dailyTrendMap = new Map(dailyTrendRaw.map((d) => [d._id, { orders: d.orders || 0, gmv: Math.round((d.gmv || 0) * 100) / 100 }]));
+      const trendData30d = [];
+      for (let i = 0; i < 30; i += 1) {
+        const day = new Date(thirtyDaysAgo);
+        day.setDate(thirtyDaysAgo.getDate() + i);
+        const key = day.toISOString().slice(0, 10);
+        const label = day.toLocaleDateString('en-US', { month: 'short', day: '2-digit' });
+        const entry = dailyTrendMap.get(key) || { orders: 0, gmv: 0 };
+        trendData30d.push({ date: label, orders: entry.orders, gmv: entry.gmv });
+      }
+      const trendData7d = trendData30d.slice(-7);
 
       const planBreakdown = {};
       for (const item of planBreakdownRaw) {
@@ -548,6 +576,8 @@ router.get('/metrics', superAdminProtect, async (req, res, next) => {
         totalGmv,
         avgOrderValue,
         paymentFailures: paymentFailuresCount,
+        trendData7d,
+        trendData30d,
       };
     });
 
@@ -780,6 +810,22 @@ router.delete('/tenants/:id', superAdminProtect, async (req, res, next) => {
   }
 });
 
+// GET /api/platform/admin/tenants/:id/orders
+router.get('/tenants/:id/orders', superAdminProtect, async (req, res, next) => {
+  try {
+    const orders = await runWithSystemTenantAccess(async () => {
+      return Order.find({ tenantId: req.params.id })
+        .select('orderNumber tableNumber total paymentMethod paymentStatus orderStatus items createdAt customer')
+        .sort({ createdAt: -1 })
+        .limit(25)
+        .lean();
+    });
+    res.json({ orders });
+  } catch (err) {
+    next(err);
+  }
+});
+
 // GET /api/platform/admin/tenants/:id/export
 router.get('/tenants/:id/export', superAdminProtect, async (req, res, next) => {
   try {
@@ -831,7 +877,7 @@ router.post('/tenants/:id/impersonate', superAdminProtect, async (req, res, next
           tenantId: tenant._id,
           name: `${tenant.name} Owner`,
           email: `owner@${tenant.slug}.local`,
-          password: 'TemporaryImpersonationPassword123!',
+          password: crypto.randomBytes(32).toString('hex'),
           role: 'owner',
         });
       }
