@@ -1,26 +1,5 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
-import {
-  Search,
-  ShoppingCart,
-  Trash2,
-  PauseCircle,
-  Receipt,
-  UtensilsCrossed,
-  Plus,
-  Minus,
-  Check,
-  Zap,
-  ShoppingBag,
-  Bike,
-  Users,
-  LayoutGrid,
-  RefreshCw,
-  AlertCircle,
-  Wifi,
-  WifiOff,
-  Clock,
-  Sparkles,
-} from 'lucide-react';
+import React, { useState, useEffect, useMemo, useRef, useDeferredValue } from 'react';
+import { AlertCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
@@ -40,10 +19,14 @@ import {
   SAMPLE_TABLES,
 } from '../data/sampleCatalog';
 
-// UI & Modular POS Components
+// Modular POS Components
 import POSHeader from '../components/POSHeader';
 import POSSidebar from '../components/POSSidebar';
 import CheckoutPanel from '../components/CheckoutPanel';
+import ServiceModeSelector from '../components/pos/ServiceModeSelector';
+import StationFilters from '../components/pos/StationFilters';
+import CategoryNavigation from '../components/pos/CategoryNavigation';
+import ProductGrid from '../components/pos/ProductGrid';
 import ProductModifierModal from '../components/ProductModifierModal';
 import CashPaymentModal from '../components/CashPaymentModal';
 import SplitPaymentModal from '../components/SplitPaymentModal';
@@ -56,25 +39,9 @@ import StationSettingsModal from '../components/StationSettingsModal';
 import ScanQrModal from '../components/ScanQrModal';
 import ReceiptModal from '../components/ReceiptModal';
 
-import {
-  CategoryChip,
-  ProductCard,
-  SearchInput,
-  Button,
-  ProductCardSkeleton,
-  CategoryChipSkeleton,
-  EmptyState,
-  ErrorState,
-  Modal,
-} from '../components/ui';
+import { SearchInput, Button, Modal } from '../components/ui';
 
 const STATIONS = ['ALL', 'KITCHEN', 'BAR', 'BAKERY', 'DESSERT'];
-const ORDER_MODES = [
-  { id: 'counter', label: 'Counter', icon: Zap },
-  { id: 'dine_in', label: 'Dine-in', icon: UtensilsCrossed },
-  { id: 'takeaway', label: 'Takeaway', icon: ShoppingBag },
-  { id: 'delivery', label: 'Delivery', icon: Bike },
-];
 
 // Synthesized audio feedback (No external asset dependency)
 function playCashRegisterChime() {
@@ -88,12 +55,12 @@ function playCashRegisterChime() {
     const gain = ctx.createGain();
 
     osc1.type = 'triangle';
-    osc1.frequency.setValueAtTime(587.33, now); // D5
-    osc1.frequency.exponentialRampToValueAtTime(880, now + 0.15); // A5
+    osc1.frequency.setValueAtTime(587.33, now);
+    osc1.frequency.exponentialRampToValueAtTime(880, now + 0.15);
 
     osc2.type = 'sine';
-    osc2.frequency.setValueAtTime(880, now); // A5
-    osc2.frequency.exponentialRampToValueAtTime(1174.66, now + 0.2); // D6
+    osc2.frequency.setValueAtTime(880, now);
+    osc2.frequency.exponentialRampToValueAtTime(1174.66, now + 0.2);
 
     gain.gain.setValueAtTime(0.18, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
@@ -106,7 +73,7 @@ function playCashRegisterChime() {
     osc2.start(now);
     osc1.stop(now + 0.45);
     osc2.stop(now + 0.45);
-  } catch (_e) {
+  } catch {
     // Best-effort audio chime
   }
 }
@@ -119,22 +86,26 @@ export default function POSPage({ onLogout, user: propUser }) {
 
   const searchInputRef = useRef(null);
 
-  // ── Layout & Responsive States ──────────────────────────────────
+  // Layout & Responsive States
   const [activeNav, setActiveNav] = useState('counter');
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [isMobileCartOpen, setIsMobileCartOpen] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(
+    typeof document !== 'undefined' ? Boolean(document.fullscreenElement) : false
+  );
 
-  // ── Catalog State ───────────────────────────────────────────────
+  // Catalog State
   const [categories, setCategories] = useState([]);
   const [products, setProducts] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState('ALL');
   const [selectedStation, setSelectedStation] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
+  const deferredSearch = useDeferredValue(searchQuery);
   const [loadingCatalog, setLoadingCatalog] = useState(true);
   const [catalogError, setCatalogError] = useState(null);
 
-  // ── Current Ticket / Cart State ─────────────────────────────────
+  // Current Ticket / Cart State
   const [cart, setCart] = useState([]);
   const [orderType, setOrderType] = useState('counter');
   const [tableNumber, setTableNumber] = useState('');
@@ -146,8 +117,9 @@ export default function POSPage({ onLogout, user: propUser }) {
   const [manualDiscount, setManualDiscount] = useState('');
   const [couponCode, setCouponCode] = useState('');
   const [orderNotes, setOrderNotes] = useState('');
+  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState('cash');
 
-  // ── Modals State ────────────────────────────────────────────────
+  // Modals State
   const [activeProductForModifier, setActiveProductForModifier] = useState(null);
   const [showCashModal, setShowCashModal] = useState(false);
   const [showSplitModal, setShowSplitModal] = useState(false);
@@ -161,16 +133,39 @@ export default function POSPage({ onLogout, user: propUser }) {
   const [showReceiptModal, setShowReceiptModal] = useState(false);
   const [lastReceipt, setLastReceipt] = useState(null);
 
-  // ── Held Orders & Sync ──────────────────────────────────────────
+  // Held Orders & Sync
   const [heldOrders, setHeldOrders] = useState([]);
   const [processingOrder, setProcessingOrder] = useState(false);
   const [checkoutError, setCheckoutError] = useState(null);
   const [activeCheckoutSyncId, setActiveCheckoutSyncId] = useState(null);
-  const [isOnline, setIsOnline] = useState(typeof navigator !== 'undefined' ? navigator.onLine : true);
+  const [isOnline, setIsOnline] = useState(
+    typeof navigator !== 'undefined' ? navigator.onLine : true
+  );
   const [pendingSyncCount, setPendingSyncCount] = useState(0);
   const [syncingOffline, setSyncingOffline] = useState(false);
 
-  // ── Online / Offline Synchronization Listener ────────────────────
+  // Fullscreen sync
+  useEffect(() => {
+    const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener('fullscreenchange', onFsChange);
+    return () => document.removeEventListener('fullscreenchange', onFsChange);
+  }, []);
+
+  const toggleFullscreen = () => {
+    if (!document.fullscreenElement) {
+      document.documentElement
+        .requestFullscreen?.()
+        .then(() => setIsFullscreen(true))
+        .catch(() => {});
+    } else {
+      document
+        .exitFullscreen?.()
+        .then(() => setIsFullscreen(false))
+        .catch(() => {});
+    }
+  };
+
+  // Online / Offline Synchronization Listener
   useEffect(() => {
     const handleOnline = () => {
       setIsOnline(true);
@@ -196,7 +191,7 @@ export default function POSPage({ onLogout, user: propUser }) {
     try {
       const pending = await getPendingOfflineOrders();
       setPendingSyncCount(pending.length);
-    } catch (_err) {
+    } catch {
       // Best-effort
     }
   };
@@ -237,7 +232,7 @@ export default function POSPage({ onLogout, user: propUser }) {
     }
   };
 
-  // ── Load Menu, Tables & Held Orders ─────────────────────────────
+  // Load Menu, Tables & Held Orders
   const loadInitialData = async () => {
     setLoadingCatalog(true);
     setCatalogError(null);
@@ -283,7 +278,7 @@ export default function POSPage({ onLogout, user: propUser }) {
       setHeldOrders(Array.isArray(heldRes.data?.orders) ? heldRes.data.orders : []);
 
       await cacheCatalog(finalCats, finalProds);
-    } catch (err) {
+    } catch {
       const cached = await getCachedCatalog().catch(() => ({ products: [], categories: [] }));
       const normalizedSampleTables = SAMPLE_TABLES.map((t, idx) => ({
         _id: t._id || `table_${t.tableNumber || idx + 1}`,
@@ -312,17 +307,15 @@ export default function POSPage({ onLogout, user: propUser }) {
     loadInitialData();
   }, []);
 
-  // ── Keyboard Shortcuts (Section 18) ─────────────────────────────
+  // Keyboard Shortcuts
   useEffect(() => {
     const handleKeyDown = (e) => {
-      // Ctrl + K or Cmd + K: Focus product search
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         const searchEl = document.querySelector('input[placeholder*="Search"]');
         if (searchEl) searchEl.focus();
       }
 
-      // Escape: Close any open modal or clear search
       if (e.key === 'Escape') {
         if (activeProductForModifier) setActiveProductForModifier(null);
         else if (showCashModal) setShowCashModal(false);
@@ -338,7 +331,6 @@ export default function POSPage({ onLogout, user: propUser }) {
         else if (searchQuery) setSearchQuery('');
       }
 
-      // Ctrl + Enter: Quick checkout with cash keypad if cart is valid
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
         if (cart.length > 0 && !processingOrder) {
           setShowCashModal(true);
@@ -365,7 +357,7 @@ export default function POSPage({ onLogout, user: propUser }) {
     processingOrder,
   ]);
 
-  // ── Filter Products ─────────────────────────────────────────────
+  // Filter Products (uses deferredSearch for smooth typing on large catalogs)
   const filteredProducts = useMemo(() => {
     return (products || []).filter((prod) => {
       if (!prod) return false;
@@ -376,18 +368,21 @@ export default function POSPage({ onLogout, user: propUser }) {
       if (selectedStation !== 'ALL' && prod.kitchenStation !== selectedStation) {
         return false;
       }
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
+      if (deferredSearch.trim()) {
+        const q = deferredSearch.toLowerCase();
         const matchesName = String(prod.name || '').toLowerCase().includes(q);
         const matchesSku = String(prod.sku || '').toLowerCase().includes(q);
         const matchesDesc = String(prod.description || '').toLowerCase().includes(q);
-        return matchesName || matchesSku || matchesDesc;
+        const matchesIng = Array.isArray(prod.ingredients)
+          ? prod.ingredients.some((ing) => String(ing).toLowerCase().includes(q))
+          : false;
+        return matchesName || matchesSku || matchesDesc || matchesIng;
       }
       return true;
     });
-  }, [products, selectedCategory, selectedStation, searchQuery]);
+  }, [products, selectedCategory, selectedStation, deferredSearch]);
 
-  // ── Cart Quantity Map ───────────────────────────────────────────
+  // Cart Quantity Map
   const cartQuantityByProduct = useMemo(() => {
     const map = {};
     for (const item of cart) {
@@ -396,8 +391,9 @@ export default function POSPage({ onLogout, user: propUser }) {
     return map;
   }, [cart]);
 
-  // ── Cart Operations ─────────────────────────────────────────────
+  // Cart Operations
   const handleProductCardClick = (prod) => {
+    if (prod?.available === false) return;
     const hasVariants = prod.variants && prod.variants.length > 0;
     const hasAddons = prod.addons && prod.addons.length > 0;
 
@@ -409,6 +405,7 @@ export default function POSPage({ onLogout, user: propUser }) {
   };
 
   const addToCartDirect = (prod, qty = 1, variant = null, addons = [], notes = '') => {
+    if (prod?.available === false) return;
     const variantPrice = variant ? variant.price : prod.price;
     const addonsPrice = addons.reduce((sum, a) => sum + (Number(a.price) || 0), 0);
     const unitPrice = variantPrice + addonsPrice;
@@ -420,7 +417,9 @@ export default function POSPage({ onLogout, user: propUser }) {
       if (existingIdx > -1) {
         const updated = [...prev];
         updated[existingIdx].quantity += qty;
-        updated[existingIdx].itemTotal = Number((updated[existingIdx].quantity * unitPrice).toFixed(2));
+        updated[existingIdx].itemTotal = Number(
+          (updated[existingIdx].quantity * unitPrice).toFixed(2)
+        );
         return updated;
       }
       return [
@@ -443,19 +442,23 @@ export default function POSPage({ onLogout, user: propUser }) {
   };
 
   const updateCartQty = (cartKey, delta) => {
-    setCart((prev) => {
-      return prev
+    setCart((prev) =>
+      prev
         .map((item) => {
           if (item.cartKey === cartKey) {
             const newQty = item.quantity + delta;
             return newQty > 0
-              ? { ...item, quantity: newQty, itemTotal: Number((newQty * item.unitPrice).toFixed(2)) }
+              ? {
+                  ...item,
+                  quantity: newQty,
+                  itemTotal: Number((newQty * item.unitPrice).toFixed(2)),
+                }
               : null;
           }
           return item;
         })
-        .filter(Boolean);
-    });
+        .filter(Boolean)
+    );
   };
 
   const removeCartItem = (cartKey) => {
@@ -477,14 +480,14 @@ export default function POSPage({ onLogout, user: propUser }) {
     setCheckoutError(null);
   };
 
-  // ── Pricing & Tax Calculations (Section 11) ─────────────────────
+  // Pricing & Tax Calculations (dynamic backend taxRate)
   const subtotal = useMemo(() => {
     return cart.reduce((sum, item) => sum + item.itemTotal, 0);
   }, [cart]);
 
   const discountAmount = useMemo(() => {
     const manual = Number(manualDiscount) || 0;
-    return Math.min(manual, subtotal);
+    return Math.min(Math.max(0, manual), subtotal);
   }, [manualDiscount, subtotal]);
 
   const taxableAmount = Math.max(0, subtotal - discountAmount);
@@ -492,24 +495,26 @@ export default function POSPage({ onLogout, user: propUser }) {
   const taxAmount = Number(((taxableAmount * taxRate) / 100).toFixed(2));
   const totalAmount = Number((taxableAmount + taxAmount).toFixed(2));
 
-  // ── Customer Phone Lookup (Section 17) ──────────────────────────
+  // Customer Phone Lookup
   const handlePhoneChange = async (val) => {
     setCustomerPhone(val);
     const clean = val.replace(/\D/g, '');
     if (clean.length === 10 && isOnline) {
       try {
-        const { data } = await api.get(`/customers/lookup?phone=${clean}`).catch(() => ({ data: null }));
+        const { data } = await api
+          .get(`/customers/lookup?phone=${clean}`)
+          .catch(() => ({ data: null }));
         if (data?.customer?.name) {
           setCustomerName(data.customer.name);
           toast.success(`Patron found: ${data.customer.name}`);
         }
-      } catch (_err) {
+      } catch {
         // Best-effort lookup
       }
     }
   };
 
-  // ── Navigation Switching ────────────────────────────────────────
+  // Navigation Switching
   const handleSelectNav = (navId) => {
     setActiveNav(navId);
     if (['counter', 'dine_in', 'takeaway', 'delivery'].includes(navId)) {
@@ -544,7 +549,7 @@ export default function POSPage({ onLogout, user: propUser }) {
     }
   };
 
-  // ── Hold & Resume Orders (Section 14) ───────────────────────────
+  // Hold & Resume Orders
   const handleHoldOrder = async () => {
     if (cart.length === 0) {
       toast.error('Add items to order before holding');
@@ -611,13 +616,18 @@ export default function POSPage({ onLogout, user: propUser }) {
       await api.delete(`/pos/held-orders/${heldId}`);
       setHeldOrders((prev) => prev.filter((o) => o._id !== heldId));
       toast.success('Held order discarded');
-    } catch (_err) {
+    } catch {
       setHeldOrders((prev) => prev.filter((o) => o._id !== heldId));
     }
   };
 
-  // ── Checkout & Payment (Sections 12, 15, 16) ───────────────────
-  const handleCheckout = async (paymentMethod, splitPayments = [], tendered = null) => {
+  // Checkout & Payment
+  const handleCheckout = async (
+    paymentMethod,
+    splitPayments = [],
+    tendered = null
+  ) => {
+    if (processingOrder) return;
     if (cart.length === 0) {
       toast.error('Cart is empty');
       return;
@@ -632,7 +642,6 @@ export default function POSPage({ onLogout, user: propUser }) {
     setProcessingOrder(true);
     setCheckoutError(null);
 
-    // DEMO SIMULATION (Safely isolated, never touches live database/inventory)
     if (user?.isDemo || user?._id?.startsWith('demo')) {
       const demoOrderNumber = `DEMO-${Math.floor(1000 + Math.random() * 9000)}`;
       const demoOrder = {
@@ -666,13 +675,15 @@ export default function POSPage({ onLogout, user: propUser }) {
       setLastReceipt({ isDemo: true, order: demoOrder });
       setShowReceiptModal(true);
       setShowCashModal(false);
+      setShowSplitModal(false);
       clearCart();
       setProcessingOrder(false);
       return;
     }
 
-    // Stable Idempotency / Sync ID to prevent duplicate kitchen tickets or charges
-    const syncId = activeCheckoutSyncId || `pos_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+    const syncId =
+      activeCheckoutSyncId ||
+      `pos_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
     setActiveCheckoutSyncId(syncId);
 
     const orderPayload = {
@@ -696,20 +707,23 @@ export default function POSPage({ onLogout, user: propUser }) {
       manualDiscount: discountAmount,
       couponCode,
       notes: orderNotes,
-      tenderedAmount: paymentMethod === 'cash' ? (tendered || totalAmount) : undefined,
+      tenderedAmount:
+        paymentMethod === 'cash' ? tendered || totalAmount : undefined,
       externalPaymentReference: ['upi', 'card'].includes(paymentMethod)
         ? `POS-${paymentMethod.toUpperCase()}-${Date.now()}`
         : undefined,
       syncId,
     };
 
-    // Offline Save
     if (!isOnline) {
       try {
         await saveOfflineOrder(orderPayload);
         await checkPendingOfflineQueue();
         playCashRegisterChime();
-        toast.success('Order stored in local offline queue! Will auto-sync on reconnect.', { icon: '💾' });
+        toast.success(
+          'Order stored in local offline queue! Will auto-sync on reconnect.',
+          { icon: '💾' }
+        );
         clearCart();
         setActiveCheckoutSyncId(null);
       } catch (err) {
@@ -720,24 +734,31 @@ export default function POSPage({ onLogout, user: propUser }) {
       return;
     }
 
-    // Live Server Submission (triggers inventory deduction & KDS broadcast)
     try {
       const { data } = await api.post('/pos/orders', orderPayload);
       playCashRegisterChime();
-      toast.success(`Order #${data.order.orderNumber} confirmed!`, { icon: '✅' });
-      setLastReceipt({ isDemo: false, order: data.order, receipt: data.receipt });
+      toast.success(`Order #${data.order.orderNumber} confirmed!`, {
+        icon: '✅',
+      });
+      setLastReceipt({
+        isDemo: false,
+        order: data.order,
+        receipt: data.receipt,
+      });
       setShowReceiptModal(true);
       setShowCashModal(false);
+      setShowSplitModal(false);
       clearCart();
       setActiveCheckoutSyncId(null);
       setCheckoutError(null);
     } catch (err) {
-      // Preserve cart state on checkout error!
       const rawError = err.response?.data?.error;
       const safeMsg =
         (typeof rawError === 'string' ? rawError : rawError?.message) ||
         (err.status === 401 ? 'Session expired. Please sign in again.' : null) ||
-        (err.status === 403 ? 'You are not authorized for this transaction.' : null) ||
+        (err.status === 403
+          ? 'You are not authorized for this transaction.'
+          : null) ||
         err.message ||
         'Checkout interrupted. Cart preserved for retry.';
 
@@ -752,43 +773,95 @@ export default function POSPage({ onLogout, user: propUser }) {
     }
   };
 
-  // Helper to get category icon
-  const getCategoryIcon = (catName) => {
-    const n = String(catName || '').toLowerCase();
-    if (n.includes('coffee') || n.includes('brew')) return '☕';
-    if (n.includes('cold') || n.includes('tonic') || n.includes('drink') || n.includes('beverage')) return '🧊';
-    if (n.includes('bakery') || n.includes('toast') || n.includes('croissant')) return '🥐';
-    if (n.includes('meal') || n.includes('pizza') || n.includes('burger') || n.includes('bites')) return '🍕';
-    if (n.includes('dessert') || n.includes('cake') || n.includes('sweet')) return '🍰';
-    return '🍽️';
+  const triggerPaymentMethod = (method, closeMobileSheet = false) => {
+    setSelectedPaymentMethod(method);
+    if (cart.length === 0 || processingOrder) return;
+    if (method === 'cash') {
+      if (closeMobileSheet) setIsMobileCartOpen(false);
+      setShowCashModal(true);
+    } else if (method === 'split') {
+      if (closeMobileSheet) setIsMobileCartOpen(false);
+      setShowSplitModal(true);
+    } else if (method === 'upi') {
+      handleCheckout('upi');
+    } else if (method === 'card') {
+      handleCheckout('card');
+    }
+  };
+
+  const checkoutProps = {
+    cart,
+    orderType,
+    tableNumber,
+    tables,
+    customerPhone,
+    customerName,
+    deliveryAddress,
+    orderNotes,
+    manualDiscount,
+    subtotal,
+    discountAmount,
+    taxRate,
+    taxAmount,
+    totalAmount,
+    currency,
+    processing: processingOrder,
+    checkoutError,
+    selectedPaymentMethod,
+    onClearCart: clearCart,
+    onUpdateCartQty: updateCartQty,
+    onRemoveCartItem: removeCartItem,
+    onSelectOrderMode: handleSelectOrderMode,
+    onSelectTable: setTableNumber,
+    onChangeCustomerPhone: handlePhoneChange,
+    onChangeCustomerName: setCustomerName,
+    onChangeDeliveryAddress: setDeliveryAddress,
+    onChangeOrderNotes: setOrderNotes,
+    onSetDiscount: setManualDiscount,
+    onHoldOrder: handleHoldOrder,
+    onRetryCheckout: () =>
+      handleCheckout(
+        selectedPaymentMethod === 'split' ? 'cash' : selectedPaymentMethod
+      ),
   };
 
   return (
-    <div className="flex flex-col h-full w-full overflow-hidden bg-[#FAF8F3] text-[#18251F] font-sans select-none">
-      {/* ── Top Header ────────────────────────────────────────────── */}
+    <div className="flex h-full w-full flex-col overflow-hidden bg-[#F4F8F5] font-sans text-[#102A20] select-none">
+      {/* 3. Top Navigation Header */}
       <POSHeader
         tenant={tenant}
         user={user}
-        onLogout={onLogout || logout}
+        orderType={orderType}
+        tableNumber={tableNumber}
+        onSelectOrderMode={handleSelectOrderMode}
+        onOpenTables={() => setShowTablesModal(true)}
+        isOnline={isOnline}
+        pendingSyncCount={pendingSyncCount}
+        syncingOffline={syncingOffline}
+        onSyncOffline={syncPendingOfflineOrders}
+        heldOrdersCount={heldOrders.length}
+        isFullscreen={isFullscreen}
+        onToggleFullscreen={toggleFullscreen}
+        onOpenNotifications={() => setShowRecentOrdersModal(true)}
+        onOpenHeldOrders={() => setShowHeldModal(true)}
         onOpenScanQr={() => setShowScanQrModal(true)}
+        onOpenSettings={() => setShowStationSettingsModal(true)}
         onToggleMobileSidebar={() => setIsMobileSidebarOpen((prev) => !prev)}
+        onLogout={onLogout || logout}
       />
 
-      {/* ── Persistent Demo Mode Watermark ─────────────────────────── */}
+      {/* Persistent Demo Mode Watermark */}
       {(user?.isDemo || user?._id?.startsWith('demo')) && (
-        <div className="bg-amber-500/20 border-b border-amber-500/40 px-4 py-1.5 text-center text-xs font-bold text-amber-900 flex items-center justify-center gap-2 shrink-0 select-none z-20">
-          <AlertCircle size={15} className="text-amber-700 shrink-0" />
+        <div className="z-20 flex shrink-0 items-center justify-center gap-2 border-b border-amber-300 bg-amber-50 px-4 py-1.5 text-center text-xs font-bold text-amber-900 select-none">
+          <AlertCircle size={14} className="shrink-0 text-amber-700" />
           <span>DEMO WORKSTATION — TRAINING SIMULATION ONLY (NO LIVE BILLING)</span>
-          <span className="text-[10px] uppercase font-mono px-2 py-0.5 rounded bg-amber-500/30 text-amber-950 font-black">
-            SIMULATION
-          </span>
         </div>
       )}
 
-      {/* ── Three-Part Layout Body ─────────────────────────────────── */}
-      <div className="flex-1 flex min-h-0 overflow-hidden relative">
-        {/* PART 1: Left Navigation Sidebar (Desktop & Tablet) ──────── */}
-        <div className="hidden lg:flex shrink-0 h-full">
+      {/* 4. Main Two-Panel POS Workspace */}
+      <div className="relative flex min-h-0 flex-1 overflow-hidden">
+        {/* Left Navigation Sidebar (Desktop) */}
+        <div className="hidden lg:flex h-full shrink-0">
           <POSSidebar
             activeNav={activeNav}
             onSelectNav={handleSelectNav}
@@ -799,14 +872,14 @@ export default function POSPage({ onLogout, user: propUser }) {
           />
         </div>
 
-        {/* Mobile Navigation Sidebar Drawer (< 1024px) ─────────────── */}
+        {/* Mobile Navigation Sidebar Drawer */}
         {isMobileSidebarOpen && (
           <div
-            className="lg:hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex"
+            className="fixed inset-0 z-50 flex bg-black/50 backdrop-blur-xs lg:hidden"
             onClick={() => setIsMobileSidebarOpen(false)}
           >
             <div
-              className="w-[240px] h-full shadow-2xl animate-in slide-in-from-left duration-200"
+              className="h-full w-[240px] shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
               <POSSidebar
@@ -821,78 +894,21 @@ export default function POSPage({ onLogout, user: propUser }) {
           </div>
         )}
 
-        {/* PART 2: Main Menu & Product Browsing Workspace ──────────── */}
-        <div className="flex-1 flex flex-col min-w-0 bg-[#FAF8F3] overflow-hidden">
-          {/* Top Subheader: Order Mode Selector & Sync Badge ────────── */}
-          <div className="bg-white border-b border-[#EAE3D9] px-3.5 py-2.5 flex items-center justify-between gap-3 shrink-0 shadow-xs">
-            {/* 4 Order Mode Buttons (Section 5) */}
-            <div className="flex items-center gap-1.5 overflow-x-auto pos-scrollbar py-0.5">
-              {ORDER_MODES.map((mode) => {
-                const Icon = mode.icon;
-                const isActive = orderType === mode.id;
-
-                return (
-                  <button
-                    key={mode.id}
-                    type="button"
-                    onClick={() => handleSelectOrderMode(mode.id)}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all touch-press min-h-[38px] ${
-                      isActive
-                        ? 'bg-[#105B43] text-white shadow-xs border border-[#20D99A]/40'
-                        : 'bg-[#FAF8F3] text-[#718078] hover:text-[#18251F] hover:bg-[#F4EFE6] border border-[#EAE3D9]'
-                    }`}
-                  >
-                    <Icon size={15} className={isActive ? 'text-[#20D99A]' : 'text-[#718078]'} />
-                    <span>{mode.label}</span>
-                  </button>
-                );
-              })}
-
-              {/* Table assignment badge if dine-in */}
-              {orderType === 'dine_in' && (
-                <button
-                  type="button"
-                  onClick={() => setShowTablesModal(true)}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition min-h-[38px] touch-press ${
-                    tableNumber
-                      ? 'bg-emerald-50 text-emerald-800 border border-emerald-300'
-                      : 'bg-amber-50 text-amber-800 border border-amber-300 animate-pulse'
-                  }`}
-                >
-                  <UtensilsCrossed size={14} />
-                  <span>{tableNumber ? `Table ${tableNumber}` : 'Assign Table *'}</span>
-                </button>
-              )}
-            </div>
-
-            {/* Offline sync queue quick button if items are pending */}
-            <div className="flex items-center gap-2 text-xs shrink-0">
-              {pendingSyncCount > 0 ? (
-                <button
-                  type="button"
-                  onClick={syncPendingOfflineOrders}
-                  disabled={syncingOffline || !isOnline}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300 hover:bg-amber-200 transition min-h-[36px] touch-press"
-                >
-                  <RefreshCw size={13} className={syncingOffline ? 'animate-spin' : ''} />
-                  <span>{pendingSyncCount} queued (Sync)</span>
-                </button>
-              ) : !isOnline ? (
-                <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold bg-rose-100 text-rose-800 border border-rose-300 animate-pulse">
-                  <WifiOff size={13} />
-                  <span>Offline</span>
-                </div>
-              ) : (
-                <div className="hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
-                  <Wifi size={13} />
-                  <span>Live</span>
-                </div>
-              )}
-            </div>
+        {/* Left Panel (~70% Desktop): Menu Browsing & Product Selection */}
+        <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-[#F4F8F5]">
+          {/* Mobile/Tablet Service Mode Bar (< lg) */}
+          <div className="border-b border-[#DCE8DF] bg-white px-3.5 py-2 lg:hidden shrink-0">
+            <ServiceModeSelector
+              compact
+              orderType={orderType}
+              onSelectMode={handleSelectOrderMode}
+              tableNumber={tableNumber}
+              onOpenTables={() => setShowTablesModal(true)}
+            />
           </div>
 
-          {/* Search Bar & Station Filters (Section 6) ───────────────── */}
-          <div className="p-3.5 bg-white border-b border-[#EAE3D9] flex flex-col sm:flex-row gap-3 shrink-0">
+          {/* 5. Menu Search & Station Filters */}
+          <div className="flex shrink-0 flex-col gap-3 border-b border-[#DCE8DF] bg-white p-3.5 sm:flex-row sm:items-center">
             <div className="flex-1">
               <SearchInput
                 ref={searchInputRef}
@@ -903,106 +919,45 @@ export default function POSPage({ onLogout, user: propUser }) {
               />
             </div>
 
-            {/* Station Filter Pills */}
-            <div className="flex items-center gap-1 overflow-x-auto pos-scrollbar py-0.5 shrink-0">
-              {STATIONS.map((st) => (
-                <button
-                  key={st}
-                  type="button"
-                  onClick={() => setSelectedStation(st)}
-                  className={`px-3 py-2 rounded-xl text-xs font-bold border transition-colors touch-press min-h-[44px] ${
-                    selectedStation === st
-                      ? 'bg-[#105B43] text-white border-[#105B43] shadow-xs'
-                      : 'bg-white text-[#718078] border-[#EAE3D9] hover:border-[#718078]'
-                  }`}
-                >
-                  {st}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Horizontally Scrollable Categories (Section 7) ─────────── */}
-          <div className="px-3.5 py-2.5 bg-white/70 border-b border-[#EAE3D9] flex items-center gap-2 overflow-x-auto pos-scrollbar shrink-0">
-            <CategoryChip
-              name="All Menu"
-              icon="✨"
-              count={products.length}
-              isActive={selectedCategory === 'ALL'}
-              onClick={() => setSelectedCategory('ALL')}
+            <StationFilters
+              stations={STATIONS}
+              selectedStation={selectedStation}
+              onSelectStation={setSelectedStation}
             />
-            {loadingCatalog ? (
-              <>
-                <CategoryChipSkeleton />
-                <CategoryChipSkeleton />
-                <CategoryChipSkeleton />
-              </>
-            ) : (
-              categories.map((cat) => {
-                const catId = String(cat._id || cat.id || cat);
-                const count = products.filter(
-                  (p) => String(p?.category?._id || p?.category || '') === catId
-                ).length;
-                return (
-                  <CategoryChip
-                    key={catId}
-                    name={cat.name || String(cat)}
-                    icon={cat.icon || getCategoryIcon(cat.name)}
-                    count={count}
-                    isActive={selectedCategory === catId}
-                    onClick={() => setSelectedCategory(catId)}
-                  />
-                );
-              })
-            )}
           </div>
 
-          {/* Product Cards Grid (Section 8) ─────────────────────────── */}
-          <div className="flex-1 overflow-y-auto p-4 grid grid-cols-[repeat(auto-fill,minmax(155px,1fr))] sm:grid-cols-[repeat(auto-fill,minmax(175px,1fr))] gap-3.5 auto-rows-max pos-scrollbar">
-            {loadingCatalog ? (
-              Array.from({ length: 10 }).map((_, i) => <ProductCardSkeleton key={i} />)
-            ) : catalogError ? (
-              <div className="col-span-full py-12">
-                <ErrorState
-                  title="Menu catalog could not be loaded"
-                  message={catalogError}
-                  onRetry={loadInitialData}
-                />
-              </div>
-            ) : filteredProducts.length === 0 ? (
-              <div className="col-span-full py-16">
-                <EmptyState
-                  icon={UtensilsCrossed}
-                  title="No dishes found"
-                  description="Try adjusting your search query or station filter."
-                  actionLabel="Clear Filters"
-                  onAction={() => {
-                    setSearchQuery('');
-                    setSelectedCategory('ALL');
-                    setSelectedStation('ALL');
-                  }}
-                />
-              </div>
-            ) : (
-              filteredProducts.map((prod) => (
-                <ProductCard
-                  key={prod._id}
-                  product={prod}
-                  currency={currency}
-                  cartQuantity={cartQuantityByProduct[prod._id] || 0}
-                  onClick={() => handleProductCardClick(prod)}
-                />
-              ))
-            )}
-          </div>
+          {/* 6. Product Category Navigation */}
+          <CategoryNavigation
+            categories={categories}
+            products={products}
+            selectedCategory={selectedCategory}
+            onSelectCategory={setSelectedCategory}
+            loading={loadingCatalog}
+          />
 
-          {/* Mobile Bottom Order Bar (< 1024px) ─────────────────────── */}
-          <div className="lg:hidden p-3 bg-white border-t border-[#EAE3D9] flex items-center justify-between gap-3 shrink-0 shadow-elevation2">
+          {/* 7. Product Grid */}
+          <ProductGrid
+            products={filteredProducts}
+            loading={loadingCatalog}
+            error={catalogError}
+            currency={currency}
+            cartQuantityByProduct={cartQuantityByProduct}
+            onProductClick={handleProductCardClick}
+            onRetry={loadInitialData}
+            onClearFilters={() => {
+              setSearchQuery('');
+              setSelectedCategory('ALL');
+              setSelectedStation('ALL');
+            }}
+          />
+
+          {/* Mobile Bottom Ticket Bar (< lg) */}
+          <div className="flex shrink-0 items-center justify-between gap-3 border-t border-[#DCE8DF] bg-white p-3 shadow-[0_-4px_16px_rgba(16,42,32,0.06)] lg:hidden">
             <div>
-              <span className="text-[11px] font-bold text-[#718078] uppercase block">
+              <span className="block text-[11px] font-bold uppercase text-[#64748B]">
                 {cart.length} Item{cart.length === 1 ? '' : 's'} in Ticket
               </span>
-              <span className="font-display font-black text-xl text-pos-accent tabular-nums font-mono">
+              <span className="font-display text-xl font-extrabold text-[#087443] tabular-nums">
                 {formatMoney(totalAmount, currency)}
               </span>
             </div>
@@ -1010,52 +965,24 @@ export default function POSPage({ onLogout, user: propUser }) {
               variant="primary"
               size="lg"
               onClick={() => setIsMobileCartOpen(true)}
-              disabled={cart.length === 0}
               className="flex-1 max-w-[200px] font-bold"
             >
-              View Ticket →
+              View Ticket &rarr;
             </Button>
           </div>
         </div>
 
-        {/* PART 3: Right Current Ticket / Checkout Panel (Desktop) ─── */}
-        <aside className="hidden lg:flex w-96 shrink-0 border-l border-[#EAE3D9] bg-white flex-col h-full shadow-elevation1">
+        {/* Right Panel (~30% Desktop): Current Ticket & Checkout */}
+        <aside className="hidden lg:flex w-[360px] xl:w-[400px] 2xl:w-[420px] shrink-0 flex-col h-full border-l border-[#DCE8DF] bg-white shadow-[-4px_0_20px_rgba(16,42,32,0.03)]">
           <CheckoutPanel
-            cart={cart}
-            orderType={orderType}
-            tableNumber={tableNumber}
-            tables={tables}
-            customerPhone={customerPhone}
-            customerName={customerName}
-            deliveryAddress={deliveryAddress}
-            orderNotes={orderNotes}
-            manualDiscount={manualDiscount}
-            subtotal={subtotal}
-            discountAmount={discountAmount}
-            taxRate={taxRate}
-            taxAmount={taxAmount}
-            totalAmount={totalAmount}
-            currency={currency}
-            processing={processingOrder}
-            checkoutError={checkoutError}
-            onClearCart={clearCart}
-            onUpdateCartQty={updateCartQty}
-            onRemoveCartItem={removeCartItem}
-            onSelectTable={setTableNumber}
-            onChangeCustomerPhone={handlePhoneChange}
-            onChangeDeliveryAddress={setDeliveryAddress}
-            onSetDiscount={setManualDiscount}
-            onHoldOrder={handleHoldOrder}
-            onPayCash={() => setShowCashModal(true)}
-            onPayUpi={() => handleCheckout('upi')}
-            onPayCard={() => handleCheckout('card')}
-            onPaySplit={() => setShowSplitModal(true)}
-            onRetryCheckout={() => handleCheckout('cash')}
+            {...checkoutProps}
+            onPrimaryCharge={() => triggerPaymentMethod(selectedPaymentMethod, false)}
+            onSelectPaymentMethod={(m) => triggerPaymentMethod(m, false)}
           />
         </aside>
       </div>
 
-      {/* ── Mobile Ticket Panel Bottom Sheet (< 1024px) ────────────── */}
+      {/* Mobile Ticket Panel Modal (< lg) */}
       <Modal
         isOpen={isMobileCartOpen}
         onClose={() => setIsMobileCartOpen(false)}
@@ -1063,51 +990,16 @@ export default function POSPage({ onLogout, user: propUser }) {
         maxWidth="max-w-md"
         className="h-[88vh]"
       >
-        <div className="h-full flex flex-col -m-5">
+        <div className="-m-5 flex h-full flex-col">
           <CheckoutPanel
-            cart={cart}
-            orderType={orderType}
-            tableNumber={tableNumber}
-            tables={tables}
-            customerPhone={customerPhone}
-            customerName={customerName}
-            deliveryAddress={deliveryAddress}
-            orderNotes={orderNotes}
-            manualDiscount={manualDiscount}
-            subtotal={subtotal}
-            discountAmount={discountAmount}
-            taxRate={taxRate}
-            taxAmount={taxAmount}
-            totalAmount={totalAmount}
-            currency={currency}
-            processing={processingOrder}
-            checkoutError={checkoutError}
-            onClearCart={clearCart}
-            onUpdateCartQty={updateCartQty}
-            onRemoveCartItem={removeCartItem}
-            onSelectTable={setTableNumber}
-            onChangeCustomerPhone={handlePhoneChange}
-            onChangeDeliveryAddress={setDeliveryAddress}
-            onSetDiscount={setManualDiscount}
-            onHoldOrder={handleHoldOrder}
-            onPayCash={() => {
-              setIsMobileCartOpen(false);
-              setShowCashModal(true);
-            }}
-            onPayUpi={() => handleCheckout('upi')}
-            onPayCard={() => handleCheckout('card')}
-            onPaySplit={() => {
-              setIsMobileCartOpen(false);
-              setShowSplitModal(true);
-            }}
-            onRetryCheckout={() => handleCheckout('cash')}
+            {...checkoutProps}
+            onPrimaryCharge={() => triggerPaymentMethod(selectedPaymentMethod, true)}
+            onSelectPaymentMethod={(m) => triggerPaymentMethod(m, true)}
           />
         </div>
       </Modal>
 
-      {/* ── Modals & Dialogs ───────────────────────────────────────── */}
-
-      {/* 1. Product Customization & Modifiers Modal (Section 9) */}
+      {/* Modals & Dialogs */}
       <ProductModifierModal
         product={activeProductForModifier}
         isOpen={Boolean(activeProductForModifier)}
@@ -1116,7 +1008,6 @@ export default function POSPage({ onLogout, user: propUser }) {
         currency={currency}
       />
 
-      {/* 2. Cash Payment Keypad Modal (Section 12) */}
       <CashPaymentModal
         isOpen={showCashModal}
         onClose={() => setShowCashModal(false)}
@@ -1126,7 +1017,6 @@ export default function POSPage({ onLogout, user: propUser }) {
         onConfirmPayment={(method, tendered) => handleCheckout(method, [], tendered)}
       />
 
-      {/* 3. Split Payment Modal (Section 12) */}
       <SplitPaymentModal
         isOpen={showSplitModal}
         onClose={() => setShowSplitModal(false)}
@@ -1136,7 +1026,6 @@ export default function POSPage({ onLogout, user: propUser }) {
         onConfirmSplit={(splits) => handleCheckout('split', splits)}
       />
 
-      {/* 4. Held Orders Modal (Section 14) */}
       <HeldOrdersModal
         isOpen={showHeldModal}
         onClose={() => setShowHeldModal(false)}
@@ -1146,7 +1035,6 @@ export default function POSPage({ onLogout, user: propUser }) {
         currency={currency}
       />
 
-      {/* 5. Recent Station Orders Modal */}
       <RecentOrdersModal
         isOpen={showRecentOrdersModal}
         onClose={() => setShowRecentOrdersModal(false)}
@@ -1157,7 +1045,6 @@ export default function POSPage({ onLogout, user: propUser }) {
         }}
       />
 
-      {/* 6. Tables & Floor Plan Modal */}
       <TablesFloorModal
         isOpen={showTablesModal}
         onClose={() => setShowTablesModal(false)}
@@ -1166,7 +1053,6 @@ export default function POSPage({ onLogout, user: propUser }) {
         onSelectTable={setTableNumber}
       />
 
-      {/* 7. Customers Modal (Section 17) */}
       <CustomersModal
         isOpen={showCustomersModal}
         onClose={() => setShowCustomersModal(false)}
@@ -1176,7 +1062,6 @@ export default function POSPage({ onLogout, user: propUser }) {
         }}
       />
 
-      {/* 8. Shift Reports Modal */}
       <ShiftReportsModal
         isOpen={showShiftReportsModal}
         onClose={() => setShowShiftReportsModal(false)}
@@ -1184,7 +1069,6 @@ export default function POSPage({ onLogout, user: propUser }) {
         currency={currency}
       />
 
-      {/* 9. Station Preferences / Settings Modal */}
       <StationSettingsModal
         isOpen={showStationSettingsModal}
         onClose={() => setShowStationSettingsModal(false)}
@@ -1192,7 +1076,6 @@ export default function POSPage({ onLogout, user: propUser }) {
         user={user}
       />
 
-      {/* 10. Scan QR Modal (Section 3) */}
       <ScanQrModal
         isOpen={showScanQrModal}
         onClose={() => setShowScanQrModal(false)}
@@ -1204,7 +1087,6 @@ export default function POSPage({ onLogout, user: propUser }) {
         onApplyCustomer={handlePhoneChange}
       />
 
-      {/* 11. Customer Receipt Modal (Section 13) */}
       <ReceiptModal
         isOpen={showReceiptModal && Boolean(lastReceipt)}
         onClose={() => setShowReceiptModal(false)}

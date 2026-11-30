@@ -3,28 +3,28 @@
 @tailwind utilities;
 
 :root {
-  /* Premium Touch-First Café POS Design System Tokens - Warm Cream & Dark Forest Green Theme */
-  --pos-bg: #FAF8F3;
+  /* CafeStore Emerald-Green & White Hospitality POS Design Tokens */
+  --pos-bg: #F4F8F5;
   --pos-surface: #FFFFFF;
-  --pos-raised: #F4EFE6;
-  --pos-border: #EAE3D9;
-  --pos-border-focus: #E99308;
-  --pos-text: #18251F;
-  --pos-muted: #718078;
-  --pos-accent: #E99308;
-  --pos-accent-hover: #C97B00;
-  --pos-success: #059669;
+  --pos-raised: #F7F3EA;
+  --pos-border: #DCE8DF;
+  --pos-border-focus: #087443;
+  --pos-text: #102A20;
+  --pos-muted: #64748B;
+  --pos-accent: #064E35;
+  --pos-accent-hover: #087443;
+  --pos-success: #16A34A;
   --pos-warning: #F59E0B;
   --pos-danger: #EF4444;
 
-  --pos-dark: #062F25;
-  --pos-dark-secondary: #0B3B2E;
-  --pos-dark-active: #105B43;
-  --pos-dark-accent: #20D99A;
-  --pos-dark-border: #174B3C;
-  --pos-dark-hover: #104737;
+  --pos-dark: #064E35;
+  --pos-dark-secondary: #087443;
+  --pos-dark-active: #087443;
+  --pos-dark-accent: #22C55E;
+  --pos-dark-border: #136146;
+  --pos-dark-hover: #0A5E3E;
 
-  --focus-ring: #E99308;
+  --focus-ring: #087443;
   font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.5;
   font-weight: 400;
@@ -35,7 +35,7 @@
 }
 
 :focus-visible {
-  outline: 2px solid var(--pos-accent, #E99308);
+  outline: 2px solid var(--pos-border-focus, #087443);
   outline-offset: 2px;
 }
 
@@ -66,7 +66,7 @@ button, input, select, textarea {
 }
 
 .font-display {
-  font-family: 'Playfair Display', Georgia, serif;
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
 }
 
 .tabular-nums {

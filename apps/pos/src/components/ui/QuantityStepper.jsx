@@ -17,16 +17,16 @@ export default function QuantityStepper({
         type="button"
         onClick={onDecrease}
         aria-label={isMin && showTrashOnMin ? 'Remove item' : 'Decrease quantity'}
-        className={`touch-press flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-xl border transition ${
+        className={`touch-press flex h-8 w-8 items-center justify-center rounded-lg border transition cursor-pointer ${
           isMin && showTrashOnMin
-            ? 'border-pos-danger/40 bg-pos-danger/10 text-pos-danger hover:bg-pos-danger/20'
-            : 'border-pos-border bg-pos-raised text-pos-text hover:bg-pos-border active:border-pos-accent'
+            ? 'border-red-200 bg-red-50 text-[#EF4444] hover:bg-red-100'
+            : 'border-[#DCE8DF] bg-white text-[#102A20] hover:border-[#087443] hover:bg-[#DCFCE7]/40'
         }`}
       >
-        {isMin && showTrashOnMin ? <Trash2 size={16} /> : <Minus size={16} />}
+        {isMin && showTrashOnMin ? <Trash2 size={14} /> : <Minus size={14} />}
       </button>
 
-      <span className="w-9 text-center font-bold text-base font-mono tabular-nums text-pos-text">
+      <span className="w-7 text-center font-bold text-sm font-mono tabular-nums text-[#102A20]">
         {quantity}
       </span>
 
@@ -34,9 +34,9 @@ export default function QuantityStepper({
         type="button"
         onClick={onIncrease}
         aria-label="Increase quantity"
-        className="touch-press flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-xl border border-pos-border bg-pos-raised text-pos-text hover:bg-pos-border active:border-pos-accent transition"
+        className="touch-press flex h-8 w-8 items-center justify-center rounded-lg border border-[#DCE8DF] bg-white text-[#064E35] hover:border-[#087443] hover:bg-[#DCFCE7]/50 transition cursor-pointer"
       >
-        <Plus size={16} />
+        <Plus size={14} />
       </button>
     </div>
   );

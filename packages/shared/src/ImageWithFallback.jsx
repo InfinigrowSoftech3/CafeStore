@@ -7,6 +7,7 @@ export default function ImageWithFallback({
   className = '',
   fallbackIcon = Utensils,
   fallbackText = '',
+  loading = 'lazy',
 }) {
   const [error, setError] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -33,6 +34,7 @@ export default function ImageWithFallback({
       <img
         src={src}
         alt={alt}
+        loading={loading}
         className={`h-full w-full object-cover transition-opacity duration-200 ${loaded ? 'opacity-100' : 'opacity-0'}`}
         onLoad={() => setLoaded(true)}
         onError={() => setError(true)}

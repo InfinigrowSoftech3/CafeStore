@@ -11,8 +11,6 @@ import {
   Settings,
   ChevronLeft,
   ChevronRight,
-  Wifi,
-  WifiOff,
 } from 'lucide-react';
 
 export default function POSSidebar({
@@ -59,14 +57,14 @@ export default function POSSidebar({
 
   return (
     <aside
-      className={`h-full bg-[#062F25] border-r border-[#174B3C] flex flex-col justify-between select-none shrink-0 transition-all duration-200 z-20 ${
-        isCollapsed ? 'w-[70px]' : 'w-[215px]'
+      className={`h-full bg-[#064E35] border-r border-[#087443]/40 flex flex-col justify-between select-none shrink-0 transition-all duration-200 z-20 ${
+        isCollapsed ? 'w-[70px]' : 'w-[210px]'
       }`}
     >
-      {/* ── Navigation Items List ─────────────────────────────────── */}
-      <div className="p-2 sm:p-2.5 space-y-1 overflow-y-auto sidebar-scrollbar flex-1">
+      {/* Navigation Items */}
+      <div className="p-2.5 space-y-1 overflow-y-auto sidebar-scrollbar flex-1">
         {!isCollapsed && (
-          <div className="px-3 py-2 text-[10px] font-black uppercase tracking-wider text-[#80AD98]">
+          <div className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-[#DCFCE7]/70">
             POS Operations
           </div>
         )}
@@ -81,27 +79,26 @@ export default function POSSidebar({
               type="button"
               onClick={() => onSelectNav(item.id)}
               title={isCollapsed ? item.label : undefined}
-              className={`group relative w-full flex items-center rounded-xl transition-all duration-150 touch-press text-left ${
+              className={`group relative w-full flex items-center rounded-xl transition-all duration-200 touch-press text-left cursor-pointer ${
                 isCollapsed
                   ? 'justify-center p-3'
-                  : 'gap-3 px-3 py-2.5 min-h-[44px]'
+                  : 'gap-3 px-3 py-2.5 min-h-[42px]'
               } ${
                 isActive
-                  ? 'bg-[#105B43] text-white shadow-sm font-bold'
-                  : 'text-[#A9C7B8] hover:text-[#F5FFF9] hover:bg-[#104737] font-semibold'
+                  ? 'bg-[#087443] text-white shadow-xs font-bold'
+                  : 'text-[#DCFCE7]/80 hover:text-white hover:bg-white/10 font-medium'
               }`}
             >
-              {/* Active Indicator on the Left */}
               {isActive && (
-                <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-[#20D99A] shadow-xs" />
+                <span className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full bg-[#22C55E]" />
               )}
 
               <Icon
-                size={20}
+                size={18}
                 className={`shrink-0 transition-colors ${
                   isActive
-                    ? 'text-[#20D99A]'
-                    : 'text-[#A9CFC0] group-hover:text-white'
+                    ? 'text-[#22C55E]'
+                    : 'text-[#DCFCE7]/75 group-hover:text-white'
                 }`}
               />
 
@@ -111,14 +108,17 @@ export default function POSSidebar({
                 </span>
               )}
 
-              {/* Badge (e.g. held orders count) */}
               {item.badge !== null && item.badge !== undefined && (
                 <span
                   className={`text-[10px] font-mono font-extrabold px-1.5 py-0.5 rounded-full ${
                     isActive
-                      ? 'bg-[#20D99A] text-[#062F25]'
+                      ? 'bg-[#22C55E] text-[#064E35]'
                       : 'bg-[#F59E0B] text-white'
-                  } ${isCollapsed ? 'absolute top-1.5 right-1.5 text-[9px] px-1 py-0' : ''}`}
+                  } ${
+                    isCollapsed
+                      ? 'absolute top-1.5 right-1.5 text-[9px] px-1 py-0'
+                      : ''
+                  }`}
                 >
                   {item.badge}
                 </span>
@@ -128,53 +128,48 @@ export default function POSSidebar({
         })}
       </div>
 
-      {/* ── Bottom Section: Online Status, Clock, Collapse Toggle ───── */}
-      <div className="p-2 sm:p-2.5 border-t border-[#174B3C] bg-[#041F18]/40 space-y-2 shrink-0">
-        {/* Status Pill */}
+      {/* Bottom Status & Clock */}
+      <div className="p-2.5 border-t border-white/10 bg-[#043D29]/60 space-y-2 shrink-0">
         <div
           className={`flex items-center rounded-xl px-2.5 py-1.5 text-xs border ${
             isOnline
-              ? 'bg-[#105B43]/30 border-[#20D99A]/30 text-[#A9E8C0]'
-              : 'bg-[#EF4444]/20 border-[#EF4444]/40 text-[#FCA5A5]'
+              ? 'bg-[#087443]/40 border-[#22C55E]/30 text-[#DCFCE7]'
+              : 'bg-red-500/20 border-red-400/40 text-red-100'
           } ${isCollapsed ? 'justify-center' : 'justify-between'}`}
           title={isOnline ? 'Terminal Online' : 'Terminal Offline'}
         >
           <div className="flex items-center gap-2">
             <span
               className={`h-2 w-2 rounded-full ${
-                isOnline
-                  ? 'bg-[#20D99A] animate-pulse shadow-[0_0_8px_#20D99A]'
-                  : 'bg-[#EF4444]'
+                isOnline ? 'bg-[#22C55E]' : 'bg-[#EF4444]'
               }`}
             />
             {!isCollapsed && (
-              <span className="font-bold text-[11px] uppercase tracking-wider">
+              <span className="font-bold text-[10px] uppercase tracking-wider">
                 {isOnline ? 'Station Online' : 'Offline Mode'}
               </span>
             )}
           </div>
           {!isCollapsed && (
-            <span className="text-[10px] opacity-75 font-mono">Live</span>
+            <span className="text-[10px] opacity-80 font-mono">Live</span>
           )}
         </div>
 
-        {/* Live Clock & Date */}
         {!isCollapsed && (
-          <div className="px-2.5 py-1 text-center bg-[#0B3B2E]/60 rounded-xl border border-[#174B3C]/50">
-            <div className="font-display font-extrabold text-sm text-[#F5FFF9] tracking-wider font-mono">
+          <div className="px-2.5 py-1.5 text-center bg-white/5 rounded-xl border border-white/10">
+            <div className="font-mono font-bold text-sm text-white tracking-wider tabular-nums">
               {formattedTime}
             </div>
-            <div className="text-[10px] font-semibold text-[#8EAA9B]">
+            <div className="text-[10px] font-medium text-[#DCFCE7]/70">
               {formattedDate}
             </div>
           </div>
         )}
 
-        {/* Sidebar Collapse Toggle Button */}
         <button
           type="button"
           onClick={onToggleCollapse}
-          className="w-full flex items-center justify-center p-2 rounded-xl text-[#8EAA9B] hover:text-white hover:bg-[#104737] transition border border-[#174B3C]/50 touch-press"
+          className="w-full flex items-center justify-center p-2 rounded-xl text-[#DCFCE7]/75 hover:text-white hover:bg-white/10 transition border border-white/10 touch-press cursor-pointer"
           title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >
           {isCollapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
