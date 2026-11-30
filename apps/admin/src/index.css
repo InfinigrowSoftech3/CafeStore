@@ -758,3 +758,12 @@ html.light {
 html, body {
   visibility: visible !important;
 }
+
+@media print {
+  body.printing-table-standee > *:not(.table-standee-print-sheet) {
+    display: none !important;
+  }
+  body.printing-table-standee .table-standee-print-sheet {
+    display: flex !important;
+  }
+}

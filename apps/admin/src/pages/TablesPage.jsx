@@ -3,9 +3,9 @@ import {
   Download, Eye, Loader2, Plus, QrCode, RefreshCw, Trash2,
   Users, Layers, ArrowRightLeft, Sparkles, AlertCircle, Clock,
   CheckCircle2, DollarSign, Edit, Printer, X, Monitor, Grid,
-  Maximize2, Move, Copy, ExternalLink
+  Maximize2, Move
 } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import api from '../services/api';
 import { env } from '../config/env';
@@ -15,8 +15,8 @@ import { formatMoney } from '../utils/money';
 import PageHeader from '../components/common/PageHeader';
 import StatusPill from '../components/common/StatusPill';
 import EmptyState from '../components/common/EmptyState';
-import Drawer from '../components/common/Drawer';
 import ConfirmDialog from '../components/common/ConfirmDialog';
+import TableDetailsView from '../components/tables/TableDetailsView';
 import { subscribeToLiveStream } from '../utils/liveStream';
 
 const STATUS_CONFIG = {
@@ -60,6 +60,7 @@ const STATUS_CONFIG = {
 
 export default function TablesPage() {
   const navigate = useNavigate();
+  const { tableId } = useParams();
   const tenant = useTenant();
   const currency = tenant.currency || tenant.settings?.currency || '₹';
 
@@ -69,8 +70,9 @@ export default function TablesPage() {
   const [selectedStatus, setSelectedStatus] = useState('ALL');
   const [viewMode, setViewMode] = useState('canvas'); // 'canvas' | 'cards' | 'qr'
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
 
-  // Selected table for slide-over drawer
+  // Selected table for Table Details view
   const [activeDrawerTable, setActiveDrawerTable] = useState(null);
 
   // Modals
@@ -103,23 +105,38 @@ export default function TablesPage() {
 
   const fetchFloorPlan = async () => {
     setLoading(true);
+    setLoadError('');
     try {
       const { data } = await api.get('/tables/floor-plan?limit=100');
-      setTables(data.tables || []);
+      const nextTables = data.tables || [];
+      setTables(nextTables);
       if (data.floors && data.floors.length > 0) {
         setFloors(data.floors);
       }
-      // If drawer is open, keep its data fresh
-      if (activeDrawerTable) {
-        const fresh = (data.tables || []).find((t) => t._id === activeDrawerTable._id);
-        if (fresh) setActiveDrawerTable(fresh);
-      }
+      // Keep active Table Details view synced with fresh backend values
+      setActiveDrawerTable((prev) => {
+        if (!prev) return prev;
+        const fresh = nextTables.find((t) => t._id === prev._id);
+        return fresh || prev;
+      });
     } catch (error) {
-      toast.error(error.message || 'Failed to load floor plan');
+      const msg = error.message || 'Failed to load floor plan';
+      setLoadError(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (!tableId || tables.length === 0) return;
+    const matched = tables.find(
+      (t) => t._id === tableId || String(t.tableNumber) === String(tableId)
+    );
+    if (matched) {
+      setActiveDrawerTable(matched);
+    }
+  }, [tableId, tables]);
 
   useEffect(() => {
     fetchFloorPlan();
@@ -170,8 +187,13 @@ export default function TablesPage() {
       };
 
       if (editingTable) {
-        await api.put(`/tables/${editingTable._id}`, payload);
+        const { data } = await api.put(`/tables/${editingTable._id}`, payload);
         toast.success(`Table ${tableNumber} updated`);
+        if (data?.table) {
+          setActiveDrawerTable((prev) =>
+            prev && prev._id === editingTable._id ? { ...prev, ...data.table } : prev
+          );
+        }
       } else {
         await api.post('/tables', payload);
         toast.success(`Table ${tableNumber} created`);
@@ -304,11 +326,26 @@ export default function TablesPage() {
       const res = await api.post(`/tables/${table._id}/regenerate-qr`);
       toast.success(`QR regenerated for Table ${table.tableNumber}`);
       if (res.data?.table) {
-        setActiveDrawerTable(res.data.table);
+        setActiveDrawerTable((prev) =>
+          prev && prev._id === table._id ? { ...prev, ...res.data.table } : prev
+        );
       }
       await fetchFloorPlan();
     } catch (error) {
       toast.error(error.message || 'QR generation failed');
+    }
+  };
+
+  const handleOpenPosForTable = (table) => {
+    const token = getAccessToken();
+    const ssoQuery = token ? `&sso=${encodeURIComponent(token)}` : '';
+    window.open(`${env.posUrl}?table=${table.tableNumber}${ssoQuery}`, '_blank');
+  };
+
+  const handleCloseTableDetails = () => {
+    setActiveDrawerTable(null);
+    if (tableId) {
+      navigate('/tables');
     }
   };
 
@@ -855,207 +892,37 @@ export default function TablesPage() {
         </div>
       )}
 
-      {/* TABLE DRAWER DETAILS */}
-      <Drawer
-        isOpen={Boolean(activeDrawerTable)}
-        onClose={() => setActiveDrawerTable(null)}
-        title={activeDrawerTable ? `Table ${activeDrawerTable.tableNumber}` : ''}
-        subtitle={activeDrawerTable ? `${activeDrawerTable.seats} Seats · ${activeDrawerTable.floor || 'Ground Floor'} ${activeDrawerTable.label ? `· "${activeDrawerTable.label}"` : ''}` : ''}
-        footer={
-          activeDrawerTable && (
-            <div className="flex items-center justify-between gap-2.5">
-              <button
-                type="button"
-                onClick={() => {
-                  const num = activeDrawerTable.tableNumber;
-                  setActiveDrawerTable(null);
-                  const token = getAccessToken();
-                  const ssoQuery = token ? `&sso=${encodeURIComponent(token)}` : '';
-                  window.open(`${env.posUrl}?table=${num}${ssoQuery}`, '_blank');
-                }}
-                className="btn-primary flex-1 rounded-xl py-2.5 text-xs font-semibold shadow-xs flex items-center justify-center gap-1.5"
-              >
-                <Monitor size={14} /> Open in POS Terminal
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  const t = activeDrawerTable;
-                  setActiveDrawerTable(null);
-                  handleEditClick(t);
-                }}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-4 py-2.5 text-xs font-semibold text-stone-700 hover:bg-stone-50 shadow-xs transition"
-              >
-                <Edit size={13} className="text-stone-500" />
-                <span>Edit</span>
-              </button>
-            </div>
-          )
-        }
-      >
-        {activeDrawerTable && (
-          <div className="space-y-5">
-            {/* Status card */}
-            <div className="rounded-2xl border border-stone-200 bg-stone-50/70 p-4 space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-stone-400 uppercase tracking-wider">Current Status</span>
-                <StatusPill status={activeDrawerTable.effectiveStatus} size="md" />
-              </div>
-
-              {/* Status fast switcher */}
-              <div className="flex flex-wrap gap-1.5 pt-2 border-t border-stone-200">
-                {['AVAILABLE', 'OCCUPIED', 'RESERVED', 'CLEANING'].map((st) => {
-                  const isCurrent = activeDrawerTable.effectiveStatus === st;
-                  return (
-                    <button
-                      key={st}
-                      type="button"
-                      onClick={() => handleStatusChange(activeDrawerTable._id, st)}
-                      className={`rounded-xl px-3 py-1.5 text-xs font-bold transition flex items-center gap-1.5 ${
-                        isCurrent
-                          ? 'bg-[#0F3D2E] text-white shadow-xs'
-                          : 'bg-white text-stone-600 hover:bg-stone-100 border border-stone-200 hover:border-stone-300'
-                      }`}
-                    >
-                      <span className={`h-1.5 w-1.5 rounded-full ${isCurrent ? 'bg-emerald-300' : 'bg-stone-400'}`} />
-                      <span>{STATUS_CONFIG[st]?.label || st}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {activeDrawerTable.effectiveStatus === 'CLEANING' && (
-                <div className="pt-2">
-                  <button
-                    type="button"
-                    onClick={() => handleMarkAvailable(activeDrawerTable._id)}
-                    className="w-full flex items-center justify-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white py-2 text-xs font-semibold shadow-xs transition"
-                  >
-                    <CheckCircle2 size={14} /> Mark Available & Cleaned
-                  </button>
-                </div>
-              )}
-            </div>
-
-            {/* Current Tab / Bill */}
-            <div className="rounded-2xl border border-stone-200 p-4 space-y-3 bg-white shadow-xs">
-              <div className="flex items-center justify-between">
-                <h4 className="text-xs font-bold text-stone-700 uppercase tracking-wider">Live Tab Summary</h4>
-                <span className="font-display text-lg font-bold text-[#0F3D2E] tabular-nums">
-                  {formatMoney(activeDrawerTable.currentBillAmount, currency)}
-                </span>
-              </div>
-              <p className="text-xs text-stone-500">
-                {activeDrawerTable.activeOrdersCount || 0} active order{activeDrawerTable.activeOrdersCount === 1 ? '' : 's'} currently assigned to this table.
-              </p>
-
-              {(activeDrawerTable.currentBillAmount > 0 || activeDrawerTable.activeOrdersCount > 0 || ['OCCUPIED', 'WAITING_PAYMENT'].includes(activeDrawerTable.effectiveStatus)) && (
-                <div className="pt-2 border-t border-stone-100 space-y-2">
-                  <div className="text-[11px] font-semibold text-stone-500 uppercase tracking-wider">
-                    Tab Actions
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => handleClearTab(activeDrawerTable._id, 'settle')}
-                      className="w-full flex items-center justify-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white py-2 text-xs font-semibold shadow-xs transition"
-                      title="Mark all orders paid and free table"
-                    >
-                      <CheckCircle2 size={13} /> Settle & Free
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleClearTab(activeDrawerTable._id, 'cancel')}
-                      className="w-full flex items-center justify-center gap-1.5 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 py-2 text-xs font-semibold transition"
-                      title="Cancel remaining orders and free table"
-                    >
-                      <X size={13} /> Cancel & Free
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Acrylic Standee QR Code Preview */}
-            <div className="rounded-2xl border border-stone-200 p-4 space-y-3 bg-stone-50/50">
-              <div className="flex items-center justify-between">
-                <h4 className="text-xs font-bold text-stone-700 uppercase tracking-wider">
-                  Table QR Standee
-                </h4>
-                {activeDrawerTable.qrUrl && (
-                  <a
-                    href={activeDrawerTable.qrUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-[11px] font-bold text-[#0F3D2E] hover:underline"
-                  >
-                    <ExternalLink size={12} /> Test Menu
-                  </a>
-                )}
-              </div>
-
-              <div className="flex justify-center py-1">
-                {activeDrawerTable.qrCode ? (
-                  <div className="rounded-2xl border border-stone-200/90 bg-white p-3 shadow-xs">
-                    <img
-                      src={activeDrawerTable.qrCode}
-                      alt={`Table ${activeDrawerTable.tableNumber} QR`}
-                      className="h-40 w-40 rounded-xl"
-                    />
-                  </div>
-                ) : (
-                  <div className="flex h-40 w-40 items-center justify-center rounded-2xl border border-dashed border-stone-300 bg-stone-100 text-stone-400">
-                    <QrCode size={56} />
-                  </div>
-                )}
-              </div>
-
-              {activeDrawerTable.qrUrl && (
-                <p className="text-[11px] text-stone-500 font-mono text-center truncate px-2" title={activeDrawerTable.qrUrl}>
-                  {activeDrawerTable.qrUrl}
-                </p>
-              )}
-
-              <div className="grid grid-cols-3 gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={() => downloadQr(activeDrawerTable)}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-stone-200 bg-white px-2.5 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50 shadow-xs transition"
-                >
-                  <Download size={13} className="text-stone-500" />
-                  <span>Download</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (activeDrawerTable.qrUrl) {
-                      navigator.clipboard.writeText(activeDrawerTable.qrUrl);
-                      toast.success('Table QR link copied to clipboard!');
-                    }
-                  }}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-stone-200 bg-white px-2.5 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50 shadow-xs transition"
-                >
-                  <Copy size={13} className="text-stone-500" />
-                  <span>Copy</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleRegenerateQr(activeDrawerTable)}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-stone-200 bg-white px-2.5 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50 shadow-xs transition"
-                >
-                  <RefreshCw size={13} className="text-stone-500" />
-                  <span>Regenerate</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
-      </Drawer>
+      {/* TABLE DETAILS DASHBOARD */}
+      <TableDetailsView
+        isOpen={Boolean(activeDrawerTable || tableId)}
+        table={activeDrawerTable}
+        currency={currency}
+        tenantName={tenant.name}
+        loading={loading}
+        error={loadError}
+        onClose={handleCloseTableDetails}
+        onNavigateNotifications={() => {
+          handleCloseTableDetails();
+          navigate('/orders');
+        }}
+        onNavigateProfile={() => {
+          handleCloseTableDetails();
+          navigate('/profile');
+        }}
+        onStatusChange={handleStatusChange}
+        onMarkAvailable={handleMarkAvailable}
+        onClearTab={handleClearTab}
+        onDownloadQr={downloadQr}
+        onRegenerateQr={handleRegenerateQr}
+        onOpenPos={handleOpenPosForTable}
+        onEditTable={handleEditClick}
+        onRetry={fetchFloorPlan}
+      />
 
       {/* ADD / EDIT TABLE MODAL */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <section role="dialog" aria-modal="true" className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+          <section role="dialog" aria-modal="true" data-table-modal="true" className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="font-display text-lg font-bold text-stone-900">
                 {editingTable ? `Edit Table ${editingTable.tableNumber}` : 'Add New Table'}
