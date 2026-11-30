@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 :focus-visible {
-  outline: 2px solid var(--focus-ring, #c96b18);
+  outline: 2px solid var(--focus-ring, #087443);
   outline-offset: 2px;
 }
 
@@ -748,9 +748,9 @@ html, body {
   background: transparent;
 }
 .kds-scrollbar::-webkit-scrollbar-thumb {
-  background: #EAE3D9;
+  background: #DCE8DF;
   border-radius: 9999px;
 }
 .kds-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #D8CEBE;
+  background: #B9D3C1;
 }
