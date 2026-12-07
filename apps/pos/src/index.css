@@ -812,3 +812,18 @@ html.light {
 html, body {
   visibility: visible !important;
 }
+
+/* Scoped minimalist underline input overrides for POS LoginPage */
+.pos-login-input:focus,
+.pos-login-input:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.pos-login-input:-webkit-autofill,
+.pos-login-input:-webkit-autofill:hover,
+.pos-login-input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+  -webkit-text-fill-color: #142D26 !important;
+  transition: background-color 5000s ease-in-out 0s;
+}

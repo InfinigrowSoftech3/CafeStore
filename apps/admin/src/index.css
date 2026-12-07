@@ -411,11 +411,11 @@ html.light {
     background: transparent;
   }
   .sidebar-scrollbar::-webkit-scrollbar-thumb {
-    background: #174B3C;
+    background: #064E3B;
     border-radius: 9999px;
   }
   .sidebar-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: #104737;
+    background: #10B981;
   }
 
   /* Badge Base */
@@ -766,4 +766,19 @@ html, body {
   body.printing-table-standee .table-standee-print-sheet {
     display: flex !important;
   }
+}
+
+/* Scoped minimalist underline input overrides for Café Admin LoginPage */
+.admin-login-input:focus,
+.admin-login-input:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.admin-login-input:-webkit-autofill,
+.admin-login-input:-webkit-autofill:hover,
+.admin-login-input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+  -webkit-text-fill-color: #172B27 !important;
+  transition: background-color 5000s ease-in-out 0s;
 }

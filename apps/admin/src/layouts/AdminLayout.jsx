@@ -216,16 +216,16 @@ export default function AdminLayout({ children, title }) {
 
   return (
     <div className="flex h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] overflow-hidden font-body select-none" style={{ height: '100dvh' }}>
-      {/* ── Left Sidebar (Premium Dark Green SaaS Redesign) ─────── */}
+      {/* ── Left Sidebar (VelvetRosiee Emerald & Champagne-Gold Redesign) ── */}
       <aside
-        className={`hidden md:flex flex-col h-full shrink-0 border-r border-[#174B3C] bg-[#062F25] transition-all duration-300 z-30 custom-scrollbar sidebar-scrollbar ${
+        className={`hidden md:flex flex-col h-full shrink-0 border-r border-[#064E3B] bg-[#033D2E] transition-all duration-300 z-30 custom-scrollbar sidebar-scrollbar ${
           isCollapsed ? 'w-20' : 'w-[280px]'
         }`}
       >
         {/* 1. Tenant Brand Header */}
-        <div className="h-16 shrink-0 flex items-center justify-between px-4 border-b border-[#174B3C] bg-[#062F25]">
+        <div className="h-16 shrink-0 flex items-center justify-between px-4 border-b border-[#064E3B] bg-[#033D2E]">
           <div className="flex items-center gap-3 min-w-0 overflow-hidden">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#174B3C] bg-gradient-to-br from-[#105B43] to-[#0B3B2E] font-display text-base font-extrabold text-[#FFFFFF] shadow-sm overflow-hidden">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#10B981]/40 bg-gradient-to-br from-[#10B981]/25 to-[#064E3B] font-display text-base font-extrabold text-[#FFFFFF] shadow-sm overflow-hidden">
               {tenant.logoUrl ? (
                 <img src={tenant.logoUrl} alt="" className="h-full w-full object-cover" />
               ) : (
@@ -235,13 +235,13 @@ export default function AdminLayout({ children, title }) {
 
             {!isCollapsed && (
               <div className="min-w-0 truncate">
-                <div className="truncate font-display text-[15px] font-bold text-[#F5FFF9] tracking-tight leading-tight">
+                <div className="truncate font-display text-[15px] font-bold text-[#FFFFFF] tracking-tight leading-tight">
                   {(tenant.name && tenant.name !== 'Café') ? tenant.name : user?.tenantName || tenant.name || 'Café'}
                 </div>
-                <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#A9C7B8] mt-0.5">
-                  <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#20D99A] opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-[#20D99A]" />
+                <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#A7C9BA] mt-0.5">
+                  <span className="relative flex h-2 w-2 shrink-0">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#10B981] opacity-75" />
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-[#10B981]" />
                   </span>
                   <span className="truncate">Admin Console</span>
                 </div>
@@ -251,15 +251,16 @@ export default function AdminLayout({ children, title }) {
 
           <button
             onClick={toggleCollapse}
-            className="p-1.5 rounded-lg text-[#A9CFC0] hover:text-[#FFFFFF] hover:bg-[#104737] transition-colors duration-200 cursor-pointer"
+            className="p-1.5 rounded-lg text-[#A7C9BA] hover:text-[#FFFFFF] hover:bg-[#064E3B] transition-colors duration-200 cursor-pointer"
             title={isCollapsed ? 'Expand sidebar' : 'Collapse to icon rail'}
+            aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           >
             {isCollapsed ? <ChevronRight size={18} /> : <ChevronLeft size={18} />}
           </button>
         </div>
 
         {/* 2. Grouped Navigation Modules (Scrollable independently) */}
-        <nav className="flex-1 overflow-y-auto px-3 py-3.5 space-y-4 custom-scrollbar sidebar-scrollbar min-h-0 bg-[#062F25]">
+        <nav className="flex-1 overflow-y-auto px-3 py-3.5 space-y-4 custom-scrollbar sidebar-scrollbar min-h-0 bg-[#033D2E]">
           {NAV_GROUPS.map((group) => {
             const visibleItems = group.items.filter(item => canAccessItem(item.access));
             if (visibleItems.length === 0) return null;
@@ -267,7 +268,7 @@ export default function AdminLayout({ children, title }) {
             return (
               <div key={group.title} className="space-y-1">
                 {!isCollapsed && (
-                  <div className="px-3 pt-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-[#80AD98]">
+                  <div className="px-3 pt-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-[#A7C9BA]/80">
                     {group.title}
                   </div>
                 )}
@@ -281,15 +282,15 @@ export default function AdminLayout({ children, title }) {
                         target="_blank"
                         rel="noopener noreferrer"
                         title={isCollapsed ? label : undefined}
-                        className={`relative w-full flex items-center gap-3 rounded-[13px] px-3.5 py-2.5 text-[14px] font-medium transition-all duration-200 group text-[#A9C7B8] hover:bg-[#104737] hover:text-[#F5FFF9] border border-transparent ${
+                        className={`relative w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[14px] font-medium transition-all duration-200 group bg-transparent text-[#A7C9BA] hover:bg-[#064E3B] hover:text-[#FFFFFF] ${
                           isCollapsed ? 'justify-center px-2.5' : ''
                         }`}
                       >
-                        <Icon size={20} className="shrink-0 text-[#A9CFC0] group-hover:text-[#FFFFFF] transition-colors duration-200" />
+                        <Icon size={20} className="shrink-0 text-[#FFFFFF] transition-colors duration-200" />
                         {!isCollapsed && (
                           <div className="flex items-center justify-between flex-1 truncate">
                             <span className="truncate">{label}</span>
-                            <ExternalLink size={13} className="text-[#80AD98] group-hover:text-[#FFFFFF] ml-1.5 transition-colors duration-200 shrink-0" />
+                            <ExternalLink size={13} className="text-[#A7C9BA] group-hover:text-[#FFFFFF] ml-1.5 transition-colors duration-200 shrink-0" />
                           </div>
                         )}
                       </a>
@@ -303,10 +304,10 @@ export default function AdminLayout({ children, title }) {
                       title={isCollapsed ? label : undefined}
                       className={({ isActive: directActive }) => {
                         const isRouteActive = directActive || active;
-                        return `relative w-full flex items-center gap-3 rounded-[13px] px-3.5 py-2.5 text-[14px] font-medium transition-all duration-200 group ${
+                        return `relative w-full flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[14px] transition-all duration-200 group ${
                           isRouteActive
-                            ? 'bg-gradient-to-r from-[#105B43] to-[#0B3B2E] text-[#F5FFF9] font-semibold shadow-[0_2px_10px_rgba(16,91,67,0.35)] border border-[#20D99A]/20'
-                            : 'text-[#A9C7B8] hover:bg-[#104737] hover:text-[#F5FFF9] border border-transparent'
+                            ? 'bg-[#F5E6BD] text-[#033D2E] font-bold shadow-[0_4px_14px_-2px_rgba(245,230,189,0.25)]'
+                            : 'bg-transparent text-[#A7C9BA] font-medium hover:bg-[#064E3B] hover:text-[#FFFFFF]'
                         } ${isCollapsed ? 'justify-center px-2.5' : ''}`;
                       }}
                     >
@@ -315,12 +316,12 @@ export default function AdminLayout({ children, title }) {
                         return (
                           <>
                             {isRouteActive && (
-                              <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-6 rounded-r-full bg-[#20D99A] shadow-[0_0_8px_rgba(32,217,154,0.7)]" />
+                              <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-6 rounded-r-full bg-[#10B981] shadow-[0_0_8px_rgba(16,185,129,0.65)]" />
                             )}
                             <Icon
                               size={20}
                               className={`shrink-0 transition-colors duration-200 ${
-                                isRouteActive ? 'text-[#FFFFFF]' : 'text-[#A9CFC0] group-hover:text-[#FFFFFF]'
+                                isRouteActive ? 'text-[#033D2E]' : 'text-[#FFFFFF]'
                               }`}
                             />
                             {!isCollapsed && <span className="truncate flex-1 text-left">{label}</span>}
@@ -336,53 +337,53 @@ export default function AdminLayout({ children, title }) {
         </nav>
 
         {/* 3. Sticky User Profile & Sign Out Footer */}
-        <div className="border-t border-[#174B3C] p-3.5 bg-[#062F25] shrink-0 space-y-3">
+        <div className="border-t border-[#064E3B] p-3.5 bg-[#033D2E] shrink-0 space-y-3">
           <NavLink
             to="/profile"
             title={isCollapsed ? `${user?.name || 'Dhruvil Kyada'} (${user?.role?.toUpperCase() || 'OWNER'})` : undefined}
             className={({ isActive }) =>
-              `flex items-center gap-3 rounded-[13px] p-2 transition-all duration-200 group ${
+              `flex items-center gap-3 rounded-xl p-2 transition-all duration-200 group ${
                 isActive
-                  ? 'bg-[#105B43]/60 text-[#F5FFF9] border border-[#20D99A]/30'
-                  : 'hover:bg-[#104737] text-[#A9C7B8] border border-transparent'
+                  ? 'bg-[#064E3B] text-[#FFFFFF] border border-[#10B981]/40'
+                  : 'hover:bg-[#064E3B] text-[#A7C9BA] border border-transparent'
               } ${isCollapsed ? 'justify-center p-1' : ''}`
             }
           >
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#087A55] border border-[#17664D] text-[#F5FFF9] font-bold text-sm shadow-sm">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#10B981] border border-[#D9B76E]/40 text-[#033D2E] font-extrabold text-sm shadow-sm">
               {user?.name?.charAt(0)?.toUpperCase() || 'D'}
             </div>
             {!isCollapsed && (
               <div className="min-w-0 flex-1 truncate">
                 <div className="flex items-center justify-between gap-1 truncate">
-                  <span className="truncate text-[13.5px] font-bold text-[#F5FFF9]">{user?.name || 'Dhruvil Kyada'}</span>
-                  <span className="text-[9px] uppercase tracking-wider font-extrabold px-1.5 py-0.5 rounded-[5px] bg-[#0B3B2E] text-[#20D99A] border border-[#17664D] font-mono leading-none shrink-0">
+                  <span className="truncate text-[13.5px] font-bold text-[#FFFFFF]">{user?.name || 'Dhruvil Kyada'}</span>
+                  <span className="text-[9px] uppercase tracking-wider font-extrabold px-1.5 py-0.5 rounded-[5px] bg-[#064E3B] text-[#F5E6BD] border border-[#D9B76E]/45 font-mono leading-none shrink-0">
                     {user?.role?.toUpperCase() || 'OWNER'}
                   </span>
                 </div>
-                <div className="truncate text-[11px] text-[#A9C7B8] font-mono mt-0.5">
+                <div className="truncate text-[11px] text-[#A7C9BA] font-mono mt-0.5">
                   {user?.email || 'dhruvilkyada483@gmail.com'}
                 </div>
               </div>
             )}
             {!isCollapsed && (
-              <ChevronRight size={16} className="text-[#80AD98] group-hover:text-[#F5FFF9] transition-transform duration-200 group-hover:translate-x-0.5 shrink-0" />
+              <ChevronRight size={16} className="text-[#A7C9BA] group-hover:text-[#FFFFFF] transition-transform duration-200 group-hover:translate-x-0.5 shrink-0" />
             )}
           </NavLink>
 
           <button
             onClick={handleLogout}
             title={isCollapsed ? 'Sign out' : undefined}
-            className={`w-full flex items-center justify-center gap-2.5 rounded-xl py-2.5 px-3 border border-[#17664D] bg-transparent hover:bg-[#104737] hover:border-[#20D99A]/40 text-[#F5FFF9] text-xs font-semibold transition-all duration-200 group cursor-pointer shadow-xs ${
+            className={`w-full flex items-center justify-center gap-2.5 rounded-xl py-2.5 px-3 border border-[#D9B76E] bg-transparent hover:bg-[#D9B76E] text-[#FFFFFF] hover:text-[#033D2E] text-xs font-bold transition-all duration-200 group cursor-pointer shadow-xs ${
               isCollapsed ? 'justify-center px-0' : ''
             }`}
           >
-            <LogOut size={16} className="shrink-0 text-[#A9CFC0] group-hover:text-[#FFFFFF] transition-colors duration-200" />
-            {!isCollapsed && <span className="text-[#F5FFF9]">Sign Out</span>}
+            <LogOut size={16} className="shrink-0 text-[#FFFFFF] group-hover:text-[#033D2E] transition-colors duration-200" />
+            {!isCollapsed && <span>Sign Out</span>}
           </button>
         </div>
       </aside>
 
-      {/* ── Mobile Drawer (Premium Dark Green SaaS Redesign) ──────── */}
+      {/* ── Mobile Drawer (VelvetRosiee Emerald & Champagne-Gold Redesign) ── */}
       <AnimatePresence>
         {sidebarOpen && (
           <>
@@ -391,41 +392,41 @@ export default function AdminLayout({ children, title }) {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setSidebarOpen(false)}
-              className="fixed inset-0 z-40 md:hidden bg-black/60 backdrop-blur-xs"
+              className="fixed inset-0 z-50 md:hidden bg-black/60 backdrop-blur-xs"
             />
             <motion.div
-              initial={{ x: -285 }}
+              initial={{ x: -300 }}
               animate={{ x: 0 }}
-              exit={{ x: -285 }}
+              exit={{ x: -300 }}
               transition={{ type: 'spring', stiffness: 260, damping: 28 }}
-              className="fixed inset-y-0 left-0 z-50 w-[calc(100vw-3rem)] max-w-[285px] md:hidden flex flex-col bg-[#062F25] border-r border-[#174B3C] text-[#A9C7B8] custom-scrollbar sidebar-scrollbar touch-scroll pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
+              className="fixed inset-y-0 left-0 z-[60] w-[min(285px,calc(100vw-2.5rem))] md:hidden flex flex-col bg-[#033D2E] border-r border-[#064E3B] text-[#A7C9BA] overflow-x-hidden custom-scrollbar sidebar-scrollbar touch-scroll pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] shadow-2xl"
             >
               {/* Mobile Header */}
-              <div className="h-16 shrink-0 flex items-center justify-between px-4 border-b border-[#174B3C] bg-[#062F25]">
-                <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-[#105B43] to-[#0B3B2E] border border-[#174B3C] flex items-center justify-center font-bold text-base text-[#FFFFFF] shadow-sm">
+              <div className="h-16 shrink-0 flex items-center justify-between gap-2 px-4 border-b border-[#064E3B] bg-[#033D2E]">
+                <div className="flex items-center gap-3 min-w-0 flex-1 overflow-hidden">
+                  <div className="h-10 w-10 shrink-0 rounded-xl bg-gradient-to-br from-[#10B981]/25 to-[#064E3B] border border-[#10B981]/40 flex items-center justify-center font-bold text-base text-[#FFFFFF] shadow-sm overflow-hidden">
                     {tenant.logoUrl ? (
                       <img src={tenant.logoUrl} alt="" className="h-full w-full object-cover" />
                     ) : (
                       ((tenant.name && tenant.name !== 'Café') ? tenant.name : user?.tenantName || tenant.name || 'Café').charAt(0).toUpperCase()
                     )}
                   </div>
-                  <div>
-                    <div className="font-bold text-[15px] text-[#F5FFF9]">
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate font-bold text-[15px] text-[#FFFFFF] leading-tight">
                       {(tenant.name && tenant.name !== 'Café') ? tenant.name : user?.tenantName || tenant.name || 'Café'}
                     </div>
-                    <div className="flex items-center gap-1.5 text-[11px] text-[#20D99A] font-medium">
-                      <span className="relative flex h-2 w-2">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#20D99A] opacity-75" />
-                        <span className="relative inline-flex rounded-full h-2 w-2 bg-[#20D99A]" />
+                    <div className="flex items-center gap-1.5 text-[11px] text-[#A7C9BA] font-medium mt-0.5">
+                      <span className="relative flex h-2 w-2 shrink-0">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#10B981] opacity-75" />
+                        <span className="relative inline-flex rounded-full h-2 w-2 bg-[#10B981]" />
                       </span>
-                      <span>Admin Console</span>
+                      <span className="truncate">Admin Console</span>
                     </div>
                   </div>
                 </div>
                 <button
                   onClick={() => setSidebarOpen(false)}
-                  className="p-1.5 rounded-lg text-[#A9CFC0] hover:text-[#FFFFFF] hover:bg-[#104737] transition-colors duration-200"
+                  className="shrink-0 p-1.5 rounded-lg text-[#A7C9BA] hover:text-[#FFFFFF] hover:bg-[#064E3B] transition-colors duration-200 cursor-pointer"
                   aria-label="Close sidebar"
                 >
                   <ChevronLeft size={20} />
@@ -433,11 +434,12 @@ export default function AdminLayout({ children, title }) {
               </div>
 
               {branches.length > 0 && (
-                <div className="shrink-0 border-b border-[#174B3C] px-4 py-3 bg-[#062F25]">
-                  <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-[#80AD98]">
+                <div className="shrink-0 border-b border-[#064E3B] px-4 py-3 bg-[#033D2E]">
+                  <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-[#A7C9BA]/80">
                     Current branch
                   </label>
                   <CustomSelect
+                    variant="dark"
                     value={selectedBranchId}
                     onChange={(val) => {
                       handleBranchChange(typeof val === 'object' ? val.target.value : val);
@@ -446,24 +448,23 @@ export default function AdminLayout({ children, title }) {
                     options={branches.map((b) => ({
                       value: b._id,
                       label: `${b.name} (${b.code})${b.isMain ? ' ★' : ''}`,
-                      dot: b.isMain ? 'bg-amber-500' : 'bg-[#20D99A]',
+                      dot: b.isMain ? 'bg-[#D9B76E]' : 'bg-[#10B981]',
                     }))}
                     icon={Store}
-                    className="w-full bg-[#0B3B2E] border-[#174B3C] text-[#F5FFF9] hover:bg-[#104737] hover:border-[#20D99A]/30"
-                    dropdownClassName="bg-[#062F25] border-[#174B3C] text-[#F5FFF9]"
+                    className="w-full"
                   />
                 </div>
               )}
 
-              {/* Mobile Nav */}
-              <nav className="flex-1 overflow-y-auto px-3.5 py-4 space-y-4 custom-scrollbar sidebar-scrollbar bg-[#062F25]">
+              {/* Mobile Nav (Scrollable independently) */}
+              <nav className="flex-1 min-h-0 overflow-y-auto px-3.5 py-4 space-y-4 custom-scrollbar sidebar-scrollbar bg-[#033D2E]">
                 {NAV_GROUPS.map((group) => {
                   const visibleItems = group.items.filter(item => canAccessItem(item.access));
                   if (visibleItems.length === 0) return null;
 
                   return (
                     <div key={group.title} className="space-y-1">
-                      <div className="px-3 pt-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-[#80AD98]">
+                      <div className="px-3 pt-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-[#A7C9BA]/80">
                         {group.title}
                       </div>
                       {visibleItems.map(({ to, href, icon: Icon, label, isExternal }) => {
@@ -475,13 +476,13 @@ export default function AdminLayout({ children, title }) {
                               target="_blank"
                               rel="noopener noreferrer"
                               onClick={() => setSidebarOpen(false)}
-                              className="relative flex items-center justify-between gap-3 rounded-[13px] px-3.5 py-2.5 text-[14px] font-medium transition-all duration-200 group text-[#A9C7B8] hover:bg-[#104737] hover:text-[#F5FFF9] border border-transparent"
+                              className="relative flex items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-[14px] font-medium transition-all duration-200 group bg-transparent text-[#A7C9BA] hover:bg-[#064E3B] hover:text-[#FFFFFF]"
                             >
-                              <div className="flex items-center gap-3">
-                                <Icon size={20} className="text-[#A9CFC0] group-hover:text-[#FFFFFF] transition-colors duration-200 shrink-0" />
-                                <span>{label}</span>
+                              <div className="flex items-center gap-3 min-w-0">
+                                <Icon size={20} className="text-[#FFFFFF] transition-colors duration-200 shrink-0" />
+                                <span className="truncate">{label}</span>
                               </div>
-                              <ExternalLink size={13} className="text-[#80AD98] group-hover:text-[#FFFFFF] transition-colors duration-200 shrink-0" />
+                              <ExternalLink size={13} className="text-[#A7C9BA] group-hover:text-[#FFFFFF] transition-colors duration-200 shrink-0" />
                             </a>
                           );
                         }
@@ -493,10 +494,10 @@ export default function AdminLayout({ children, title }) {
                             onClick={() => setSidebarOpen(false)}
                             className={({ isActive: directActive }) => {
                               const isRouteActive = directActive || active;
-                              return `relative flex items-center gap-3 rounded-[13px] px-3.5 py-2.5 text-[14px] font-medium transition-all duration-200 group ${
+                              return `relative flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[14px] transition-all duration-200 group ${
                                 isRouteActive
-                                  ? 'bg-gradient-to-r from-[#105B43] to-[#0B3B2E] text-[#F5FFF9] font-semibold shadow-[0_2px_10px_rgba(16,91,67,0.35)] border border-[#20D99A]/20'
-                                  : 'text-[#A9C7B8] hover:bg-[#104737] hover:text-[#F5FFF9] border border-transparent'
+                                  ? 'bg-[#F5E6BD] text-[#033D2E] font-bold shadow-[0_4px_14px_-2px_rgba(245,230,189,0.25)]'
+                                  : 'bg-transparent text-[#A7C9BA] font-medium hover:bg-[#064E3B] hover:text-[#FFFFFF]'
                               }`;
                             }}
                           >
@@ -505,12 +506,12 @@ export default function AdminLayout({ children, title }) {
                               return (
                                 <>
                                   {isRouteActive && (
-                                    <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-6 rounded-r-full bg-[#20D99A] shadow-[0_0_8px_rgba(32,217,154,0.7)]" />
+                                    <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1.5 h-6 rounded-r-full bg-[#10B981] shadow-[0_0_8px_rgba(16,185,129,0.65)]" />
                                   )}
                                   <Icon
                                     size={20}
                                     className={`shrink-0 transition-colors duration-200 ${
-                                      isRouteActive ? 'text-[#FFFFFF]' : 'text-[#A9CFC0] group-hover:text-[#FFFFFF]'
+                                      isRouteActive ? 'text-[#033D2E]' : 'text-[#FFFFFF]'
                                     }`}
                                   />
                                   <span className="truncate flex-1 text-left">{label}</span>
@@ -526,41 +527,41 @@ export default function AdminLayout({ children, title }) {
               </nav>
 
               {/* Mobile Footer */}
-              <div className="border-t border-[#174B3C] p-3.5 bg-[#062F25] shrink-0 space-y-3">
+              <div className="border-t border-[#064E3B] p-3.5 bg-[#033D2E] shrink-0 space-y-3">
                 <NavLink
                   to="/profile"
                   onClick={() => setSidebarOpen(false)}
                   className={({ isActive }) =>
-                    `flex items-center gap-3 rounded-[13px] p-2 transition-all duration-200 group ${
+                    `flex items-center gap-3 rounded-xl p-2 transition-all duration-200 group ${
                       isActive
-                        ? 'bg-[#105B43]/60 text-[#F5FFF9] border border-[#20D99A]/30'
-                        : 'hover:bg-[#104737] text-[#A9C7B8] border border-transparent'
+                        ? 'bg-[#064E3B] text-[#FFFFFF] border border-[#10B981]/40'
+                        : 'hover:bg-[#064E3B] text-[#A7C9BA] border border-transparent'
                     }`
                   }
                 >
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#087A55] border border-[#17664D] text-[#F5FFF9] font-bold text-sm shadow-sm">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#10B981] border border-[#D9B76E]/40 text-[#033D2E] font-extrabold text-sm shadow-sm">
                     {user?.name?.charAt(0)?.toUpperCase() || 'D'}
                   </div>
                   <div className="min-w-0 flex-1 truncate">
                     <div className="flex items-center justify-between gap-1 truncate">
-                      <span className="truncate text-[13.5px] font-bold text-[#F5FFF9]">{user?.name || 'Dhruvil Kyada'}</span>
-                      <span className="text-[9px] uppercase tracking-wider font-extrabold px-1.5 py-0.5 rounded-[5px] bg-[#0B3B2E] text-[#20D99A] border border-[#17664D] font-mono leading-none shrink-0">
+                      <span className="truncate text-[13.5px] font-bold text-[#FFFFFF]">{user?.name || 'Dhruvil Kyada'}</span>
+                      <span className="text-[9px] uppercase tracking-wider font-extrabold px-1.5 py-0.5 rounded-[5px] bg-[#064E3B] text-[#F5E6BD] border border-[#D9B76E]/45 font-mono leading-none shrink-0">
                         {user?.role?.toUpperCase() || 'OWNER'}
                       </span>
                     </div>
-                    <div className="truncate text-[11px] text-[#A9C7B8] font-mono mt-0.5">
+                    <div className="truncate text-[11px] text-[#A7C9BA] font-mono mt-0.5">
                       {user?.email || 'dhruvilkyada483@gmail.com'}
                     </div>
                   </div>
-                  <ChevronRight size={16} className="text-[#80AD98] group-hover:text-[#F5FFF9] transition-transform duration-200 shrink-0" />
+                  <ChevronRight size={16} className="text-[#A7C9BA] group-hover:text-[#FFFFFF] transition-transform duration-200 shrink-0" />
                 </NavLink>
 
                 <button
                   onClick={handleLogout}
-                  className="w-full flex items-center justify-center gap-2.5 rounded-xl py-2.5 px-3 border border-[#17664D] bg-transparent hover:bg-[#104737] hover:border-[#20D99A]/40 text-[#F5FFF9] text-xs font-semibold transition-all duration-200 group cursor-pointer shadow-xs"
+                  className="w-full flex items-center justify-center gap-2.5 rounded-xl py-2.5 px-3 border border-[#D9B76E] bg-transparent hover:bg-[#D9B76E] text-[#FFFFFF] hover:text-[#033D2E] text-xs font-bold transition-all duration-200 group cursor-pointer shadow-xs"
                 >
-                  <LogOut size={16} className="shrink-0 text-[#A9CFC0] group-hover:text-[#FFFFFF] transition-colors duration-200" />
-                  <span className="text-[#F5FFF9]">Sign Out</span>
+                  <LogOut size={16} className="shrink-0 text-[#FFFFFF] group-hover:text-[#033D2E] transition-colors duration-200" />
+                  <span>Sign Out</span>
                 </button>
               </div>
             </motion.div>
@@ -615,31 +616,16 @@ export default function AdminLayout({ children, title }) {
         )}
 
         {/* Top Header */}
-        <header className="flex h-16 shrink-0 items-center justify-between gap-2 border-b px-2.5 shadow-2xs sm:px-4 md:px-6"
-          style={{
-            backgroundColor: 'var(--header-bg)',
-            borderColor: 'var(--header-border)',
-            backdropFilter: 'blur(8px)',
-          }}
-        >
-          {/* Left: Mobile Toggle & Page Title */}
-          <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
-            <button
-              onClick={() => setSidebarOpen(true)}
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border p-2 md:hidden hover:bg-[var(--hover-bg)]"
-              style={{ borderColor: 'var(--border-primary)', color: 'var(--header-text-muted)' }}
-              aria-label="Open sidebar"
-            >
-              <Menu size={18} />
-            </button>
-
+        <header className="flex h-16 shrink-0 items-center justify-between gap-2 border-b border-[#E7E5DF] bg-white/95 px-4 shadow-[0_1px_2px_rgba(15,23,42,0.03)] backdrop-blur-md sm:px-5 md:px-6">
+          {/* Left: Page Title (sidebar opens via bottom nav on mobile) */}
+          <div className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3">
             <div className="min-w-0">
-              <div className="hidden items-center gap-2 truncate text-[11px] font-semibold text-[var(--header-text-muted)] uppercase tracking-wider sm:flex">
-                <span>{(tenant.name && tenant.name !== 'Café') ? tenant.name : user?.tenantName || tenant.name || 'Café'}</span>
-                <span>/</span>
-                <span className="text-[var(--header-text)]">{title}</span>
+              <div className="flex items-center gap-1.5 truncate text-[10px] sm:text-[11px] font-semibold text-[#718096] uppercase tracking-wider">
+                <span className="truncate">{(tenant.name && tenant.name !== 'Café') ? tenant.name : user?.tenantName || tenant.name || 'Café'}</span>
+                <span className="hidden sm:inline text-[#D4AF63]">/</span>
+                <span className="hidden sm:inline text-[#064E3B]">{title}</span>
               </div>
-              <h1 className="min-w-0 truncate font-display text-sm sm:text-base md:text-xl font-bold text-[var(--header-text)] leading-tight">
+              <h1 className="min-w-0 truncate font-display text-base sm:text-lg md:text-xl font-bold text-[#172B27] leading-tight">
                 {title}
               </h1>
             </div>
@@ -652,24 +638,24 @@ export default function AdminLayout({ children, title }) {
               href={`${env.customerUrl}/menu?cafe=${tenant.slug || ''}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-md border border-emerald-300 bg-emerald-50 px-2.5 sm:px-3 text-xs font-bold text-emerald-900 hover:bg-emerald-100 hover:border-emerald-400 transition shadow-2xs"
+              className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-emerald-200/90 bg-emerald-50/80 px-2.5 sm:px-3 text-xs font-semibold text-[#064E3B] hover:bg-emerald-100/80 hover:border-emerald-300 transition shadow-2xs"
               title="Open Live Customer Ordering Storefront in new tab"
             >
-              <ExternalLink size={13} className="text-emerald-700" />
+              <ExternalLink size={13} className="text-[#064E3B]" />
               <span className="hidden sm:inline">Live Storefront</span>
-              <span className="sm:hidden text-[10px]">Store ↗</span>
+              <span className="sm:hidden text-[10px] font-bold">Store ↗</span>
             </a>
 
             {/* Global ⌘K Trigger Button */}
             <button
               type="button"
               onClick={() => setShowCommandPalette(true)}
-              className="hidden lg:flex items-center gap-2 h-9 px-3 rounded-md border border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100 text-xs font-medium transition shadow-2xs"
+              className="hidden sm:inline-flex items-center gap-2 h-9 px-2.5 lg:px-3 rounded-xl border border-[#E7E5DF] bg-[#FAFAF7] text-[#718096] hover:bg-stone-100/80 hover:text-[#172B27] text-xs font-medium transition shadow-2xs cursor-pointer"
               title="Global quick navigation (⌘K)"
             >
-              <Search size={14} />
-              <span>Search...</span>
-              <kbd className="ml-1 rounded px-1.5 py-0.5 text-[10px] font-bold text-slate-500 font-mono bg-slate-200/80">
+              <Search size={14} className="shrink-0" />
+              <span className="hidden lg:inline">Search...</span>
+              <kbd className="hidden lg:inline ml-1 rounded-md px-1.5 py-0.5 text-[10px] font-bold text-[#718096] font-mono bg-white border border-[#E7E5DF]">
                 ⌘K
               </kbd>
             </button>
@@ -686,7 +672,7 @@ export default function AdminLayout({ children, title }) {
                     dot: b.isMain ? 'bg-amber-500' : 'bg-emerald-500',
                   }))}
                   icon={Store}
-                  className="bg-slate-50 border-slate-200 text-slate-800 max-w-[210px]"
+                  className="bg-[#FAFAF7] border-[#E7E5DF] text-[#172B27] max-w-[215px]"
                   title="Switch Branch Outlet"
                 />
               </div>
@@ -694,9 +680,9 @@ export default function AdminLayout({ children, title }) {
 
             {/* Online / Sync Badge */}
             <div
-              className={`hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${
+              className={`hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-bold border ${
                 isOnline
-                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                  ? 'bg-emerald-50/90 text-[#064E3B] border-emerald-200/80'
                   : 'bg-red-50 text-red-800 border-red-200 animate-pulse'
               }`}
               title={isOnline ? 'Online: System synced in real-time' : 'Offline mode'}
@@ -708,7 +694,7 @@ export default function AdminLayout({ children, title }) {
             {/* Live Orders Notification Bell */}
             <NavLink
               to="/orders"
-              className="relative inline-flex h-9 w-9 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition shadow-2xs"
+              className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#E7E5DF] bg-white text-[#718096] hover:bg-[#FAFAF7] hover:text-[#172B27] transition shadow-2xs"
               title={`${pendingOrdersCount} pending orders`}
             >
               <Bell size={16} />
@@ -725,9 +711,8 @@ export default function AdminLayout({ children, title }) {
                 href={getAppHref(env.posUrl)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hidden sm:inline-flex h-9 items-center justify-center gap-1.5 rounded-md px-3.5 text-xs font-bold text-white shadow-xs hover:bg-[#165a44] active:scale-98 transition"
+                className="hidden sm:inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-[#064E3B] hover:bg-[#0B3D2E] px-3.5 text-xs font-semibold text-white shadow-xs active:scale-98 transition"
                 title="Launch Fast POS Terminal"
-                style={{ backgroundColor: '#0F3D2E' }}
               >
                 <Monitor size={14} />
                 <span>Open POS</span>
@@ -740,7 +725,7 @@ export default function AdminLayout({ children, title }) {
               onClick={handleRefresh}
               disabled={refreshing}
               title="Refresh all admin data"
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900 disabled:cursor-wait transition shadow-2xs"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E7E5DF] bg-white text-[#718096] hover:bg-[#FAFAF7] hover:text-[#172B27] disabled:cursor-wait transition shadow-2xs cursor-pointer"
             >
               <RefreshCw size={14} className={refreshing ? 'animate-spin' : ''} />
             </button>
@@ -748,13 +733,13 @@ export default function AdminLayout({ children, title }) {
         </header>
 
         {/* Main Body */}
-        <main className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto p-3.5 pb-24 sm:p-6 sm:pb-[max(1.5rem,env(safe-area-inset-bottom))] lg:p-8 touch-scroll" style={{ backgroundColor: 'var(--bg-canvas)' }}>
+        <main className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto p-3.5 pb-24 sm:p-6 sm:pb-[max(1.5rem,env(safe-area-inset-bottom))] lg:p-8 touch-scroll" style={{ backgroundColor: '#FAFAF7' }}>
           {children}
         </main>
 
         {/* Mobile Bottom Navigation Bar (Shown on phones < 768px) */}
         <nav
-          className="fixed bottom-0 left-0 right-0 z-40 flex h-16 items-center justify-around border-t border-slate-200 bg-white/95 backdrop-blur-md px-1 pb-[env(safe-area-inset-bottom)] shadow-lg md:hidden select-none"
+          className="fixed bottom-0 left-0 right-0 z-40 flex min-h-[64px] items-center justify-around border-t border-slate-200 bg-white/95 backdrop-blur-md px-1 pt-1 pb-[max(0.375rem,env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(15,23,42,0.06)] md:hidden select-none"
           aria-label="Mobile Bottom Navigation"
         >
           {/* 1. Dashboard */}
@@ -819,8 +804,13 @@ export default function AdminLayout({ children, title }) {
           {/* 5. More Menu Drawer Toggle */}
           <button
             type="button"
-            onClick={() => setSidebarOpen(true)}
-            className="flex flex-1 flex-col items-center justify-center py-1 text-[10px] font-semibold text-slate-500 hover:text-slate-900 transition cursor-pointer"
+            onClick={() => setSidebarOpen((prev) => !prev)}
+            aria-expanded={sidebarOpen}
+            className={`flex flex-1 flex-col items-center justify-center py-1 text-[10px] font-semibold transition cursor-pointer ${
+              sidebarOpen || !['/dashboard', '/', '/orders', '/products', '/tables'].some((p) => location.pathname === p || (p !== '/' && location.pathname.startsWith(`${p}/`)))
+                ? 'text-[#0F3D2E] font-bold'
+                : 'text-slate-500 hover:text-slate-900'
+            }`}
             aria-label="Open navigation menu"
           >
             <Menu size={18} className="mb-0.5" />

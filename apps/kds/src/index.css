@@ -754,3 +754,18 @@ html, body {
 .kds-scrollbar::-webkit-scrollbar-thumb:hover {
   background: #B9D3C1;
 }
+
+/* Scoped minimalist underline input overrides for KDS LoginPage */
+.kds-login-input:focus,
+.kds-login-input:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.kds-login-input:-webkit-autofill,
+.kds-login-input:-webkit-autofill:hover,
+.kds-login-input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+  -webkit-text-fill-color: #142D26 !important;
+  transition: background-color 5000s ease-in-out 0s;
+}

@@ -267,3 +267,18 @@ button, input, select, textarea {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Scoped minimalist underline input overrides for Super Admin LoginPage */
+.sa-login-input:focus,
+.sa-login-input:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.sa-login-input:-webkit-autofill,
+.sa-login-input:-webkit-autofill:hover,
+.sa-login-input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+  -webkit-text-fill-color: #172554 !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
