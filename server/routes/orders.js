@@ -566,11 +566,14 @@ router.get('/:id([0-9a-fA-F]{24})', async (req, res) => {
 router.get(['/', '/list/all'], protect, orderReaders, async (req, res) => {
   try {
     res.set('Cache-Control', 'private, no-store');
-    const { status, date, page = '1', limit = '50' } = req.query;
+    const { status, date, branchId, page = '1', limit = '50' } = req.query;
     if (status && !['pending', 'confirmed', 'preparing', 'ready', 'completed', 'cancelled'].includes(status)) {
       return res.status(400).json({ error: 'Invalid order status filter.' });
     }
     if (date && !['today', 'previous', 'all'].includes(date)) return res.status(400).json({ error: 'Invalid date filter.' });
+    if (branchId && branchId !== 'all' && !mongoose.isValidObjectId(branchId)) {
+      return res.status(400).json({ error: 'Invalid branch ID filter.' });
+    }
     if (!/^\d{1,6}$/.test(String(page)) || Number(page) < 1 || !/^\d{1,3}$/.test(String(limit)) || Number(limit) < 1) {
       return res.status(400).json({ error: 'Page and limit must be positive integers.' });
     }
@@ -581,6 +584,7 @@ router.get(['/', '/list/all'], protect, orderReaders, async (req, res) => {
     today.setHours(0, 0, 0, 0);
 
     if (status) query.orderStatus = status;
+    if (branchId && branchId !== 'all') query.branchId = branchId;
 
     if (date === 'today') {
       query.createdAt = { $gte: today };
@@ -746,7 +750,30 @@ const updateOrderStatusHandler = async (req, res) => {
       });
     }
 
-    // SINGLE SOURCE TRIGGER: ANY NON-CONFIRMED STATUS -> CONFIRMED (or PREPARING directly from pending)
+const syncItemsForOrderStatus = (items = [], targetOrderStatus, actorId = null) => {
+  const now = new Date();
+  return items.map((item) => {
+    const plain = typeof item?.toObject === 'function' ? item.toObject() : { ...item };
+    const cur = plain.status || 'pending';
+    let next = cur;
+    if (targetOrderStatus === 'confirmed' && cur === 'pending') next = 'accepted';
+    else if (targetOrderStatus === 'preparing' && ['pending', 'accepted'].includes(cur)) next = 'preparing';
+    else if (targetOrderStatus === 'ready' && ['pending', 'accepted', 'preparing'].includes(cur)) next = 'ready';
+    else if (targetOrderStatus === 'completed' && cur !== 'cancelled') next = 'completed';
+    else if (targetOrderStatus === 'cancelled') next = 'cancelled';
+
+    if (next !== cur) {
+      plain.status = next;
+      plain.statusUpdatedAt = now;
+      plain.statusUpdatedBy = actorId || null;
+    }
+    return plain;
+  });
+};
+
+// SINGLE SOURCE TRIGGER: ANY NON-CONFIRMED STATUS -> CONFIRMED (or PREPARING directly from pending)
+    const syncedItems = syncItemsForOrderStatus(previousOrder.items, orderStatus, req.user?._id);
+
     if (orderStatus === 'confirmed' || (!previousOrder.inventoryProcessed && orderStatus === 'preparing')) {
       await confirmOrderAndDeduct(req.params.id, {
         performedBy: req.user?._id,
@@ -757,7 +784,7 @@ const updateOrderStatusHandler = async (req, res) => {
       const order = await Order.findByIdAndUpdate(
         req.params.id,
         {
-          $set: { orderStatus },
+          $set: { orderStatus, items: syncedItems },
           $push: {
             statusHistory: {
               status: orderStatus,
@@ -771,6 +798,7 @@ const updateOrderStatusHandler = async (req, res) => {
         { new: true }
       );
       publishOrderUpdate(order);
+      invalidateOrderCaches(req.tenantId).catch(() => {});
       return res.json({ order });
     }
 
@@ -787,7 +815,7 @@ const updateOrderStatusHandler = async (req, res) => {
     const order = await Order.findByIdAndUpdate(
       req.params.id,
       {
-        $set: { orderStatus },
+        $set: { orderStatus, items: syncedItems },
         $push: {
           statusHistory: {
             status: orderStatus,
@@ -821,6 +849,102 @@ const updateOrderStatusHandler = async (req, res) => {
 
 router.put('/:id/status', protect, kitchenStaff, updateOrderStatusHandler);
 router.patch('/:id/status', protect, kitchenStaff, updateOrderStatusHandler);
+
+// PATCH /api/orders/:id/items/:itemId/status — Update individual item preparation status & sync aggregate order status
+router.patch('/:id/items/:itemId/status', protect, kitchenStaff, async (req, res) => {
+  try {
+    const nextItemStatus = req.body?.status;
+    const allowedItemStatuses = ['pending', 'accepted', 'preparing', 'ready', 'completed', 'cancelled'];
+    if (!allowedItemStatuses.includes(nextItemStatus)) {
+      return res.status(400).json({ error: `Item status must be one of: ${allowedItemStatuses.join(', ')}` });
+    }
+
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ error: 'Invalid order ID.' });
+    }
+
+    const orderDoc = await Order.findById(req.params.id);
+    if (!orderDoc) {
+      return res.status(404).json({ error: 'Order not found.' });
+    }
+    if (['cancelled', 'completed'].includes(orderDoc.orderStatus)) {
+      return res.status(400).json({ error: `Cannot update items on a ${orderDoc.orderStatus} order.` });
+    }
+
+    const { itemId } = req.params;
+    let targetIndex = orderDoc.items.findIndex((it) => String(it._id) === String(itemId));
+    if (targetIndex === -1 && /^\d+$/.test(String(itemId))) {
+      const idxNum = Number(itemId);
+      if (idxNum >= 0 && idxNum < orderDoc.items.length) targetIndex = idxNum;
+    }
+    if (targetIndex === -1) {
+      return res.status(404).json({ error: 'Order item not found.' });
+    }
+
+    const now = new Date();
+    orderDoc.items[targetIndex].status = nextItemStatus;
+    orderDoc.items[targetIndex].statusUpdatedAt = now;
+    orderDoc.items[targetIndex].statusUpdatedBy = req.user?._id || null;
+
+    // Derive aggregate order preparation status from item statuses
+    const activeItems = orderDoc.items.filter((it) => it.status !== 'cancelled');
+    const previousOrderStatus = orderDoc.orderStatus;
+    let derivedOrderStatus = previousOrderStatus;
+
+    if (activeItems.length > 0) {
+      if (activeItems.every((it) => it.status === 'completed')) {
+        derivedOrderStatus = 'completed';
+      } else if (activeItems.every((it) => ['ready', 'completed'].includes(it.status))) {
+        derivedOrderStatus = 'ready';
+      } else if (activeItems.some((it) => ['preparing', 'ready', 'completed'].includes(it.status))) {
+        derivedOrderStatus = 'preparing';
+      } else if (activeItems.some((it) => it.status === 'accepted')) {
+        derivedOrderStatus = 'confirmed';
+      } else {
+        derivedOrderStatus = 'pending';
+      }
+    }
+
+    if (!orderDoc.inventoryProcessed && ['confirmed', 'preparing', 'ready', 'completed'].includes(derivedOrderStatus)) {
+      await confirmOrderAndDeduct(orderDoc._id, {
+        performedBy: req.user?._id,
+        additionalUpdates: { orderStatus: derivedOrderStatus },
+      });
+    }
+
+    const updatedItemsPlain = orderDoc.items.map((it) => (typeof it.toObject === 'function' ? it.toObject() : it));
+    const updateOps = {
+      $set: {
+        items: updatedItemsPlain,
+        orderStatus: derivedOrderStatus,
+      },
+    };
+    if (derivedOrderStatus !== previousOrderStatus) {
+      updateOps.$push = {
+        statusHistory: {
+          status: derivedOrderStatus,
+          previousStatus: previousOrderStatus,
+          changedAt: now,
+          changedBy: req.user?._id || null,
+          reason: `Item "${orderDoc.items[targetIndex].name}" marked ${nextItemStatus}`,
+        },
+      };
+    }
+
+    const updatedOrder = await Order.findByIdAndUpdate(orderDoc._id, updateOps, { new: true });
+    publishOrderUpdate(updatedOrder);
+    invalidateOrderCaches(req.tenantId).catch(() => {});
+
+    if (derivedOrderStatus === 'completed' && updatedOrder.tableNumber > 0) {
+      await syncTableStatusForOrder(updatedOrder.tableNumber, req.tenantId);
+    }
+
+    return res.json({ order: updatedOrder });
+  } catch (error) {
+    const status = error.statusCode || error.status || 400;
+    return res.status(status).json({ error: error.message });
+  }
+});
 
 // GET /api/orders/:id/status — Quick status lookup for staff
 router.get('/:id/status', protect, kitchenStaff, async (req, res) => {

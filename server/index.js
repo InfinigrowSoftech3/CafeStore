@@ -1,4 +1,5 @@
 import express from 'express';
+import http from 'http';
 import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
@@ -34,7 +35,8 @@ import customerRoutes from './routes/customers.js';
 import marketingRoutes from './routes/marketing.js';
 import notificationRoutes from './routes/notifications.js';
 import pushRoutes from './routes/push.js';
-import userRoutes from './routes/users.js';
+import userRoutes, { handleGetAuditLogs } from './routes/users.js';
+import roleRoutes from './routes/roles.js';
 import couponRoutes from './routes/coupons.js';
 import tenantRoutes from './routes/tenant.js';
 import platformAuthRoutes from './routes/platformAuth.js';
@@ -50,11 +52,13 @@ import {
   stopFulfilmentRecoveryWorker,
 } from './services/fulfilmentService.js';
 import { closeAllLiveStreams, closeLiveUpdatesRedis } from './services/liveUpdates.js';
+import { initSocketServer, closeSocketServer } from './services/socketServer.js';
 import { isEmailConfigured } from './services/emailService.js';
 import { requestContext } from './middleware/requestContext.js';
 import { compressionMiddleware } from './middleware/compression.js';
 import { validateRequestEnvelope } from './middleware/requestValidation.js';
 import { tenantResolver } from './middleware/tenant.js';
+import { protect, authorizeRolesOrPermissions } from './middleware/auth.js';
 import { validateEnv, isPaymentsEnabled } from './config/env.js';
 import { logRouteNotFound } from './utils/logger.js';
 import { getMetricsSnapshot } from './utils/metrics.js';
@@ -191,6 +195,7 @@ export const createApp = ({ razorpayFactory, errorTracker } = {}) => {
     ]);
     return devOrigins.has(normalized) || productionOrigins.has(normalized) || tenantCustomerOrigin || isCafestoreVercel;
   };
+  app.locals.isAllowedOrigin = isAllowedOrigin;
 
   // Production allows the existing customer/admin origins plus one-label tenant customer subdomains.
   app.use(cors({
@@ -457,9 +462,20 @@ export const createApp = ({ razorpayFactory, errorTracker } = {}) => {
     },
   }));
   app.use(express.urlencoded({ extended: false, limit: '100kb' }));
+  app.use('/uploads', express.static('uploads', {
+    maxAge: '1d',
+    immutable: true,
+    setHeaders: (res, filePath) => {
+      res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=604800, immutable');
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+      if (String(filePath || '').toLowerCase().endsWith('.svg')) {
+        res.setHeader('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; sandbox");
+      }
+    },
+  }));
   app.use(validateRequestEnvelope);
   app.use(tenantResolver);
-  app.use('/uploads', express.static('uploads', { maxAge: '1d', immutable: true, setHeaders: (res) => res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=604800, immutable') }));
 
   // Set no-store Cache-Control on private, authenticated, and administrative responses
   const noStorePrivateCache = (req, res, next) => {
@@ -478,11 +494,18 @@ export const createApp = ({ razorpayFactory, errorTracker } = {}) => {
     '/api/platform/admin',
     '/api/users',
     '/api/tenant/users',
+    '/api/staff',
+    '/api/roles',
+    '/api/permissions',
+    '/api/audit-logs',
   ], noStorePrivateCache);
 
   app.use('/api/auth', authRoutes);
   app.use('/api/users', userRoutes);
   app.use('/api/tenant/users', userRoutes);
+  app.use('/api/staff', userRoutes);
+  app.get('/api/audit-logs', protect, authorizeRolesOrPermissions(['owner'], ['staff.view']), handleGetAuditLogs);
+  app.use('/api', roleRoutes);
   app.use('/api/menu', menuRoutes);
   app.use('/api/categories', categoryRoutes);
   app.use('/api/orders', orderRoutes);
@@ -693,10 +716,11 @@ export const setupGracefulShutdown = (server) => {
       stopFulfilmentRecoveryWorker();
       console.log('[Shutdown] Campaign scheduler stopped.');
 
-      // 2. End SSE streams cleanly and close Redis pub/sub
+      // 2. End SSE streams cleanly, close Socket.IO, and close Redis pub/sub
       closeAllLiveStreams();
+      await closeSocketServer();
       await closeLiveUpdatesRedis();
-      console.log('[Shutdown] SSE streams and live updates closed.');
+      console.log('[Shutdown] SSE streams, Socket.IO, and live updates closed.');
 
       // 3. Stop accepting new HTTP requests
       await new Promise((resolve) => server.close(resolve));
@@ -746,7 +770,10 @@ export const startServer = async () => {
     });
     startFulfilmentRecoveryWorker();
   }
-  const server = app.listen(port, () => {
+  const httpServer = http.createServer(app);
+  initSocketServer(httpServer, { isAllowedOrigin: app.locals.isAllowedOrigin });
+
+  const server = httpServer.listen(port, () => {
     console.log(`Server running on port ${port}`);
     console.log(`Environment: ${process.env.NODE_ENV || 'development'}`);
     console.log('Server ready');

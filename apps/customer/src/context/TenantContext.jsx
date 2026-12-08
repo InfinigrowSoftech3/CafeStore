@@ -1,7 +1,14 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import {
+  applyThemeToDocument,
+  readCachedBranding,
+  subscribeOrderSocket,
+  writeCachedBranding,
+} from '@cafe/shared';
 import api from '../services/api';
 import useCartStore from './cartStore';
 import { TenantNotFoundScreen, TenantSuspendedScreen } from '../components/ui/TenantErrorState';
+import CustomerLoadingScreen from '../components/ui/CustomerLoadingScreen';
 import {
   getResolvedTenantSlug,
   setCustomerSessionItem,
@@ -10,10 +17,51 @@ import {
 import { clearClientCache } from '../utils/menuCache';
 
 const TenantContext = createContext(null);
-const fallback = { name: 'Cafe', currency: 'INR', taxRate: 5, primaryColor: '#7A3316', accentColor: '#B5702F', logoUrl: '/logo.png' };
+const fallback = {
+  name: 'Café',
+  currency: 'INR',
+  taxRate: 5,
+  primaryColor: '#075B43',
+  accentColor: '#D6AE63',
+  theme: 'emerald',
+  appearance: 'light',
+  logoUrl: '',
+  branding: {
+    cafeDisplayName: 'Café',
+    logo: '',
+    logoConfig: null,
+    logoSettings: null,
+    tagline: '',
+    theme: 'emerald',
+    appearance: 'light',
+    primaryColor: '#075B43',
+  },
+};
 
 export function TenantProvider({ children }) {
-  const [tenant, setTenant] = useState(fallback);
+  const [tenant, setTenant] = useState(() => {
+    if (typeof window !== 'undefined') {
+      const slugHint =
+        new URLSearchParams(window.location.search).get('cafe') ||
+        new URLSearchParams(window.location.search).get('cafeSlug') ||
+        getResolvedTenantSlug();
+      const cached = slugHint ? readCachedBranding(slugHint) : null;
+      if (cached) {
+        applyThemeToDocument(cached);
+        return {
+          ...fallback,
+          name: cached.cafeDisplayName || fallback.name,
+          logoUrl: cached.logo || '',
+          tagline: cached.tagline || '',
+          theme: cached.theme || 'emerald',
+          appearance: cached.appearance || 'light',
+          primaryColor: cached.primaryColor || fallback.primaryColor,
+          branding: cached,
+        };
+      }
+    }
+    return fallback;
+  });
   const [tenantState, setTenantState] = useState({ status: 'loading', message: '' });
   const [currentSearch, setCurrentSearch] = useState(() => (typeof window !== 'undefined' ? window.location.search : ''));
 
@@ -109,28 +157,30 @@ export function TenantProvider({ children }) {
           }
         }
 
-        const rawPrimary = cafeData.branding?.primaryColor || cafeData.settings?.primaryColor;
-        const rawAccent = cafeData.branding?.secondaryColor || cafeData.settings?.accentColor;
-        const primaryColor =
-          rawPrimary &&
-          !['#c96b18', '#2563eb', '#c8963e', '#c8963e'].includes(rawPrimary.toLowerCase())
-            ? rawPrimary
-            : '#7A3316';
-        const accentColor =
-          rawAccent &&
-          !['#1a0f08', '#0f172a', '#17110c', '#F3E9DC'].includes(rawAccent.toLowerCase())
-            ? rawAccent
-            : '#B5702F';
+        const brandingObj = {
+          theme: cafeData.branding?.theme || cafeData.theme || 'emerald',
+          appearance: cafeData.branding?.appearance || cafeData.appearance || 'light',
+          cafeDisplayName: cafeData.branding?.cafeDisplayName || cafeData.name,
+          logo: cafeData.branding?.logo || cafeData.logoUrl || cafeData.logo || cafeData.settings?.logoUrl || '',
+          logoConfig: cafeData.branding?.logoConfig || cafeData.logoConfig || null,
+          logoSettings: cafeData.branding?.logoSettings || cafeData.logoSettings || null,
+          tagline: cafeData.branding?.tagline || cafeData.description || cafeData.settings?.tagline || '',
+          primaryColor: cafeData.branding?.primaryColor || cafeData.settings?.primaryColor || '#075B43',
+          accentColor: cafeData.branding?.accentColor || cafeData.settings?.accentColor || '#D6AE63',
+        };
 
         const normalizedTenant = {
           id: cafeData.id || cafeData._id,
-          name: cafeData.name,
+          name: brandingObj.cafeDisplayName || cafeData.name,
           slug: cafeData.slug,
-          logo: cafeData.logo || cafeData.settings?.logoUrl || '/logo.png',
-          logoUrl: cafeData.logoUrl || cafeData.logo || cafeData.settings?.logoUrl || '/logo.png',
-          tagline: cafeData.description || cafeData.settings?.tagline || '',
-          primaryColor,
-          accentColor,
+          logo: brandingObj.logo,
+          logoUrl: brandingObj.logo,
+          tagline: brandingObj.tagline,
+          primaryColor: brandingObj.primaryColor,
+          accentColor: brandingObj.accentColor,
+          theme: brandingObj.theme,
+          appearance: brandingObj.appearance,
+          branding: brandingObj,
           currency: cafeData.settings?.currency || 'INR',
           taxRate: cafeData.settings?.taxRate ?? 5,
           address: cafeData.settings?.address || '',
@@ -140,6 +190,10 @@ export function TenantProvider({ children }) {
         };
 
         setTenant(normalizedTenant);
+        applyThemeToDocument(brandingObj);
+        if (cafeData.slug) {
+          writeCachedBranding(cafeData.slug, brandingObj);
+        }
 
         // Store active tenant in tab-scoped sessionStorage so page reloads / in-tab nav retain cafe context
         if (cafeData.slug) {
@@ -168,13 +222,6 @@ export function TenantProvider({ children }) {
 
         setTenantState({ status: 'active', message: '' });
         document.title = `${normalizedTenant.name} | Order Online`;
-        if (normalizedTenant.primaryColor) {
-          document.documentElement.style.setProperty('--tenant-primary', normalizedTenant.primaryColor);
-          document.documentElement.style.setProperty('--brand', normalizedTenant.primaryColor);
-        }
-        if (normalizedTenant.accentColor) {
-          document.documentElement.style.setProperty('--tenant-accent', normalizedTenant.accentColor);
-        }
       })
       .catch((error) => {
         if (!active) return;
@@ -212,6 +259,48 @@ export function TenantProvider({ children }) {
     };
   }, [currentSearch]);
 
+  // Real-time public branding & theme sync when café owner updates theme
+  useEffect(() => {
+    if (tenantState.status !== 'active' || !tenant?.id) return undefined;
+    const socketOrigin =
+      import.meta.env.VITE_API_URL ||
+      (import.meta.env.PROD ? 'https://cafestore-nmue.onrender.com' : 'http://localhost:5000');
+
+    const socketCtrl = subscribeOrderSocket({
+      baseUrl: socketOrigin,
+      cafeId: String(tenant.id),
+      cafeSlug: tenant.slug,
+      terminal: 'customer',
+      onBrandingUpdated: (brandingPayload) => {
+        if (!brandingPayload) return;
+        setTenant((prev) => {
+          const mergedBranding = { ...prev.branding, ...brandingPayload };
+          const updated = {
+            ...prev,
+            name: mergedBranding.cafeDisplayName || prev.name,
+            logoUrl: mergedBranding.logo !== undefined ? mergedBranding.logo : prev.logoUrl,
+            logo: mergedBranding.logo !== undefined ? mergedBranding.logo : prev.logo,
+            tagline: mergedBranding.tagline !== undefined ? mergedBranding.tagline : prev.tagline,
+            theme: mergedBranding.theme || prev.theme,
+            appearance: mergedBranding.appearance || prev.appearance,
+            primaryColor: mergedBranding.primaryColor || prev.primaryColor,
+            branding: mergedBranding,
+          };
+          applyThemeToDocument(mergedBranding);
+          if (updated.slug) {
+            writeCachedBranding(updated.slug, mergedBranding);
+          }
+          document.title = `${updated.name} | Order Online`;
+          return updated;
+        });
+      },
+    });
+
+    return () => {
+      socketCtrl.close();
+    };
+  }, [tenantState.status, tenant?.id, tenant?.slug]);
+
   const value = useMemo(() => tenant, [tenant]);
 
   if (tenantState.status === 'suspended') {
@@ -224,15 +313,12 @@ export function TenantProvider({ children }) {
 
   if (tenantState.status === 'loading') {
     return (
-      <div className="min-h-[100dvh] flex flex-col items-center justify-center bg-[#FBF6EF] text-[#2B1810] font-sans">
-        <div className="w-12 h-12 rounded-2xl bg-[#7A3316] flex items-center justify-center text-[#FFFDF9] shadow-lg animate-pulse mb-4">
-          <svg className="w-6 h-6 animate-spin" fill="none" viewBox="0 0 24 24">
-            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
-          </svg>
-        </div>
-        <p className="text-sm font-semibold text-[#7A3316] tracking-wide">Loading menu...</p>
-      </div>
+      <CustomerLoadingScreen
+        tenant={tenant}
+        logoUrl={tenant?.logoUrl || '/logo.png'}
+        brandName={tenant?.name && tenant.name !== 'Café' ? tenant.name : 'CAFÉ'}
+        tagline={tenant?.tagline || 'Your Perfect Coffee Moment'}
+      />
     );
   }
 

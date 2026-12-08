@@ -769,3 +769,55 @@ html, body {
   -webkit-text-fill-color: #142D26 !important;
   transition: background-color 5000s ease-in-out 0s;
 }
+
+/* ============================================================
+   DYNAMIC MULTI-THEME VARIABLE OVERRIDES (KDS Terminal)
+   ============================================================ */
+html[data-cafe-theme] {
+  --bg-canvas: var(--background);
+  --bg-surface: var(--surface);
+  --bg-card: var(--surface);
+}
+
+html[data-cafe-theme]:not([data-cafe-theme="emerald"]) .bg-\[\#064E35\],
+html[data-cafe-theme]:not([data-cafe-theme="emerald"]) .bg-\[\#087443\],
+html[data-cafe-theme]:not([data-cafe-theme="emerald"]) .bg-\[\#0F3D2E\],
+html[data-cafe-theme]:not([data-cafe-theme="emerald"]) .bg-\[\#033D2E\] {
+  background-color: var(--primary) !important;
+}
+
+html[data-cafe-theme]:not([data-cafe-theme="emerald"]) .hover\:bg-\[\#087443\]:hover,
+html[data-cafe-theme]:not([data-cafe-theme="emerald"]) .hover\:bg-\[\#043B27\]:hover {
+  background-color: var(--primary-hover) !important;
+}
+
+html[data-cafe-theme]:not([data-cafe-theme="emerald"]) .text-\[\#064E35\],
+html[data-cafe-theme]:not([data-cafe-theme="emerald"]) .text-\[\#087443\] {
+  color: var(--primary) !important;
+}
+
+html[data-cafe-theme]:not([data-cafe-theme="emerald"]) .bg-\[\#DCFCE7\],
+html[data-cafe-theme]:not([data-cafe-theme="emerald"]) .bg-\[\#ECFDF5\] {
+  background-color: var(--soft-bg) !important;
+}
+
+html[data-cafe-theme]:not([data-cafe-theme="emerald"]) .bg-\[\#F4F8F5\],
+html[data-cafe-theme]:not([data-cafe-theme="emerald"]) .bg-\[\#F8FAFC\] {
+  background-color: var(--background) !important;
+}
+
+html[data-cafe-theme]:not([data-cafe-theme="emerald"]) .border-\[\#DCE8DF\] {
+  border-color: var(--border) !important;
+}
+
+html[data-theme="dark"] .bg-white {
+  background-color: var(--surface) !important;
+}
+
+html[data-theme="dark"] .text-\[\#102A20\] {
+  color: var(--text-primary) !important;
+}
+
+html[data-theme="dark"] .text-\[\#64748B\] {
+  color: var(--text-secondary) !important;
+}

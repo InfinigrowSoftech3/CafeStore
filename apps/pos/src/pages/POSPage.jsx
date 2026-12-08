@@ -4,7 +4,8 @@ import toast from 'react-hot-toast';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useTenant } from '../context/TenantContext';
-import { formatMoney } from '@cafe/shared';
+import { formatMoney, getAccessToken, subscribeOrderSocket } from '@cafe/shared';
+import { env } from '../config/env';
 import {
   saveOfflineOrder,
   getPendingOfflineOrders,
@@ -136,8 +137,43 @@ export default function POSPage({ onLogout, user: propUser }) {
   const [isOnline, setIsOnline] = useState(
     typeof navigator !== 'undefined' ? navigator.onLine : true
   );
+  const [liveRecentOrders, setLiveRecentOrders] = useState([]);
   const [pendingSyncCount, setPendingSyncCount] = useState(0);
   const [syncingOffline, setSyncingOffline] = useState(false);
+
+  const activeBranchId = useMemo(() => {
+    const raw =
+      localStorage.getItem('pos:activeBranchId') ||
+      localStorage.getItem('admin:activeBranchId') ||
+      user?.branchId;
+    return raw && raw !== 'all' ? String(raw) : null;
+  }, [user?.branchId]);
+
+  const mergeRecentOrder = (incoming) => {
+    if (!incoming?._id) return;
+    setLiveRecentOrders((prev) => {
+      const idx = prev.findIndex((o) => String(o._id) === String(incoming._id));
+      if (idx === -1) return [incoming, ...prev].slice(0, 30);
+      const existing = prev[idx];
+      const prevTs = existing.updatedAt ? new Date(existing.updatedAt).getTime() : 0;
+      const nextTs = incoming.updatedAt ? new Date(incoming.updatedAt).getTime() : 0;
+      if (prevTs && nextTs && nextTs < prevTs) return prev;
+      const next = [...prev];
+      next[idx] = { ...existing, ...incoming };
+      return next;
+    });
+  };
+
+  const fetchLiveRecentOrders = async () => {
+    try {
+      const { data } = await api.get('/pos/recent?limit=25');
+      if (Array.isArray(data?.orders)) {
+        setLiveRecentOrders(data.orders);
+      }
+    } catch {
+      // ignore fetch errors while offline
+    }
+  };
 
   // Fullscreen sync
   useEffect(() => {
@@ -290,7 +326,64 @@ export default function POSPage({ onLogout, user: propUser }) {
 
   useEffect(() => {
     loadInitialData();
+    fetchLiveRecentOrders();
   }, []);
+
+  // Real-time Socket.IO bi-directional sync with KDS
+  useEffect(() => {
+    const socketCtrl = subscribeOrderSocket({
+      baseUrl: env.apiUrl,
+      getAccessToken,
+      branchId: activeBranchId,
+      terminal: 'pos',
+      onReady: () => {
+        fetchLiveRecentOrders();
+      },
+      onOrderNew: (incoming) => {
+        mergeRecentOrder(incoming);
+      },
+      onOrderUpdated: (incoming) => {
+        if (!incoming?._id) return;
+        setLiveRecentOrders((prev) => {
+          const existing = prev.find((o) => String(o._id) === String(incoming._id));
+          if (existing && existing.orderStatus !== 'ready' && incoming.orderStatus === 'ready') {
+            playCashRegisterChime();
+            toast.success(
+              `Order #${incoming.orderNumber} is READY${incoming.tableNumber ? ` (Table ${incoming.tableNumber})` : ''}!`,
+              { icon: '🍽️' }
+            );
+          }
+          const idx = prev.findIndex((o) => String(o._id) === String(incoming._id));
+          if (idx === -1) return [incoming, ...prev].slice(0, 30);
+          const next = [...prev];
+          next[idx] = { ...prev[idx], ...incoming };
+          return next;
+        });
+
+        if (incoming.tableNumber > 0 && ['completed', 'cancelled'].includes(incoming.orderStatus)) {
+          api.get('/tables/all?limit=100')
+            .then(({ data }) => {
+              if (Array.isArray(data?.tables)) {
+                setTables(
+                  data.tables.map((t, idx) => ({
+                    _id: t._id || t.id || `table_${t.tableNumber || idx + 1}`,
+                    tableNumber: Number(t.tableNumber || t.number || idx + 1),
+                    label: t.label || t.name || `Table ${t.tableNumber || t.number || idx + 1}`,
+                    seats: Number(t.seats || t.capacity || 4),
+                    status: t.status || 'AVAILABLE',
+                  }))
+                );
+              }
+            })
+            .catch(() => {});
+        }
+      },
+    });
+
+    return () => {
+      socketCtrl.close();
+    };
+  }, [activeBranchId]);
 
   // Keyboard Shortcuts
   useEffect(() => {
@@ -633,8 +726,10 @@ export default function POSPage({ onLogout, user: propUser }) {
     setActiveCheckoutSyncId(syncId);
 
     const orderPayload = {
+      ...(activeBranchId ? { branchId: activeBranchId } : {}),
       tableNumber: Number(tableNumber) || 0,
       orderType,
+      sendToKitchen: true,
       customer: {
         name: customerName || 'Walk-in Guest',
         phone: customerPhone || '9999999999',
@@ -683,14 +778,22 @@ export default function POSPage({ onLogout, user: propUser }) {
     try {
       const { data } = await api.post('/pos/orders', orderPayload);
       playCashRegisterChime();
-      toast.success(`Order #${data.order.orderNumber} confirmed!`, {
-        icon: '✅',
-      });
+      if (data?.order) {
+        mergeRecentOrder(data.order);
+      }
+      toast.success(
+        paymentMethod === 'pending'
+          ? `Order #${data.order.orderNumber} sent to Kitchen!`
+          : `Order #${data.order.orderNumber} confirmed & sent to Kitchen!`,
+        { icon: '✅' }
+      );
       setLastReceipt({
         order: data.order,
         receipt: data.receipt,
       });
-      setShowReceiptModal(true);
+      if (paymentMethod !== 'pending') {
+        setShowReceiptModal(true);
+      }
       setShowCashModal(false);
       setShowSplitModal(false);
       clearCart();
@@ -763,6 +866,7 @@ export default function POSPage({ onLogout, user: propUser }) {
     onChangeDeliveryAddress: setDeliveryAddress,
     onChangeOrderNotes: setOrderNotes,
     onSetDiscount: setManualDiscount,
+    onSendToKitchen: () => handleCheckout('pending'),
     onHoldOrder: handleHoldOrder,
     onRetryCheckout: () =>
       handleCheckout(
@@ -975,6 +1079,14 @@ export default function POSPage({ onLogout, user: propUser }) {
       <RecentOrdersModal
         isOpen={showRecentOrdersModal}
         onClose={() => setShowRecentOrdersModal(false)}
+        liveOrders={liveRecentOrders}
+        onOrdersSynced={(list, opts) => {
+          if (opts?.merge && Array.isArray(list)) {
+            list.forEach(mergeRecentOrder);
+          } else if (Array.isArray(list)) {
+            setLiveRecentOrders(list);
+          }
+        }}
         currency={currency}
         onViewReceipt={(ord) => {
           setLastReceipt({ order: ord });

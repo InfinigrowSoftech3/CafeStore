@@ -1,12 +1,17 @@
 import React from 'react';
 import {
   AlertCircle,
+  Bike,
   Check,
   MapPin,
   Phone,
+  ShoppingBag,
   ShoppingCart,
   Trash2,
+  UtensilsCrossed,
+  Zap,
 } from 'lucide-react';
+import Select from './ui/Select';
 import TicketItem from './pos/TicketItem';
 import DiscountSelector from './pos/DiscountSelector';
 import BillingSummary from './pos/BillingSummary';
@@ -41,6 +46,7 @@ export default function CheckoutPanel({
   onChangeDeliveryAddress,
   onChangeOrderNotes,
   onSetDiscount,
+  onSendToKitchen,
   onHoldOrder,
   onPrimaryCharge,
   onSelectPaymentMethod,
@@ -82,39 +88,40 @@ export default function CheckoutPanel({
               <label className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-[#64748B]">
                 Table <span className="text-[#EF4444]">*</span>
               </label>
-              <select
+              <Select
                 value={tableNumber}
-                onChange={(e) => onSelectTable(e.target.value)}
-                aria-label="Select dining table"
-                className="min-h-[42px] w-full rounded-xl border border-[#DCE8DF] bg-white px-2.5 py-2 text-xs font-bold text-[#102A20] outline-none transition focus:border-[#087443] focus:ring-2 focus:ring-[#087443]/15"
-              >
-                <option value="">Select Table</option>
-                {tables.map((t) => {
-                  const num = String(t.tableNumber);
-                  return (
-                    <option key={t._id || num} value={num}>
-                      Table {num} ({t.seats || 4} Seats)
-                    </option>
-                  );
-                })}
-              </select>
+                onChange={(val) => onSelectTable(val)}
+                ariaLabel="Select dining table"
+                placeholder="Select Table"
+                options={[
+                  { value: '', label: 'Select Table' },
+                  ...tables.map((t) => {
+                    const num = String(t.tableNumber);
+                    return {
+                      value: num,
+                      label: `Table ${num} (${t.seats || 4} Seats)`,
+                      icon: UtensilsCrossed,
+                    };
+                  }),
+                ]}
+              />
             </div>
           ) : (
             <div>
               <label className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-[#64748B]">
                 Service Mode
               </label>
-              <select
+              <Select
                 value={orderType}
-                onChange={(e) => onSelectOrderMode?.(e.target.value)}
-                aria-label="Service mode"
-                className="min-h-[42px] w-full rounded-xl border border-[#DCE8DF] bg-white px-2.5 py-2 text-xs font-bold capitalize text-[#102A20] outline-none transition focus:border-[#087443] focus:ring-2 focus:ring-[#087443]/15"
-              >
-                <option value="counter">Counter</option>
-                <option value="dine_in">Dine-in</option>
-                <option value="takeaway">Takeaway</option>
-                <option value="delivery">Delivery</option>
-              </select>
+                onChange={(val) => onSelectOrderMode?.(val)}
+                ariaLabel="Service mode"
+                options={[
+                  { value: 'counter', label: 'Counter', icon: Zap },
+                  { value: 'dine_in', label: 'Dine-In', icon: UtensilsCrossed },
+                  { value: 'takeaway', label: 'Takeaway', icon: ShoppingBag },
+                  { value: 'delivery', label: 'Delivery', icon: Bike },
+                ]}
+              />
             </div>
           )}
 
@@ -281,6 +288,7 @@ export default function CheckoutPanel({
           selectedPaymentMethod={selectedPaymentMethod}
           onPrimaryCharge={onPrimaryCharge}
           onSelectPaymentMethod={onSelectPaymentMethod}
+          onSendToKitchen={onSendToKitchen}
           onHoldOrder={onHoldOrder}
         />
       </div>

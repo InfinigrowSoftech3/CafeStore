@@ -14,6 +14,7 @@ import { sendApiSuccess, sendApiError } from '../utils/apiResponse.js';
 import { parsePagination, formatPagination } from '../utils/pagination.js';
 import { isPaymentsEnabled } from '../config/env.js';
 import { getVersionedCache, setVersionedCache, serveVersionedJson } from '../utils/cache.js';
+import { publicTenantSettings } from '../utils/tenantSecrets.js';
 
 const router = express.Router();
 
@@ -99,16 +100,11 @@ router.get('/cafes/resolve', async (req, res, next) => {
         }
       }
 
+      const serializedCafe = publicTenantSettings(cafe);
       return sendApiSuccess(res, 200, {
         cafe: {
-          id: String(cafe._id),
-          name: cafe.settings?.cafeName || cafe.name,
-          slug: cafe.slug,
-          logo: cafe.settings?.logoUrl || '',
-          branding: {
-            primaryColor: cafe.settings?.primaryColor || '#c96b18',
-            secondaryColor: cafe.settings?.accentColor || '#1a0f08',
-          },
+          ...serializedCafe,
+          logo: serializedCafe.logoUrl,
         },
         table: {
           id: String(table._id),
@@ -186,17 +182,12 @@ router.get('/cafes/resolve', async (req, res, next) => {
     }
 
     const generatedToken = createTableQrToken(table._id, cafe._id);
+    const serializedCafe = publicTenantSettings(cafe);
 
     return sendApiSuccess(res, 200, {
       cafe: {
-        id: String(cafe._id),
-        name: cafe.settings?.cafeName || cafe.name,
-        slug: cafe.slug,
-        logo: cafe.settings?.logoUrl || '',
-        branding: {
-          primaryColor: cafe.settings?.primaryColor || '#c96b18',
-          secondaryColor: cafe.settings?.accentColor || '#1a0f08',
-        },
+        ...serializedCafe,
+        logo: serializedCafe.logoUrl,
       },
       table: {
         id: String(table._id),
@@ -225,32 +216,16 @@ router.get('/cafes/:cafeId', async (req, res, next) => {
       return sendApiError(res, 404, 'CAFE_NOT_FOUND', 'Cafe not found.');
     }
 
-      return sendApiSuccess(res, 200, {
-        id: String(cafe._id),
-        name: cafe.settings?.cafeName || cafe.name,
-        slug: cafe.slug,
-        logo: cafe.settings?.logoUrl || '',
-        logoUrl: cafe.settings?.logoUrl || '',
-        description: cafe.settings?.tagline || `Welcome to ${cafe.settings?.cafeName || cafe.name}`,
-        branding: {
-          primaryColor: cafe.settings?.primaryColor || '#c96b18',
-          secondaryColor: cafe.settings?.accentColor || '#1a0f08',
-        },
-        settings: {
-          cafeName: cafe.settings?.cafeName || cafe.name,
-          logoUrl: cafe.settings?.logoUrl || '',
-          tagline: cafe.settings?.tagline || '',
-          primaryColor: cafe.settings?.primaryColor || '#c96b18',
-          accentColor: cafe.settings?.accentColor || '#1a0f08',
-          currency: cafe.settings?.currency || 'INR',
-          taxRate: Number(cafe.settings?.taxRate ?? 5),
-          taxEnabled: Boolean((cafe.settings?.taxRate ?? 0) > 0),
-          address: cafe.settings?.address || '',
-          contactEmail: cafe.settings?.contactEmail || '',
-          contactPhone: cafe.settings?.contactPhone || '',
-          openingHours: cafe.settings?.openingHours || {},
-        },
-      });
+    const serializedCafe = publicTenantSettings(cafe);
+    return sendApiSuccess(res, 200, {
+      ...serializedCafe,
+      logo: serializedCafe.logoUrl,
+      description: serializedCafe.tagline || `Welcome to ${serializedCafe.name}`,
+      settings: {
+        ...serializedCafe.settings,
+        taxEnabled: Boolean((serializedCafe.taxRate ?? 0) > 0),
+      },
+    });
   } catch (error) {
     next(error);
   }

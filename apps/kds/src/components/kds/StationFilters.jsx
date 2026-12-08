@@ -1,62 +1,62 @@
-import { CakeSlice, ChefHat, Coffee, Croissant, LayoutGrid } from 'lucide-react';
-
-const STATION_META = {
-  ALL: { label: 'ALL', icon: LayoutGrid },
-  KITCHEN: { label: 'KITCHEN', icon: ChefHat },
-  BAR: { label: 'BAR', icon: Coffee },
-  BAKERY: { label: 'BAKERY', icon: Croissant },
-  DESSERT: { label: 'DESSERT', icon: CakeSlice },
-};
+import { Lock } from 'lucide-react';
+import { KDS_STATIONS } from '../../utils/kdsConstants';
 
 export default function StationFilters({
-  stations,
   selectedStation,
   onSelectStation,
   stationCounts = {},
+  canSwitchStation = true,
 }) {
   return (
     <div
       role="group"
       aria-label="Kitchen station filters"
-      className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none"
+      className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#DCE8DF] bg-white px-3 py-2 shadow-xs"
     >
-      {stations.map((station) => {
-        const meta = STATION_META[station] || { label: station, icon: ChefHat };
-        const Icon = meta.icon;
-        const isSelected = selectedStation === station;
-        const count = stationCounts[station];
+      <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B] px-1">
+        Station:
+      </span>
+
+      {KDS_STATIONS.map((station) => {
+        const isActive = selectedStation === station.id;
+        const count = stationCounts[station.id] ?? 0;
+        const disabled = !canSwitchStation && !isActive;
 
         return (
           <button
-            key={station}
+            key={station.id}
             type="button"
-            onClick={() => onSelectStation(station)}
-            aria-pressed={isSelected}
-            className={`inline-flex shrink-0 items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-bold transition-all duration-200 cursor-pointer ${
-              isSelected
-                ? 'border-[#064E35] bg-[#064E35] text-white shadow-xs'
-                : 'border-[#DCE8DF] bg-white text-[#102A20] hover:border-[#087443]/40 hover:bg-[#DCFCE7]/50'
+            disabled={disabled}
+            onClick={() => canSwitchStation && onSelectStation(station.id)}
+            aria-pressed={isActive}
+            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all duration-200 ${
+              isActive
+                ? 'bg-[#064E35] text-white shadow-xs cursor-pointer'
+                : disabled
+                ? 'bg-[#F4F8F5] text-[#94A3B8] cursor-not-allowed'
+                : 'bg-[#F4F8F5] text-[#64748B] hover:bg-[#DCFCE7]/50 hover:text-[#064E35] cursor-pointer'
             }`}
           >
-            <Icon
-              size={14}
-              className={isSelected ? 'text-[#DCFCE7]' : 'text-[#087443]'}
-            />
-            <span>{meta.label}</span>
-            {typeof count === 'number' && (
-              <span
-                className={`rounded-full px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums leading-none ${
-                  isSelected
-                    ? 'bg-white/20 text-white'
-                    : 'bg-[#F4F8F5] text-[#64748B]'
-                }`}
-              >
-                {count}
-              </span>
-            )}
+            <span>{station.shortLabel}</span>
+            <span
+              className={`inline-flex h-4 min-w-[18px] items-center justify-center rounded-full px-1 text-[10px] font-bold tabular-nums ${
+                isActive
+                  ? 'bg-[#22C55E]/25 text-white'
+                  : 'bg-white text-[#64748B]'
+              }`}
+            >
+              {count}
+            </span>
           </button>
         );
       })}
+
+      {!canSwitchStation && (
+        <span className="ml-auto inline-flex items-center gap-1 text-[11px] font-medium text-[#64748B] px-2">
+          <Lock size={11} />
+          Station locked to role
+        </span>
+      )}
     </div>
   );
 }

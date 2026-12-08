@@ -7,6 +7,7 @@ import useCartStore from '../../context/cartStore';
 import { downloadPdf } from '../../utils/download';
 import { useTenant } from '../../context/TenantContext';
 import usePageMeta from '../../hooks/usePageMeta';
+import { CafeLogo } from '@cafe/shared';
 
 const money = (value, currency = 'INR') => new Intl.NumberFormat(undefined, {
   style: 'currency',
@@ -152,6 +153,15 @@ export default function ReceiptPage() {
 
       <article className="receipt-sheet mx-auto max-w-md bg-[#FFFDF9] border border-[#EFE4D6] px-5 py-7 shadow-sm rounded-3xl">
         <header className="border-b border-[#EFE4D6] pb-6 text-center">
+          <CafeLogo
+            tenant={tenant}
+            logoUrl={receipt.tenant?.logoUrl || tenant?.logoUrl}
+            logoConfig={receipt.tenant?.logoConfig || tenant?.branding?.logoConfig}
+            logoSettings={receipt.tenant?.logoSettings || tenant?.branding?.logoSettings}
+            name={receipt.tenant?.name || tenant?.name || 'Café'}
+            size={48}
+            className="mx-auto mb-3"
+          />
           <p className="font-display text-3xl font-bold tracking-[0.08em] text-[#7A3316]">
             {receipt.tenant?.name || 'Café'}
           </p>

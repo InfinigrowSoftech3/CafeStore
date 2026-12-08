@@ -1,4 +1,5 @@
 import crypto from 'crypto';
+import { normalizeCafeBranding } from '../config/themes.js';
 
 const getKey = () => {
   const value = process.env.TENANT_CREDENTIALS_ENCRYPTION_KEY || '';
@@ -31,7 +32,8 @@ export const decryptTenantCredentials = (stored) => {
 
 export const publicTenantSettings = (tenant) => {
   if (!tenant) return null;
-  const cafeName = tenant.settings?.cafeName || tenant.name || 'Café';
+  const branding = normalizeCafeBranding(tenant);
+  const cafeName = branding.cafeDisplayName || tenant.name || 'Café';
   const wizardProgress = {
     completedSteps: Array.isArray(tenant.settings?.wizardProgress?.completedSteps)
       ? tenant.settings.wizardProgress.completedSteps
@@ -40,11 +42,15 @@ export const publicTenantSettings = (tenant) => {
   };
   const settingsObj = {
     cafeName,
-    logoUrl: tenant.settings?.logoUrl || '',
+    logoUrl: branding.logo,
+    logoConfig: branding.logoConfig,
+    logoSettings: branding.logoSettings,
     heroImageUrl: tenant.settings?.heroImageUrl || '',
-    tagline: tenant.settings?.tagline || '',
-    primaryColor: tenant.settings?.primaryColor || '#c96b18',
-    accentColor: tenant.settings?.accentColor || '#1a0f08',
+    tagline: branding.tagline,
+    primaryColor: branding.primaryColor,
+    accentColor: branding.accentColor,
+    theme: branding.theme,
+    appearance: branding.appearance,
     currency: tenant.settings?.currency || 'INR',
     timezone: tenant.settings?.timezone || 'Asia/Kolkata',
     gstNumber: tenant.settings?.gstNumber || '',
@@ -65,11 +71,16 @@ export const publicTenantSettings = (tenant) => {
     status: tenant.status || 'active',
     name: cafeName,
     cafeName,
-    logoUrl: settingsObj.logoUrl,
+    logoUrl: branding.logo,
+    logoConfig: branding.logoConfig,
+    logoSettings: branding.logoSettings,
     heroImageUrl: settingsObj.heroImageUrl,
-    tagline: settingsObj.tagline,
-    primaryColor: settingsObj.primaryColor,
-    accentColor: settingsObj.accentColor,
+    tagline: branding.tagline,
+    primaryColor: branding.primaryColor,
+    accentColor: branding.accentColor,
+    theme: branding.theme,
+    appearance: branding.appearance,
+    branding,
     currency: settingsObj.currency,
     timezone: settingsObj.timezone,
     gstNumber: settingsObj.gstNumber,

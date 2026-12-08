@@ -148,6 +148,7 @@ export const tenantResolver = async (req, res, next) => {
     req.path === '/api/auth/logout' ||
     req.path === '/api/auth/forgot-password' ||
     req.path === '/api/auth/reset-password' ||
+    req.path === '/api/auth/accept-invitation' ||
     req.path.startsWith('/api/public') ||
     req.path.startsWith('/public') ||
     req.path === '/api/cafes' ||
@@ -346,8 +347,12 @@ export const tenantResolver = async (req, res, next) => {
       tenantId = tenant._id;
     }
 
-    // 7. Staff/Admin shared-origin SPA fallback (POS/Admin on shared Vercel origins calling GET /api/menu or /api/categories with explicit Bearer JWT and no storefront slug/host/tableToken)
-    if (!tenant && (req.path === '/api/menu' || req.path === '/api/categories') && req.headers.authorization?.startsWith('Bearer ')) {
+    // 7. Staff/Admin shared-origin SPA fallback (POS/Admin on shared Vercel/localhost origins calling shared endpoints with explicit Bearer JWT and no storefront slug/host/tableToken)
+    if (
+      !tenant &&
+      (req.path === '/api/menu' || req.path === '/api/categories' || req.path === '/api/reviews' || req.path === '/api/gallery') &&
+      req.headers.authorization?.startsWith('Bearer ')
+    ) {
       try {
         const decoded = jwt.verify(req.headers.authorization.slice(7), process.env.JWT_SECRET || '');
         if (decoded.tokenUse === 'access' && decoded.tenantId && decoded.id) {
@@ -380,6 +385,18 @@ export const tenantResolver = async (req, res, next) => {
         return next();
       }
       if (isCustomerPublicRoute(req)) {
+        // If an admin/staff caller sent an explicit Bearer token without a customer slug/token
+        // and tenant resolution still failed (invalid/expired token), return 401 instead of a misleading QR 404.
+        if (
+          (req.path === '/api/reviews' || req.path === '/api/menu' || req.path === '/api/categories' || req.path === '/api/gallery') &&
+          req.headers.authorization?.startsWith('Bearer ')
+        ) {
+          return res.status(401).json({
+            success: false,
+            error: { code: 'UNAUTHENTICATED', message: 'Authentication is required.' },
+            message: 'Authentication is required.',
+          });
+        }
         return cleanTenantError(res, 404, 'Café not found. Please scan a table QR code or specify a valid café.');
       }
       // No café could be resolved. If the client provided no auth credentials, the

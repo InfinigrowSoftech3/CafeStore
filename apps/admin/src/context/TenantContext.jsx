@@ -1,81 +1,238 @@
-import { createContext, useContext, useEffect, useState } from 'react';
-import api, { getOnce } from '../services/api';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import {
+  applyThemeToDocument,
+  getAccessToken,
+  readCachedBranding,
+  subscribeOrderSocket,
+  writeCachedBranding,
+} from '@cafe/shared';
+import api from '../services/api';
+import { env } from '../config/env';
 import { useAuth } from './AuthContext';
 
 const Context = createContext(null);
-const fallback = { name: 'Café', logoUrl: '/logo.png', primaryColor: '#c96b18', accentColor: '#1a0f08' };
+const fallback = {
+  name: 'Café',
+  logoUrl: '',
+  tagline: '',
+  primaryColor: '#075B43',
+  accentColor: '#D6AE63',
+  theme: 'emerald',
+  appearance: 'light',
+  branding: {
+    cafeDisplayName: 'Café',
+    logo: '',
+    logoConfig: {
+      type: 'builtin',
+      imageUrl: '',
+      format: '',
+      templateId: 'classic-coffee-cup',
+      customization: {
+        cafeName: 'Café',
+        initials: 'C',
+        backgroundColor: '#075B43',
+        symbolColor: '#FFFFFF',
+        textColor: '#FFFFFF',
+        typography: 'display',
+        customColors: false,
+      },
+    },
+    logoSettings: {
+      shape: 'square',
+      variant: 'light',
+      backgroundColor: '#FFFFFF',
+      symbolColor: '#075B43',
+      textColor: '#17251F',
+      zoom: 1,
+      offsetX: 0,
+      offsetY: 0,
+    },
+    tagline: '',
+    primaryColor: '#075B43',
+    theme: 'emerald',
+    appearance: 'light',
+  },
+};
 
-export const applyTenantThemeVariables = (primaryColor = '#c96b18', accentColor = '#1a0f08') => {
-  const root = document.documentElement;
-  root.style.setProperty('--tenant-primary', primaryColor);
-  root.style.setProperty('--tenant-accent', accentColor);
-  root.style.setProperty('--tenant-primary-subtle', `${primaryColor}1f`);
-  root.style.setProperty('--tenant-primary-border', `${primaryColor}4d`);
-  root.style.setProperty('--tenant-primary-hover', primaryColor);
+const getInitialCacheKey = () => {
+  if (typeof window === 'undefined') return 'default';
+  const params = new URLSearchParams(window.location.search);
+  return (
+    params.get('tenant') ||
+    params.get('cafe') ||
+    params.get('slug') ||
+    localStorage.getItem('admin:lastTenantId') ||
+    'default'
+  );
+};
+
+export const applyTenantThemeVariables = (primaryColor = '#075B43', accentColor = '#D6AE63', theme = 'emerald', appearance = 'light') => {
+  applyThemeToDocument({
+    theme,
+    appearance,
+    primaryColor,
+    accentColor,
+  });
 };
 
 export function TenantProvider({ children }) {
   const { user } = useAuth();
-  const [tenant, setTenant] = useState(fallback);
+  const [tenant, setTenant] = useState(() => {
+    const cached = readCachedBranding(getInitialCacheKey());
+    if (cached) {
+      applyThemeToDocument(cached);
+      return {
+        ...fallback,
+        name: cached.cafeDisplayName || fallback.name,
+        logoUrl: cached.logo || '',
+        tagline: cached.tagline || '',
+        primaryColor: cached.primaryColor || fallback.primaryColor,
+        theme: cached.theme || 'emerald',
+        appearance: cached.appearance || 'light',
+        branding: cached,
+      };
+    }
+    applyThemeToDocument(fallback.branding);
+    return fallback;
+  });
+  const [previewBranding, setPreviewBranding] = useState(null);
   const [tenantError, setTenantError] = useState(null);
+  const [tenantLoading, setTenantLoading] = useState(false);
 
-  const setBranding = (newBranding) => {
-    setTenant(prev => {
-      const merged = { ...prev, ...newBranding };
-      applyTenantThemeVariables(merged.primaryColor, merged.accentColor);
+  const commitTenantBranding = useCallback((nextTenantOrBranding) => {
+    setTenant((prev) => {
+      const nextBranding = nextTenantOrBranding?.branding
+        ? { ...prev.branding, ...nextTenantOrBranding.branding }
+        : {
+            ...prev.branding,
+            ...(nextTenantOrBranding?.cafeDisplayName !== undefined ? { cafeDisplayName: nextTenantOrBranding.cafeDisplayName } : {}),
+            ...(nextTenantOrBranding?.name !== undefined ? { cafeDisplayName: nextTenantOrBranding.name } : {}),
+            ...(nextTenantOrBranding?.logo !== undefined ? { logo: nextTenantOrBranding.logo } : {}),
+            ...(nextTenantOrBranding?.logoUrl !== undefined ? { logo: nextTenantOrBranding.logoUrl } : {}),
+            ...(nextTenantOrBranding?.logoConfig !== undefined ? { logoConfig: nextTenantOrBranding.logoConfig } : {}),
+            ...(nextTenantOrBranding?.logoSettings !== undefined ? { logoSettings: nextTenantOrBranding.logoSettings } : {}),
+            ...(nextTenantOrBranding?.hasPreviousLogo !== undefined ? { hasPreviousLogo: nextTenantOrBranding.hasPreviousLogo } : {}),
+            ...(nextTenantOrBranding?.tagline !== undefined ? { tagline: nextTenantOrBranding.tagline } : {}),
+            ...(nextTenantOrBranding?.theme !== undefined ? { theme: nextTenantOrBranding.theme } : {}),
+            ...(nextTenantOrBranding?.appearance !== undefined ? { appearance: nextTenantOrBranding.appearance } : {}),
+            ...(nextTenantOrBranding?.primaryColor !== undefined ? { primaryColor: nextTenantOrBranding.primaryColor } : {}),
+          };
+      const merged = {
+        ...prev,
+        ...nextTenantOrBranding,
+        name: nextBranding.cafeDisplayName || nextTenantOrBranding?.name || prev.name,
+        logoUrl: nextBranding.logo !== undefined ? nextBranding.logo : prev.logoUrl,
+        tagline: nextBranding.tagline !== undefined ? nextBranding.tagline : prev.tagline,
+        primaryColor: nextBranding.primaryColor || prev.primaryColor,
+        theme: nextBranding.theme || 'emerald',
+        appearance: nextBranding.appearance || 'light',
+        branding: nextBranding,
+      };
+      applyThemeToDocument(nextBranding);
+      const id = merged.id || merged._id || user?.tenantId;
+      if (id) {
+        try {
+          localStorage.setItem('admin:lastTenantId', String(id));
+        } catch { /* ignore */ }
+        writeCachedBranding(id, nextBranding);
+      }
       return merged;
     });
-  };
+    setPreviewBranding(null);
+  }, [user?.tenantId]);
+
+  const setBrandingPreview = useCallback((patch) => {
+    setPreviewBranding((prev) => {
+      const base = prev || tenant.branding || fallback.branding;
+      const next = { ...base, ...patch };
+      applyThemeToDocument(next);
+      return next;
+    });
+  }, [tenant.branding]);
+
+  const clearBrandingPreview = useCallback(() => {
+    setPreviewBranding(null);
+    applyThemeToDocument(tenant.branding || fallback.branding);
+  }, [tenant.branding]);
+
+  // Backward-compatible setBranding alias (commits locally + applies variables)
+  const setBranding = useCallback((newBranding) => {
+    commitTenantBranding(newBranding);
+  }, [commitTenantBranding]);
 
   // 1. Immediately reflect tenant branding from authenticated user session
   useEffect(() => {
     if (user?.tenant) {
-      setTenant(prev => ({
-        ...prev,
+      commitTenantBranding({
         ...user.tenant,
-        name: user.tenant.name || user.tenantName || prev.name,
-      }));
-      applyTenantThemeVariables(user.tenant.primaryColor, user.tenant.accentColor);
+        name: user.tenant.name || user.tenantName || 'Café',
+      });
       document.title = `${user.tenant.name || user.tenantName} · Admin`;
     } else if (user?.tenantName && user.tenantName !== 'Café') {
-      setTenant(prev => ({ ...prev, name: user.tenantName }));
+      commitTenantBranding({ name: user.tenantName });
       document.title = `${user.tenantName} · Admin`;
     }
-  }, [user?.tenant, user?.tenantName]);
+  }, [user?.tenant, user?.tenantName, commitTenantBranding]);
 
-  // 2. Fetch /tenant/public - scoped to user tenant if authenticated
+  // 2. Fetch /tenant/public or authenticated /cafes/current/branding
   useEffect(() => {
     let active = true;
     const urlParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
     const identifier = user?.tenantId || urlParams?.get('tenant') || urlParams?.get('cafe') || urlParams?.get('slug');
-    if (!identifier || String(identifier).startsWith('demo')) return;
-    const queryParam = `?tenant=${encodeURIComponent(identifier)}`;
-    api.get(`/tenant/public${queryParam}`).then(({ data }) => {
-      if (!active) return;
-      const t = data.tenant || fallback;
-      setTenant(prev => ({ ...prev, ...t }));
-      setTenantError(null);
-      const displayName = t.name || user?.tenantName || 'Café';
-      document.title = `${displayName} · Admin`;
-      applyTenantThemeVariables(t.primaryColor || '#c96b18', t.accentColor || '#1a0f08');
-    }).catch((error) => {
-      if (!active) return;
-      // If user is already logged in with tenant data, don't overwrite with generic 'Café'
-      if (user?.tenant || (user?.tenantName && user.tenantName !== 'Café')) {
-        return;
-      }
-      const status = error.response?.status || error.status;
-      const message = (typeof error.response?.data?.error === 'string' ? error.response.data.error : error.response?.data?.error?.message) || error.message || 'Café not found.';
-      if (status === 423) {
-        setTenantError({ status: 423, title: 'Café Account Suspended', message });
-      } else if (status === 404 || status >= 500) {
-        setTenant(fallback);
+    if (!identifier || String(identifier).startsWith('demo')) {
+      setTenantLoading(false);
+      return;
+    }
+
+    setTenantLoading(true);
+    const requestPromise = user?.tenantId
+      ? api.get('/cafes/current/branding').then(({ data }) => data?.tenant).catch(() =>
+          api.get(`/tenant/public?tenant=${encodeURIComponent(identifier)}`).then(({ data }) => data?.tenant)
+        )
+      : api.get(`/tenant/public?tenant=${encodeURIComponent(identifier)}`).then(({ data }) => data?.tenant);
+
+    requestPromise
+      .then((t) => {
+        if (!active || !t) return;
+        commitTenantBranding(t);
         setTenantError(null);
-        applyTenantThemeVariables(fallback.primaryColor, fallback.accentColor);
-      }
-    });
+        const displayName = t.name || user?.tenantName || 'Café';
+        document.title = `${displayName} · Admin`;
+      })
+      .catch((error) => {
+        if (!active) return;
+        if (user?.tenant || (user?.tenantName && user.tenantName !== 'Café')) return;
+        const status = error.response?.status || error.status;
+        const message = (typeof error.response?.data?.error === 'string' ? error.response.data.error : error.response?.data?.error?.message) || error.message || 'Café not found.';
+        if (status === 423) {
+          setTenantError({ status: 423, title: 'Café Account Suspended', message });
+        } else if (status === 404 || status >= 500) {
+          commitTenantBranding(fallback);
+          setTenantError(null);
+        }
+      })
+      .finally(() => {
+        if (active) setTenantLoading(false);
+      });
+
     return () => { active = false; };
-  }, [user?.tenantId]);
+  }, [user?.tenantId, commitTenantBranding]);
+
+  // 3. Real-time Socket.IO listener for cafe:branding_updated
+  useEffect(() => {
+    if (!user?.tenantId) return undefined;
+    const ctrl = subscribeOrderSocket({
+      baseUrl: env.apiUrl,
+      getAccessToken,
+      terminal: 'pos',
+      onBrandingUpdated: (brandingPayload) => {
+        if (brandingPayload) {
+          commitTenantBranding({ branding: brandingPayload });
+        }
+      },
+    });
+    return () => ctrl.close();
+  }, [user?.tenantId, commitTenantBranding]);
 
   if (tenantError) {
     return (
@@ -96,13 +253,27 @@ export function TenantProvider({ children }) {
     );
   }
 
+  const effectiveBranding = previewBranding || tenant.branding || fallback.branding;
   const value = {
     ...tenant,
+    name: effectiveBranding.cafeDisplayName || tenant.name,
+    logoUrl: effectiveBranding.logo !== undefined ? effectiveBranding.logo : tenant.logoUrl,
+    tagline: effectiveBranding.tagline !== undefined ? effectiveBranding.tagline : tenant.tagline,
+    theme: effectiveBranding.theme || tenant.theme || 'emerald',
+    appearance: effectiveBranding.appearance || tenant.appearance || 'light',
+    primaryColor: effectiveBranding.primaryColor || tenant.primaryColor,
+    branding: effectiveBranding,
+    savedBranding: tenant.branding || fallback.branding,
+    isPreviewing: Boolean(previewBranding),
     currency: tenant?.currency || tenant?.settings?.currency || '₹',
+    tenantLoading,
     setBranding,
+    commitTenantBranding,
+    setBrandingPreview,
+    clearBrandingPreview,
   };
 
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 
-export const useTenant = () => useContext(Context) || { ...fallback, currency: '₹' };
+export const useTenant = () => useContext(Context) || { ...fallback, currency: '₹', tenantLoading: false };

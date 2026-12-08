@@ -1,5 +1,6 @@
 export { default as Button } from './Button';
 export { default as Input } from './Input';
+export { default as Select } from './Select';
 export { default as SearchInput } from './SearchInput';
 export { default as CategoryChip } from './CategoryChip';
 export { default as ProductCard } from './ProductCard';

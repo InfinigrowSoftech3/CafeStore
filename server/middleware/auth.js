@@ -4,6 +4,7 @@ import { tenantFromAuthenticatedUser } from './tenant.js';
 import { runWithSystemTenantAccess } from '../utils/tenantContext.js';
 import { getRedisClient } from '../config/redis.js';
 import { getVersionedCache, setVersionedCache, coalesceInFlight } from '../utils/cache.js';
+import { getRolePreset } from '../config/rbac.js';
 
 const getJwtSecret = () => {
   const secret = process.env.JWT_SECRET;
@@ -171,7 +172,7 @@ export const protect = async (req, res, next) => {
       });
     }
 
-    if (user.active === false) {
+    if (user.active === false || user.status === 'suspended' || user.status === 'inactive' || user.deletedAt) {
       return res.status(401).json({
         success: false,
         error: {
@@ -179,6 +180,17 @@ export const protect = async (req, res, next) => {
           message: 'User account is suspended or inactive.',
         },
         message: 'User account is suspended or inactive.',
+      });
+    }
+
+    if (typeof decoded.tv === 'number' && decoded.tv !== (user.tokenVersion || 0)) {
+      return res.status(401).json({
+        success: false,
+        error: {
+          code: 'SESSION_REVOKED',
+          message: 'Your session has been revoked. Please sign in again.',
+        },
+        message: 'Your session has been revoked. Please sign in again.',
       });
     }
 
@@ -190,6 +202,15 @@ export const protect = async (req, res, next) => {
       req.impersonatedBy = decoded.impersonatedBy;
       req.user.impersonatedBy = decoded.impersonatedBy;
     }
+
+    // Throttled lastActiveAt heartbeat (max once per 5 minutes, non-blocking)
+    const fiveMinAgo = Date.now() - 5 * 60 * 1000;
+    if (!user.lastActiveAt || new Date(user.lastActiveAt).getTime() < fiveMinAgo) {
+      runWithSystemTenantAccess(async () => {
+        await User.updateOne({ _id: user._id }, { $set: { lastActiveAt: new Date() } });
+      }).catch(() => {});
+    }
+
     return tenantFromAuthenticatedUser(req, res, next);
   } catch (error) {
     if (error.name === 'TokenExpiredError') {
@@ -224,7 +245,37 @@ export const staffOrAdmin = (req, res, next) => {
   return authorizeRoles('owner', 'manager', 'cashier', 'kitchen')(req, res, next);
 };
 
-export const effectiveRole = (user) => ({ admin: 'owner', staff: 'manager' }[user?.role] || user?.role);
+export const effectiveRole = (user) => ({ admin: 'owner', staff: 'manager', super_admin: 'owner' }[user?.role] || user?.role);
+
+export const getEffectivePermissions = (user) => {
+  if (!user) return [];
+  const role = effectiveRole(user);
+  if (role === 'owner') return getRolePreset('owner').permissions;
+  if (Array.isArray(user.permissions) && user.permissions.length > 0) {
+    return user.permissions;
+  }
+  return getRolePreset(user.role).permissions;
+};
+
+export const hasPermission = (user, requiredPermission) => {
+  if (!user) return false;
+  if (effectiveRole(user) === 'owner') return true;
+  const perms = getEffectivePermissions(user);
+  return perms.includes(requiredPermission);
+};
+
+export const authorizePermissions = (...requiredPermissions) => (req, res, next) => {
+  if (!req.user) {
+    return res.status(401).json({ error: 'Authentication is required.' });
+  }
+  if (effectiveRole(req.user) === 'owner') return next();
+  const perms = getEffectivePermissions(req.user);
+  const allowed = requiredPermissions.some((perm) => perms.includes(perm));
+  if (!allowed) {
+    return res.status(403).json({ error: 'Your role or permissions do not allow this action.' });
+  }
+  return next();
+};
 
 export const authorizeRoles = (...allowedRoles) => (req, res, next) => {
   const role = effectiveRole(req.user);
@@ -232,11 +283,19 @@ export const authorizeRoles = (...allowedRoles) => (req, res, next) => {
   next();
 };
 
+export const authorizeRolesOrPermissions = (allowedRoles = [], requiredPermissions = []) => (req, res, next) => {
+  const role = effectiveRole(req.user);
+  if (role && allowedRoles.includes(role)) return next();
+  const perms = getEffectivePermissions(req.user);
+  if (requiredPermissions.some((perm) => perms.includes(perm))) return next();
+  return res.status(403).json({ error: 'Your role is not allowed to perform this action.' });
+};
+
 export const ownerOrManager = authorizeRoles('owner', 'manager');
-export const orderReaders = authorizeRoles('owner', 'manager', 'cashier', 'kitchen');
-export const kitchenStaff = authorizeRoles('owner', 'manager', 'kitchen');
-export const cashiers = authorizeRoles('owner', 'manager', 'cashier');
-export const tableServiceStaff = authorizeRoles('owner', 'manager', 'cashier', 'kitchen');
+export const orderReaders = authorizeRolesOrPermissions(['owner', 'manager', 'cashier', 'kitchen', 'waiter'], ['pos.access', 'pos.create_order', 'kds.access']);
+export const kitchenStaff = authorizeRolesOrPermissions(['owner', 'manager', 'kitchen'], ['kds.access', 'kds.accept_order', 'kds.update_status']);
+export const cashiers = authorizeRolesOrPermissions(['owner', 'manager', 'cashier', 'waiter'], ['pos.access', 'pos.process_payment', 'pos.create_order']);
+export const tableServiceStaff = authorizeRolesOrPermissions(['owner', 'manager', 'cashier', 'kitchen', 'waiter', 'receptionist'], ['pos.access', 'pos.create_order', 'kds.access']);
 
 export const checkIpLockoutForLogin = checkIpLockout;
 export const recordLoginAttemptForIp = recordLoginAttempt;

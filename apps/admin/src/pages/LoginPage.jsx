@@ -17,6 +17,7 @@ import { useAuth } from '../context/AuthContext';
 import { useTenant } from '../context/TenantContext';
 import { env } from '../config/env';
 import { wakeServer } from '../services/api';
+import { CafeLogo } from '@cafe/shared';
 
 export default function LoginPage() {
   const tenant = useTenant();
@@ -198,12 +199,8 @@ export default function LoginPage() {
 
         {/* Brand Header */}
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-[#D4AF63]/40 bg-[#0B3D2E] text-2xl font-extrabold text-white shadow-sm overflow-hidden">
-            {tenant.logoUrl ? (
-              <img src={tenant.logoUrl} alt="" className="h-full w-full object-cover" />
-            ) : (
-              tenant.name?.charAt(0)?.toUpperCase() || 'C'
-            )}
+          <div className="mx-auto mb-4 flex justify-center">
+            <CafeLogo tenant={tenant} size={56} roundedClass="rounded-2xl" />
           </div>
 
           <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-[#064E3B]/15 bg-[#064E3B]/[0.06] px-3.5 py-1 text-[11px] font-semibold tracking-wide text-[#064E3B]">

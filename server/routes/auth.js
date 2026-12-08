@@ -7,7 +7,8 @@ import Tenant from '../models/Tenant.js';
 import AuditEvent from '../models/AuditEvent.js';
 import { normalizePhoneNumber } from '../utils/phoneNormalizer.js';
 import { runWithSystemTenantAccess } from '../utils/tenantContext.js';
-import { effectiveRole, protect, authorizeRoles, checkIpLockoutForLogin, recordLoginAttemptForIp } from '../middleware/auth.js';
+import { effectiveRole, getEffectivePermissions, protect, authorizeRoles, checkIpLockoutForLogin, recordLoginAttemptForIp } from '../middleware/auth.js';
+import { getRolePreset } from '../config/rbac.js';
 import {
   createAccessToken,
   createRefreshToken,
@@ -49,7 +50,7 @@ const clearAuthCookie = (res) => {
 };
 
 const issueSession = async (user, res) => {
-  const accessToken = createAccessToken(user._id, user.tenantId);
+  const accessToken = createAccessToken(user._id, user.tenantId, { tv: user.tokenVersion || 0 });
   const refreshToken = createRefreshToken();
   await runWithSystemTenantAccess(async () => {
     user.refreshTokenHash = hashRefreshToken(refreshToken);
@@ -65,6 +66,19 @@ const publicUser = (user, tenant = null) => ({
   name: user.name,
   email: user.email,
   role: user.role,
+  employeeId: user.employeeId || '',
+  phone: user.phone || '',
+  avatarUrl: user.avatarUrl || '',
+  status: user.status || (user.active === false ? 'inactive' : 'active'),
+  active: user.active !== false,
+  branchId: user.branchId || null,
+  accessibleBranches: Array.isArray(user.accessibleBranches) ? user.accessibleBranches : [],
+  terminals: Array.isArray(user.terminals) && user.terminals.length > 0 ? user.terminals : getRolePreset(user.role).terminals,
+  permissions: getEffectivePermissions(user),
+  mustChangePassword: Boolean(user.mustChangePassword),
+  lastLoginAt: user.lastLoginAt || null,
+  lastActiveAt: user.lastActiveAt || null,
+  loginCount: user.loginCount || 0,
   twoFactorEnabled: Boolean(user.twoFactorEnabled),
   twoFactorStatus: user.twoFactorEnabled ? 'enabled' : (user.twoFactorSecretEncrypted ? 'disabled' : 'not_configured'),
   tenantId: user.tenantId,
@@ -120,6 +134,14 @@ router.post('/login', async (req, res) => {
         } catch { /* ignore audit failure for missing tenant */ }
       }).catch((err) => console.error('[Audit] Log error:', err.message));
       return res.status(401).json({ error: 'Invalid email or password.' });
+    }
+
+    if (user.deletedAt || user.active === false || user.status === 'suspended' || user.status === 'inactive') {
+      logLoginFailure(req, 'account_suspended');
+      return res.status(403).json({
+        error: 'Your account has been suspended or deactivated. Please contact your café owner.',
+        code: 'ACCOUNT_SUSPENDED',
+      });
     }
 
     if (user.loginLockUntil && user.loginLockUntil > new Date()) {
@@ -202,11 +224,15 @@ router.post('/login', async (req, res) => {
       }
     }
 
-    // Reset login lock & failed attempts on successful login.
+    // Reset login lock, failed attempts, and record login metrics on successful login.
     // Await this save so it cannot overlap with the refresh-token save in issueSession().
     await runWithSystemTenantAccess(async () => {
+      const now = new Date();
       user.failedLoginAttempts = 0;
       user.loginLockUntil = null;
+      user.lastLoginAt = now;
+      user.lastActiveAt = now;
+      user.loginCount = (user.loginCount || 0) + 1;
       await user.save();
     }).catch((err) => console.error('[Auth] Reset failed attempts error:', err.message));
 
@@ -291,6 +317,10 @@ router.post('/refresh', async (req, res) => {
   if (!user) {
     clearAuthCookie(res);
     return res.status(401).json({ error: 'Refresh session has expired. Please sign in again.' });
+  }
+  if (user.deletedAt || user.active === false || user.status === 'suspended' || user.status === 'inactive') {
+    clearAuthCookie(res);
+    return res.status(401).json({ error: 'User account is suspended or inactive.', code: 'ACCOUNT_SUSPENDED' });
   }
   try {
     // Token reuse detection: if the hash in DB doesn't match the provided hash, token was reused
@@ -382,12 +412,76 @@ router.put('/password', protect, async (req, res) => {
     }
 
     user.password = newPassword;
+    user.mustChangePassword = false;
+    if (user.status === 'invited' || user.status === 'pending_verification') {
+      user.status = 'active';
+      user.active = true;
+    }
     await user.save();
 
     res.json({ success: true, message: 'Password changed successfully.' });
   } catch (error) {
     console.error('Password change error:', error);
     res.status(500).json({ error: 'Failed to change password.' });
+  }
+});
+
+// POST /api/auth/accept-invitation
+router.post('/accept-invitation', async (req, res) => {
+  try {
+    const { token, password, name } = req.body || {};
+    if (!token || typeof password !== 'string' || password.length < 8) {
+      return res.status(400).json({ error: 'A valid invitation token and a password of at least 8 characters are required.' });
+    }
+    const tokenHash = crypto.createHash('sha256').update(String(token).trim()).digest('hex');
+    const user = await runWithSystemTenantAccess(() =>
+      User.findOne({
+        invitationTokenHash: tokenHash,
+        invitationExpiresAt: { $gt: new Date() },
+        deletedAt: null,
+      }).select('+invitationTokenHash')
+    );
+    if (!user) {
+      return res.status(400).json({ error: 'Invitation link is invalid or has expired.' });
+    }
+    if (name && String(name).trim()) {
+      user.name = String(name).trim().slice(0, 100);
+    }
+    user.password = password;
+    user.status = 'active';
+    user.active = true;
+    user.mustChangePassword = false;
+    user.invitationTokenHash = '';
+    user.invitationExpiresAt = null;
+    user.tokenVersion = (user.tokenVersion || 0) + 1;
+    await runWithSystemTenantAccess(() => user.save());
+
+    const accessToken = await issueSession(user, res);
+    const tenant = user.tenantId
+      ? await runWithSystemTenantAccess(() => Tenant.findById(user.tenantId).lean())
+      : null;
+
+    await runWithSystemTenantAccess(() =>
+      AuditEvent.create({
+        tenantId: user.tenantId,
+        branchId: user.branchId || null,
+        actorId: user._id,
+        actorEmail: user.email,
+        actorRole: user.role,
+        action: 'staff.invitation_accepted',
+        targetType: 'User',
+        targetId: String(user._id),
+        details: { email: user.email },
+      })
+    ).catch(() => {});
+
+    return res.json({
+      success: true,
+      token: accessToken,
+      user: publicUser(user, tenant),
+    });
+  } catch (error) {
+    return res.status(500).json({ error: 'Unable to complete staff invitation.' });
   }
 });
 

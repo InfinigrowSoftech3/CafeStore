@@ -1,42 +1,86 @@
-import { AlertTriangle, CheckCircle2, Clock } from 'lucide-react';
+import { AlertTriangle, BellRing, CheckCircle2, Flame, Layers } from 'lucide-react';
 
-export default function KDSStatistics({ counts }) {
+export default function KDSStatistics({ counts, delayedMinutes = 20, compact = false }) {
+  const cards = [
+    {
+      id: 'totalActive',
+      label: 'Total Active Orders',
+      value: counts.totalActive,
+      sublabel: 'In kitchen queue',
+      icon: Layers,
+      cardClass: 'border-[#DCE8DF] bg-white',
+      iconWrapClass: 'bg-[#ECFDF5] text-[#064E35]',
+      valueClass: 'text-[#102A20]',
+    },
+    {
+      id: 'newOrders',
+      label: 'New Orders',
+      value: counts.newOrders,
+      sublabel: 'Awaiting prep start',
+      icon: BellRing,
+      cardClass: counts.newOrders > 0 ? 'border-amber-200 bg-amber-50/50' : 'border-[#DCE8DF] bg-white',
+      iconWrapClass: 'bg-amber-100 text-amber-700',
+      valueClass: 'text-amber-900',
+    },
+    {
+      id: 'preparing',
+      label: 'Currently Preparing',
+      value: counts.preparing,
+      sublabel: 'Active on stations',
+      icon: Flame,
+      cardClass: 'border-[#A7F3D0] bg-[#ECFDF5]/60',
+      iconWrapClass: 'bg-[#DCFCE7] text-[#087443]',
+      valueClass: 'text-[#064E35]',
+    },
+    {
+      id: 'ready',
+      label: 'Ready for Pickup',
+      value: counts.ready,
+      sublabel: 'Awaiting serve / handoff',
+      icon: CheckCircle2,
+      cardClass: 'border-[#86EFAC] bg-[#DCFCE7]/50',
+      iconWrapClass: 'bg-[#16A34A] text-white',
+      valueClass: 'text-[#166534]',
+    },
+    {
+      id: 'delayed',
+      label: 'Delayed Orders',
+      value: counts.delayed,
+      sublabel: `Exceeding ${delayedMinutes}m target`,
+      icon: AlertTriangle,
+      cardClass: counts.delayed > 0 ? 'border-red-300 bg-red-50' : 'border-[#DCE8DF] bg-white',
+      iconWrapClass: counts.delayed > 0 ? 'bg-red-600 text-white' : 'bg-red-50 text-red-500',
+      valueClass: counts.delayed > 0 ? 'text-red-700' : 'text-[#102A20]',
+    },
+  ];
+
   return (
-    <section aria-label="Kitchen ticket summary" className="space-y-4">
-      <div>
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-[#102A20] sm:text-3xl">
-          Kitchen Tickets
-        </h1>
-        <p className="mt-1 text-xs font-medium text-[#64748B] sm:text-sm">
-          Manage and track all kitchen orders in real time.
-        </p>
-      </div>
-
-      {/* Three Dynamic Statistic Badges */}
-      <div className="flex flex-wrap items-center gap-2.5">
-        <div
-          className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-bold transition-colors duration-200 ${
-            counts.delayed > 0
-              ? 'border-red-200 bg-red-50 text-[#EF4444]'
-              : 'border-red-100 bg-red-50/60 text-[#EF4444]'
-          }`}
-        >
-          <AlertTriangle size={14} className="text-[#EF4444] shrink-0" />
-          <span className="tabular-nums">{counts.delayed}</span>
-          <span>Delayed (&gt;20m)</span>
-        </div>
-
-        <div className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3.5 py-1.5 text-xs font-bold text-[#F59E0B]">
-          <Clock size={14} className="text-[#F59E0B] shrink-0" />
-          <span className="tabular-nums">{counts.active}</span>
-          <span>Active</span>
-        </div>
-
-        <div className="inline-flex items-center gap-2 rounded-full border border-[#22C55E]/30 bg-[#DCFCE7] px-3.5 py-1.5 text-xs font-bold text-[#16A34A]">
-          <CheckCircle2 size={14} className="text-[#16A34A] shrink-0" />
-          <span className="tabular-nums">{counts.ready}</span>
-          <span>Ready</span>
-        </div>
+    <section aria-label="Live kitchen summary statistics">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        {cards.map((card) => {
+          const Icon = card.icon;
+          return (
+            <div
+              key={card.id}
+              className={`rounded-2xl border ${compact ? 'p-3' : 'p-4'} shadow-xs transition-all duration-200 ${card.cardClass}`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+                  {card.label}
+                </span>
+                <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${card.iconWrapClass}`}>
+                  <Icon size={16} />
+                </span>
+              </div>
+              <div className={`mt-2 font-display text-2xl font-extrabold tabular-nums ${card.valueClass}`}>
+                {card.value}
+              </div>
+              <p className="mt-0.5 text-[11px] font-medium text-[#64748B]">
+                {card.sublabel}
+              </p>
+            </div>
+          );
+        })}
       </div>
     </section>
   );

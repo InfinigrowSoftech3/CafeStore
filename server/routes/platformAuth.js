@@ -7,6 +7,7 @@ import User from '../models/User.js';
 import Category from '../models/Category.js';
 import Product from '../models/Product.js';
 import Table from '../models/Table.js';
+import { ensureMainBranch } from './branches.js';
 import PendingSignup from '../models/PendingSignup.js';
 import { RESERVED_SLUGS } from '../config/plans.js';
 import { runWithSystemTenantAccess } from '../utils/tenantContext.js';
@@ -275,11 +276,19 @@ router.post('/verify-email', async (req, res, next) => {
           },
           settings: {
             cafeName: pending.cafeName,
-            primaryColor: '#c96b18',
-            accentColor: '#1a0f08',
+            primaryColor: '#075B43',
+            accentColor: '#D6AE63',
             currency: 'INR',
             timezone: 'Asia/Kolkata',
             taxRate: 5,
+          },
+          branding: {
+            logo: '',
+            cafeDisplayName: pending.cafeName,
+            tagline: '',
+            primaryColor: '#075B43',
+            theme: 'emerald',
+            appearance: 'light',
           },
         });
         createdTenantId = tenant._id;
@@ -292,6 +301,8 @@ router.post('/verify-email', async (req, res, next) => {
           password: pending.passwordHash,
           role: 'owner',
         });
+
+        await ensureMainBranch(tenant._id, pending.cafeName).catch(() => {});
 
         // 3. Create Starter Categories
         const hotBrews = await Category.create({

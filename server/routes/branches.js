@@ -7,30 +7,35 @@ import { protect, ownerOrManager } from '../middleware/auth.js';
 import { enforceUsageLimit } from '../services/usageLimitService.js';
 import { parsePagination, formatPagination } from '../utils/pagination.js';
 import { getVersionedCache, setVersionedCache, bumpCacheVersion } from '../utils/cache.js';
+import { runWithTenant } from '../utils/tenantContext.js';
 
 const router = express.Router();
 
-// Helper to ensure tenant has at least a Main Branch
+// Helper to ensure tenant has at least a Main Branch strictly scoped to tenantId
 export const ensureMainBranch = async (tenantId, tenantName = 'Main') => {
-  if (tenantId) {
-    const cached = await getVersionedCache('branch', tenantId, 'main', 120);
-    if (cached) return cached;
-  }
-  let mainBranch = await Branch.findOne({ isMain: true }).lean();
-  if (!mainBranch) {
-    mainBranch = await Branch.findOne().lean();
-  }
-  if (!mainBranch) {
-    const created = await Branch.create({
-      tenantId,
-      name: `${tenantName} (Main Branch)`,
-      code: 'MAIN-01',
-      isMain: true,
-      active: true,
-    });
-    mainBranch = created.toObject ? created.toObject() : created;
-  }
-  if (tenantId && mainBranch) {
+  if (!tenantId) return null;
+  const cached = await getVersionedCache('branch', tenantId, 'main', 120);
+  if (cached) return cached;
+
+  const mainBranch = await runWithTenant(tenantId, async () => {
+    let found = await Branch.findOne({ isMain: true }).lean();
+    if (!found) {
+      found = await Branch.findOne().lean();
+    }
+    if (!found) {
+      const created = await Branch.create({
+        tenantId,
+        name: `${tenantName} (Main Branch)`,
+        code: 'MAIN-01',
+        isMain: true,
+        active: true,
+      });
+      found = created.toObject ? created.toObject() : created;
+    }
+    return found;
+  });
+
+  if (mainBranch) {
     await setVersionedCache('branch', tenantId, 'main', mainBranch, 120);
   }
   return mainBranch;

@@ -15,7 +15,7 @@ import {
   Wifi,
   WifiOff,
 } from 'lucide-react';
-import { getAccessToken } from '@cafe/shared';
+import { CafeLogo, getAccessToken } from '@cafe/shared';
 import { env } from '../config/env';
 import ServiceModeSelector from './pos/ServiceModeSelector';
 
@@ -62,47 +62,45 @@ export default function POSHeader({
     return () => document.removeEventListener('mousedown', handleOutsideClick);
   }, []);
 
-  const showCafeTag = tenant?.name && tenant.name !== 'Café';
+  const cafeName = (tenant?.name && tenant.name !== 'Café')
+    ? tenant.name
+    : user?.tenantName || 'Café';
+  const branchName = localStorage.getItem('pos:activeBranchName') || 'Main Branch';
   const alertCount = heldOrdersCount + pendingSyncCount;
 
   return (
-    <header className="relative z-30 shrink-0 border-b border-[#DCE8DF] bg-white px-3 py-2 sm:px-5 select-none">
+    <header
+      style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
+      className="relative z-30 shrink-0 border-b px-3 py-2 sm:px-5 select-none"
+    >
       <div className="flex min-h-[48px] items-center justify-between gap-3">
-        {/* Left: Logo, Brand Name, Subtitle */}
+        {/* Left: Logo, Dynamic Café Name, Branch */}
         <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
           <button
             type="button"
             onClick={onToggleMobileSidebar}
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#DCE8DF] bg-white text-[#102A20] transition hover:border-[#087443]/40 hover:bg-[#F4F8F5] lg:hidden touch-press cursor-pointer"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] transition hover:bg-[var(--background)] lg:hidden touch-press cursor-pointer"
             aria-label="Toggle navigation menu"
           >
             <Menu size={19} />
           </button>
 
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-[#064E35] to-[#087443] text-white shadow-xs">
-            <img
-              src={tenant?.logoUrl || '/logo.png'}
-              alt="CafeStore logo"
-              className="h-7 w-7 object-contain"
-              onError={(e) => {
-                e.currentTarget.style.display = 'none';
-              }}
-            />
-          </div>
+          <CafeLogo tenant={tenant} logoUrl={tenant?.logoUrl} name={cafeName} size={40} />
 
           <div className="min-w-0 leading-tight">
             <div className="flex items-center gap-2">
-              <span className="font-display text-base font-extrabold tracking-tight text-[#102A20] sm:text-lg">
-                CafeStore
+              <span className="font-display text-base font-extrabold tracking-tight text-[var(--text-primary)] sm:text-lg truncate">
+                {cafeName} POS
               </span>
-              {showCafeTag && (
-                <span className="hidden xl:inline-flex items-center rounded-full border border-[#22C55E]/30 bg-[#DCFCE7] px-2 py-0.5 text-[10px] font-bold text-[#064E35] truncate max-w-[130px]">
-                  {tenant.name}
-                </span>
-              )}
+              <span
+                style={{ backgroundColor: 'var(--soft-bg)', color: 'var(--soft-text)', borderColor: 'var(--border)' }}
+                className="hidden xl:inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold truncate max-w-[140px]"
+              >
+                {branchName}
+              </span>
             </div>
-            <p className="truncate text-[11px] font-medium text-[#64748B]">
-              POS &amp; Cafe Management
+            <p className="truncate text-[11px] font-medium text-[var(--text-secondary)]">
+              {tenant?.tagline || `${branchName} · Point of Sale`}
             </p>
           </div>
         </div>

@@ -7,15 +7,54 @@ const userSchema = new mongoose.Schema({
   name: { type: String, required: true, trim: true },
   email: { type: String, required: true, lowercase: true, trim: true },
   password: { type: String, required: true, minlength: 6 },
+  employeeId: { type: String, trim: true, default: '' },
+  phone: { type: String, trim: true, default: '' },
+  avatarUrl: { type: String, trim: true, default: '' },
   // `admin` and `staff` remain valid for existing accounts. Authorization maps
   role: {
     type: String,
-    enum: ['owner', 'manager', 'cashier', 'kitchen', 'waiter', 'inventory_manager', 'super_admin', 'admin', 'staff', 'customer'],
+    enum: [
+      'owner',
+      'admin',
+      'manager',
+      'cashier',
+      'kitchen',
+      'waiter',
+      'inventory_manager',
+      'accountant',
+      'receptionist',
+      'super_admin',
+      'staff',
+      'customer',
+    ],
     default: 'owner',
   },
+  customRoleKey: { type: String, trim: true, lowercase: true, default: '' },
   branchId: { type: mongoose.Schema.Types.ObjectId, ref: 'Branch', default: null, index: true },
+  accessibleBranches: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Branch' }],
+  terminals: [{ type: String, enum: ['pos', 'kds', 'staff', 'admin'] }],
   permissions: [{ type: String, trim: true }],
+  customPermissions: { type: Boolean, default: false },
+  status: {
+    type: String,
+    enum: ['active', 'invited', 'pending_verification', 'suspended', 'inactive'],
+    default: 'active',
+    index: true,
+  },
   active: { type: Boolean, default: true },
+  mustChangePassword: { type: Boolean, default: false },
+  tokenVersion: { type: Number, default: 0 },
+  joiningDate: { type: Date, default: Date.now },
+  lastLoginAt: { type: Date, default: null },
+  lastActiveAt: { type: Date, default: null },
+  loginCount: { type: Number, default: 0 },
+  invitationTokenHash: { type: String, default: '', select: false },
+  invitationExpiresAt: { type: Date, default: null },
+  invitedAt: { type: Date, default: null },
+  invitedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+  createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+  updatedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+  deletedAt: { type: Date, default: null, index: true },
   failedLoginAttempts: { type: Number, default: 0, select: false },
   loginLockUntil: { type: Date, default: null, select: false },
   refreshTokenHash: { type: String, default: '', select: false },
@@ -53,12 +92,15 @@ userSchema.methods.toJSON = function () {
   delete obj.twoFactorPendingSecretEncrypted;
   delete obj.twoFactorLastCodeStep;
   delete obj.recoveryCodes;
+  delete obj.invitationTokenHash;
   return obj;
 };
 
 userSchema.plugin(tenantIsolationPlugin);
 userSchema.index({ email: 1 });
 userSchema.index({ tenantId: 1, email: 1 }, { unique: true });
+userSchema.index({ tenantId: 1, employeeId: 1 });
+userSchema.index({ tenantId: 1, status: 1, role: 1 });
 const invalidateUserAuthCache = () => {
   bumpCacheVersion('authUser', 'global').catch(() => {});
 };

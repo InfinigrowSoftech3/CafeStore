@@ -521,3 +521,139 @@ canvas {
   border: 1px solid rgba(246, 235, 213, 0.5) !important;
   box-shadow: 0 4px 20px rgba(200, 150, 62, 0.35) !important;
 }
+
+/* ============================================================
+   CUSTOMER LOADING SCREEN KEYFRAMES
+   ============================================================ */
+@keyframes custBgZoom {
+  0% {
+    transform: scale(1.02);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1.02);
+  }
+}
+
+@keyframes custLogoGlow {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes custSteamRise {
+  0% {
+    opacity: 0;
+    transform: translateY(4px) scaleX(0.9);
+  }
+  30% {
+    opacity: 0.78;
+  }
+  75% {
+    opacity: 0.35;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-14px) scaleX(1.12);
+  }
+}
+
+@keyframes custRingSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes custBarSweep {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(320%);
+  }
+}
+
+.cust-bg-zoom {
+  animation: custBgZoom 18s ease-in-out infinite;
+}
+
+.cust-logo-glow {
+  animation: custLogoGlow 3.4s ease-in-out infinite;
+}
+
+.cust-steam-1 {
+  animation: custSteamRise 2.6s ease-in-out infinite;
+}
+
+.cust-steam-2 {
+  animation: custSteamRise 2.6s ease-in-out 0.7s infinite;
+}
+
+.cust-steam-3 {
+  animation: custSteamRise 2.6s ease-in-out 1.35s infinite;
+}
+
+.cust-ring-spin {
+  animation: custRingSpin 2.2s linear infinite;
+}
+
+.cust-bar-sweep {
+  animation: custBarSweep 1.7s ease-in-out infinite;
+}
+
+/* ============================================================
+   DYNAMIC MULTI-THEME VARIABLE OVERRIDES (Customer Panel)
+   ============================================================ */
+html[data-cafe-theme] body {
+  background-color: var(--background) !important;
+  color: var(--text-primary) !important;
+}
+
+html[data-cafe-theme] .bg-\[\#7A3316\],
+html[data-cafe-theme] .bg-\[\#193C32\],
+html[data-cafe-theme] .bg-\[\#064E35\] {
+  background-color: var(--primary) !important;
+}
+
+html[data-cafe-theme] .hover\:bg-\[\#5E2610\]:hover,
+html[data-cafe-theme] .hover\:bg-\[\#193C32\]\/90:hover {
+  background-color: var(--primary-hover) !important;
+}
+
+html[data-cafe-theme] .text-\[\#7A3316\],
+html[data-cafe-theme] .text-\[\#193C32\],
+html[data-cafe-theme] .text-\[\#064E35\] {
+  color: var(--primary) !important;
+}
+
+html[data-cafe-theme] .bg-\[\#FBF6EF\],
+html[data-cafe-theme] .bg-\[\#F3E9DC\] {
+  background-color: var(--background) !important;
+}
+
+html[data-cafe-theme] .bg-\[\#FFFDF9\] {
+  background-color: var(--surface) !important;
+}
+
+html[data-cafe-theme] .text-\[\#2B1810\] {
+  color: var(--text-primary) !important;
+}
+
+html[data-cafe-theme] .text-\[\#7B6B5F\] {
+  color: var(--text-secondary) !important;
+}
+
+html[data-cafe-theme] .border-\[\#EFE4D6\] {
+  border-color: var(--border) !important;
+}
+
+html[data-theme="dark"] .bg-white {
+  background-color: var(--surface) !important;
+}

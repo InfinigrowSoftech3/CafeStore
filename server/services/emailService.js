@@ -346,3 +346,69 @@ export const sendPasswordResetEmail = async ({ to, resetUrl }) => {
   return dispatchEmail({ to, subject, html, text });
 };
 
+/**
+ * Send Staff Invitation Email
+ */
+export const sendStaffInvitationEmail = async ({ to, name, cafeName, roleLabel, inviteUrl, temporaryPassword }) => {
+  const safeCafe = cafeName || 'Infinidine Café';
+  const safeName = name || 'Team Member';
+  const subject = `You're invited to join ${safeCafe} on Infinidine`;
+  const text = [
+    `Hello ${safeName},`,
+    `You have been invited to join ${safeCafe} as ${roleLabel || 'Staff'}.`,
+    inviteUrl ? `Accept invitation: ${inviteUrl}` : '',
+    temporaryPassword ? `Temporary password: ${temporaryPassword}` : '',
+  ].filter(Boolean).join('\n');
+
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <meta charset="utf-8">
+      <title>Staff Invitation</title>
+    </head>
+    <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #f7f5f0; padding: 24px;">
+      <div style="max-width: 500px; margin: 0 auto; background: #fff; border-radius: 16px; padding: 32px; border: 1px solid #e7e5e4;">
+        <h2 style="color: #0F3D2E; margin-top: 0;">Welcome to ${safeCafe}</h2>
+        <p style="color: #44403c; font-size: 14px; line-height: 1.6;">
+          Hi <strong>${safeName}</strong>, you have been invited as <strong>${roleLabel || 'Staff Member'}</strong>.
+        </p>
+        ${temporaryPassword ? `<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:12px 16px;margin:16px 0;font-size:13px;color:#065f46;">Temporary Password: <strong>${temporaryPassword}</strong></div>` : ''}
+        ${inviteUrl ? `<div style="text-align:center;margin:24px 0;"><a href="${inviteUrl}" style="background-color:#0F3D2E;color:#ffffff;text-decoration:none;padding:12px 24px;border-radius:10px;font-weight:bold;font-size:14px;display:inline-block;">Accept Invitation</a></div>` : ''}
+        <p style="color: #78716c; font-size: 12px;">If you did not expect this invitation, please disregard this email.</p>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return dispatchEmail({ to, subject, html, text, cafeName: safeCafe });
+};
+
+/**
+ * Send Staff Password Reset Notification Email
+ */
+export const sendStaffPasswordResetEmail = async ({ to, name, cafeName, temporaryPassword }) => {
+  const safeCafe = cafeName || 'Infinidine Café';
+  const safeName = name || 'Team Member';
+  const subject = `Your ${safeCafe} password was reset`;
+  const text = `Hi ${safeName}, an administrator reset your password for ${safeCafe}.${temporaryPassword ? ` Your temporary password is: ${temporaryPassword}` : ''}`;
+  const html = `
+    <!DOCTYPE html>
+    <html>
+    <head><meta charset="utf-8"><title>Password Reset</title></head>
+    <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #f7f5f0; padding: 24px;">
+      <div style="max-width: 500px; margin: 0 auto; background: #fff; border-radius: 16px; padding: 32px; border: 1px solid #e7e5e4;">
+        <h2 style="color: #0F3D2E; margin-top: 0;">Password Updated</h2>
+        <p style="color: #44403c; font-size: 14px; line-height: 1.6;">
+          Hi <strong>${safeName}</strong>, an administrator reset your password for <strong>${safeCafe}</strong>.
+        </p>
+        ${temporaryPassword ? `<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:12px 16px;margin:16px 0;font-size:13px;color:#065f46;">New Temporary Password: <strong>${temporaryPassword}</strong></div>` : ''}
+        <p style="color: #78716c; font-size: 12px;">Please sign in and update your password as soon as possible.</p>
+      </div>
+    </body>
+    </html>
+  `;
+
+  return dispatchEmail({ to, subject, html, text, cafeName: safeCafe });
+};
+

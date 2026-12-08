@@ -21,8 +21,8 @@ const tenantSchema = new mongoose.Schema({
     logoUrl: { type: String, trim: true, maxlength: 2048, default: '' },
     heroImageUrl: { type: String, trim: true, maxlength: 2048, default: '' },
     tagline: { type: String, trim: true, maxlength: 200, default: '' },
-    primaryColor: { type: String, match: /^#[0-9a-fA-F]{6}$/, default: '#c96b18' },
-    accentColor: { type: String, match: /^#[0-9a-fA-F]{6}$/, default: '#1a0f08' },
+    primaryColor: { type: String, match: /^#[0-9a-fA-F]{6}$/, default: '#075B43' },
+    accentColor: { type: String, match: /^#[0-9a-fA-F]{6}$/, default: '#D6AE63' },
     currency: { type: String, uppercase: true, match: /^[A-Z]{3}$/, default: 'INR' },
     timezone: { type: String, default: 'Asia/Kolkata' },
     gstNumber: { type: String, trim: true, maxlength: 32, default: '' },
@@ -59,11 +59,118 @@ const tenantSchema = new mongoose.Schema({
       currentStep: { type: String, default: 'branding' },
     },
   },
+  branding: {
+    logo: { type: String, trim: true, maxlength: 2048, default: '' },
+    logoConfig: {
+      type: {
+        type: String,
+        enum: ['custom', 'builtin'],
+        default: 'builtin',
+      },
+      imageUrl: { type: String, trim: true, maxlength: 2048, default: '' },
+      format: { type: String, trim: true, lowercase: true, maxlength: 16, default: '' },
+      templateId: {
+        type: String,
+        enum: [
+          'classic-coffee-cup',
+          'modern-coffee-bean',
+          'luxury-cafe-emblem',
+          'modern-monogram',
+          'botanical-cafe',
+        ],
+        default: 'classic-coffee-cup',
+      },
+      customization: {
+        cafeName: { type: String, trim: true, maxlength: 100, default: '' },
+        initials: { type: String, trim: true, uppercase: true, maxlength: 4, default: '' },
+        backgroundColor: { type: String, match: /^#[0-9a-fA-F]{6}$/, default: '#075B43' },
+        symbolColor: { type: String, match: /^#[0-9a-fA-F]{6}$/, default: '#FFFFFF' },
+        textColor: { type: String, match: /^#[0-9a-fA-F]{6}$/, default: '#FFFFFF' },
+        typography: {
+          type: String,
+          enum: ['display', 'serif', 'modern', 'mono'],
+          default: 'display',
+        },
+        customColors: { type: Boolean, default: false },
+      },
+    },
+    logoSettings: {
+      shape: {
+        type: String,
+        enum: ['original', 'square', 'circular', 'horizontal'],
+        default: 'square',
+      },
+      variant: {
+        type: String,
+        enum: ['light', 'dark'],
+        default: 'light',
+      },
+      backgroundColor: { type: String, match: /^#[0-9a-fA-F]{6}$/, default: '#FFFFFF' },
+      symbolColor: { type: String, match: /^#[0-9a-fA-F]{6}$/, default: '#075B43' },
+      textColor: { type: String, match: /^#[0-9a-fA-F]{6}$/, default: '#17251F' },
+      zoom: { type: Number, min: 0.5, max: 3, default: 1 },
+      offsetX: { type: Number, min: -100, max: 100, default: 0 },
+      offsetY: { type: Number, min: -100, max: 100, default: 0 },
+    },
+    previousLogo: {
+      type: mongoose.Schema.Types.Mixed,
+      default: null,
+    },
+    cafeDisplayName: { type: String, trim: true, maxlength: 100, default: '' },
+    tagline: { type: String, trim: true, maxlength: 200, default: '' },
+    primaryColor: { type: String, match: /^#[0-9a-fA-F]{6}$/, default: '#075B43' },
+    theme: {
+      type: String,
+      enum: ['emerald', 'ocean', 'purple', 'sunset', 'rose'],
+      default: 'emerald',
+    },
+    appearance: {
+      type: String,
+      enum: ['light', 'dark'],
+      default: 'light',
+    },
+  },
   paymentCredentialsEncrypted: { type: String, select: false, default: '' },
   razorpayWebhookSecret: { type: String, select: false, default: '' },
   deletionRequestedAt: { type: Date, default: null },
   scheduledPurgeAt: { type: Date, default: null },
 }, { timestamps: { createdAt: true, updatedAt: true } });
+
+tenantSchema.pre('validate', function syncDefaultBranding(next) {
+  if (!this.settings) this.settings = {};
+  if (!this.branding) this.branding = {};
+  if (!this.branding.logoConfig) this.branding.logoConfig = {};
+  if (!this.branding.logoSettings) this.branding.logoSettings = {};
+
+  const resolvedName = this.branding.cafeDisplayName || this.settings.cafeName || this.name;
+  if (resolvedName) {
+    if (!this.branding.cafeDisplayName) this.branding.cafeDisplayName = resolvedName;
+    if (!this.settings.cafeName) this.settings.cafeName = resolvedName;
+  }
+
+  const resolvedLogo = this.branding.logoConfig.imageUrl || this.branding.logo || this.settings.logoUrl || '';
+  if (this.branding.logoConfig.type === 'builtin') {
+    this.branding.logo = '';
+    this.settings.logoUrl = '';
+    this.branding.logoConfig.imageUrl = '';
+  } else if (resolvedLogo && resolvedLogo !== '/logo.png') {
+    this.branding.logo = resolvedLogo;
+    this.settings.logoUrl = resolvedLogo;
+    this.branding.logoConfig.type = 'custom';
+    this.branding.logoConfig.imageUrl = resolvedLogo;
+  } else {
+    this.branding.logoConfig.type = 'builtin';
+    this.branding.logoConfig.imageUrl = '';
+  }
+
+  if (!this.branding.logoConfig.templateId) {
+    this.branding.logoConfig.templateId = 'classic-coffee-cup';
+  }
+  if (!this.branding.theme) this.branding.theme = 'emerald';
+  if (!this.branding.appearance) this.branding.appearance = 'light';
+  if (!this.branding.primaryColor) this.branding.primaryColor = '#075B43';
+  next();
+});
 
 const invalidateTenantCaches = function (doc) {
   bumpCacheVersion('cafe', 'global').catch(() => {});

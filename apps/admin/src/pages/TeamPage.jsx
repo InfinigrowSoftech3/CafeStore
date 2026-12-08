@@ -1,90 +1,88 @@
-import { useEffect, useState, useMemo } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
-  Loader2, Plus, Shield, Users, ChevronLeft, ChevronRight,
-  Search, Filter, Mail, CheckCircle2, XCircle, ShieldCheck,
-  Key, UserCheck, Lock, ChevronDown, ChevronUp, Clock, AlertTriangle
+  Plus, Search, Key, ChevronDown, ChevronUp, Clock, MoreVertical,
+  Eye, Edit3, Shield, KeyRound, UserCheck, UserX, Trash2, Send, LogOut,
+  Users, AlertTriangle, RefreshCw, ChevronLeft, ChevronRight, ArrowUpDown,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../services/api';
+import { useAuth } from '../context/AuthContext';
+import { useTenant } from '../context/TenantContext';
 import PageHeader from '../components/common/PageHeader';
-import StatusPill from '../components/common/StatusPill';
 import EmptyState from '../components/common/EmptyState';
-import Drawer from '../components/common/Drawer';
+import CustomSelect from '../components/common/CustomSelect';
+import StaffFormModal from '../components/team/StaffFormModal';
+import StaffDetailsDrawer from '../components/team/StaffDetailsDrawer';
+import PermissionsMatrixModal from '../components/team/PermissionsMatrixModal';
+import {
+  ChangeRoleModal,
+  DeleteStaffModal,
+  ManagePermissionsModal,
+  ResetPasswordModal,
+} from '../components/team/StaffActionModals';
+import {
+  STATUS_STYLE_MAP,
+  TERMINAL_LABELS,
+  formatAuditEvent,
+  getRoleDisplay,
+} from '../components/team/staffConstants';
 
-const ROLES = ['owner', 'manager', 'cashier', 'kitchen'];
-
-const ROLE_PERMISSIONS = {
-  owner: {
-    label: 'Owner',
-    desc: 'Unrestricted full access across all outlets, billing, revenue analytics, and staff accounts.',
-    badge: 'bg-emerald-100 text-[#0F3D2E] border-emerald-200',
-    perms: ['POS Terminal', 'Live Orders', 'Floor & Tables', 'Menu & Pricing', 'Refunds', 'All Analytics', 'Billing & Subscription', 'Staff Roles']
-  },
-  manager: {
-    label: 'Manager',
-    desc: 'Manages floor shifts, menu item stock, discounts, customer CRM, and service requests.',
-    badge: 'bg-purple-100 text-purple-900 border-purple-200',
-    perms: ['POS Terminal', 'Live Orders', 'Floor & Tables', 'Menu & Pricing', 'Issue Discounts', 'View Reports']
-  },
-  cashier: {
-    label: 'Cashier',
-    desc: 'Counter sales terminal, cash settlement verification, receipt printing, and order checkout.',
-    badge: 'bg-blue-100 text-blue-900 border-blue-200',
-    perms: ['POS Terminal', 'Live Orders', 'Cash Collection', 'Print Receipts']
-  },
-  kitchen: {
-    label: 'Kitchen / Barista',
-    desc: 'Dedicated Kitchen Display System (KDS) access to advance cooking ticket stations.',
-    badge: 'bg-emerald-100 text-emerald-900 border-emerald-200',
-    perms: ['Kitchen Display (KDS)', 'Advance Tickets', 'Table Service Requests']
-  }
-};
-
-// Human-readable timeline translator (Fixes Bug #12)
-function formatAuditEvent(event) {
-  const actor = event.actorEmail ? event.actorEmail.split('@')[0] : 'System';
-  const action = (event.action || '').toLowerCase().replace(/_/g, '.');
-  const details = event.details || {};
-
-  if (action.includes('login') || action.includes('auth')) {
-    const ip = details.ip || details.ipAddress || '';
-    return `${actor} signed in successfully${ip ? ` from IP ${ip}` : ' to admin console'}.`;
-  }
-  if (action.includes('refund')) {
-    return `${actor} processed a refund for Order ${details.orderNumber || details.orderId || ''}.`;
-  }
-  if (action.includes('role')) {
-    return `${actor} updated role for ${details.targetEmail || details.user || 'staff member'} to ${details.role || 'new role'}.`;
-  }
-  if (action.includes('menu') || action.includes('product')) {
-    return `${actor} modified menu product "${details.name || details.productName || 'item'}".`;
-  }
-  if (action.includes('table')) {
-    return `${actor} updated Table ${details.tableNumber || ''} status to ${details.status || 'new status'}.`;
-  }
-  if (action.includes('cash')) {
-    return `${actor} verified cash order settlement for Order ${details.orderNumber || ''}.`;
-  }
-  if (action.includes('user.create') || action.includes('user_create')) {
-    return `${actor} created new staff account for ${details.email || details.name || 'member'}.`;
-  }
-
-  // Graceful human fallback
-  const cleanAction = event.action.replace(/[._]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
-  return `${actor} performed ${cleanAction}.`;
-}
+const FILTER_PILLS = [
+  { id: 'all', label: 'All Staff', type: 'all' },
+  { id: 'status:active', label: 'Active', type: 'status', value: 'active' },
+  { id: 'status:suspended', label: 'Suspended', type: 'status', value: 'suspended' },
+  { id: 'status:invited', label: 'Invited', type: 'status', value: 'invited' },
+  { id: 'role:owner', label: 'Owner', type: 'role', value: 'owner' },
+  { id: 'role:manager', label: 'Manager', type: 'role', value: 'manager' },
+  { id: 'role:cashier', label: 'Cashier', type: 'role', value: 'cashier' },
+  { id: 'role:kitchen', label: 'Kitchen / Barista', type: 'role', value: 'kitchen' },
+  { id: 'role:waiter', label: 'Waiter', type: 'role', value: 'waiter' },
+];
 
 export default function TeamPage() {
-  const [users, setUsers] = useState([]);
+  const { user: currentUser } = useAuth();
+  const tenant = useTenant();
+
+  const [staffList, setStaffList] = useState([]);
+  const [branches, setBranches] = useState([]);
+  const [roles, setRoles] = useState([]);
+  const [permissionCatalog, setPermissionCatalog] = useState([]);
+  const [sensitiveKeys, setSensitiveKeys] = useState([]);
   const [events, setEvents] = useState([]);
+
   const [loading, setLoading] = useState(true);
+  const [staffError, setStaffError] = useState('');
   const [saving, setSaving] = useState(false);
-  const [showInviteDrawer, setShowInviteDrawer] = useState(false);
-  const [showMatrix, setShowMatrix] = useState(false);
-  const [form, setForm] = useState({ name: '', email: '', password: '', role: 'manager' });
-  const [expandedEventId, setExpandedEventId] = useState(null);
+
+  // Staff filters, search, sorting, pagination
+  const [searchTerm, setSearchTerm] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
+  const [activePill, setActivePill] = useState('all');
+  const [sortBy, setSortBy] = useState('createdAt');
+  const [sortOrder, setSortOrder] = useState('asc');
+  const [staffPage, setStaffPage] = useState(1);
+  const [staffPagination, setStaffPagination] = useState({ page: 1, limit: 15, total: 0, totalPages: 1 });
+
+  // Actions menu state (portal-positioned so table overflow never clips it)
+  const [menuState, setMenuState] = useState(null);
+  const portalMenuRef = useRef(null);
+  const openMenuId = menuState?.member?._id || null;
+  const setOpenMenuId = (val) => {
+    if (!val) setMenuState(null);
+  };
+
+  // Modals & Drawers
+  const [formModal, setFormModal] = useState({ open: false, mode: 'create', member: null });
+  const [detailsDrawer, setDetailsDrawer] = useState({ open: false, loading: false, member: null, activity: [] });
+  const [showMatrixModal, setShowMatrixModal] = useState(false);
+  const [roleModalMember, setRoleModalMember] = useState(null);
+  const [permModalMember, setPermModalMember] = useState(null);
+  const [resetPwdState, setResetPwdState] = useState({ member: null, generatedPassword: '' });
+  const [deleteMember, setDeleteMember] = useState(null);
 
   // Audit log pagination & filters
+  const [expandedEventId, setExpandedEventId] = useState(null);
   const [auditPage, setAuditPage] = useState(1);
   const [auditTotal, setAuditTotal] = useState(0);
   const [auditPages, setAuditPages] = useState(0);
@@ -95,81 +93,334 @@ export default function TeamPage() {
     endDate: '',
   });
 
-  const loadUsers = async () => {
-    try {
-      const userResponse = await api.get('/users');
-      setUsers(userResponse.data.users || []);
-    } catch (error) {
-      toast.error(error.message || 'Unable to load team list');
+  const cafeDisplayName =
+    tenant?.name && tenant.name !== 'Café'
+      ? tenant.name
+      : currentUser?.tenantName || 'Café';
+
+  // Close row actions dropdown on outside click, Escape, or scroll/resize
+  useEffect(() => {
+    if (!menuState) return undefined;
+    const handleOutsideClick = (event) => {
+      if (portalMenuRef.current?.contains(event.target)) return;
+      if (event.target.closest?.('[data-staff-menu-trigger]')) return;
+      setMenuState(null);
+    };
+    const handleEscape = (event) => {
+      if (event.key === 'Escape') setMenuState(null);
+    };
+    const handleViewportChange = () => setMenuState(null);
+
+    document.addEventListener('mousedown', handleOutsideClick);
+    document.addEventListener('keydown', handleEscape);
+    window.addEventListener('resize', handleViewportChange);
+    window.addEventListener('scroll', handleViewportChange, true);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('keydown', handleEscape);
+      window.removeEventListener('resize', handleViewportChange);
+      window.removeEventListener('scroll', handleViewportChange, true);
+    };
+  }, [menuState]);
+
+  const handleToggleRowMenu = (event, member) => {
+    if (openMenuId === member._id) {
+      setMenuState(null);
+      return;
     }
+    const rect = event.currentTarget.getBoundingClientRect();
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const openUpward = spaceBelow < 340 && rect.top > spaceBelow;
+    setMenuState({
+      member,
+      openUpward,
+      top: openUpward ? undefined : rect.bottom + 6,
+      bottom: openUpward ? window.innerHeight - rect.top + 6 : undefined,
+      right: Math.max(12, window.innerWidth - rect.right),
+    });
   };
 
-  const loadAudit = async () => {
+  // Debounce search input
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(searchTerm.trim());
+      setStaffPage(1);
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [searchTerm]);
+
+  const loadMetadata = useCallback(async () => {
+    const [branchesRes, rolesRes, permsRes] = await Promise.all([
+      api.get('/branches').catch(() => ({ data: { branches: [] } })),
+      api.get('/roles').catch(() => ({ data: { roles: [] } })),
+      api.get('/permissions').catch(() => ({ data: { permissions: [], sensitiveKeys: [] } })),
+    ]);
+    setBranches(branchesRes.data?.branches || []);
+    setRoles(rolesRes.data?.roles || []);
+    setPermissionCatalog(permsRes.data?.permissions || []);
+    setSensitiveKeys(permsRes.data?.sensitiveKeys || []);
+  }, []);
+
+  const loadStaff = useCallback(async ({ silent = false } = {}) => {
+    if (!silent) setLoading(true);
+    setStaffError('');
+    try {
+      const pillObj = FILTER_PILLS.find((p) => p.id === activePill) || FILTER_PILLS[0];
+      const params = new URLSearchParams({
+        page: String(staffPage),
+        limit: '15',
+        sortBy,
+        sortOrder,
+      });
+      if (debouncedSearch) params.set('search', debouncedSearch);
+      if (pillObj.type === 'status') params.set('status', pillObj.value);
+      if (pillObj.type === 'role') params.set('role', pillObj.value);
+
+      const { data } = await api.get(`/staff?${params.toString()}`);
+      setStaffList(data.staff || data.users || []);
+      setStaffPagination(
+        data.pagination || { page: staffPage, limit: 15, total: (data.users || []).length, totalPages: 1 }
+      );
+    } catch (error) {
+      const msg = error.message || 'Unable to load staff directory';
+      setStaffError(msg);
+      toast.error(msg, { id: 'staff-load-error' });
+    } finally {
+      setLoading(false);
+    }
+  }, [activePill, debouncedSearch, sortBy, sortOrder, staffPage]);
+
+  const loadAudit = useCallback(async () => {
     try {
       const params = new URLSearchParams({
         page: String(auditPage),
         limit: '25',
         ...auditFilters,
       });
-      const auditResponse = await api.get(`/users/audit?${params.toString()}`);
-      setEvents(auditResponse.data.events || []);
-      setAuditTotal(auditResponse.data.pagination?.total || 0);
-      setAuditPages(auditResponse.data.pagination?.pages || 0);
-    } catch (error) {
+      const { data } = await api.get(`/audit-logs?${params.toString()}`);
+      setEvents(data.events || []);
+      setAuditTotal(data.pagination?.total || 0);
+      setAuditPages(data.pagination?.totalPages || data.pagination?.pages || 0);
+    } catch {
       // Non-critical
     }
+  }, [auditPage, auditFilters]);
+
+  useEffect(() => {
+    loadMetadata();
+  }, [loadMetadata]);
+
+  useEffect(() => {
+    loadStaff();
+  }, [loadStaff]);
+
+  useEffect(() => {
+    loadAudit();
+  }, [loadAudit]);
+
+  const refreshAll = async () => {
+    await Promise.all([loadStaff({ silent: true }), loadAudit()]);
   };
 
-  const load = async () => {
-    setLoading(true);
-    try {
-      await Promise.all([loadUsers(), loadAudit()]);
-    } catch (error) {
-      toast.error(error.message || 'Unable to load team management');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => { load(); }, []);
-
-  useEffect(() => { loadAudit(); }, [auditPage, auditFilters]);
-
-  const createUser = async (event) => {
-    event?.preventDefault();
-    if (!form.name.trim() || !form.email.trim() || !form.password) {
-      toast.error('All fields are required.');
-      return;
-    }
-
+  // CREATE / UPDATE handler
+  const handleSaveStaffForm = async (payload) => {
     setSaving(true);
     try {
-      const { data } = await api.post('/users', form);
-      setUsers((current) => [...current, data.user]);
-      setForm({ name: '', email: '', password: '', role: 'manager' });
-      setShowInviteDrawer(false);
-      toast.success('Staff account created successfully.');
-      await loadAudit();
+      if (formModal.mode === 'create') {
+        const { data } = await api.post('/staff', payload);
+        if (data?.temporaryPassword) {
+          toast.success(`Employee created. Temporary password: ${data.temporaryPassword}`, { duration: 6000 });
+        } else if (payload.sendInvitation) {
+          toast.success(
+            data?.emailDelivery?.sent
+              ? 'Invitation created and emailed to staff member.'
+              : 'Staff invitation created (email relay not configured; share temp password).'
+          );
+        } else {
+          toast.success('Employee account created successfully.');
+        }
+      } else if (formModal.member?._id) {
+        await api.put(`/staff/${formModal.member._id}`, payload);
+        toast.success('Employee details updated successfully.');
+      }
+      setFormModal({ open: false, mode: 'create', member: null });
+      await refreshAll();
     } catch (error) {
-      toast.error(error.message || 'Unable to create staff account');
+      toast.error(error.message || 'Unable to save employee');
     } finally {
       setSaving(false);
     }
   };
 
-  const changeRole = async (user, role) => {
+  // READ details handler
+  const openStaffDetails = async (member) => {
+    setOpenMenuId(null);
+    setDetailsDrawer({ open: true, loading: true, member, activity: [] });
     try {
-      const { data } = await api.put(`/users/${user._id}/role`, { role });
-      setUsers((current) => current.map((item) => item._id === user._id ? data.user : item));
-      await loadAudit();
-      toast.success(`Role updated to ${role}`);
+      const { data } = await api.get(`/staff/${member._id}`);
+      setDetailsDrawer({
+        open: true,
+        loading: false,
+        member: data.staff || data.user || member,
+        activity: data.activity || [],
+      });
     } catch (error) {
-      toast.error(error.message || 'Unable to update role');
-      load();
+      toast.error(error.message || 'Unable to load employee details');
+      setDetailsDrawer((prev) => ({ ...prev, loading: false }));
     }
   };
 
-  const handleFilterChange = (key, value) => {
+  // CHANGE ROLE handler
+  const handleConfirmRoleChange = async (payload) => {
+    if (!roleModalMember) return;
+    setSaving(true);
+    try {
+      await api.put(`/staff/${roleModalMember._id}/role`, payload);
+      toast.success(`Role updated for ${roleModalMember.name}.`);
+      setRoleModalMember(null);
+      await refreshAll();
+    } catch (error) {
+      toast.error(error.message || 'Unable to update role');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // MANAGE PERMISSIONS handler
+  const handleConfirmPermissions = async (payload) => {
+    if (!permModalMember) return;
+    setSaving(true);
+    try {
+      await api.put(`/staff/${permModalMember._id}/permissions`, payload);
+      toast.success(`Permissions updated for ${permModalMember.name}.`);
+      setPermModalMember(null);
+      await refreshAll();
+    } catch (error) {
+      toast.error(error.message || 'Unable to update permissions');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // STATUS TOGGLE (Suspend / Activate)
+  const handleStatusChange = async (member, nextStatus) => {
+    setOpenMenuId(null);
+    try {
+      await api.patch(`/staff/${member._id}/status`, { status: nextStatus });
+      toast.success(
+        nextStatus === 'suspended'
+          ? `${member.name} has been suspended.`
+          : `${member.name} is now active.`
+      );
+      await refreshAll();
+    } catch (error) {
+      toast.error(error.message || 'Unable to update status');
+    }
+  };
+
+  // RESET PASSWORD handler
+  const handleResetPassword = async (payload) => {
+    if (!resetPwdState.member) return;
+    setSaving(true);
+    try {
+      const { data } = await api.post(`/staff/${resetPwdState.member._id}/reset-password`, payload);
+      toast.success(`Password reset for ${resetPwdState.member.name}.`);
+      if (data?.temporaryPassword) {
+        setResetPwdState((prev) => ({ ...prev, generatedPassword: data.temporaryPassword }));
+      } else {
+        setResetPwdState({ member: null, generatedPassword: '' });
+      }
+      await loadAudit();
+    } catch (error) {
+      toast.error(error.message || 'Unable to reset password');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // RESEND / REVOKE INVITATION & REVOKE SESSIONS
+  const handleResendInvitation = async (member) => {
+    setOpenMenuId(null);
+    try {
+      const { data } = await api.post(`/staff/${member._id}/resend-invitation`);
+      toast.success(
+        data?.emailSent
+          ? `Invitation re-sent to ${member.email}.`
+          : `New invitation generated for ${member.email}.`
+      );
+      await refreshAll();
+    } catch (error) {
+      toast.error(error.message || 'Unable to resend invitation');
+    }
+  };
+
+  const handleRevokeInvitation = async (member) => {
+    setOpenMenuId(null);
+    try {
+      await api.post(`/staff/${member._id}/revoke-invitation`);
+      toast.success(`Invitation revoked for ${member.name}.`);
+      setDetailsDrawer({ open: false, loading: false, member: null, activity: [] });
+      await refreshAll();
+    } catch (error) {
+      toast.error(error.message || 'Unable to revoke invitation');
+    }
+  };
+
+  const handleRevokeSessions = async (member) => {
+    setOpenMenuId(null);
+    try {
+      await api.post(`/staff/${member._id}/revoke-sessions`);
+      toast.success(`All active sessions revoked for ${member.name}.`);
+      await loadAudit();
+    } catch (error) {
+      toast.error(error.message || 'Unable to revoke sessions');
+    }
+  };
+
+  // DELETE STAFF handler
+  const handleDeleteStaff = async () => {
+    if (!deleteMember) return;
+    setSaving(true);
+    try {
+      await api.delete(`/staff/${deleteMember._id}`);
+      toast.success(`${deleteMember.name} has been removed.`);
+      setDeleteMember(null);
+      await refreshAll();
+    } catch (error) {
+      toast.error(error.message || 'Unable to remove employee');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // MATRIX ROLE UPDATE / CREATE
+  const handleSaveRoleMatrix = async (roleId, payload) => {
+    setSaving(true);
+    try {
+      await api.put(`/roles/${roleId}`, payload);
+      toast.success('Role permissions saved.');
+      await Promise.all([loadMetadata(), refreshAll()]);
+    } catch (error) {
+      toast.error(error.message || 'Unable to update role matrix');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleCreateCustomRole = async (payload) => {
+    setSaving(true);
+    try {
+      await api.post('/roles', payload);
+      toast.success(`Custom role "${payload.name}" created.`);
+      await Promise.all([loadMetadata(), loadAudit()]);
+    } catch (error) {
+      toast.error(error.message || 'Unable to create custom role');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleAuditFilterChange = (key, value) => {
     setAuditFilters((current) => ({ ...current, [key]: value }));
     setAuditPage(1);
   };
@@ -182,21 +433,21 @@ export default function TeamPage() {
         subtitle="Staff access permissions, barista roles, and human-readable operational security trails."
         breadcrumbs={[
           { label: 'Admin', to: '/team' },
-          { label: 'Team & Security' }
+          { label: 'Team & Security' },
         ]}
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() => setShowMatrix(!showMatrix)}
+              onClick={() => setShowMatrixModal(true)}
               className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50 shadow-xs transition"
             >
               <Key size={14} className="text-stone-500" />
-              <span>{showMatrix ? 'Hide' : 'View'} Permissions Matrix</span>
+              <span>View Permissions Matrix</span>
             </button>
             <button
               type="button"
-              onClick={() => setShowInviteDrawer(true)}
+              onClick={() => setFormModal({ open: true, mode: 'create', member: null })}
               className="btn-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold shadow-xs"
             >
               <Plus size={15} />
@@ -206,118 +457,236 @@ export default function TeamPage() {
         }
       />
 
-      {/* Permissions Matrix Drawer / Accordion */}
-      {showMatrix && (
-        <div className="rounded-3xl border border-stone-200/90 bg-white p-6 shadow-xs space-y-4 animate-in slide-in-from-top-2">
-          <div className="flex items-center justify-between">
+      {/* Staff Accounts Table */}
+      <div className="rounded-3xl border border-stone-200/90 bg-white shadow-xs overflow-visible">
+        <div className="p-5 border-b border-stone-100 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 className="font-display text-base font-bold text-espresso-950">
-                Staff Role Permissions Matrix
+                Active Team Members ({staffPagination.total ?? staffList.length})
               </h3>
               <p className="text-xs text-stone-500">
-                Granular capabilities granted to each operational role in Infinidine.
+                Manage employee profiles, branch assignments, terminal access, and security permissions.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => setShowMatrix(false)}
-              className="p-1 rounded-lg text-stone-400 hover:bg-stone-100"
-            >
-              <XCircle size={18} />
-            </button>
-          </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 pt-2">
-            {Object.entries(ROLE_PERMISSIONS).map(([key, config]) => (
-              <div key={key} className="rounded-2xl border border-stone-200 bg-stone-50/50 p-4 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold border ${config.badge}`}>
-                    {config.label}
-                  </span>
-                </div>
-                <p className="text-xs text-stone-600 min-h-[36px] leading-relaxed">{config.desc}</p>
-                <div className="space-y-1.5 pt-2 border-t border-stone-200/60 text-xs">
-                  {config.perms.map((p, idx) => (
-                    <div key={idx} className="flex items-center gap-2 text-stone-700">
-                      <CheckCircle2 size={13} className="text-emerald-600 shrink-0" />
-                      <span>{p}</span>
-                    </div>
-                  ))}
-                </div>
+            {/* Search & Sort Controls */}
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative min-w-[220px]">
+                <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-stone-400" />
+                <input
+                  type="text"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  placeholder="Search name, email, ID, phone..."
+                  className="w-full rounded-xl border border-stone-200 bg-stone-50/70 pl-9 pr-3 py-1.5 text-xs text-stone-900 placeholder:text-stone-400 focus:border-[#0F3D2E] focus:bg-white focus:outline-none"
+                />
               </div>
-            ))}
-          </div>
-        </div>
-      )}
 
-      {/* Staff Accounts Table */}
-      <div className="rounded-3xl border border-stone-200/90 bg-white shadow-xs overflow-hidden">
-        <div className="p-5 border-b border-stone-100 flex items-center justify-between">
-          <div>
-            <h3 className="font-display text-base font-bold text-espresso-950">
-              Active Team Members ({users.length})
-            </h3>
-            <p className="text-xs text-stone-500">
-              Manage member roles and assign barista/cashier stations.
-            </p>
+              <div className="inline-flex items-center gap-1.5">
+                <CustomSelect
+                  value={sortBy}
+                  onChange={(val) => {
+                    setSortBy(val);
+                    setStaffPage(1);
+                  }}
+                  icon={ArrowUpDown}
+                  title="Sort staff by"
+                  className="bg-white border-stone-200 text-stone-700 min-w-[165px]"
+                  options={[
+                    { value: 'createdAt', label: 'Default Order' },
+                    { value: 'name', label: 'Sort: Name' },
+                    { value: 'joiningDate', label: 'Sort: Joining Date' },
+                    { value: 'role', label: 'Sort: Role' },
+                    { value: 'lastLoginAt', label: 'Sort: Last Login' },
+                  ]}
+                />
+                <button
+                  type="button"
+                  onClick={() => setSortOrder((prev) => (prev === 'asc' ? 'desc' : 'asc'))}
+                  className="inline-flex h-[38px] items-center justify-center rounded-xl border border-stone-200 bg-white px-2.5 text-[11px] font-bold uppercase tracking-wider text-[#0F3D2E] shadow-2xs transition hover:border-[#0F3D2E]/30 hover:bg-[#0F3D2E]/5"
+                  title="Toggle sort direction"
+                >
+                  {sortOrder}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Filter Pills */}
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            {FILTER_PILLS.map((pill) => (
+              <button
+                key={pill.id}
+                type="button"
+                onClick={() => { setActivePill(pill.id); setStaffPage(1); }}
+                className={`whitespace-nowrap rounded-lg px-3 py-1 text-xs font-semibold transition ${
+                  activePill === pill.id
+                    ? 'bg-[#0F3D2E] text-white shadow-xs'
+                    : 'bg-stone-100 text-stone-600 hover:bg-stone-200/80 hover:text-stone-900'
+                }`}
+              >
+                {pill.label}
+              </button>
+            ))}
           </div>
         </div>
 
         {loading ? (
-          <div className="p-8 text-center text-xs text-stone-400">Loading team...</div>
+          <div className="p-5 space-y-3" aria-label="Loading team members">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="h-14 animate-pulse rounded-2xl bg-stone-100" />
+            ))}
+          </div>
+        ) : staffError ? (
+          <div className="p-8 text-center space-y-3">
+            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
+              <AlertTriangle size={20} />
+            </div>
+            <p className="text-sm font-semibold text-stone-800">{staffError}</p>
+            <button
+              type="button"
+              onClick={() => loadStaff()}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F3D2E] px-4 py-2 text-xs font-semibold text-white"
+            >
+              <RefreshCw size={13} />
+              <span>Retry</span>
+            </button>
+          </div>
+        ) : staffList.length === 0 ? (
+          <div className="p-6">
+            <EmptyState
+              icon={Users}
+              title="No matching staff members"
+              description="Try clearing your search filters or invite a new employee to your café team."
+            />
+          </div>
         ) : (
           <div className="overflow-x-auto touch-scroll">
-            <table className="w-full text-left text-xs min-w-[550px]">
+            <table className="w-full text-left text-xs min-w-[820px]">
               <thead className="border-b border-stone-200 bg-stone-50/70 font-bold uppercase tracking-wider text-stone-400">
                 <tr>
                   <th className="py-3 px-4">Member</th>
                   <th className="py-3 px-4">Email</th>
                   <th className="py-3 px-4">Role & Access</th>
+                  <th className="py-3 px-4">Assigned Branch</th>
+                  <th className="py-3 px-4">Assigned Terminal</th>
                   <th className="py-3 px-4">Status</th>
-                  <th className="py-3 px-4 text-right">Change Role</th>
+                  <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-stone-100">
-                {users.map((user) => {
-                  const roleKey = { admin: 'owner', staff: 'manager' }[user.role] || user.role || 'manager';
-                  const roleConfig = ROLE_PERMISSIONS[roleKey] || ROLE_PERMISSIONS.manager;
+                {staffList.map((member) => {
+                  const roleInfo = getRoleDisplay(member, roles);
+                  const statusKey = member.status || (member.active === false ? 'inactive' : 'active');
+                  const statusStyle = STATUS_STYLE_MAP[statusKey] || STATUS_STYLE_MAP.active;
+                  const primaryBranch = member.branchId?.name
+                    ? `${member.branchId.name} (${member.branchId.code})`
+                    : member.accessibleBranches?.[0]?.name
+                    ? `${member.accessibleBranches[0].name} (${member.accessibleBranches[0].code})`
+                    : 'All Branches';
+                  const extraBranchCount =
+                    (member.accessibleBranches?.length || 0) > 1
+                      ? ` +${member.accessibleBranches.length - 1}`
+                      : '';
+                  const terminals = member.terminals || [];
 
                   return (
-                    <tr key={user._id} className="hover:bg-stone-50/50 transition">
+                    <tr key={member._id} className="hover:bg-stone-50/50 transition">
+                      {/* 1. Member */}
                       <td className="py-3.5 px-4">
                         <div className="flex items-center gap-3">
-                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0F3D2E] font-display text-xs font-bold text-white shadow-2xs">
-                            {user.name.charAt(0).toUpperCase()}
-                          </div>
-                          <div>
-                            <span className="font-bold text-stone-900 block">{user.name}</span>
+                          {member.avatarUrl ? (
+                            <img
+                              src={member.avatarUrl}
+                              alt={member.name}
+                              className="h-9 w-9 shrink-0 rounded-xl object-cover border border-stone-200"
+                            />
+                          ) : (
+                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0F3D2E] font-display text-xs font-bold text-white shadow-2xs">
+                              {member.name?.charAt(0)?.toUpperCase() || 'S'}
+                            </div>
+                          )}
+                          <div className="min-w-0">
+                            <button
+                              type="button"
+                              onClick={() => openStaffDetails(member)}
+                              className="font-bold text-stone-900 hover:text-[#0F3D2E] text-left block truncate"
+                            >
+                              {member.name}
+                            </button>
+                            <div className="flex items-center gap-1.5 text-[10px] text-stone-400">
+                              {member.employeeId && <span className="font-mono">{member.employeeId}</span>}
+                              {member.phone && <span>{member.phone}</span>}
+                            </div>
                           </div>
                         </div>
                       </td>
+
+                      {/* 2. Email */}
                       <td className="py-3.5 px-4 font-mono text-stone-600">
-                        {user.email}
+                        {member.email}
                       </td>
+
+                      {/* 3. Role & Access */}
                       <td className="py-3.5 px-4">
-                        <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${roleConfig.badge}`}>
-                          {roleConfig.label}
+                        <span className={`inline-flex items-center whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${roleInfo.badge}`}>
+                          {roleInfo.label}
                         </span>
                       </td>
+
+                      {/* 4. Assigned Branch */}
+                      <td className="py-3.5 px-4 text-stone-700 font-medium whitespace-nowrap">
+                        {primaryBranch}
+                        {extraBranchCount && (
+                          <span className="ml-1 rounded bg-stone-100 px-1.5 py-0.5 text-[10px] font-bold text-stone-600">
+                            {extraBranchCount}
+                          </span>
+                        )}
+                      </td>
+
+                      {/* 5. Assigned Terminal */}
                       <td className="py-3.5 px-4">
-                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
-                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" /> Active
+                        <div className="flex flex-wrap gap-1">
+                          {terminals.length > 0 ? (
+                            terminals.map((term) => (
+                              <span
+                                key={term}
+                                className="whitespace-nowrap rounded-md border border-emerald-200 bg-emerald-50/70 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-900"
+                              >
+                                {TERMINAL_LABELS[term] || term}
+                              </span>
+                            ))
+                          ) : (
+                            <span className="text-stone-400">—</span>
+                          )}
+                        </div>
+                      </td>
+
+                      {/* 6. Status */}
+                      <td className="py-3.5 px-4">
+                        <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${statusStyle.pill}`}>
+                          <span className={`h-1.5 w-1.5 rounded-full ${statusStyle.dot}`} />
+                          {statusStyle.label}
                         </span>
                       </td>
+
+                      {/* 7. Actions */}
                       <td className="py-3.5 px-4 text-right">
-                        <select
-                          aria-label={`Role for ${user.name}`}
-                          value={roleKey}
-                          onChange={(e) => changeRole(user, e.target.value)}
-                          className="rounded-xl border border-stone-200 bg-white px-2.5 py-1 text-xs font-semibold text-stone-700 capitalize focus:border-[#0F3D2E] focus:ring-1 focus:ring-[#0F3D2E] focus:outline-none"
+                        <button
+                          type="button"
+                          data-staff-menu-trigger="true"
+                          aria-label={`Actions for ${member.name}`}
+                          aria-expanded={openMenuId === member._id}
+                          onClick={(e) => handleToggleRowMenu(e, member)}
+                          className={`inline-flex items-center justify-center rounded-xl border p-1.5 transition ${
+                            openMenuId === member._id
+                              ? 'border-[#0F3D2E] bg-[#0F3D2E]/10 text-[#0F3D2E]'
+                              : 'border-stone-200 bg-white text-stone-600 hover:bg-stone-100 hover:text-stone-900'
+                          }`}
                         >
-                          {ROLES.map((role) => (
-                            <option key={role} value={role}>{ROLE_PERMISSIONS[role]?.label || role}</option>
-                          ))}
-                        </select>
+                          <MoreVertical size={15} />
+                        </button>
                       </td>
                     </tr>
                   );
@@ -326,16 +695,46 @@ export default function TeamPage() {
             </table>
           </div>
         )}
+
+        {/* Staff Table Pagination */}
+        {(staffPagination.totalPages || 1) > 1 && (
+          <div className="flex items-center justify-between border-t border-stone-100 px-5 py-3 text-xs text-stone-500">
+            <span>
+              Page <strong className="text-stone-900">{staffPagination.page}</strong> of{' '}
+              <strong className="text-stone-900">{staffPagination.totalPages}</strong> · {staffPagination.total} employees
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={staffPagination.page <= 1}
+                onClick={() => setStaffPage((p) => Math.max(1, p - 1))}
+                className="inline-flex items-center gap-1 rounded-lg border border-stone-200 px-3 py-1 font-semibold disabled:opacity-40"
+              >
+                <ChevronLeft size={13} />
+                <span>Prev</span>
+              </button>
+              <button
+                type="button"
+                disabled={staffPagination.page >= staffPagination.totalPages}
+                onClick={() => setStaffPage((p) => Math.min(staffPagination.totalPages, p + 1))}
+                className="inline-flex items-center gap-1 rounded-lg border border-stone-200 px-3 py-1 font-semibold disabled:opacity-40"
+              >
+                <span>Next</span>
+                <ChevronRight size={13} />
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* Security Audit Log (Fixes Bug #12) */}
+      {/* Security Audit Log */}
       <div className="rounded-3xl border border-stone-200/90 bg-white shadow-xs p-6 space-y-4">
         <div>
           <h3 className="font-display text-base font-bold text-espresso-950">
             Security Audit Trail & Timeline
           </h3>
           <p className="text-xs text-stone-500">
-            Tamper-evident logs of logins, refunds, role updates, and price changes.
+            Tamper-evident logs of logins, role & permission updates, suspensions, password resets, and operational changes.
           </p>
         </div>
 
@@ -347,7 +746,7 @@ export default function TeamPage() {
               type="text"
               placeholder="Search action or keyword..."
               value={auditFilters.action}
-              onChange={(e) => handleFilterChange('action', e.target.value)}
+              onChange={(e) => handleAuditFilterChange('action', e.target.value)}
               className="w-full rounded-xl border border-stone-200 bg-stone-50/70 pl-10 pr-3 py-2 text-xs text-stone-900 placeholder:text-stone-400 focus:border-[#0F3D2E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F3D2E]/15 transition"
             />
           </div>
@@ -356,7 +755,7 @@ export default function TeamPage() {
               type="text"
               placeholder="Filter by staff email..."
               value={auditFilters.actorEmail}
-              onChange={(e) => handleFilterChange('actorEmail', e.target.value)}
+              onChange={(e) => handleAuditFilterChange('actorEmail', e.target.value)}
               className="w-full rounded-xl border border-stone-200 bg-stone-50/70 px-3 py-2 text-xs text-stone-900 placeholder:text-stone-400 focus:border-[#0F3D2E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F3D2E]/15 transition"
             />
           </div>
@@ -371,7 +770,7 @@ export default function TeamPage() {
           )}
         </div>
 
-        {/* Human-readable timeline (Fixes Bug #12) */}
+        {/* Human-readable timeline */}
         <div className="space-y-2.5">
           {events.length === 0 ? (
             <div className="py-8 text-center text-xs text-stone-400 italic">
@@ -399,12 +798,12 @@ export default function TeamPage() {
 
                     <div className="flex items-center gap-3 text-[11px] text-stone-400 self-end sm:self-auto shrink-0">
                       <span>{new Date(event.createdAt).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
-                      {event.details && Object.keys(event.details).length > 0 && (
+                      {(event.details || event.previousValue || event.newValue) && (
                         <button
                           type="button"
                           onClick={() => setExpandedEventId(isExpanded ? null : event._id)}
                           className="flex items-center gap-0.5 text-stone-500 hover:text-stone-800"
-                          title="Inspect raw event JSON"
+                          title="Inspect event details"
                         >
                           <span>{isExpanded ? 'Hide' : 'Details'}</span>
                           {isExpanded ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
@@ -413,11 +812,19 @@ export default function TeamPage() {
                     </div>
                   </div>
 
-                  {/* Expandable details if needed */}
-                  {isExpanded && event.details && (
+                  {isExpanded && (
                     <div className="mt-2.5 pt-2 border-t border-stone-200/60">
                       <pre className="rounded-xl bg-white p-2.5 text-[10px] text-stone-600 font-mono overflow-x-auto border border-stone-200">
-                        {JSON.stringify(event.details, null, 2)}
+                        {JSON.stringify(
+                          {
+                            action: event.action,
+                            details: event.details,
+                            ...(event.previousValue ? { previousValue: event.previousValue } : {}),
+                            ...(event.newValue ? { newValue: event.newValue } : {}),
+                          },
+                          null,
+                          2
+                        )}
                       </pre>
                     </div>
                   )}
@@ -453,94 +860,226 @@ export default function TeamPage() {
         )}
       </div>
 
-      {/* INVITE STAFF DRAWER */}
-      <Drawer
-        isOpen={showInviteDrawer}
-        onClose={() => setShowInviteDrawer(false)}
-        title="Invite New Staff Member"
-        subtitle="Create login credentials and assign operational workstation access."
-        footer={
-          <div className="flex items-center justify-end gap-2.5">
-            <button
-              type="button"
-              onClick={() => setShowInviteDrawer(false)}
-              className="rounded-xl border border-stone-200 px-4 py-2 text-xs font-semibold text-stone-600 hover:bg-stone-50"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              onClick={createUser}
-              disabled={saving}
-              className="btn-primary rounded-xl px-5 py-2 text-xs font-semibold shadow-xs"
-            >
-              {saving ? 'Creating...' : 'Create Account'}
-            </button>
-          </div>
-        }
-      >
-        <form onSubmit={createUser} className="space-y-4">
-          <div>
-            <label className="block text-xs font-semibold text-stone-700 mb-1">
-              Full Name *
-            </label>
-            <input
-              type="text"
-              required
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-              placeholder="e.g. Ramesh Kumar"
-              className="w-full rounded-xl border border-stone-200 px-3 py-2 text-xs focus:border-[#0F3D2E] focus:ring-1 focus:ring-[#0F3D2E] focus:outline-none"
-            />
-          </div>
+      {/* Modals & Drawers */}
+      <StaffFormModal
+        isOpen={formModal.open}
+        mode={formModal.mode}
+        initialMember={formModal.member}
+        cafeName={cafeDisplayName}
+        branches={branches}
+        roles={roles}
+        permissionCatalog={permissionCatalog}
+        sensitiveKeys={sensitiveKeys}
+        saving={saving}
+        onClose={() => setFormModal({ open: false, mode: 'create', member: null })}
+        onSubmit={handleSaveStaffForm}
+      />
 
-          <div>
-            <label className="block text-xs font-semibold text-stone-700 mb-1">
-              Staff Email (Login ID) *
-            </label>
-            <input
-              type="email"
-              required
-              value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
-              placeholder="ramesh@brewhauscafe.com"
-              className="w-full rounded-xl border border-stone-200 px-3 py-2 text-xs focus:border-[#0F3D2E] focus:ring-1 focus:ring-[#0F3D2E] focus:outline-none"
-            />
-          </div>
+      <StaffDetailsDrawer
+        isOpen={detailsDrawer.open}
+        loading={detailsDrawer.loading}
+        member={detailsDrawer.member}
+        activity={detailsDrawer.activity}
+        cafeName={cafeDisplayName}
+        roles={roles}
+        onClose={() => setDetailsDrawer({ open: false, loading: false, member: null, activity: [] })}
+        onRevokeSessions={handleRevokeSessions}
+        onResendInvite={handleResendInvitation}
+        onRevokeInvite={handleRevokeInvitation}
+      />
 
-          <div>
-            <label className="block text-xs font-semibold text-stone-700 mb-1">
-              Initial Temporary Password *
-            </label>
-            <input
-              type="password"
-              required
-              minLength={8}
-              value={form.password}
-              onChange={(e) => setForm({ ...form, password: e.target.value })}
-              placeholder="Minimum 8 characters"
-              className="w-full rounded-xl border border-stone-200 px-3 py-2 text-xs focus:border-[#0F3D2E] focus:ring-1 focus:ring-[#0F3D2E] focus:outline-none"
-            />
-          </div>
+      <PermissionsMatrixModal
+        isOpen={showMatrixModal}
+        roles={roles}
+        permissionCatalog={permissionCatalog}
+        sensitiveKeys={sensitiveKeys}
+        saving={saving}
+        onClose={() => setShowMatrixModal(false)}
+        onSaveRole={handleSaveRoleMatrix}
+        onCreateRole={handleCreateCustomRole}
+      />
 
-          <div>
-            <label className="block text-xs font-semibold text-stone-700 mb-1">
-              Role & Workstation Access
-            </label>
-            <select
-              value={form.role}
-              onChange={(e) => setForm({ ...form, role: e.target.value })}
-              className="w-full rounded-xl border border-stone-200 px-3 py-2 text-xs focus:border-[#0F3D2E] focus:ring-1 focus:ring-[#0F3D2E] focus:outline-none"
+      <ChangeRoleModal
+        isOpen={Boolean(roleModalMember)}
+        member={roleModalMember}
+        roles={roles}
+        saving={saving}
+        onClose={() => setRoleModalMember(null)}
+        onConfirm={handleConfirmRoleChange}
+      />
+
+      <ManagePermissionsModal
+        isOpen={Boolean(permModalMember)}
+        member={permModalMember}
+        permissionCatalog={permissionCatalog}
+        sensitiveKeys={sensitiveKeys}
+        saving={saving}
+        onClose={() => setPermModalMember(null)}
+        onConfirm={handleConfirmPermissions}
+      />
+
+      <ResetPasswordModal
+        isOpen={Boolean(resetPwdState.member)}
+        member={resetPwdState.member}
+        generatedPassword={resetPwdState.generatedPassword}
+        saving={saving}
+        onClose={() => setResetPwdState({ member: null, generatedPassword: '' })}
+        onConfirm={handleResetPassword}
+      />
+
+      <DeleteStaffModal
+        isOpen={Boolean(deleteMember)}
+        member={deleteMember}
+        roleLabel={deleteMember ? getRoleDisplay(deleteMember, roles).label : ''}
+        saving={saving}
+        onClose={() => setDeleteMember(null)}
+        onConfirm={handleDeleteStaff}
+      />
+
+      {menuState && typeof document !== 'undefined' && createPortal(
+        (() => {
+          const member = menuState.member;
+          const statusKey = member.status || (member.active === false ? 'inactive' : 'active');
+          const isSuspended = statusKey === 'suspended' || statusKey === 'inactive';
+          const isSelf = currentUser && String(currentUser.id || currentUser._id) === String(member._id);
+
+          return (
+            <div
+              ref={portalMenuRef}
+              role="menu"
+              aria-label={`Actions for ${member.name}`}
+              style={{
+                position: 'fixed',
+                top: menuState.top,
+                bottom: menuState.bottom,
+                right: menuState.right,
+              }}
+              className="z-[60] max-h-[calc(100vh-24px)] w-52 overflow-y-auto rounded-2xl border border-stone-200 bg-white p-1.5 text-left shadow-2xl"
             >
-              {ROLES.map((r) => (
-                <option key={r} value={r}>
-                  {ROLE_PERMISSIONS[r]?.label || r} — {ROLE_PERMISSIONS[r]?.desc.slice(0, 50)}...
-                </option>
-              ))}
-            </select>
-          </div>
-        </form>
-      </Drawer>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => openStaffDetails(member)}
+                className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-stone-700 hover:bg-stone-50"
+              >
+                <Eye size={13} />
+                <span>View Details</span>
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setOpenMenuId(null);
+                  setFormModal({ open: true, mode: 'edit', member });
+                }}
+                className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-stone-700 hover:bg-stone-50"
+              >
+                <Edit3 size={13} />
+                <span>Edit Staff</span>
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setOpenMenuId(null);
+                  setRoleModalMember(member);
+                }}
+                className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-stone-700 hover:bg-stone-50"
+              >
+                <Users size={13} />
+                <span>Change Role</span>
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setOpenMenuId(null);
+                  setPermModalMember(member);
+                }}
+                className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-stone-700 hover:bg-stone-50"
+              >
+                <Shield size={13} />
+                <span>Manage Permissions</span>
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setOpenMenuId(null);
+                  setResetPwdState({ member, generatedPassword: '' });
+                }}
+                className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-stone-700 hover:bg-stone-50"
+              >
+                <KeyRound size={13} />
+                <span>Reset Password</span>
+              </button>
+
+              {statusKey === 'invited' && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => handleResendInvitation(member)}
+                  className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-stone-700 hover:bg-stone-50"
+                >
+                  <Send size={13} />
+                  <span>Resend Invitation</span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => handleRevokeSessions(member)}
+                className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-stone-700 hover:bg-stone-50"
+              >
+                <LogOut size={13} />
+                <span>Revoke Sessions</span>
+              </button>
+
+              {!isSelf && (
+                <>
+                  <div className="my-1 border-t border-stone-100" />
+                  {isSuspended ? (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => handleStatusChange(member, 'active')}
+                      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-50"
+                    >
+                      <UserCheck size={13} />
+                      <span>Activate Account</span>
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => handleStatusChange(member, 'suspended')}
+                      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-amber-700 hover:bg-amber-50"
+                    >
+                      <UserX size={13} />
+                      <span>Suspend Account</span>
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setOpenMenuId(null);
+                      setDeleteMember(member);
+                    }}
+                    className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50"
+                  >
+                    <Trash2 size={13} />
+                    <span>Delete Staff</span>
+                  </button>
+                </>
+              )}
+            </div>
+          );
+        })(),
+        document.body
+      )}
     </div>
   );
 }

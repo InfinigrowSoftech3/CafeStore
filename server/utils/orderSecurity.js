@@ -192,6 +192,10 @@ export const validateAndFetchProductPrices = async (items, Product, expectedTena
       name: product.name,
       price: Number((basePrice + addonPrice).toFixed(2)),
       image: product.image,
+      kitchenStation: ['BAR', 'KITCHEN', 'BAKERY', 'DESSERT'].includes(String(product.kitchenStation || '').toUpperCase())
+        ? String(product.kitchenStation).toUpperCase()
+        : 'KITCHEN',
+      status: 'pending',
       quantity: qty,
       basePrice,
       variant: variant ? { _id: variant._id, name: variant.name, price: variant.price } : null,

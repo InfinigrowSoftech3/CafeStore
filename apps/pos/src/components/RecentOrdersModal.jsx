@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { formatMoney } from '@cafe/shared';
-import { Receipt, Printer, Clock, CheckCircle2, AlertCircle, RefreshCw } from 'lucide-react';
+import { Receipt, Printer, CheckCircle2, AlertCircle, RefreshCw, Banknote } from 'lucide-react';
+import toast from 'react-hot-toast';
 import api from '../services/api';
 import Modal from './ui/Modal';
 import Button from './ui/Button';
@@ -10,11 +11,16 @@ export default function RecentOrdersModal({
   isOpen,
   onClose,
   onViewReceipt,
+  liveOrders = null,
+  onOrdersSynced,
   currency = '₹',
 }) {
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [settlingId, setSettlingId] = useState(null);
   const [error, setError] = useState(null);
+
+  const displayedOrders = Array.isArray(liveOrders) && liveOrders.length > 0 ? liveOrders : orders;
 
   const fetchRecentOrders = async () => {
     setLoading(true);
@@ -23,6 +29,7 @@ export default function RecentOrdersModal({
       const res = await api.get('/pos/recent?limit=25');
       const list = res.data?.orders || [];
       setOrders(list);
+      onOrdersSynced?.(list);
     } catch (err) {
       setError(err.message || 'Unable to load recent orders');
     } finally {
@@ -36,19 +43,41 @@ export default function RecentOrdersModal({
     }
   }, [isOpen]);
 
+  const handleSettleCash = async (ord) => {
+    setSettlingId(ord._id);
+    try {
+      const { data } = await api.put(`/pos/orders/${ord._id}/pay`, {
+        paymentMethod: 'cash',
+        preserveOrderStatus: true,
+      });
+      toast.success(`Payment settled for #${ord.orderNumber}`);
+      if (data?.order) {
+        setOrders((prev) => prev.map((o) => (String(o._id) === String(data.order._id) ? data.order : o)));
+        onOrdersSynced?.([data.order], { merge: true });
+      }
+    } catch (err) {
+      toast.error(err?.response?.data?.error || err.message || 'Failed to settle payment.');
+    } finally {
+      setSettlingId(null);
+    }
+  };
+
   const getStatusBadge = (status) => {
     switch (status) {
       case 'served':
       case 'completed':
+        return <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-slate-100 text-slate-700 border border-slate-300">Served</span>;
       case 'ready':
         return <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-100 text-emerald-800 border border-emerald-300">Ready</span>;
       case 'cooking':
       case 'preparing':
-        return <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-100 text-amber-800 border border-amber-300">Cooking</span>;
+        return <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-100 text-amber-800 border border-amber-300">Preparing</span>;
+      case 'confirmed':
+        return <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-sky-100 text-sky-800 border border-sky-300">In Kitchen</span>;
       case 'cancelled':
         return <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-rose-100 text-rose-800 border border-rose-300">Cancelled</span>;
       default:
-        return <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-slate-100 text-slate-700 border border-slate-300">{status || 'Confirmed'}</span>;
+        return <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-50 text-amber-800 border border-amber-200">{status || 'Pending'}</span>;
     }
   };
 
@@ -56,8 +85,8 @@ export default function RecentOrdersModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Recent Station Orders"
-      subtitle="Today's confirmed and completed tickets"
+      title="Live Kitchen & Recent Orders"
+      subtitle="Synchronized in real time with Kitchen Display"
       maxWidth="max-w-2xl"
       footer={
         <div className="flex justify-between items-center w-full">
@@ -77,7 +106,7 @@ export default function RecentOrdersModal({
       }
     >
       <div className="space-y-3">
-        {loading ? (
+        {loading && displayedOrders.length === 0 ? (
           <div className="py-12 flex flex-col items-center justify-center gap-3">
             <RefreshCw size={24} className="animate-spin text-pos-accent" />
             <span className="text-xs font-semibold text-pos-muted">Loading station orders...</span>
@@ -87,7 +116,7 @@ export default function RecentOrdersModal({
             <AlertCircle size={16} />
             <span>{error}</span>
           </div>
-        ) : orders.length === 0 ? (
+        ) : displayedOrders.length === 0 ? (
           <EmptyState
             icon={Receipt}
             title="No orders yet today"
@@ -95,46 +124,75 @@ export default function RecentOrdersModal({
           />
         ) : (
           <div className="divide-y divide-pos-border">
-            {orders.map((ord) => (
-              <div
-                key={ord._id}
-                className="py-3 flex items-center justify-between gap-3 hover:bg-pos-raised/40 px-2 rounded-xl transition"
-              >
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className="font-display font-extrabold text-sm text-pos-text">
-                      #{ord.orderNumber}
-                    </span>
-                    {getStatusBadge(ord.status)}
-                    <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-pos-raised text-pos-muted border border-pos-border/60">
-                      {(ord.orderType || 'counter').replace('_', ' ')}
-                    </span>
-                  </div>
-                  <div className="text-xs text-pos-muted mt-1 truncate">
-                    {ord.items?.length || 0} item(s)
-                    {ord.tableNumber ? ` • Table ${ord.tableNumber}` : ''}
-                    {ord.customer?.name ? ` • ${ord.customer.name}` : ''}
-                    {ord.paymentMethod ? ` • ${ord.paymentMethod.toUpperCase()}` : ''}
-                  </div>
-                </div>
+            {displayedOrders.map((ord) => {
+              const prepStatus = ord.orderStatus || ord.status || 'confirmed';
+              const readyCount = (ord.items || []).filter((it) => ['ready', 'completed'].includes(it.status)).length;
+              const totalCount = ord.items?.length || 0;
+              const isPaid = ord.paymentStatus === 'paid';
 
-                <div className="text-right shrink-0">
-                  <div className="font-extrabold text-sm text-pos-accent font-mono tabular-nums">
-                    {formatMoney(ord.totalAmount || ord.total || 0, currency)}
+              return (
+                <div
+                  key={ord._id}
+                  className="py-3 flex items-center justify-between gap-3 hover:bg-pos-raised/40 px-2 rounded-xl transition"
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-display font-extrabold text-sm text-pos-text">
+                        #{ord.orderNumber}
+                      </span>
+                      {getStatusBadge(prepStatus)}
+                      <span
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase border ${
+                          isPaid
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                            : 'bg-amber-50 text-amber-800 border-amber-200'
+                        }`}
+                      >
+                        {isPaid && <CheckCircle2 size={10} />}
+                        {isPaid ? 'Paid' : 'Pay Pending'}
+                      </span>
+                      <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-pos-raised text-pos-muted border border-pos-border/60">
+                        {(ord.orderType || 'counter').replace('_', ' ')}
+                      </span>
+                    </div>
+                    <div className="text-xs text-pos-muted mt-1 truncate">
+                      {totalCount} item(s) ({readyCount}/{totalCount} ready)
+                      {ord.tableNumber ? ` • Table ${ord.tableNumber}` : ''}
+                      {ord.customer?.name ? ` • ${ord.customer.name}` : ''}
+                    </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (onViewReceipt) onViewReceipt(ord);
-                    }}
-                    className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-pos-muted hover:text-pos-text hover:underline"
-                  >
-                    <Printer size={12} />
-                    <span>View Receipt</span>
-                  </button>
+
+                  <div className="text-right shrink-0 flex flex-col items-end gap-1">
+                    <div className="font-extrabold text-sm text-pos-accent font-mono tabular-nums">
+                      {formatMoney(ord.totalAmount || ord.total || 0, currency)}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {!isPaid && ord.orderStatus !== 'cancelled' && (
+                        <button
+                          type="button"
+                          disabled={settlingId === ord._id}
+                          onClick={() => handleSettleCash(ord)}
+                          className="inline-flex items-center gap-1 rounded-lg bg-[#064E35] px-2 py-1 text-[10px] font-bold text-white hover:bg-[#087443] disabled:opacity-50 cursor-pointer"
+                        >
+                          <Banknote size={11} />
+                          <span>{settlingId === ord._id ? 'Settling...' : 'Collect Cash'}</span>
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (onViewReceipt) onViewReceipt(ord);
+                        }}
+                        className="inline-flex items-center gap-1 text-[11px] font-bold text-pos-muted hover:text-pos-text hover:underline cursor-pointer"
+                      >
+                        <Printer size={12} />
+                        <span>Receipt</span>
+                      </button>
+                    </div>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>

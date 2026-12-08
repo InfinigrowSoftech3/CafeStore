@@ -101,7 +101,7 @@ router.post('/orders', protect, cashiers, async (req, res, next) => {
     }
 
     // 2. Branch resolution and validation
-    let effectiveBranchId = branchId;
+    let effectiveBranchId = branchId || req.headers['x-branch-id'] || req.headers['X-Branch-Id'];
     if (effectiveBranchId) {
       if (!mongoose.isValidObjectId(effectiveBranchId)) {
         return res.status(400).json({ error: 'Invalid branch ID format.' });
@@ -220,10 +220,14 @@ router.post('/orders', protect, cashiers, async (req, res, next) => {
     }
 
     // 7. Payment validation & cashier attestation
-    const validPaymentMethods = ['cash', 'upi', 'card', 'split', 'razorpay'];
+    const validPaymentMethods = ['cash', 'upi', 'card', 'split', 'razorpay', 'pending'];
     if (!validPaymentMethods.includes(paymentMethod)) {
       return res.status(400).json({ error: `Invalid payment method: ${paymentMethod}` });
     }
+
+    const sendToKitchen = Boolean(
+      req.body?.sendToKitchen || req.body?.sendToKds || paymentMethod === 'pending'
+    );
 
     let isPaid = false;
     let paymentStatus = 'pending';
@@ -233,7 +237,11 @@ router.post('/orders', protect, cashiers, async (req, res, next) => {
     let externalTerminalAttestation = null;
     let splitSettlement = null;
 
-    if (paymentMethod === 'cash') {
+    if (paymentMethod === 'pending') {
+      isPaid = false;
+      paymentStatus = 'pending';
+      orderStatus = 'confirmed';
+    } else if (paymentMethod === 'cash') {
       // Authenticated cashier confirms cash received
       isPaid = true;
       paymentStatus = 'paid';
@@ -354,6 +362,10 @@ router.post('/orders', protect, cashiers, async (req, res, next) => {
         price: item.price,
         quantity: item.quantity,
         image: item.image || '',
+        kitchenStation: item.kitchenStation || 'KITCHEN',
+        status: sendToKitchen ? 'accepted' : (isPaid ? 'completed' : 'pending'),
+        statusUpdatedAt: new Date(),
+        statusUpdatedBy: req.user?._id || null,
         addons: item.addons || [],
         variant: item.variant || null,
         specialInstructions: item.specialInstructions || '',
@@ -381,15 +393,17 @@ router.post('/orders', protect, cashiers, async (req, res, next) => {
       paymentStatus,
       paymentVerifiedAt: isPaid ? new Date() : null,
       cashVerificationStatus,
-      orderStatus: isPaid ? 'pending' : orderStatus,
+      orderStatus: sendToKitchen ? 'confirmed' : (isPaid ? 'pending' : orderStatus),
       fulfilmentStatus: 'pending',
       inventoryProcessed: false,
       inventoryProcessingStatus: 'pending',
       statusHistory: [{
-        status: orderStatus,
+        status: sendToKitchen ? 'confirmed' : orderStatus,
         changedAt: new Date(),
         changedBy: req.user?._id,
-        reason: isPaid ? `POS settlement via ${paymentMethod.toUpperCase()}` : 'POS order placed',
+        reason: sendToKitchen
+          ? (isPaid ? `POS order paid (${paymentMethod.toUpperCase()}) and sent to kitchen` : 'POS order sent to kitchen (payment pending)')
+          : (isPaid ? `POS settlement via ${paymentMethod.toUpperCase()}` : 'POS order placed'),
       }],
       notes: String(notes || '').trim().slice(0, 500),
       posMetadata: {
@@ -468,7 +482,7 @@ router.post('/orders', protect, cashiers, async (req, res, next) => {
       const finalOrderPayload = {
         ...orderDocPayload,
         _id: preOrderId,
-        orderStatus: 'completed',
+        orderStatus: sendToKitchen ? 'confirmed' : 'completed',
         fulfilmentStatus: 'fulfilled',
         fulfilmentUpdatedAt: nowFast,
         fulfilmentError: null,
@@ -665,7 +679,7 @@ router.post('/orders', protect, cashiers, async (req, res, next) => {
             isNewOrder: true,
             precomputedRequiredMap: requiredMap,
             additionalUpdates: {
-              orderStatus: 'completed',
+              orderStatus: sendToKitchen ? 'confirmed' : 'completed',
               fulfilmentStatus: 'fulfilled',
               fulfilmentUpdatedAt: new Date(),
             },
@@ -673,7 +687,7 @@ router.post('/orders', protect, cashiers, async (req, res, next) => {
           if (deductRes?.order) {
             order = deductRes.order;
           } else {
-            order.orderStatus = 'completed';
+            order.orderStatus = sendToKitchen ? 'confirmed' : 'completed';
             order.fulfilmentStatus = 'fulfilled';
             order.inventoryProcessed = true;
             order.inventoryProcessingStatus = 'processed';
@@ -972,6 +986,11 @@ router.post('/orders/:id/pay', protect, cashiers, async (req, res, next) => {
       invoiceDate = new Date();
     }
 
+    const preserveActiveKitchenStatus =
+      ['confirmed', 'preparing', 'ready'].includes(order.orderStatus) &&
+      req.body?.preserveOrderStatus !== false;
+    const nextOrderStatusOnPay = preserveActiveKitchenStatus ? order.orderStatus : 'pending';
+
     await Order.updateOne(
       { _id: order._id, tenantId: req.tenantId, paymentStatus: { $ne: 'paid' } },
       {
@@ -980,8 +999,8 @@ router.post('/orders/:id/pay', protect, cashiers, async (req, res, next) => {
           splitPayments: Array.isArray(splitPayments) && splitPayments.length > 0 ? splitPayments : order.splitPayments,
           paymentStatus: 'paid',
           paymentVerifiedAt: new Date(),
-          orderStatus: 'pending',
-          fulfilmentStatus: 'pending',
+          orderStatus: nextOrderStatusOnPay,
+          fulfilmentStatus: order.fulfilmentStatus === 'fulfilled' ? 'fulfilled' : 'pending',
           cashVerificationStatus,
           'gstDetails.invoiceNumber': invoiceNumber,
           'gstDetails.invoiceDate': invoiceDate,
@@ -993,7 +1012,7 @@ router.post('/orders/:id/pay', protect, cashiers, async (req, res, next) => {
         },
         $push: {
           statusHistory: {
-            status: 'completed',
+            status: preserveActiveKitchenStatus ? order.orderStatus : 'completed',
             previousStatus: order.orderStatus,
             changedAt: new Date(),
             changedBy: req.user?._id,
@@ -1008,7 +1027,7 @@ router.post('/orders/:id/pay', protect, cashiers, async (req, res, next) => {
     // Deduct inventory & track fulfilment separately — never leave failed fulfilment marked completed
     const fulfilRes = await handlePaidOrderFulfilment(updatedOrder, {
       performedBy: req.user?._id,
-      targetCompletedStatus: true,
+      targetCompletedStatus: !preserveActiveKitchenStatus,
       req,
       context: 'pos_pay',
     });
@@ -1262,8 +1281,10 @@ router.post('/sync', protect, cashiers, async (req, res, next) => {
         const accessToken = generateOrderAccessToken();
         const accessTokenHash = hashAccessToken(accessToken);
 
+        const syncBranchId = item.branchId || req.headers['x-branch-id'] || null;
         const order = await Order.create({
           tenantId: req.tenantId,
+          ...(syncBranchId && mongoose.isValidObjectId(syncBranchId) ? { branchId: syncBranchId } : {}),
           orderType: item.orderType || 'counter',
           tableNumber: resolvedTableNumber,
           customer: {
@@ -1343,6 +1364,12 @@ router.post('/sync', protect, cashiers, async (req, res, next) => {
           },
           req,
         }).catch(() => {});
+
+        try {
+          publishNewOrder(order);
+        } catch {
+          // Ignore live broadcast errors on sync
+        }
 
         synced.push({
           syncId,

@@ -167,16 +167,53 @@ export const clearApiCache = (url) => {
   else cache.clear();
 };
 
+let wakeStatus = 'idle'; // 'idle' | 'pending' | 'ready'
+let wakePromise = null;
+const wakeListeners = new Set();
+
+const notifyWakeListeners = () => {
+  wakeListeners.forEach((listener) => {
+    try {
+      listener(wakeStatus);
+    } catch {
+      // Ignore listener errors
+    }
+  });
+};
+
+export const getServerWakeStatus = () => wakeStatus;
+
+export const subscribeServerWake = (listener) => {
+  wakeListeners.add(listener);
+  return () => wakeListeners.delete(listener);
+};
+
 export const wakeServer = () => {
+  if (wakeStatus === 'ready') return Promise.resolve('ready');
+  if (wakePromise) return wakePromise;
   try {
     const base = String(env.apiUrl || '').trim().replace(/\/+$/, '');
     const url = base.endsWith('/api') ? `${base}/health` : `${base}/api/health`;
     if (typeof window !== 'undefined' && typeof fetch === 'function') {
-      fetch(url, { method: 'GET', cache: 'no-store' }).catch(() => {});
+      wakeStatus = 'pending';
+      notifyWakeListeners();
+      wakePromise = fetch(url, { method: 'GET', cache: 'no-store' })
+        .then(() => {
+          wakeStatus = 'ready';
+        })
+        .catch(() => {
+          wakeStatus = 'ready';
+        })
+        .finally(() => {
+          wakePromise = null;
+          notifyWakeListeners();
+        });
+      return wakePromise;
     }
   } catch {
     // Silent
   }
+  return Promise.resolve(wakeStatus);
 };
 
 export default api;

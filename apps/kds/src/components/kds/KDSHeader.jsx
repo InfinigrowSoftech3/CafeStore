@@ -1,192 +1,234 @@
+import { useState, useRef, useEffect } from 'react';
 import {
+  Bell,
   ChefHat,
-  ExternalLink,
+  ChevronDown,
   LogOut,
+  MapPin,
   Maximize2,
   Menu,
   Minimize2,
-  Monitor,
-  Plus,
   RefreshCw,
   Volume2,
   VolumeX,
+  Wifi,
+  WifiOff,
 } from 'lucide-react';
+import { getRoleLabel } from '@cafe/shared';
+import { getStationLabel } from '../../utils/kdsConstants';
 
-const getAppHref = (href, token) => {
-  if (!href) return '';
-  if (token) {
-    const sep = href.includes('?') ? '&' : '?';
-    return `${href}${sep}sso=${encodeURIComponent(token)}`;
-  }
-  return href;
+const VIEW_TITLES = {
+  'kitchen-display': 'Kitchen Display',
+  'order-history': 'Order History',
+  'kitchen-stations': 'Kitchen Stations',
+  'menu-availability': 'Menu Availability',
+  notifications: 'Kitchen Notifications',
+  'kds-settings': 'KDS Settings',
 };
 
 export default function KDSHeader({
-  tenantName,
-  tenantLogoUrl,
+  activeView,
+  onSelectView,
+  branchName,
+  assignedStation,
   audioEnabled,
   onToggleAudio,
   isFullscreen,
   onToggleFullscreen,
   loading,
   onRefresh,
-  onNewTicket,
   onOpenMobileMenu,
   user,
   onLogout,
-  posUrl,
-  adminUrl,
-  isManagerOrOwner,
-  accessToken,
+  isOnline,
+  sseConnected,
+  unreadAlertsCount = 0,
 }) {
-  const showCafeTag = tenantName && tenantName !== 'Café';
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const menuRef = useRef(null);
+
+  useEffect(() => {
+    const handleOutside = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target)) {
+        setUserMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, []);
+
+  const roleLabel = getRoleLabel(user);
+  const stationLabel = getStationLabel(assignedStation);
+  const initials = (user?.name || 'KDS')
+    .split(' ')
+    .map((p) => p[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
 
   return (
-    <header className="sticky top-0 z-30 shrink-0 border-b border-[#DCE8DF] bg-white/95 backdrop-blur-sm">
-      <div className="flex min-h-[64px] flex-wrap items-center justify-between gap-3 px-3.5 py-2.5 sm:px-6">
-        {/* Left: Brand Identity */}
-        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
-          {onOpenMobileMenu && (
-            <button
-              type="button"
-              onClick={onOpenMobileMenu}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#DCE8DF] bg-white text-[#102A20] transition duration-200 hover:border-[#087443]/40 hover:bg-[#F4F8F5] lg:hidden"
-              aria-label="Open kitchen navigation"
-            >
-              <Menu size={20} />
-            </button>
-          )}
+    <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-[#DCE8DF] bg-white px-4 shadow-xs sm:px-6">
+      {/* Left: Mobile Trigger + View Title + Station Context */}
+      <div className="flex items-center gap-3 min-w-0">
+        {onOpenMobileMenu && (
+          <button
+            type="button"
+            onClick={onOpenMobileMenu}
+            aria-label="Open kitchen sidebar menu"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#DCE8DF] bg-white text-[#064E35] transition hover:bg-[#DCFCE7]/50 cursor-pointer lg:hidden"
+          >
+            <Menu size={18} />
+          </button>
+        )}
 
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-gradient-to-br from-[#064E35] to-[#087443] text-white shadow-xs">
-            <img
-              src={tenantLogoUrl || '/logo.png'}
-              alt="CafeStore logo"
-              className="h-7 w-7 object-contain"
-              onError={(e) => {
-                e.currentTarget.style.display = 'none';
-              }}
-            />
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <h1 className="font-display text-sm font-extrabold tracking-tight text-[#102A20] truncate sm:text-base">
+              {VIEW_TITLES[activeView] || 'Kitchen Display'}
+            </h1>
+            <span
+              className={`hidden sm:inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                !isOnline
+                  ? 'border-red-200 bg-red-50 text-red-700'
+                  : sseConnected
+                  ? 'border-[#22C55E]/30 bg-[#DCFCE7] text-[#16A34A]'
+                  : 'border-amber-200 bg-amber-50 text-amber-800'
+              }`}
+            >
+              {isOnline ? <Wifi size={10} /> : <WifiOff size={10} />}
+              {!isOnline ? 'Offline' : sseConnected ? 'Live' : 'Syncing'}
+            </span>
           </div>
 
-          <div className="min-w-0 leading-tight">
-            <div className="flex items-center gap-2">
-              <span className="font-display text-base font-extrabold tracking-tight text-[#102A20] sm:text-lg">
-                CafeStore
-              </span>
-              {showCafeTag && (
-                <span className="hidden rounded-full border border-[#22C55E]/30 bg-[#DCFCE7] px-2 py-0.5 text-[10px] font-bold text-[#064E35] sm:inline-flex items-center gap-1 truncate max-w-[140px]">
-                  <ChefHat size={11} />
-                  {tenantName}
-                </span>
-              )}
-            </div>
-            <p className="truncate text-[11px] font-medium text-[#64748B]">
-              Kitchen Display System (KDS)
-            </p>
+          <div className="hidden md:flex items-center gap-3 text-[11px] font-medium text-[#64748B]">
+            <span className="inline-flex items-center gap-1 truncate">
+              <MapPin size={11} className="text-[#087443]" />
+              {branchName || 'Main Branch'}
+            </span>
+            <span className="text-[#CBD5E1]">•</span>
+            <span className="inline-flex items-center gap-1 truncate text-[#064E35] font-semibold">
+              <ChefHat size={11} className="text-[#087443]" />
+              {stationLabel}
+            </span>
           </div>
         </div>
+      </div>
 
-        {/* Right: Primary Controls & Station Utilities */}
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Sound ON/OFF Toggle */}
-          <button
-            type="button"
-            onClick={onToggleAudio}
-            aria-pressed={audioEnabled}
-            title={audioEnabled ? 'Kitchen sound notifications ON' : 'Kitchen sound muted'}
-            className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all duration-200 cursor-pointer ${
-              audioEnabled
-                ? 'border-[#22C55E]/40 bg-[#DCFCE7] text-[#064E35] hover:bg-[#DCFCE7]/80'
-                : 'border-[#DCE8DF] bg-white text-[#64748B] hover:border-[#087443]/40 hover:text-[#102A20]'
-            }`}
-          >
-            {audioEnabled ? (
-              <Volume2 size={16} className="text-[#087443]" />
-            ) : (
-              <VolumeX size={16} className="text-[#64748B]" />
-            )}
-            <span className="hidden sm:inline">
-              {audioEnabled ? 'Sound ON' : 'Sound OFF'}
+      {/* Right: Kitchen Controls */}
+      <div className="flex items-center gap-2 shrink-0">
+        {/* Notifications Shortcut */}
+        <button
+          type="button"
+          onClick={() => onSelectView('notifications')}
+          aria-label="Open kitchen notifications"
+          className={`relative flex h-9 w-9 items-center justify-center rounded-xl border transition-all duration-200 cursor-pointer ${
+            activeView === 'notifications'
+              ? 'border-[#064E35] bg-[#064E35] text-white'
+              : 'border-[#DCE8DF] bg-white text-[#064E35] hover:border-[#087443]/40 hover:bg-[#DCFCE7]/40'
+          }`}
+        >
+          <Bell size={16} />
+          {unreadAlertsCount > 0 && (
+            <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-amber-500 px-1 text-[9px] font-extrabold text-white">
+              {unreadAlertsCount > 9 ? '9+' : unreadAlertsCount}
             </span>
-          </button>
+          )}
+        </button>
 
-          {/* Fullscreen Button */}
+        {/* Sound Toggle */}
+        <button
+          type="button"
+          onClick={onToggleAudio}
+          aria-label={audioEnabled ? 'Mute sound alerts' : 'Enable sound alerts'}
+          className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-all duration-200 cursor-pointer ${
+            audioEnabled
+              ? 'border-[#22C55E]/30 bg-[#DCFCE7] text-[#064E35] hover:bg-[#DCFCE7]/80'
+              : 'border-[#DCE8DF] bg-white text-[#64748B] hover:border-[#087443]/30 hover:text-[#102A20]'
+          }`}
+        >
+          {audioEnabled ? (
+            <Volume2 size={15} className="text-[#16A34A]" />
+          ) : (
+            <VolumeX size={15} />
+          )}
+          <span className="hidden sm:inline">{audioEnabled ? 'Sound On' : 'Muted'}</span>
+        </button>
+
+        {/* Fullscreen Toggle */}
+        <button
+          type="button"
+          onClick={onToggleFullscreen}
+          aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
+          className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#DCE8DF] bg-white px-2.5 text-xs font-semibold text-[#064E35] transition-all duration-200 hover:border-[#087443]/40 hover:bg-[#DCFCE7]/40 cursor-pointer"
+        >
+          {isFullscreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
+          <span className="hidden xl:inline">{isFullscreen ? 'Exit Full' : 'Fullscreen'}</span>
+        </button>
+
+        {/* Refresh Button */}
+        <button
+          type="button"
+          onClick={onRefresh}
+          disabled={loading}
+          aria-label="Refresh kitchen orders"
+          className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#DCE8DF] bg-white text-[#064E35] transition-all duration-200 hover:border-[#087443]/40 hover:bg-[#DCFCE7]/40 disabled:opacity-50 cursor-pointer"
+        >
+          <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
+        </button>
+
+        {/* User Profile Pill */}
+        <div className="relative" ref={menuRef}>
           <button
             type="button"
-            onClick={onToggleFullscreen}
-            aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
-            title={isFullscreen ? 'Exit Fullscreen' : 'Kitchen Fullscreen Mode'}
-            className="inline-flex h-[38px] w-[38px] items-center justify-center rounded-xl border border-[#DCE8DF] bg-white text-[#102A20] transition-all duration-200 hover:border-[#087443]/40 hover:bg-[#F4F8F5] hover:text-[#064E35] cursor-pointer"
+            onClick={() => setUserMenuOpen((prev) => !prev)}
+            className="flex h-9 items-center gap-2 rounded-xl border border-[#DCE8DF] bg-[#F4F8F5] pl-1.5 pr-2.5 text-xs font-semibold text-[#102A20] transition hover:border-[#087443]/40 hover:bg-[#DCFCE7]/40 cursor-pointer"
           >
-            {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+            <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#064E35] text-[10px] font-bold text-white">
+              {initials}
+            </span>
+            <span className="hidden md:inline max-w-[110px] truncate">
+              {user?.name || 'Kitchen Staff'}
+            </span>
+            <ChevronDown size={13} className="text-[#64748B]" />
           </button>
 
-          {/* Refresh Button */}
-          <button
-            type="button"
-            onClick={onRefresh}
-            aria-label="Refresh kitchen orders"
-            title="Refresh live kitchen orders"
-            className="inline-flex h-[38px] w-[38px] items-center justify-center rounded-xl border border-[#DCE8DF] bg-white text-[#102A20] transition-all duration-200 hover:border-[#087443]/40 hover:bg-[#F4F8F5] hover:text-[#064E35] cursor-pointer"
-          >
-            <RefreshCw
-              size={16}
-              className={loading ? 'animate-spin text-[#087443]' : ''}
-            />
-          </button>
+          {userMenuOpen && (
+            <div className="absolute right-0 mt-2 w-60 rounded-2xl border border-[#DCE8DF] bg-white p-2 shadow-xl z-40">
+              <div className="border-b border-[#DCE8DF] px-3 py-2.5 mb-1">
+                <p className="text-xs font-bold text-[#102A20] truncate">
+                  {user?.name || 'Kitchen Staff'}
+                </p>
+                <p className="text-[11px] font-medium text-[#64748B] truncate">
+                  {roleLabel} · {stationLabel}
+                </p>
+                <p className="mt-0.5 text-[10px] font-semibold text-[#087443] truncate">
+                  {branchName || 'Main Branch'}
+                </p>
+              </div>
 
-          {/* New Ticket Button (Opens POS Terminal) */}
-          {onNewTicket && (
-            <button
-              type="button"
-              onClick={onNewTicket}
-              title="Create new order ticket in POS Terminal"
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[#064E35] px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition-all duration-200 hover:bg-[#087443] active:scale-[0.98] cursor-pointer"
-            >
-              <Plus size={15} />
-              <span>New Ticket</span>
-            </button>
-          )}
+              <button
+                type="button"
+                onClick={() => {
+                  setUserMenuOpen(false);
+                  onSelectView('kds-settings');
+                }}
+                className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-[#102A20] transition hover:bg-[#F4F8F5] cursor-pointer"
+              >
+                KDS Preferences & Terminal Info
+              </button>
 
-          {/* Station Navigation & Exit */}
-          <div className="hidden h-6 w-px bg-[#DCE8DF] md:block" aria-hidden="true" />
-
-          {posUrl && (
-            <a
-              href={getAppHref(posUrl, accessToken)}
-              target="_blank"
-              rel="noopener noreferrer"
-              title="Open POS Terminal"
-              className="hidden sm:inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#DCE8DF] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#102A20] transition-all duration-200 hover:border-[#087443]/40 hover:bg-[#F4F8F5] hover:text-[#064E35]"
-            >
-              <Monitor size={14} className="text-[#087443]" />
-              <span className="hidden xl:inline">POS</span>
-            </a>
-          )}
-
-          {isManagerOrOwner && adminUrl && (
-            <a
-              href={getAppHref(adminUrl, accessToken)}
-              target="_blank"
-              rel="noopener noreferrer"
-              title="Open Back-Office Admin"
-              className="hidden md:inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#DCE8DF] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#64748B] transition-all duration-200 hover:border-[#087443]/40 hover:bg-[#F4F8F5] hover:text-[#102A20]"
-            >
-              <ExternalLink size={14} />
-              <span className="hidden xl:inline">Admin</span>
-            </a>
-          )}
-
-          {onLogout && (
-            <button
-              type="button"
-              onClick={onLogout}
-              title={`Sign out (${user?.name || 'Kitchen Staff'})`}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#DCE8DF] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#64748B] transition-all duration-200 hover:border-red-200 hover:bg-red-50 hover:text-red-600 cursor-pointer"
-            >
-              <LogOut size={14} />
-              <span className="hidden xl:inline">Exit</span>
-            </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setUserMenuOpen(false);
+                  onLogout();
+                }}
+                className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-bold text-red-600 transition hover:bg-red-50 cursor-pointer"
+              >
+                <LogOut size={14} />
+                Sign Out
+              </button>
+            </div>
           )}
         </div>
       </div>

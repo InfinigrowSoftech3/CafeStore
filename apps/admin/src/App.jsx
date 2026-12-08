@@ -1,10 +1,12 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import { useAuth } from './context/AuthContext';
+import { useTenant } from './context/TenantContext';
 import { UnauthorizedScreen } from '@cafe/shared';
-import { wakeServer } from './services/api';
+import { getServerWakeStatus, subscribeServerWake, wakeServer } from './services/api';
+import AdminLoadingScreen from './components/common/AdminLoadingScreen';
 import AdminLayout from './layouts/AdminLayout';
 import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
@@ -35,24 +37,65 @@ import SetupWizardPage from './pages/SetupWizardPage';
 import BillingPage from './pages/BillingPage';
 import SuperAdminLoginPage from './pages/super-admin/SuperAdminLoginPage';
 import SuperAdminDashboard from './pages/super-admin/SuperAdminDashboard';
-import { effectiveRole } from './utils/roles';
+import { effectiveRole, hasUserPermission } from '@cafe/shared';
 import { LightModeProvider } from './context/LightModeContext';
 
-function ProtectedRoute({ children, allowedRoles }) {
+function ProtectedRoute({ children, allowedRoles, requiredPermission }) {
   const { isAuthenticated, loading, user, logout } = useAuth();
+  const tenant = useTenant();
+  const [wakeStatus, setWakeStatus] = useState(() => getServerWakeStatus());
+
+  useEffect(() => {
+    setWakeStatus(getServerWakeStatus());
+    return subscribeServerWake(setWakeStatus);
+  }, []);
 
   if (loading) {
+    const analyticsDone = wakeStatus === 'ready';
+    const staffDone = !loading;
+    const settingsDone = !loading && !tenant.tenantLoading;
+
+    const stages = [
+      {
+        id: 'analytics',
+        label: 'Analytics',
+        status: analyticsDone ? 'completed' : 'current',
+      },
+      {
+        id: 'staff-access',
+        label: 'Staff Access',
+        status: staffDone ? 'completed' : analyticsDone ? 'current' : 'pending',
+      },
+      {
+        id: 'store-settings',
+        label: 'Store Settings',
+        status: settingsDone ? 'completed' : staffDone ? 'current' : 'pending',
+      },
+    ];
+
+    const completedCount = [analyticsDone, staffDone, settingsDone].filter(Boolean).length;
+    const realProgress = Math.round((completedCount / stages.length) * 100);
+
     return (
-      <div className="flex min-h-screen items-center justify-center bg-stone-100">
-        <div className="h-10 w-10 animate-spin rounded-full border-4 border-espresso-200 border-t-espresso-700" />
-      </div>
+      <AdminLoadingScreen
+        progress={realProgress}
+        stages={stages}
+        tenant={tenant}
+        logoUrl={tenant.logoUrl || ''}
+        brandName={tenant.name && tenant.name !== 'Café' ? `${tenant.name.toUpperCase()} ADMIN` : 'CAFÉ ADMIN'}
+      />
     );
   }
 
   if (!isAuthenticated) return <Navigate to="/login" replace />;
 
   const effective = effectiveRole(user?.role);
-  if (allowedRoles && !allowedRoles.includes(effective)) {
+  const normalizedAllowed = allowedRoles?.includes('owner') && !allowedRoles.includes('admin')
+    ? [...allowedRoles, 'admin']
+    : allowedRoles;
+  const roleAllowed = !normalizedAllowed || normalizedAllowed.includes(effective);
+  const permAllowed = requiredPermission && hasUserPermission(user, requiredPermission);
+  if (!roleAllowed && !permAllowed) {
     return (
       <UnauthorizedScreen
         appName="Café Admin"
@@ -111,9 +154,10 @@ export default function App() {
           <Route path="/reviews" element={<ProtectedRoute allowedRoles={['owner', 'manager']}><AdminLayout title="Customer Reviews"><ReviewsPage /></AdminLayout></ProtectedRoute>} />
           <Route path="/profile" element={<ProtectedRoute allowedRoles={['owner', 'manager']}><AdminLayout title="My Profile"><ProfilePage /></AdminLayout></ProtectedRoute>} />
           <Route path="/analytics" element={<ProtectedRoute allowedRoles={['owner', 'manager']}><AdminLayout title="Analytics"><AnalyticsPage /></AdminLayout></ProtectedRoute>} />
-          <Route path="/team" element={<ProtectedRoute allowedRoles={['owner']}><AdminLayout title="Team & Security"><TeamPage /></AdminLayout></ProtectedRoute>} />
+          <Route path="/team" element={<ProtectedRoute allowedRoles={['owner']} requiredPermission="staff.view"><AdminLayout title="Team & Security"><TeamPage /></AdminLayout></ProtectedRoute>} />
           <Route path="/billing" element={<ProtectedRoute allowedRoles={['owner']}><AdminLayout title="Plan & Billing"><BillingPage /></AdminLayout></ProtectedRoute>} />
           <Route path="/settings" element={<ProtectedRoute allowedRoles={['owner']}><AdminLayout title="Café Settings"><TenantSettingsPage /></AdminLayout></ProtectedRoute>} />
+          <Route path="/settings/appearance" element={<ProtectedRoute allowedRoles={['owner']}><AdminLayout title="Appearance & Branding"><TenantSettingsPage defaultTab="brand" /></AdminLayout></ProtectedRoute>} />
 
           {/* Inventory Routes */}
           <Route path="/inventory" element={<ProtectedRoute allowedRoles={['owner', 'manager']}><AdminLayout title="Inventory Dashboard"><InventoryDashboardPage /></AdminLayout></ProtectedRoute>} />

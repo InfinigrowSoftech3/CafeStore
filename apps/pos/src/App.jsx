@@ -35,8 +35,8 @@ export default function App() {
     return <LoginPage />;
   }
 
-  // Role Gate check
-  if (!canAccessPos(user?.role)) {
+  // Role & permission gate check
+  if (!canAccessPos(user)) {
     return (
       <UnauthorizedScreen
         appName="POS Terminal"

@@ -7,6 +7,9 @@ import { decryptTenantCredentials, encryptTenantCredentials, publicTenantSetting
 import { isLivePaymentKeyForbidden } from '../config/env.js';
 import { bumpCacheVersion } from '../utils/cache.js';
 import { verifyTableQrToken } from '../utils/tableQr.js';
+import { emitCafeBrandingUpdated } from '../services/socketServer.js';
+import { BACKEND_THEME_PALETTES, VALID_APPEARANCES, VALID_THEMES } from '../config/themes.js';
+import { validateTenantLogoAssetUrl } from '../utils/logoStorage.js';
 
 const router = express.Router();
 
@@ -127,6 +130,7 @@ const updateTenantSettings = async (req, res, next, { isPartial = false } = {}) 
       }
       patch.name = name;
       patch['settings.cafeName'] = name;
+      patch['branding.cafeDisplayName'] = name;
     }
 
     // 2. Settings fields validation
@@ -163,6 +167,19 @@ const updateTenantSettings = async (req, res, next, { isPartial = false } = {}) 
         return res.status(400).json({ error: 'Brand colors must be six-digit hex colors.', field: 'primaryColor' });
       }
       patch['settings.primaryColor'] = primaryColor;
+      patch['branding.primaryColor'] = primaryColor;
+    }
+
+    if (input.theme !== undefined && VALID_THEMES.includes(input.theme)) {
+      const palette = BACKEND_THEME_PALETTES[input.theme];
+      patch['branding.theme'] = input.theme;
+      patch['branding.primaryColor'] = palette.primaryColor;
+      patch['settings.primaryColor'] = palette.primaryColor;
+      patch['settings.accentColor'] = palette.accentColor;
+    }
+
+    if (input.appearance !== undefined && VALID_APPEARANCES.includes(input.appearance)) {
+      patch['branding.appearance'] = input.appearance;
     }
 
     if (input.accentColor !== undefined || (!isPartial && hasSettingsPayload)) {
@@ -174,15 +191,16 @@ const updateTenantSettings = async (req, res, next, { isPartial = false } = {}) 
     }
 
     if (input.logoUrl !== undefined) {
-      const logoUrl = String(input.logoUrl || '').trim();
-      if (logoUrl) {
-        try {
-          if (!['http:', 'https:'].includes(new URL(logoUrl).protocol)) throw new Error('invalid');
-        } catch {
-          return res.status(400).json({ error: 'Logo URL must use HTTP or HTTPS.', field: 'logoUrl' });
-        }
+      const checkedLogo = validateTenantLogoAssetUrl(input.logoUrl, req.tenantId);
+      if (!checkedLogo.valid) {
+        return res.status(checkedLogo.status || 400).json({ error: checkedLogo.error, field: 'logoUrl' });
       }
-      patch['settings.logoUrl'] = logoUrl.slice(0, 2048);
+      patch['settings.logoUrl'] = checkedLogo.url;
+      patch['branding.logo'] = checkedLogo.url;
+      if (checkedLogo.url) {
+        patch['branding.logoConfig.type'] = 'custom';
+        patch['branding.logoConfig.imageUrl'] = checkedLogo.url;
+      }
     }
 
     if (input.heroImageUrl !== undefined) {
@@ -198,7 +216,9 @@ const updateTenantSettings = async (req, res, next, { isPartial = false } = {}) 
     }
 
     if (input.tagline !== undefined) {
-      patch['settings.tagline'] = String(input.tagline || '').trim().slice(0, 200);
+      const cleanTag = String(input.tagline || '').trim().slice(0, 200);
+      patch['settings.tagline'] = cleanTag;
+      patch['branding.tagline'] = cleanTag;
     }
 
     if (input.address !== undefined) {
@@ -325,8 +345,13 @@ const updateTenantSettings = async (req, res, next, { isPartial = false } = {}) 
       bumpCacheVersion('paymentConfig', req.tenantId),
     ]);
 
+    const serialized = publicTenantSettings(tenant);
+    if (patch['branding.theme'] || patch['branding.cafeDisplayName'] || patch['branding.logo'] || patch['branding.primaryColor'] || patch['branding.appearance'] || patch['branding.tagline']) {
+      emitCafeBrandingUpdated(req.tenantId, serialized.branding);
+    }
+
     res.json({
-      tenant: publicTenantSettings(tenant),
+      tenant: serialized,
       payment: { keyId, configured },
     });
   } catch (error) { next(error); }

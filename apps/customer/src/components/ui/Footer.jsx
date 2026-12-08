@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Coffee, MapPin, Phone, Mail, Clock, ArrowRight } from 'lucide-react';
+import { CafeLogo } from '@cafe/shared';
 import { useTenant } from '../../context/TenantContext';
 
 function formatInternationalTel(phone) {
@@ -29,19 +30,7 @@ export default function Footer() {
               aria-label={`${tenant.name} - Home`}
               className="inline-flex items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A3316]"
             >
-              {tenant.logoUrl ? (
-                <img
-                  src={tenant.logoUrl}
-                  alt={`${tenant.name} Logo`}
-                  className="h-10 w-auto max-w-[150px] object-contain"
-                  width={150}
-                  height={40}
-                />
-              ) : (
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#7A3316] text-white shadow-xs">
-                  <Coffee size={22} className="stroke-[2.2]" />
-                </div>
-              )}
+              <CafeLogo tenant={tenant} logoUrl={tenant.logoUrl} name={tenant.name || 'Café'} size={40} roundedClass="rounded-xl" />
               <span className="font-display text-2xl font-bold tracking-[0.04em] text-[#7A3316]">
                 {tenant.name}
               </span>

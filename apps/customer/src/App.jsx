@@ -11,6 +11,7 @@ import CustomerBottomNav from './components/ui/CustomerBottomNav';
 import WebPushPrompt from './components/ui/WebPushPrompt';
 import Navbar from './components/ui/Navbar';
 import SaaSLayout from './layouts/SaaSLayout';
+import CustomerLoadingScreen from './components/ui/CustomerLoadingScreen';
 
 // Eagerly loaded primary menu for lightning-fast guest QR load
 import MenuPage from './pages/customer/MenuPage';
@@ -131,11 +132,7 @@ class ChunkErrorBoundary extends Component {
 }
 
 function PageFallback() {
-  return (
-    <div className="min-h-[100dvh] bg-[#F5F2E9] flex items-center justify-center">
-      <div className="w-8 h-8 rounded-full border-2 border-[#193C32] border-t-transparent animate-spin" />
-    </div>
-  );
+  return <CustomerLoadingScreen />;
 }
 
 /**

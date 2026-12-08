@@ -10,6 +10,18 @@ const orderItemSchema = new mongoose.Schema({
   price: { type: Number, required: true },
   quantity: { type: Number, required: true, min: 1 },
   image: { type: String, default: '' },
+  kitchenStation: {
+    type: String,
+    enum: ['BAR', 'KITCHEN', 'BAKERY', 'DESSERT'],
+    default: 'KITCHEN',
+  },
+  status: {
+    type: String,
+    enum: ['pending', 'accepted', 'preparing', 'ready', 'completed', 'cancelled'],
+    default: 'pending',
+  },
+  statusUpdatedAt: { type: Date, default: null },
+  statusUpdatedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   addons: [{
     name: String,
     price: Number,

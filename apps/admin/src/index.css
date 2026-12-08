@@ -782,3 +782,112 @@ html, body {
   -webkit-text-fill-color: #172B27 !important;
   transition: background-color 5000s ease-in-out 0s;
 }
+
+/* ============================================================
+   ADMIN LOADING SCREEN KEYFRAMES
+   ============================================================ */
+@keyframes adminLogoPulse {
+  0%, 100% {
+    opacity: 0.55;
+    transform: scale(0.98);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes adminAmbientDrift {
+  0%, 100% {
+    opacity: 0.65;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    opacity: 0.9;
+    transform: translate3d(0, -10px, 0) scale(1.04);
+  }
+}
+
+@keyframes adminBarShimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+@keyframes adminIndeterminateSweep {
+  0% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(320%);
+  }
+}
+
+.admin-logo-glow {
+  animation: adminLogoPulse 3.2s ease-in-out infinite;
+}
+
+.admin-ambient-glow {
+  animation: adminAmbientDrift 7s ease-in-out infinite;
+}
+
+.admin-bar-shimmer {
+  animation: adminBarShimmer 2.1s ease-in-out infinite;
+}
+
+.admin-bar-indeterminate {
+  animation: adminIndeterminateSweep 1.6s ease-in-out infinite;
+}
+
+/* ============================================================
+   DYNAMIC MULTI-THEME VARIABLE OVERRIDES (Admin Console)
+   ============================================================ */
+html[data-theme="dark"] {
+  --bg-canvas: var(--background);
+  --bg-surface: var(--surface);
+  --bg-elevated: var(--surface-elevated);
+  --bg-card: var(--surface);
+  --table-header-bg: var(--surface-elevated);
+  --table-row-bg: var(--surface);
+  --table-row-hover: var(--surface-elevated);
+  --table-border: var(--border);
+  --popover-bg: var(--surface);
+  --popover-border: var(--border);
+  --hover-bg: var(--surface-elevated);
+}
+
+html[data-theme="dark"] .bg-white {
+  background-color: var(--surface) !important;
+}
+
+html[data-theme="dark"] .text-slate-900,
+html[data-theme="dark"] .text-stone-900 {
+  color: var(--text-primary) !important;
+}
+
+html[data-theme="dark"] .text-slate-600,
+html[data-theme="dark"] .text-slate-500,
+html[data-theme="dark"] .text-stone-500 {
+  color: var(--text-secondary) !important;
+}
+
+html[data-cafe-theme]:not([data-cafe-theme="emerald"]) .bg-\[\#064E35\],
+html[data-cafe-theme]:not([data-cafe-theme="emerald"]) .bg-\[\#033D2E\],
+html[data-cafe-theme]:not([data-cafe-theme="emerald"]) .bg-\[\#0F3D2E\],
+html[data-cafe-theme]:not([data-cafe-theme="emerald"]) .bg-\[\#064E3B\] {
+  background-color: var(--primary) !important;
+}
+
+html[data-cafe-theme]:not([data-cafe-theme="emerald"]) .hover\:bg-\[\#087443\]:hover,
+html[data-cafe-theme]:not([data-cafe-theme="emerald"]) .hover\:bg-\[\#0B3D2E\]:hover {
+  background-color: var(--primary-hover) !important;
+}
+
+html[data-cafe-theme]:not([data-cafe-theme="emerald"]) .text-\[\#064E35\],
+html[data-cafe-theme]:not([data-cafe-theme="emerald"]) .text-\[\#0F3D2E\],
+html[data-cafe-theme]:not([data-cafe-theme="emerald"]) .text-\[\#064E3B\] {
+  color: var(--primary) !important;
+}

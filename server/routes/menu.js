@@ -2,7 +2,7 @@ import express from 'express';
 import crypto from 'crypto';
 import mongoose from 'mongoose';
 import Product from '../models/Product.js';
-import { adminOnly, ownerOrManager, protect } from '../middleware/auth.js';
+import { adminOnly, kitchenStaff, ownerOrManager, protect } from '../middleware/auth.js';
 import { checkMenuItemLimit } from '../middleware/planLimits.js';
 import { escapeRegex } from '../utils/orderSecurity.js';
 import { checkAvailability } from '../services/inventoryService.js';
@@ -185,6 +185,72 @@ router.put('/:id', protect, ownerOrManager, async (req, res) => {
     res.json({ product });
   } catch (error) {
     res.status(400).json({ error: error.message });
+  }
+});
+
+// PATCH /api/menu/:id/availability — kitchen staff, manager, or owner can toggle availability in real time
+router.patch('/:id/availability', protect, kitchenStaff, async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ error: 'Invalid menu item ID.' });
+    }
+
+    const { available, availableFrom, availableUntil, reason } = req.body || {};
+    if (typeof available !== 'boolean') {
+      return res.status(400).json({ error: 'available must be a boolean.' });
+    }
+
+    if (availableFrom && Number.isNaN(new Date(availableFrom).getTime())) {
+      return res.status(400).json({ error: 'Availability start time is invalid.' });
+    }
+    if (availableUntil && Number.isNaN(new Date(availableUntil).getTime())) {
+      return res.status(400).json({ error: 'Availability end time is invalid.' });
+    }
+    if (availableFrom && availableUntil && new Date(availableFrom) >= new Date(availableUntil)) {
+      return res.status(400).json({ error: 'Availability must end after it starts.' });
+    }
+
+    const update = {
+      available,
+      availableFrom: availableFrom === undefined ? null : availableFrom,
+      availableUntil: availableUntil === undefined ? null : availableUntil,
+    };
+
+    const product = await Product.findByIdAndUpdate(
+      req.params.id,
+      { $set: update },
+      { new: true, runValidators: true }
+    ).populate('category', 'name icon');
+
+    if (!product) {
+      return res.status(404).json({ error: 'Item not found.' });
+    }
+
+    await writeAuditLog({
+      actor: req.user,
+      action: 'menu.availability_changed',
+      targetType: 'Product',
+      targetId: product._id,
+      details: {
+        name: product.name,
+        available: product.available,
+        availableFrom: product.availableFrom,
+        availableUntil: product.availableUntil,
+        reason: String(reason || '').slice(0, 120),
+      },
+    });
+
+    await clearMenuCache(req.tenantId || req.tenant?._id);
+    publishLiveUpdate(tenantChannel(req.tenantId, 'menu'), 'availability', {
+      productId: String(product._id),
+      available: product.available,
+      availableFrom: product.availableFrom,
+      availableUntil: product.availableUntil,
+    });
+
+    return res.json({ product });
+  } catch (error) {
+    return res.status(400).json({ error: error.message });
   }
 });
 

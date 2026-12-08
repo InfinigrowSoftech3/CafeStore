@@ -23,6 +23,7 @@ import { useAuth } from '../context/AuthContext';
 import { useTenant } from '../context/TenantContext';
 import { env } from '../config/env';
 import { wakeServer } from '../services/api';
+import { CafeLogo } from '@cafe/shared';
 
 export default function LoginPage() {
   const tenant = useTenant();
@@ -112,7 +113,7 @@ export default function LoginPage() {
 
   const isButtonDisabled = loading || rateLimitCountdown > 0;
   const cafeDisplayName =
-    tenant?.name && tenant.name !== 'Café' ? tenant.name : 'CafeStore';
+    tenant?.name && tenant.name !== 'Café' ? tenant.name : 'Infinidine Café';
 
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-x-hidden bg-[#FAF8F2] p-3.5 font-body text-[#142D26] sm:p-6 lg:p-8">
@@ -167,7 +168,10 @@ export default function LoginPage() {
         className="relative z-10 grid w-full max-w-[1060px] grid-cols-1 overflow-hidden rounded-[28px] border border-[#D4AF63]/25 bg-[#FFFFFF] shadow-[0_24px_64px_-16px_rgba(3,61,46,0.18),0_4px_20px_-6px_rgba(20,45,38,0.08)] md:grid-cols-12"
       >
         {/* ── Left Dark Forest-Green Branding Panel ───────────────── */}
-        <aside className="relative flex flex-col justify-between overflow-hidden bg-gradient-to-br from-[#033D2E] via-[#064E3B] to-[#087A50] p-5 text-white sm:p-6 md:col-span-5 md:p-6 lg:p-8">
+        <aside
+          style={{ background: 'linear-gradient(155deg, var(--sidebar-bg, #033D2E), var(--primary, #075B43))' }}
+          className="relative flex flex-col justify-between overflow-hidden p-5 text-white sm:p-6 md:col-span-5 md:p-6 lg:p-8"
+        >
           {/* Champagne-Gold Decorative Curves Inside Panel */}
           <svg
             aria-hidden="true"
@@ -195,16 +199,7 @@ export default function LoginPage() {
             {/* Brand Header & Status Badge */}
             <div className="flex items-center justify-between gap-2.5">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[#D4AF63]/45 bg-[#033D2E]/80 shadow-sm">
-                  <img
-                    src={tenant?.logoUrl || '/logo.png'}
-                    alt="CafeStore logo"
-                    className="h-8 w-8 object-contain"
-                    onError={(e) => {
-                      e.currentTarget.style.display = 'none';
-                    }}
-                  />
-                </div>
+                <CafeLogo tenant={tenant} size={44} roundedClass="rounded-2xl" />
                 <div className="min-w-0">
                   <div className="truncate font-display text-base sm:text-lg font-extrabold tracking-tight text-white">
                     {cafeDisplayName}

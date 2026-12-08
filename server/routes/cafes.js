@@ -1,15 +1,628 @@
 import express from 'express';
+import mongoose from 'mongoose';
+import multer from 'multer';
 import Tenant from '../models/Tenant.js';
 import User from '../models/User.js';
 import Table from '../models/Table.js';
 import Product from '../models/Product.js';
 import Category from '../models/Category.js';
-import { runWithSystemTenantAccess } from '../utils/tenantContext.js';
+import Branch from '../models/Branch.js';
+import { runWithSystemTenantAccess, runWithTenant } from '../utils/tenantContext.js';
 import { sendApiSuccess, sendApiError } from '../utils/apiResponse.js';
 import { parsePagination, formatPagination } from '../utils/pagination.js';
 import { getRedisClient } from '../config/redis.js';
+import { protect, authorizeRolesOrPermissions } from '../middleware/auth.js';
+import {
+  BACKEND_THEME_PALETTES,
+  VALID_APPEARANCES,
+  VALID_LOGO_SHAPES,
+  VALID_LOGO_TEMPLATES,
+  VALID_LOGO_TYPES,
+  VALID_LOGO_TYPOGRAPHIES,
+  VALID_THEMES,
+  deriveCafeInitials,
+  normalizeCafeBranding,
+} from '../config/themes.js';
+import { publicTenantSettings } from '../utils/tenantSecrets.js';
+import { bumpCacheVersion } from '../utils/cache.js';
+import { ensureMainBranch } from './branches.js';
+import { emitCafeBrandingUpdated } from '../services/socketServer.js';
+import {
+  ALLOWED_LOGO_EXTENSIONS,
+  ALLOWED_LOGO_MIME_TYPES,
+  MAX_LOGO_FILE_SIZE,
+  cleanupUnusedLocalLogoAsset,
+  storeCafeLogoAsset,
+  validateAndPrepareLogoUpload,
+  validateTenantLogoAssetUrl,
+} from '../utils/logoStorage.js';
+import path from 'path';
 
 const router = express.Router();
+
+const canEditBranding = authorizeRolesOrPermissions(['owner', 'admin'], ['settings.manage']);
+
+const logoUploadMiddleware = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: MAX_LOGO_FILE_SIZE, files: 1 },
+  fileFilter: (req, file, cb) => {
+    const ext = path.extname(file.originalname || '').toLowerCase();
+    const mime = String(file.mimetype || '').toLowerCase();
+    if (!ALLOWED_LOGO_EXTENSIONS.has(ext) || !ALLOWED_LOGO_MIME_TYPES.has(mime)) {
+      return cb(new Error('Only PNG, JPG/JPEG, SVG, and WEBP logo files are allowed.'), false);
+    }
+    cb(null, true);
+  },
+}).single('logo');
+
+const runLogoUpload = (req, res, next) => {
+  logoUploadMiddleware(req, res, (err) => {
+    if (!err) return next();
+    if (err.code === 'LIMIT_FILE_SIZE') {
+      return sendApiError(res, 413, 'FILE_TOO_LARGE', 'Logo file must be 5 MB or smaller.');
+    }
+    return sendApiError(res, 400, 'INVALID_LOGO_FILE', err.message || 'Invalid logo file upload.');
+  });
+};
+
+const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
+
+// ── Current Authenticated Café Branding & Branches ──────────────────────────
+// GET /api/cafes/current/branding
+router.get('/current/branding', protect, async (req, res, next) => {
+  try {
+    if (!req.tenantId) {
+      return sendApiError(res, 404, 'TENANT_NOT_FOUND', 'Café context not found.');
+    }
+
+    const [tenant, branches] = await Promise.all([
+      Tenant.findById(req.tenantId).lean(),
+      runWithTenant(req.tenantId, async () =>
+        Branch.find({ active: true }).sort({ isMain: -1, createdAt: 1 }).lean()
+      ),
+    ]);
+
+    if (!tenant) {
+      return sendApiError(res, 404, 'TENANT_NOT_FOUND', 'Café not found.');
+    }
+
+    let resolvedBranches = branches;
+    if (resolvedBranches.length === 0) {
+      const main = await ensureMainBranch(req.tenantId, tenant.name || 'Main');
+      resolvedBranches = main ? [main.toObject ? main.toObject() : main] : [];
+    }
+
+    const serialized = publicTenantSettings(tenant);
+    return res.json({
+      success: true,
+      cafeId: serialized.id,
+      branding: serialized.branding,
+      tenant: serialized,
+      branches: resolvedBranches,
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// GET /api/cafes/current/branches
+router.get('/current/branches', protect, async (req, res, next) => {
+  try {
+    if (!req.tenantId) {
+      return sendApiError(res, 404, 'TENANT_NOT_FOUND', 'Café context not found.');
+    }
+    const tenant = await Tenant.findById(req.tenantId).select('name').lean();
+    let branches = await runWithTenant(req.tenantId, async () =>
+      Branch.find({ active: true }).sort({ isMain: -1, createdAt: 1 }).lean()
+    );
+    if (branches.length === 0) {
+      const main = await ensureMainBranch(req.tenantId, tenant?.name || 'Main');
+      branches = main ? [main.toObject ? main.toObject() : main] : [];
+    }
+    return res.json({ success: true, branches });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// PUT /api/cafes/current/branding
+router.put('/current/branding', protect, canEditBranding, async (req, res, next) => {
+  try {
+    if (!req.tenantId) {
+      return sendApiError(res, 404, 'TENANT_NOT_FOUND', 'Café context not found.');
+    }
+
+    const body = req.body || {};
+    const patch = {};
+
+    const rawName = body.cafeDisplayName !== undefined ? body.cafeDisplayName : body.cafeName;
+    if (rawName !== undefined) {
+      const trimmedName = String(rawName || '').trim();
+      if (!trimmedName || trimmedName.length > 100) {
+        return sendApiError(res, 400, 'VALIDATION_ERROR', 'Café name must be between 1 and 100 characters.');
+      }
+      patch.name = trimmedName;
+      patch['settings.cafeName'] = trimmedName;
+      patch['branding.cafeDisplayName'] = trimmedName;
+    }
+
+    if (body.tagline !== undefined) {
+      const cleanTagline = String(body.tagline || '').trim().slice(0, 200);
+      patch['settings.tagline'] = cleanTagline;
+      patch['branding.tagline'] = cleanTagline;
+    }
+
+    const rawLogo = body.logo !== undefined ? body.logo : body.logoUrl;
+    if (rawLogo !== undefined) {
+      const checkedLogo = validateTenantLogoAssetUrl(rawLogo, req.tenantId);
+      if (!checkedLogo.valid) {
+        return sendApiError(res, checkedLogo.status || 400, checkedLogo.code || 'VALIDATION_ERROR', checkedLogo.error);
+      }
+      patch['settings.logoUrl'] = checkedLogo.url;
+      patch['branding.logo'] = checkedLogo.url;
+      if (checkedLogo.url) {
+        patch['branding.logoConfig.type'] = 'custom';
+        patch['branding.logoConfig.imageUrl'] = checkedLogo.url;
+      }
+    }
+
+    if (body.theme !== undefined) {
+      if (!VALID_THEMES.includes(body.theme)) {
+        return sendApiError(res, 400, 'INVALID_THEME', `Theme must be one of: ${VALID_THEMES.join(', ')}`);
+      }
+      const palette = BACKEND_THEME_PALETTES[body.theme];
+      patch['branding.theme'] = body.theme;
+      patch['branding.primaryColor'] = palette.primaryColor;
+      patch['settings.primaryColor'] = palette.primaryColor;
+      patch['settings.accentColor'] = palette.accentColor;
+    } else if (body.primaryColor !== undefined) {
+      const hex = String(body.primaryColor || '').trim();
+      if (!/^#[0-9a-fA-F]{6}$/.test(hex)) {
+        return sendApiError(res, 400, 'VALIDATION_ERROR', 'Primary color must be a valid 6-digit hex code.');
+      }
+      patch['branding.primaryColor'] = hex;
+      patch['settings.primaryColor'] = hex;
+    }
+
+    if (body.appearance !== undefined) {
+      if (!VALID_APPEARANCES.includes(body.appearance)) {
+        return sendApiError(res, 400, 'INVALID_APPEARANCE', `Appearance must be one of: ${VALID_APPEARANCES.join(', ')}`);
+      }
+      patch['branding.appearance'] = body.appearance;
+    }
+
+    // Optional branch name update scoped strictly to the authenticated café
+    if (body.branchId && body.branchName !== undefined) {
+      if (!mongoose.isValidObjectId(body.branchId)) {
+        return sendApiError(res, 400, 'VALIDATION_ERROR', 'Invalid branch ID.');
+      }
+      const cleanBranchName = String(body.branchName || '').trim().slice(0, 100);
+      if (!cleanBranchName) {
+        return sendApiError(res, 400, 'VALIDATION_ERROR', 'Branch name cannot be empty.');
+      }
+      const updatedBranch = await runWithTenant(req.tenantId, async () =>
+        Branch.findOneAndUpdate(
+          { _id: body.branchId },
+          { $set: { name: cleanBranchName } },
+          { new: true }
+        ).lean()
+      );
+      if (!updatedBranch) {
+        return sendApiError(res, 404, 'BRANCH_NOT_FOUND', 'Branch not found for this café.');
+      }
+    }
+
+    const updatedTenant = Object.keys(patch).length > 0
+      ? await Tenant.findByIdAndUpdate(req.tenantId, { $set: patch }, { new: true, runValidators: true }).lean()
+      : await Tenant.findById(req.tenantId).lean();
+
+    if (!updatedTenant) {
+      return sendApiError(res, 404, 'TENANT_NOT_FOUND', 'Café not found.');
+    }
+
+    await bumpCacheVersion('cafe', 'global');
+    const serialized = publicTenantSettings(updatedTenant);
+    emitCafeBrandingUpdated(req.tenantId, serialized.branding);
+
+    return res.json({
+      success: true,
+      cafeId: serialized.id,
+      branding: serialized.branding,
+      tenant: serialized,
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// PATCH /api/cafes/current/branding/theme
+router.patch('/current/branding/theme', protect, canEditBranding, async (req, res, next) => {
+  try {
+    if (!req.tenantId) {
+      return sendApiError(res, 404, 'TENANT_NOT_FOUND', 'Café context not found.');
+    }
+    const { theme, appearance } = req.body || {};
+    if (!VALID_THEMES.includes(theme)) {
+      return sendApiError(res, 400, 'INVALID_THEME', `Theme must be one of: ${VALID_THEMES.join(', ')}`);
+    }
+    if (appearance !== undefined && !VALID_APPEARANCES.includes(appearance)) {
+      return sendApiError(res, 400, 'INVALID_APPEARANCE', `Appearance must be one of: ${VALID_APPEARANCES.join(', ')}`);
+    }
+
+    const palette = BACKEND_THEME_PALETTES[theme];
+    const patch = {
+      'branding.theme': theme,
+      'branding.primaryColor': palette.primaryColor,
+      'settings.primaryColor': palette.primaryColor,
+      'settings.accentColor': palette.accentColor,
+      ...(appearance ? { 'branding.appearance': appearance } : {}),
+    };
+
+    const updatedTenant = await Tenant.findByIdAndUpdate(
+      req.tenantId,
+      { $set: patch },
+      { new: true, runValidators: true }
+    ).lean();
+
+    if (!updatedTenant) {
+      return sendApiError(res, 404, 'TENANT_NOT_FOUND', 'Café not found.');
+    }
+
+    await bumpCacheVersion('cafe', 'global');
+    const serialized = publicTenantSettings(updatedTenant);
+    emitCafeBrandingUpdated(req.tenantId, serialized.branding);
+
+    return res.json({
+      success: true,
+      cafeId: serialized.id,
+      branding: serialized.branding,
+      tenant: serialized,
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// ── Café Logo Management Endpoints ──────────────────────────────────────────
+
+// POST /api/cafes/current/logo/upload
+router.post('/current/logo/upload', protect, canEditBranding, runLogoUpload, async (req, res, next) => {
+  try {
+    if (!req.tenantId) {
+      return sendApiError(res, 404, 'TENANT_NOT_FOUND', 'Café context not found.');
+    }
+    if (!req.file) {
+      return sendApiError(res, 400, 'VALIDATION_ERROR', 'Please select a logo image file to upload.');
+    }
+
+    const prepared = validateAndPrepareLogoUpload({
+      buffer: req.file.buffer,
+      mimetype: req.file.mimetype,
+      originalname: req.file.originalname,
+    });
+
+    if (!prepared.valid) {
+      return sendApiError(res, 400, 'INVALID_LOGO_FILE', prepared.error);
+    }
+
+    const stored = await storeCafeLogoAsset({
+      buffer: prepared.buffer,
+      tenantId: req.tenantId,
+      format: prepared.format,
+      ext: prepared.ext,
+    });
+
+    return res.status(201).json({
+      success: true,
+      imageUrl: stored.imageUrl,
+      format: stored.format,
+      storage: stored.storage,
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// PUT /api/cafes/current/logo
+router.put('/current/logo', protect, canEditBranding, async (req, res, next) => {
+  try {
+    if (!req.tenantId) {
+      return sendApiError(res, 404, 'TENANT_NOT_FOUND', 'Café context not found.');
+    }
+
+    const existingTenant = await Tenant.findById(req.tenantId).lean();
+    if (!existingTenant) {
+      return sendApiError(res, 404, 'TENANT_NOT_FOUND', 'Café not found.');
+    }
+
+    const body = req.body || {};
+    const existingNormalized = normalizeCafeBranding(existingTenant);
+    const supersededPreviousUrl = existingTenant?.branding?.previousLogo?.imageUrl || '';
+
+    const rawLogoConfig = body.logoConfig && typeof body.logoConfig === 'object' ? body.logoConfig : body;
+    const rawLogoSettings = body.logoSettings && typeof body.logoSettings === 'object' ? body.logoSettings : {};
+
+    const requestedType = VALID_LOGO_TYPES.includes(rawLogoConfig.type)
+      ? rawLogoConfig.type
+      : (rawLogoConfig.imageUrl ? 'custom' : existingNormalized.logoConfig.type);
+
+    const nextLogoConfig = {
+      type: requestedType,
+      imageUrl: '',
+      format: '',
+      templateId: VALID_LOGO_TEMPLATES.includes(rawLogoConfig.templateId)
+        ? rawLogoConfig.templateId
+        : existingNormalized.logoConfig.templateId,
+      customization: {
+        cafeName: String(
+          rawLogoConfig.customization?.cafeName ??
+          existingNormalized.logoConfig.customization?.cafeName ??
+          existingNormalized.cafeDisplayName
+        ).trim().slice(0, 100) || existingNormalized.cafeDisplayName,
+        initials: String(
+          rawLogoConfig.customization?.initials ??
+          deriveCafeInitials(
+            rawLogoConfig.customization?.cafeName ??
+            existingNormalized.cafeDisplayName
+          )
+        ).trim().toUpperCase().slice(0, 4) || deriveCafeInitials(existingNormalized.cafeDisplayName),
+        backgroundColor: HEX_COLOR_RE.test(rawLogoConfig.customization?.backgroundColor || '')
+          ? rawLogoConfig.customization.backgroundColor
+          : existingNormalized.logoConfig.customization.backgroundColor,
+        symbolColor: HEX_COLOR_RE.test(rawLogoConfig.customization?.symbolColor || '')
+          ? rawLogoConfig.customization.symbolColor
+          : existingNormalized.logoConfig.customization.symbolColor,
+        textColor: HEX_COLOR_RE.test(rawLogoConfig.customization?.textColor || '')
+          ? rawLogoConfig.customization.textColor
+          : existingNormalized.logoConfig.customization.textColor,
+        typography: VALID_LOGO_TYPOGRAPHIES.includes(rawLogoConfig.customization?.typography)
+          ? rawLogoConfig.customization.typography
+          : (existingNormalized.logoConfig.customization.typography || 'display'),
+        customColors: rawLogoConfig.customization?.customColors !== undefined
+          ? Boolean(rawLogoConfig.customization.customColors)
+          : Boolean(existingNormalized.logoConfig.customization.customColors),
+      },
+    };
+
+    if (requestedType === 'custom') {
+      const candidateUrl = rawLogoConfig.imageUrl ?? body.logoUrl ?? body.logo ?? '';
+      const checked = validateTenantLogoAssetUrl(candidateUrl, req.tenantId);
+      if (!checked.valid) {
+        return sendApiError(res, checked.status || 400, checked.code || 'VALIDATION_ERROR', checked.error);
+      }
+      if (!checked.url) {
+        return sendApiError(res, 400, 'VALIDATION_ERROR', 'Custom logo requires a valid uploaded image URL.');
+      }
+      nextLogoConfig.imageUrl = checked.url;
+      nextLogoConfig.format = String(
+        rawLogoConfig.format || checked.url.split('.').pop()?.split('?')[0] || 'png'
+      ).toLowerCase().slice(0, 16);
+    }
+
+    const clampNum = (v, min, max, fallback) => {
+      const n = Number(v);
+      return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
+    };
+
+    const nextLogoSettings = {
+      shape: VALID_LOGO_SHAPES.includes(rawLogoSettings.shape)
+        ? rawLogoSettings.shape
+        : existingNormalized.logoSettings.shape,
+      variant: VALID_APPEARANCES.includes(rawLogoSettings.variant)
+        ? rawLogoSettings.variant
+        : existingNormalized.logoSettings.variant,
+      backgroundColor: HEX_COLOR_RE.test(rawLogoSettings.backgroundColor || '')
+        ? rawLogoSettings.backgroundColor
+        : existingNormalized.logoSettings.backgroundColor,
+      symbolColor: HEX_COLOR_RE.test(rawLogoSettings.symbolColor || '')
+        ? rawLogoSettings.symbolColor
+        : existingNormalized.logoSettings.symbolColor,
+      textColor: HEX_COLOR_RE.test(rawLogoSettings.textColor || '')
+        ? rawLogoSettings.textColor
+        : existingNormalized.logoSettings.textColor,
+      zoom: clampNum(rawLogoSettings.zoom, 0.5, 3, existingNormalized.logoSettings.zoom),
+      offsetX: clampNum(rawLogoSettings.offsetX, -100, 100, existingNormalized.logoSettings.offsetX),
+      offsetY: clampNum(rawLogoSettings.offsetY, -100, 100, existingNormalized.logoSettings.offsetY),
+    };
+
+    const previousSnapshot = {
+      type: existingNormalized.logoConfig.type,
+      imageUrl: existingNormalized.logoConfig.imageUrl || '',
+      format: existingNormalized.logoConfig.format || '',
+      templateId: existingNormalized.logoConfig.templateId,
+      customization: existingNormalized.logoConfig.customization,
+      logoSettings: existingNormalized.logoSettings,
+    };
+
+    const nextLogoUrl = nextLogoConfig.type === 'custom' ? nextLogoConfig.imageUrl : '';
+
+    const updatedTenant = await Tenant.findByIdAndUpdate(
+      req.tenantId,
+      {
+        $set: {
+          'branding.logoConfig': nextLogoConfig,
+          'branding.logoSettings': nextLogoSettings,
+          'branding.logo': nextLogoUrl,
+          'settings.logoUrl': nextLogoUrl,
+          'branding.previousLogo': previousSnapshot,
+        },
+      },
+      { new: true, runValidators: true }
+    ).lean();
+
+    if (!updatedTenant) {
+      return sendApiError(res, 404, 'TENANT_NOT_FOUND', 'Café not found.');
+    }
+
+    await bumpCacheVersion('cafe', 'global');
+    const serialized = publicTenantSettings(updatedTenant);
+    emitCafeBrandingUpdated(req.tenantId, serialized.branding);
+
+    // Safely remove superseded older asset after new logo + previous snapshot are persisted
+    if (supersededPreviousUrl && supersededPreviousUrl !== nextLogoUrl && supersededPreviousUrl !== previousSnapshot.imageUrl) {
+      await cleanupUnusedLocalLogoAsset({
+        candidateUrl: supersededPreviousUrl,
+        currentTenantId: req.tenantId,
+        TenantModel: Tenant,
+      });
+    }
+
+    return res.json({
+      success: true,
+      cafeId: serialized.id,
+      branding: serialized.branding,
+      tenant: serialized,
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// POST /api/cafes/current/logo/restore-previous
+router.post('/current/logo/restore-previous', protect, canEditBranding, async (req, res, next) => {
+  try {
+    if (!req.tenantId) {
+      return sendApiError(res, 404, 'TENANT_NOT_FOUND', 'Café context not found.');
+    }
+
+    const existingTenant = await Tenant.findById(req.tenantId).lean();
+    if (!existingTenant) {
+      return sendApiError(res, 404, 'TENANT_NOT_FOUND', 'Café not found.');
+    }
+
+    const prevLogo = existingTenant?.branding?.previousLogo;
+    if (!prevLogo || !VALID_LOGO_TYPES.includes(prevLogo.type)) {
+      return sendApiError(res, 400, 'NO_PREVIOUS_LOGO', 'No previous logo configuration is available to restore.');
+    }
+
+    if (prevLogo.type === 'custom' && prevLogo.imageUrl) {
+      const checked = validateTenantLogoAssetUrl(prevLogo.imageUrl, req.tenantId);
+      if (!checked.valid) {
+        return sendApiError(res, checked.status || 400, checked.code || 'VALIDATION_ERROR', checked.error);
+      }
+    }
+
+    const currentNormalized = normalizeCafeBranding(existingTenant);
+    const currentSnapshot = {
+      type: currentNormalized.logoConfig.type,
+      imageUrl: currentNormalized.logoConfig.imageUrl || '',
+      format: currentNormalized.logoConfig.format || '',
+      templateId: currentNormalized.logoConfig.templateId,
+      customization: currentNormalized.logoConfig.customization,
+      logoSettings: currentNormalized.logoSettings,
+    };
+
+    const restoredLogoUrl = prevLogo.type === 'custom' ? (prevLogo.imageUrl || '') : '';
+    const updatedTenant = await Tenant.findByIdAndUpdate(
+      req.tenantId,
+      {
+        $set: {
+          'branding.logoConfig': {
+            type: prevLogo.type,
+            imageUrl: restoredLogoUrl,
+            format: prevLogo.format || '',
+            templateId: prevLogo.templateId || 'classic-coffee-cup',
+            customization: prevLogo.customization || currentNormalized.logoConfig.customization,
+          },
+          'branding.logoSettings': prevLogo.logoSettings || currentNormalized.logoSettings,
+          'branding.logo': restoredLogoUrl,
+          'settings.logoUrl': restoredLogoUrl,
+          'branding.previousLogo': currentSnapshot,
+        },
+      },
+      { new: true, runValidators: true }
+    ).lean();
+
+    await bumpCacheVersion('cafe', 'global');
+    const serialized = publicTenantSettings(updatedTenant);
+    emitCafeBrandingUpdated(req.tenantId, serialized.branding);
+
+    return res.json({
+      success: true,
+      cafeId: serialized.id,
+      branding: serialized.branding,
+      tenant: serialized,
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// DELETE /api/cafes/current/logo
+router.delete('/current/logo', protect, canEditBranding, async (req, res, next) => {
+  try {
+    if (!req.tenantId) {
+      return sendApiError(res, 404, 'TENANT_NOT_FOUND', 'Café context not found.');
+    }
+
+    const existingTenant = await Tenant.findById(req.tenantId).lean();
+    if (!existingTenant) {
+      return sendApiError(res, 404, 'TENANT_NOT_FOUND', 'Café not found.');
+    }
+
+    const currentNormalized = normalizeCafeBranding(existingTenant);
+    const themePalette = BACKEND_THEME_PALETTES[currentNormalized.theme] || BACKEND_THEME_PALETTES.emerald;
+    const oldImageUrl = currentNormalized.logoConfig.type === 'custom' ? currentNormalized.logoConfig.imageUrl : '';
+    const supersededPrevUrl = existingTenant?.branding?.previousLogo?.imageUrl || '';
+
+    const defaultLogoConfig = {
+      type: 'builtin',
+      imageUrl: '',
+      format: '',
+      templateId: 'classic-coffee-cup',
+      customization: {
+        cafeName: currentNormalized.cafeDisplayName,
+        initials: deriveCafeInitials(currentNormalized.cafeDisplayName),
+        backgroundColor: themePalette.primaryColor,
+        symbolColor: '#FFFFFF',
+        textColor: '#FFFFFF',
+        typography: 'display',
+        customColors: false,
+      },
+    };
+
+    const updatedTenant = await Tenant.findByIdAndUpdate(
+      req.tenantId,
+      {
+        $set: {
+          'branding.logoConfig': defaultLogoConfig,
+          'branding.logo': '',
+          'settings.logoUrl': '',
+          'branding.previousLogo': {
+            type: currentNormalized.logoConfig.type,
+            imageUrl: oldImageUrl,
+            format: currentNormalized.logoConfig.format || '',
+            templateId: currentNormalized.logoConfig.templateId,
+            customization: currentNormalized.logoConfig.customization,
+            logoSettings: currentNormalized.logoSettings,
+          },
+        },
+      },
+      { new: true, runValidators: true }
+    ).lean();
+
+    await bumpCacheVersion('cafe', 'global');
+    const serialized = publicTenantSettings(updatedTenant);
+    emitCafeBrandingUpdated(req.tenantId, serialized.branding);
+
+    if (supersededPrevUrl && supersededPrevUrl !== oldImageUrl) {
+      await cleanupUnusedLocalLogoAsset({
+        candidateUrl: supersededPrevUrl,
+        currentTenantId: req.tenantId,
+        TenantModel: Tenant,
+      });
+    }
+
+    return res.json({
+      success: true,
+      cafeId: serialized.id,
+      branding: serialized.branding,
+      tenant: serialized,
+    });
+  } catch (error) {
+    next(error);
+  }
+});
 
 // ── GET /api/cafes - List All Cafes with Profiles (batched counts, zero N+1) ───
 router.get('/', async (req, res, next) => {
@@ -160,13 +773,23 @@ router.post('/', async (req, res, next) => {
         },
         settings: {
           cafeName: trimmedName,
-          primaryColor: '#c96b18',
-          accentColor: '#1a0f08',
+          primaryColor: '#075B43',
+          accentColor: '#D6AE63',
           currency: 'INR',
           timezone: 'Asia/Kolkata',
           taxRate: 5,
         },
+        branding: {
+          logo: '',
+          cafeDisplayName: trimmedName,
+          tagline: '',
+          primaryColor: '#075B43',
+          theme: 'emerald',
+          appearance: 'light',
+        },
       });
+
+      await ensureMainBranch(tenant._id, trimmedName).catch(() => {});
 
       try {
         const catCoffee = await Category.create({

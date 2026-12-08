@@ -36,6 +36,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700;800&display=swap">
+    <link rel="preload" as="image" href="/images/about/brewhaus-cinematic-hero.webp" />
 
     <!-- Structured Data (JSON-LD) -->
     <script type="application/ld+json">
@@ -62,7 +63,164 @@
     </script>
   </head>
   <body class="bg-[#F5F2E9] text-[#252A27] antialiased selection:bg-[#193C32] selection:text-[#F5F2E9]">
-    <div id="root"></div>
+    <div id="root">
+      <!-- Luxury Café Instant Loading Shell (replaced automatically when React mounts) -->
+      <style>
+        .cust-shell {
+          position: relative;
+          min-height: 100dvh;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: space-between;
+          overflow: hidden;
+          background-color: #073B2E;
+          color: #FFFFFF;
+          font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+          padding: 32px 20px;
+          box-sizing: border-box;
+        }
+        .cust-shell-bg {
+          position: fixed;
+          inset: 0;
+          z-index: 0;
+          overflow: hidden;
+          pointer-events: none;
+        }
+        .cust-shell-bg img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          object-position: center;
+          filter: brightness(0.46) contrast(1.06) saturate(1.05);
+          animation: custShellZoom 18s ease-in-out infinite;
+        }
+        .cust-shell-overlay {
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(165deg, rgba(7, 59, 46, 0.84) 0%, rgba(13, 92, 69, 0.60) 45%, rgba(5, 34, 27, 0.92) 100%);
+        }
+        .cust-shell-vignette {
+          position: absolute;
+          inset: 0;
+          background: radial-gradient(circle at 50% 45%, transparent 22%, rgba(4, 28, 22, 0.78) 100%);
+        }
+        .cust-shell-card {
+          position: relative;
+          z-index: 10;
+          margin: auto 0;
+          width: 100%;
+          max-width: 440px;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          text-align: center;
+          border-radius: 28px;
+          border: 1px solid rgba(214, 174, 99, 0.25);
+          background: linear-gradient(165deg, rgba(13, 92, 69, 0.40) 0%, rgba(7, 59, 46, 0.84) 100%);
+          backdrop-filter: blur(22px) saturate(130%);
+          -webkit-backdrop-filter: blur(22px) saturate(130%);
+          padding: 34px 24px;
+          box-shadow: 0 28px 70px -16px rgba(0, 0, 0, 0.65), 0 0 50px -14px rgba(13, 92, 69, 0.45), inset 0 1px 0 rgba(248, 244, 234, 0.10);
+          animation: custShellFade 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .cust-shell-ring { animation: custShellSpin 2.2s linear infinite; }
+        .cust-shell-steam-1 { animation: custShellSteam 2.6s ease-in-out infinite; }
+        .cust-shell-steam-2 { animation: custShellSteam 2.6s ease-in-out 0.7s infinite; }
+        .cust-shell-steam-3 { animation: custShellSteam 2.6s ease-in-out 1.35s infinite; }
+        .cust-shell-bar { animation: custShellBar 1.7s ease-in-out infinite; }
+        @keyframes custShellZoom {
+          0%, 100% { transform: scale(1.02); }
+          50% { transform: scale(1.08); }
+        }
+        @keyframes custShellFade {
+          from { opacity: 0; transform: translateY(14px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes custShellSpin { to { transform: rotate(360deg); } }
+        @keyframes custShellSteam {
+          0% { opacity: 0; transform: translateY(4px); }
+          35% { opacity: 0.78; }
+          100% { opacity: 0; transform: translateY(-14px); }
+        }
+        @keyframes custShellBar {
+          0% { transform: translateX(-120%); }
+          100% { transform: translateX(320%); }
+        }
+        @media (min-width: 640px) {
+          .cust-shell-card { padding: 40px 36px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .cust-shell-bg img, .cust-shell-card, .cust-shell-ring, .cust-shell-steam-1, .cust-shell-steam-2, .cust-shell-steam-3, .cust-shell-bar {
+            animation: none !important;
+          }
+        }
+      </style>
+
+      <main class="cust-shell" role="status" aria-live="polite" aria-busy="true">
+        <div class="cust-shell-bg" aria-hidden="true">
+          <img src="/images/about/brewhaus-cinematic-hero.webp" alt="" />
+          <div class="cust-shell-overlay"></div>
+          <div class="cust-shell-vignette"></div>
+        </div>
+
+        <div aria-hidden="true" style="position: relative; z-index: 10; display: flex; align-items: center; gap: 12px; opacity: 0.6;">
+          <span style="height: 1px; width: 40px; background: linear-gradient(90deg, transparent, rgba(214, 174, 99, 0.7));"></span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="color: #D6AE63;">
+            <ellipse cx="12" cy="12" rx="7" ry="10" transform="rotate(-25 12 12)" stroke="currentColor" stroke-width="1.5" />
+            <path d="M9.5 4.5C11.5 9 12.5 15 14.5 19.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+          </svg>
+          <span style="height: 1px; width: 40px; background: linear-gradient(270deg, transparent, rgba(214, 174, 99, 0.7));"></span>
+        </div>
+
+        <section class="cust-shell-card">
+          <div style="position: relative; width: 82px; height: 82px; border-radius: 16px; border: 1px solid rgba(214, 174, 99, 0.45); background: rgba(7, 59, 46, 0.95); padding: 10px; margin-bottom: 20px; display: flex; align-items: center; justify-content: center; box-shadow: 0 12px 30px -8px rgba(0,0,0,0.55), 0 0 24px rgba(214, 174, 99, 0.2);">
+            <img src="/logo.png" alt="INFINIDINE CAFÉ Logo" style="width: 100%; height: 100%; object-fit: contain;" />
+          </div>
+
+          <h1 style="font-family: 'Sora', sans-serif; font-size: 22px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; color: #FFFFFF; margin: 0;">INFINIDINE CAFÉ</h1>
+          <div style="margin-top: 8px; display: flex; align-items: center; justify-content: center; gap: 10px;">
+            <span style="height: 1px; width: 20px; background: rgba(214, 174, 99, 0.65);"></span>
+            <p style="margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 0.12em; color: #D6AE63;">Your Perfect Coffee Moment</p>
+            <span style="height: 1px; width: 20px; background: rgba(214, 174, 99, 0.65);"></span>
+          </div>
+
+          <div style="position: relative; width: 96px; height: 96px; margin: 26px 0; display: flex; align-items: center; justify-content: center;" aria-hidden="true">
+            <svg viewBox="0 0 96 96" class="cust-shell-ring" style="position: absolute; inset: 0; width: 100%; height: 100%;">
+              <circle cx="48" cy="48" r="44" fill="none" stroke="rgba(248, 244, 234, 0.12)" stroke-width="2" />
+              <circle cx="48" cy="48" r="44" fill="none" stroke="#D6AE63" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="96 182" />
+            </svg>
+            <div style="display: flex; flex-direction: column; align-items: center; padding-top: 4px;">
+              <svg width="38" height="18" viewBox="0 0 38 18" fill="none" style="margin-bottom: -2px; overflow: visible;">
+                <path d="M11 16C9.5 12.5 13 9.5 11.5 5.5C10.8 3.8 9.8 2.8 10.5 1.5" stroke="#F8F4EA" stroke-width="1.6" stroke-linecap="round" class="cust-shell-steam-1" />
+                <path d="M19 16.5C17.5 12 21.2 8.8 19.4 4.5C18.8 3 17.8 2 18.6 0.8" stroke="#D6AE63" stroke-width="1.7" stroke-linecap="round" class="cust-shell-steam-2" />
+                <path d="M27 16C25.6 12.6 28.8 9.6 27.4 5.8C26.8 4.1 25.9 3 26.5 1.8" stroke="#F8F4EA" stroke-width="1.5" stroke-linecap="round" class="cust-shell-steam-3" />
+              </svg>
+              <svg width="44" height="34" viewBox="0 0 44 34" fill="none">
+                <path d="M9 7H31V17C31 22.5228 26.5228 27 21 27H19C13.4772 27 9 22.5228 9 17V7Z" fill="#0D5C45" stroke="#F8F4EA" stroke-width="1.8" stroke-linejoin="round" />
+                <path d="M11 10.5H29" stroke="#D6AE63" stroke-width="1.6" stroke-linecap="round" />
+                <path d="M31 10H34C36.2091 10 38 11.7909 38 14V15C38 17.2091 36.2091 19 34 19H31" stroke="#F8F4EA" stroke-width="1.8" stroke-linecap="round" />
+                <path d="M6 30.5C11 32 29 32 34 30.5" stroke="#D6AE63" stroke-width="1.8" stroke-linecap="round" />
+              </svg>
+            </div>
+          </div>
+
+          <h2 style="font-family: 'Sora', sans-serif; font-size: 20px; font-weight: 700; color: #F8F4EA; margin: 0;">Brewing Something Special...</h2>
+          <p style="margin: 6px 0 0; font-size: 13px; color: #A7B5AA; line-height: 1.55;">Preparing your café experience. Just a moment!</p>
+          <span style="margin-top: 12px; font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #D6AE63;">Preparing your menu...</span>
+
+          <div role="progressbar" aria-label="Preparing café experience" style="position: relative; margin-top: 20px; height: 6px; width: 100%; max-width: 260px; overflow: hidden; border-radius: 9999px; border: 1px solid rgba(214, 174, 99, 0.2); background: rgba(7, 59, 46, 0.95);">
+            <div class="cust-shell-bar" style="height: 100%; width: 40%; border-radius: 9999px; background: linear-gradient(90deg, #0D5C45 0%, #20D6A0 50%, #D6AE63 100%); box-shadow: 0 0 12px rgba(214, 174, 99, 0.45);"></div>
+          </div>
+        </section>
+
+        <footer style="position: relative; z-index: 10; display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; letter-spacing: 0.03em; color: rgba(248, 244, 234, 0.8);">
+          <span style="width: 6px; height: 6px; border-radius: 9999px; background-color: #D6AE63;"></span>
+          <span>Freshly brewed happiness, coming right up.</span>
+          <span style="width: 6px; height: 6px; border-radius: 9999px; background-color: #D6AE63;"></span>
+        </footer>
+      </main>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

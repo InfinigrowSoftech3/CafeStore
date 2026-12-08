@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import { tenantIsolationPlugin } from '../utils/tenantContext.js';
 
 const auditEventSchema = new mongoose.Schema({
+  branchId: { type: mongoose.Schema.Types.ObjectId, ref: 'Branch', default: null, index: true },
   actorId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   actorEmail: { type: String, default: '' },
   actorRole: { type: String, default: '' },
@@ -9,6 +10,8 @@ const auditEventSchema = new mongoose.Schema({
   targetType: { type: String, required: true },
   targetId: { type: String, default: '' },
   details: { type: mongoose.Schema.Types.Mixed, default: {} },
+  previousValue: { type: mongoose.Schema.Types.Mixed, default: null },
+  newValue: { type: mongoose.Schema.Types.Mixed, default: null },
   ip: { type: String, default: '' },
   userAgent: { type: String, default: '' },
   impersonation: {

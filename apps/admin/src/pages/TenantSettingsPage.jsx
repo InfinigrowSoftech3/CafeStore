@@ -30,6 +30,7 @@ import { env } from '../config/env';
 import { useTenant } from '../context/TenantContext';
 import PageHeader from '../components/common/PageHeader';
 import ImageUploader from '../components/common/ImageUploader';
+import AppearanceBrandingPanel from '../components/settings/AppearanceBrandingPanel';
 
 const DAYS_OF_WEEK = [
   { key: 'monday', label: 'Monday' },
@@ -92,9 +93,9 @@ const initial = {
   },
 };
 
-export default function TenantSettingsPage() {
+export default function TenantSettingsPage({ defaultTab = 'brand' }) {
   const tenantContext = useTenant();
-  const [activeTab, setActiveTab] = useState('brand'); // 'brand' | 'tax' | 'hours' | 'payments' | 'qr'
+  const [activeTab, setActiveTab] = useState(defaultTab); // 'brand' | 'tax' | 'hours' | 'tables' | 'payments' | 'qr'
   const [settings, setSettings] = useState(initial);
   const [payment, setPayment] = useState({
     keyId: '',
@@ -302,7 +303,7 @@ export default function TenantSettingsPage() {
   }
 
   const navItems = [
-    { id: 'brand', label: 'Brand & Appearance', icon: Palette },
+    { id: 'brand', label: 'Appearance & Branding', icon: Palette },
     { id: 'tax', label: 'Tax, Currency & Contact', icon: Percent },
     { id: 'hours', label: 'Opening Hours', icon: Clock },
     { id: 'tables', label: 'Tables & Floor Plan', icon: Layers },
@@ -315,30 +316,33 @@ export default function TenantSettingsPage() {
       {/* Page Header */}
       <PageHeader
         title="Café Settings"
-        subtitle="Customize your brand palette, live QR theme, regional taxation, and payment gateways."
+        subtitle="Customize your café branding, five-color theme palette, regional taxation, and payment gateways."
         breadcrumbs={[
-          { label: 'Admin', to: '/settings' },
-          { label: 'Settings' }
+          { label: 'Admin', to: '/dashboard' },
+          { label: 'Settings', to: '/settings' },
+          ...(activeTab === 'brand' ? [{ label: 'Appearance & Branding' }] : []),
         ]}
         actions={
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={save}
-              disabled={saving}
-              className="btn-primary rounded-xl px-4 py-2 text-xs font-bold shadow-md flex items-center gap-1.5"
-            >
-              {saving ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} />}
-              <span>{saving ? 'Saving...' : 'Save Settings'}</span>
-            </button>
+            {activeTab !== 'brand' && (
+              <button
+                type="button"
+                onClick={save}
+                disabled={saving}
+                className="btn-primary rounded-xl px-4 py-2 text-xs font-bold shadow-md flex items-center gap-1.5"
+              >
+                {saving ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} />}
+                <span>{saving ? 'Saving...' : 'Save Settings'}</span>
+              </button>
+            )}
             <a
               href={env.customerUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 shadow-2xs transition"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--hover-bg)] shadow-2xs transition"
               title="Open Live Customer Storefront"
             >
-              <ExternalLink size={14} className="text-emerald-700" />
+              <ExternalLink size={14} className="text-[var(--primary)]" />
               <span>Live Storefront ↗</span>
             </a>
           </div>
@@ -372,116 +376,22 @@ export default function TenantSettingsPage() {
 
         {/* Right Section Content */}
         <div className="md:col-span-3 space-y-6">
-          {/* TAB 1: BRAND IDENTITY & APPEARANCE */}
+          {/* TAB 1: APPEARANCE & BRANDING */}
           {activeTab === 'brand' && (
-            <div className="rounded-3xl border border-stone-200/90 bg-white p-6 shadow-xs space-y-6">
-              <div>
-                <h3 className="font-display text-lg font-bold text-espresso-950">
-                  Brand Identity & Visual Theme
-                </h3>
-                <p className="text-xs text-stone-500">
-                  Colors selected here immediately theme both your admin console and customer QR table ordering app.
-                </p>
-              </div>
-
-              {/* Logo Uploader */}
-              <div className="pt-2">
-                <ImageUploader
-                  value={settings.logoUrl}
-                  onChange={(val) => updateSetting('logoUrl', val)}
-                  label="Café Brand Logo"
-                  fallbackText={settings.cafeName || 'Café'}
-                />
-              </div>
-
-              {/* Café Name */}
-              <div>
-                <label className="block text-xs font-semibold text-stone-700 mb-1">
-                  Café Display Name *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={settings.cafeName}
-                  onChange={(e) => updateSetting('cafeName', e.target.value)}
-                  placeholder="e.g. Brewhaus Café & Roastery"
-                  className="w-full rounded-xl border border-stone-200 px-3 py-2 text-sm focus:border-amber-500 focus:outline-none"
-                />
-              </div>
-
-              {/* Curated Theme Presets */}
-              <div className="space-y-2.5 pt-2 border-t border-stone-100">
-                <label className="block text-xs font-bold uppercase tracking-wider text-stone-500">
-                  Curated Brand Presets
-                </label>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                  {BRAND_PALETTES.map((palette) => (
-                    <button
-                      key={palette.name}
-                      type="button"
-                      onClick={() => applyPalette(palette)}
-                      className={`flex items-center gap-2.5 rounded-2xl border p-2.5 transition text-left ${
-                        settings.primaryColor?.toLowerCase() === palette.primary.toLowerCase()
-                          ? 'border-stone-900 bg-stone-50 ring-2 ring-stone-900/10'
-                          : 'border-stone-200 bg-white hover:border-stone-300'
-                      }`}
-                    >
-                      <span
-                        className="h-6 w-6 rounded-xl shadow-2xs shrink-0"
-                        style={{ backgroundColor: palette.primary }}
-                      />
-                      <div className="min-w-0">
-                        <p className="text-xs font-bold text-stone-900 truncate">{palette.name}</p>
-                        <p className="text-[10px] text-stone-400 font-mono">{palette.primary}</p>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Custom Hex Color Pickers */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-stone-100">
-                <div>
-                  <label className="block text-xs font-semibold text-stone-700 mb-1">
-                    Primary Accent Color (Hex)
-                  </label>
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="color"
-                      value={settings.primaryColor || '#B8284C'}
-                      onChange={(e) => updateSetting('primaryColor', e.target.value)}
-                      className="h-10 w-12 rounded-xl border border-stone-200 cursor-pointer p-1"
-                    />
-                    <input
-                      type="text"
-                      value={settings.primaryColor || '#B8284C'}
-                      onChange={(e) => updateSetting('primaryColor', e.target.value)}
-                      className="flex-1 rounded-xl border border-stone-200 px-3 py-2 text-xs font-mono uppercase focus:border-amber-500 focus:outline-none"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-stone-700 mb-1">
-                    Sidebar Dark Accent (Hex)
-                  </label>
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="color"
-                      value={settings.accentColor || '#1a050e'}
-                      onChange={(e) => updateSetting('accentColor', e.target.value)}
-                      className="h-10 w-12 rounded-xl border border-stone-200 cursor-pointer p-1"
-                    />
-                    <input
-                      type="text"
-                      value={settings.accentColor || '#1a050e'}
-                      onChange={(e) => updateSetting('accentColor', e.target.value)}
-                      className="flex-1 rounded-xl border border-stone-200 px-3 py-2 text-xs font-mono uppercase focus:border-amber-500 focus:outline-none"
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
+            <AppearanceBrandingPanel
+              onSaved={(data) => {
+                if (data?.tenant) {
+                  setSettings((prev) => ({
+                    ...prev,
+                    cafeName: data.tenant.name || prev.cafeName,
+                    logoUrl: data.tenant.logoUrl ?? prev.logoUrl,
+                    tagline: data.tenant.tagline ?? prev.tagline,
+                    primaryColor: data.tenant.primaryColor || prev.primaryColor,
+                    accentColor: data.tenant.accentColor || prev.accentColor,
+                  }));
+                }
+              }}
+            />
           )}
 
           {/* TAB 2: TAX, CURRENCY & CONTACT */}

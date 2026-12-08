@@ -667,6 +667,19 @@ router.post('/tenants', superAdminProtect, async (req, res, next) => {
       slug: cleanSlug,
       plan,
       status: 'active',
+      settings: {
+        cafeName: name,
+        primaryColor: '#075B43',
+        accentColor: '#D6AE63',
+      },
+      branding: {
+        logo: '',
+        cafeDisplayName: name,
+        tagline: '',
+        primaryColor: '#075B43',
+        theme: 'emerald',
+        appearance: 'light',
+      },
     });
 
     const user = await runWithTenant(tenant._id, async () => User.create({

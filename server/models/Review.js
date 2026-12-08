@@ -2,8 +2,10 @@ import mongoose from 'mongoose';
 import { tenantIsolationPlugin } from '../utils/tenantContext.js';
 
 const reviewSchema = new mongoose.Schema({
+  branchId: { type: mongoose.Schema.Types.ObjectId, ref: 'Branch', default: null, index: true },
   orderId: { type: mongoose.Schema.Types.ObjectId, ref: 'Order', required: true, index: true },
   orderNumber: { type: String, default: '' },
+  tableNumber: { type: Number, default: null },
   customerPhone: { type: String, default: '', trim: true },
   customerName: { type: String, default: '', trim: true },
   foodRating: { type: Number, required: true, min: 1, max: 5 },
@@ -32,6 +34,7 @@ reviewSchema.pre('save', function (next) {
 
 reviewSchema.index({ tenantId: 1, orderId: 1 }, { unique: true });
 reviewSchema.index({ tenantId: 1, overallRating: -1, createdAt: -1 });
+reviewSchema.index({ tenantId: 1, branchId: 1, status: 1, createdAt: -1 });
 
 reviewSchema.plugin(tenantIsolationPlugin);
 export default mongoose.model('Review', reviewSchema);

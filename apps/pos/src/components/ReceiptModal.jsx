@@ -1,5 +1,5 @@
 import React from 'react';
-import { formatMoney } from '@cafe/shared';
+import { CafeLogo, formatMoney } from '@cafe/shared';
 import { Printer, CheckCircle2, AlertCircle, ArrowRight } from 'lucide-react';
 import Modal from './ui/Modal';
 import Button from './ui/Button';
@@ -56,6 +56,7 @@ export default function ReceiptModal({
 
         {/* Cafe Name & Order Number */}
         <div>
+          <CafeLogo tenant={tenant} size={44} className="mx-auto mb-2" />
           <span className="font-display font-extrabold text-lg text-pos-text block">
             {tenant?.name || 'Café'}
           </span>

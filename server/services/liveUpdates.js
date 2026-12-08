@@ -8,6 +8,11 @@ const subscribers = new Map();
 
 let redisPublisher = null;
 let redisSubscriber = null;
+let socketOrderEmitter = null;
+
+export const registerSocketOrderEmitter = (emitterFn) => {
+  socketOrderEmitter = typeof emitterFn === 'function' ? emitterFn : null;
+};
 
 export const tenantChannel = (tenantId, channel) => (
   tenantId ? `tenant:${String(tenantId)}:${channel}` : channel
@@ -70,6 +75,13 @@ if (process.env.NODE_ENV !== 'test' && !process.env.DISABLE_REDIS_PUBSUB && (pro
         const payload = JSON.parse(message);
         if (payload.originId === INSTANCE_ID) return; // Ignore own published messages
         dispatchToLocalSubscribers(payload.channel, payload.type, payload.data);
+        if (socketOrderEmitter && payload.channel?.endsWith(':admin')) {
+          if (payload.type === 'new-order' && payload.data?.order) {
+            socketOrderEmitter('order:new', payload.data.order);
+          } else if (payload.type === 'order-update' && payload.data?.order) {
+            socketOrderEmitter('order:updated', payload.data.order);
+          }
+        }
       } catch (err) {
         console.error('[Redis Pub/Sub] Failed to parse cross-instance message:', err.message);
       }
@@ -128,6 +140,7 @@ const orderForLiveUpdate = (order) => {
     _id,
     tenantId,
     orderNumber,
+    orderType,
     tableNumber,
     branchId,
     customer,
@@ -139,6 +152,10 @@ const orderForLiveUpdate = (order) => {
     paymentStatus,
     cashVerificationStatus,
     orderStatus,
+    fulfilmentStatus,
+    notes,
+    statusHistory,
+    posMetadata,
     createdAt,
     updatedAt,
   } = source;
@@ -146,6 +163,7 @@ const orderForLiveUpdate = (order) => {
     _id,
     tenantId,
     orderNumber,
+    orderType,
     tableNumber,
     branchId,
     customer,
@@ -157,6 +175,10 @@ const orderForLiveUpdate = (order) => {
     paymentStatus,
     cashVerificationStatus,
     orderStatus,
+    fulfilmentStatus,
+    notes,
+    statusHistory,
+    posMetadata,
     createdAt,
     updatedAt,
   };
@@ -171,6 +193,13 @@ export const publishNewOrder = (order) => {
   if (safeOrder.branchId) {
     publishLiveUpdate(tenantChannel(tid, `branch:${safeOrder.branchId}`), 'new-order', { order: safeOrder });
   }
+  if (socketOrderEmitter) {
+    try {
+      socketOrderEmitter('order:new', safeOrder);
+    } catch {
+      // Ignore socket broadcast errors
+    }
+  }
 };
 
 export const publishOrderUpdate = (order) => {
@@ -181,6 +210,13 @@ export const publishOrderUpdate = (order) => {
   publishLiveUpdate(tenantChannel(tid, `order:${safeOrder._id}`), 'order-update', { order: safeOrder });
   if (safeOrder.branchId) {
     publishLiveUpdate(tenantChannel(tid, `branch:${safeOrder.branchId}`), 'order-update', { order: safeOrder });
+  }
+  if (socketOrderEmitter) {
+    try {
+      socketOrderEmitter('order:updated', safeOrder);
+    } catch {
+      // Ignore socket broadcast errors
+    }
   }
 };
 

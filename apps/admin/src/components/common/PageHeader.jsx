@@ -9,36 +9,39 @@ export default function PageHeader({
   badge,
 }) {
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 pb-3.5 sm:pb-4 border-b border-slate-200 mb-4 sm:mb-6">
+    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 pb-3.5 sm:pb-4 border-b border-[var(--border)] mb-4 sm:mb-6">
       <div className="space-y-1 min-w-0 flex-1">
         {breadcrumbs.length > 0 && (
-          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-slate-500 font-medium mb-1 overflow-x-auto no-scrollbar whitespace-nowrap">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)] font-medium mb-1 overflow-x-auto no-scrollbar whitespace-nowrap">
             {breadcrumbs.map((crumb, idx) => (
               <span key={idx} className="flex items-center gap-1.5 shrink-0">
-                {idx > 0 && <ChevronRight size={12} className="text-slate-400 shrink-0" />}
+                {idx > 0 && <ChevronRight size={12} className="opacity-60 shrink-0" />}
                 {crumb.to ? (
-                  <Link to={crumb.to} className="hover:text-slate-900 transition-colors">
+                  <Link to={crumb.to} className="hover:text-[var(--primary)] transition-colors">
                     {crumb.label}
                   </Link>
                 ) : (
-                  <span className="text-slate-800 font-bold">{crumb.label}</span>
+                  <span className="text-[var(--text-primary)] font-bold">{crumb.label}</span>
                 )}
               </span>
             ))}
           </nav>
         )}
         <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap">
-          <h1 className="font-display text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-slate-900">
+          <h1 className="font-display text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
             {title}
           </h1>
           {badge && (
-            <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-800 border border-emerald-200">
+            <span
+              style={{ backgroundColor: 'var(--soft-bg)', color: 'var(--soft-text)', borderColor: 'var(--border)' }}
+              className="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold border"
+            >
               {badge}
             </span>
           )}
         </div>
         {subtitle && (
-          <p className="text-xs sm:text-sm text-slate-500 font-normal leading-relaxed">
+          <p className="text-xs sm:text-sm text-[var(--text-secondary)] font-normal leading-relaxed">
             {subtitle}
           </p>
         )}
