@@ -13,6 +13,7 @@ import { cashiers, ownerOrManager, protect, tableServiceStaff } from '../middlew
 import {
   createDiningSessionToken,
   hashDiningSessionToken,
+  isDiningSessionLive,
   requireActiveDiningSession,
   sessionExpiresAt,
 } from '../utils/diningSession.js';
@@ -22,7 +23,7 @@ import TableServiceRequest from '../models/TableServiceRequest.js';
 import { publishLiveUpdate, publishTableStatus, tenantChannel } from '../services/liveUpdates.js';
 import { awardLoyaltyPoints } from '../services/loyaltyService.js';
 import { parsePagination, formatPagination } from '../utils/pagination.js';
-import { syncTableStatusForOrder } from '../services/tableLifecycle.js';
+import { ELIGIBLE_ORDER_CONDITION, syncTableStatusForOrder } from '../services/tableLifecycle.js';
 import { isPaymentsEnabled } from '../config/env.js';
 
 const router = express.Router();
@@ -83,7 +84,11 @@ const getRazorpay = async (req) => {
 const minorUnits = (amount, currency) => Math.round(Number(amount) * (10 ** new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits));
 
 const refreshBill = async (sessionId) => {
-  const orders = await Order.find({ diningSessionId: sessionId, orderStatus: { $ne: 'cancelled' } }).select('subtotal tax total paymentStatus').lean();
+  const orders = await Order.find({
+    diningSessionId: sessionId,
+    orderStatus: { $ne: 'cancelled' },
+    ...ELIGIBLE_ORDER_CONDITION,
+  }).select('subtotal tax total paymentStatus').lean();
   const subtotal = orders.reduce((sum, order) => sum + order.subtotal, 0);
   const taxTotal = orders.reduce((sum, order) => sum + order.tax, 0);
   const grandTotal = orders.reduce((sum, order) => sum + order.total, 0);
@@ -110,45 +115,243 @@ const refreshBill = async (sessionId) => {
 
 router.post('/', async (req, res) => {
   try {
-    const tableNumber = Number(req.body.tableNumber);
-    const claims = verifyTableQrToken(req.body.tableToken);
+    const rawTableToken = req.body.tableToken || req.headers['x-table-token'] || req.headers['x-qr-token'];
+    const claims = verifyTableQrToken(rawTableToken);
     if (!claims) return res.status(400).json({ error: 'A valid, unexpired table QR token is required.' });
     if (String(claims.tenantId) !== String(req.tenantId)) return res.status(404).json({ error: 'Invalid table QR code.' });
-    const table = await Table.findOne({ _id: claims.tableId, active: true }).select('tableNumber status currentSessionId');
-    if (!table) return res.status(404).json({ error: 'Invalid or inactive table.' });
-    if (Number.isInteger(tableNumber) && tableNumber !== table.tableNumber) return res.status(400).json({ error: 'Table number does not match the signed table QR token.' });
 
-    // Table lifecycle rule: If a table has no currentSessionId (e.g. freshly AVAILABLE after cleaning),
-    // or is in CLEANING status, a fresh scan starts a completely clean session.
-    // An existing session token is only reused if it matches table.currentSessionId for an active table.
+    const table = await Table.findOne({ _id: claims.tableId, tenantId: req.tenantId, active: true })
+      .select('tableNumber label status currentSessionId currentCustomer reservation');
+    if (!table) return res.status(404).json({ error: 'Invalid or inactive table.' });
+    if (table.status === 'DISABLED') {
+      return res.status(403).json({ error: 'This table is currently unavailable.', code: 'TABLE_DISABLED' });
+    }
+
+    const resolvedTableNumber = table.tableNumber;
+    if (req.body.tableNumber !== undefined && req.body.tableNumber !== null && req.body.tableNumber !== '') {
+      const suppliedNum = Number(req.body.tableNumber);
+      if (Number.isInteger(suppliedNum) && suppliedNum !== resolvedTableNumber) {
+        return res.status(400).json({ error: 'Table number does not match the signed table QR token.' });
+      }
+    }
+
+    const customerPayload = req.body?.customer && typeof req.body.customer === 'object'
+      ? {
+          ...(req.body.customer.name ? { name: String(req.body.customer.name).trim().slice(0, 100) } : {}),
+          ...(req.body.customer.phone ? { phone: String(req.body.customer.phone).trim().slice(0, 32) } : {}),
+          ...(req.body.customer.email ? { email: String(req.body.customer.email).trim().toLowerCase().slice(0, 150) } : {}),
+        }
+      : null;
+
+    // Reuse an existing valid session belonging to this caller when table is not freshly CLEANING
     if (table.currentSessionId && table.status !== 'CLEANING' && req.body.diningSessionToken) {
       try {
         const existing = await requireActiveDiningSession(req.body.diningSessionToken);
-        if (existing.tableNumber === tableNumber && String(table.currentSessionId) === String(existing._id)) {
+        if (existing.tableNumber === resolvedTableNumber && String(table.currentSessionId) === String(existing._id)) {
+          if (table.status !== 'OCCUPIED' && table.status !== 'WAITING_PAYMENT') {
+            table.status = 'OCCUPIED';
+            table.paidAt = null;
+            if (table.reservation) table.reservation = undefined;
+            if (customerPayload?.name || customerPayload?.phone) {
+              table.currentCustomer = { ...(table.currentCustomer || {}), ...customerPayload };
+            }
+            await table.save();
+            publishTableStatus(table);
+          } else if (customerPayload?.name || customerPayload?.phone) {
+            existing.customer = { ...(existing.customer || {}), ...customerPayload };
+            await existing.save();
+            table.currentCustomer = { ...(table.currentCustomer || {}), ...customerPayload };
+            await table.save();
+            publishTableStatus(table);
+          }
           return res.status(200).json({
-            session: { id: existing._id, tableNumber, status: existing.status, expiresAt: existing.expiresAt },
+            reused: true,
+            sessionId: existing._id,
+            tableId: table._id,
+            tableNumber: resolvedTableNumber,
+            tableStatus: table.status,
+            session: {
+              id: existing._id,
+              tableId: table._id,
+              tableNumber: resolvedTableNumber,
+              status: existing.status,
+              expiresAt: existing.expiresAt,
+              customer: existing.customer || table.currentCustomer || null,
+            },
+            table: {
+              _id: table._id,
+              tableNumber: table.tableNumber,
+              label: table.label,
+              status: table.status,
+              currentSessionId: table.currentSessionId,
+            },
             diningSessionToken: req.body.diningSessionToken,
           });
         }
       } catch {
-        // A stale token is never reactivated; the fresh QR scan starts a new session.
+        // Stale or mismatched caller token; evaluate table lock below.
       }
     }
 
+    // Check whether an existing session on this table is still live or expired
+    let previousSessionWasLive = false;
+    let previousSessionDoc = null;
+    if (table.currentSessionId) {
+      previousSessionDoc = await DiningSession.findById(table.currentSessionId);
+      if (previousSessionDoc && isDiningSessionLive(previousSessionDoc) && table.status !== 'CLEANING') {
+        previousSessionWasLive = true;
+      } else if (previousSessionDoc && ['ACTIVE', 'IDLE', 'PAYMENT_PENDING'].includes(previousSessionDoc.status)) {
+        previousSessionDoc.status = table.status === 'CLEANING' ? 'CLOSED' : 'EXPIRED';
+        previousSessionDoc.closedAt = previousSessionDoc.closedAt || new Date();
+        await previousSessionDoc.save();
+      }
+    }
+
+    // Prevent two customers from accidentally creating conflicting active sessions when requested
+    if (req.body.preventConflict === true && previousSessionWasLive && ['OCCUPIED', 'WAITING_PAYMENT'].includes(table.status)) {
+      return res.status(409).json({
+        error: `Table ${String(resolvedTableNumber).padStart(2, '0')} already has an active dining session. Please ask staff for assistance.`,
+        code: 'TABLE_OCCUPIED',
+        tableNumber: resolvedTableNumber,
+        activeSessionStartedAt: previousSessionDoc?.startedAt || null,
+      });
+    }
+
+    // If table was RESERVED with guest details and caller didn't supply customer info, carry reservation guest info in
+    const effectiveCustomer = (customerPayload?.name || customerPayload?.phone)
+      ? customerPayload
+      : (table.status === 'RESERVED' && (table.reservation?.customerName || table.reservation?.customerPhone))
+        ? {
+            name: table.reservation.customerName || '',
+            phone: table.reservation.customerPhone || '',
+          }
+        : null;
+
     const token = createDiningSessionToken();
-    const session = await DiningSession.create({
-      tokenHash: hashDiningSessionToken(token),
-      tableNumber,
-      expiresAt: sessionExpiresAt(),
+    const expectedPrevSessionId = table.currentSessionId || null;
+    let session;
+    let updatedTable;
+
+    const activateSession = async (mongoSession) => {
+      const [createdSession] = await DiningSession.create([{
+        tenantId: req.tenantId,
+        tableId: table._id,
+        tokenHash: hashDiningSessionToken(token),
+        tableNumber: resolvedTableNumber,
+        ...(effectiveCustomer ? { customer: effectiveCustomer } : {}),
+        expiresAt: sessionExpiresAt(),
+      }], mongoSession ? { session: mongoSession } : {});
+      session = createdSession;
+
+      const atomicQuery = {
+        _id: table._id,
+        tenantId: req.tenantId,
+        active: true,
+        status: { $ne: 'DISABLED' },
+        ...(req.body.preventConflict === true
+          ? {
+              $or: [
+                { status: { $in: ['AVAILABLE', 'RESERVED', 'CLEANING'] } },
+                ...(previousSessionWasLive ? [] : [{ currentSessionId: expectedPrevSessionId }, { currentSessionId: null }]),
+              ],
+            }
+          : {}),
+      };
+
+      updatedTable = await Table.findOneAndUpdate(
+        atomicQuery,
+        {
+          $set: {
+            currentSessionId: session._id,
+            status: 'OCCUPIED',
+            paidAt: null,
+            ...(effectiveCustomer ? { currentCustomer: effectiveCustomer } : { currentCustomer: null }),
+          },
+          $unset: { reservation: '' },
+        },
+        { new: true, ...(mongoSession ? { session: mongoSession } : {}) }
+      );
+
+      if (!updatedTable) {
+        const conflictErr = new Error(`Table ${String(resolvedTableNumber).padStart(2, '0')} is already occupied.`);
+        conflictErr.code = 'TABLE_OCCUPIED';
+        conflictErr.status = 409;
+        throw conflictErr;
+      }
+    };
+
+    await withMongoTransaction(activateSession, async () => {
+      try {
+        await activateSession(undefined);
+      } catch (err) {
+        if (session?._id) {
+          await DiningSession.deleteOne({ _id: session._id }).catch(() => {});
+        }
+        throw err;
+      }
     });
 
-    table.currentSessionId = session._id;
-    await table.save();
+    publishTableStatus(updatedTable);
 
     return res.status(201).json({
-      session: { id: session._id, tableNumber, status: session.status, expiresAt: session.expiresAt },
+      reused: false,
+      sessionId: session._id,
+      tableId: updatedTable._id,
+      tableNumber: resolvedTableNumber,
+      tableStatus: updatedTable.status,
+      session: {
+        id: session._id,
+        tableId: updatedTable._id,
+        tableNumber: resolvedTableNumber,
+        status: session.status,
+        expiresAt: session.expiresAt,
+        customer: session.customer || null,
+      },
+      table: {
+        _id: updatedTable._id,
+        tableNumber: updatedTable.tableNumber,
+        label: updatedTable.label,
+        status: updatedTable.status,
+        currentSessionId: updatedTable.currentSessionId,
+        currentCustomer: updatedTable.currentCustomer || null,
+      },
       diningSessionToken: token,
     });
+  } catch (error) {
+    return res.status(error.status || 400).json({ error: error.message, ...(error.code && { code: error.code }) });
+  }
+});
+
+// POST /api/session/cancel — Release an abandoned dining session if it has no confirmed/active orders
+router.post('/cancel', async (req, res) => {
+  try {
+    const token = req.body?.diningSessionToken;
+    if (!token) return res.status(400).json({ error: 'diningSessionToken is required.' });
+    const session = await DiningSession.findOne({ tokenHash: hashDiningSessionToken(token) });
+    if (!session) return res.status(404).json({ error: 'Dining session not found.' });
+
+    const openEligibleOrders = await Order.countDocuments({
+      diningSessionId: session._id,
+      orderStatus: { $ne: 'cancelled' },
+      ...ELIGIBLE_ORDER_CONDITION,
+    });
+
+    if (openEligibleOrders > 0) {
+      return res.status(409).json({
+        error: 'Cannot cancel session while active orders exist.',
+        code: 'ACTIVE_ORDERS_EXIST',
+      });
+    }
+
+    if (['ACTIVE', 'IDLE', 'PAYMENT_PENDING'].includes(session.status)) {
+      session.status = 'CANCELLED';
+      session.cancelledAt = new Date();
+      session.closedAt = new Date();
+      await session.save();
+    }
+
+    await syncTableStatusForOrder(session.tableNumber, req.tenantId);
+    return res.json({ success: true, session });
   } catch (error) {
     return res.status(400).json({ error: error.message });
   }
@@ -158,7 +361,11 @@ router.get('/bill', async (req, res) => {
   try {
     const session = await requireActiveDiningSession(req.query.diningSessionToken);
     const bill = await refreshBill(session._id);
-    const orders = await Order.find({ diningSessionId: session._id, orderStatus: { $ne: 'cancelled' } }).sort({ createdAt: 1 }).lean();
+    const orders = await Order.find({
+      diningSessionId: session._id,
+      orderStatus: { $ne: 'cancelled' },
+      ...ELIGIBLE_ORDER_CONDITION,
+    }).sort({ createdAt: 1 }).lean();
     return res.json({ bill: { ...bill.toObject(), tableNumber: session.tableNumber }, orders });
   } catch (error) {
     return res.status(403).json({ error: error.message, code: error.code });
@@ -216,7 +423,11 @@ router.get('/bill/receipt-data', async (req, res) => {
   try {
     const session = await requireActiveDiningSession(req.query.diningSessionToken);
     const bill = await refreshBill(session._id);
-    const orders = await Order.find({ diningSessionId: session._id, orderStatus: { $ne: 'cancelled' } }).sort({ createdAt: 1 }).lean();
+    const orders = await Order.find({
+      diningSessionId: session._id,
+      orderStatus: { $ne: 'cancelled' },
+      ...ELIGIBLE_ORDER_CONDITION,
+    }).sort({ createdAt: 1 }).lean();
     const receipt = await createReceiptData({ orders, bill, tableNumber: session.tableNumber, tenantSettings: req.tenant.settings });
     return res.json({ receipt });
   } catch (error) {
@@ -228,7 +439,11 @@ router.get('/bill/receipt', async (req, res) => {
   try {
     const session = await requireActiveDiningSession(req.query.diningSessionToken);
     const bill = await refreshBill(session._id);
-    const orders = await Order.find({ diningSessionId: session._id, orderStatus: { $ne: 'cancelled' } }).sort({ createdAt: 1 }).lean();
+    const orders = await Order.find({
+      diningSessionId: session._id,
+      orderStatus: { $ne: 'cancelled' },
+      ...ELIGIBLE_ORDER_CONDITION,
+    }).sort({ createdAt: 1 }).lean();
     const receipt = await createReceiptData({ orders, bill, tableNumber: session.tableNumber, tenantSettings: req.tenant.settings });
     const pdfBuffer = await generateReceiptPdf(receipt);
     res.setHeader('Content-Type', 'application/pdf');
@@ -364,8 +579,15 @@ router.put('/bill/:billId/confirm-cash', protect, cashiers, async (req, res) => 
 
 router.put('/:id/close', protect, ownerOrManager, async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid session ID.' });
-  const session = await DiningSession.findOneAndUpdate({ _id: req.params.id, status: { $in: ['ACTIVE', 'IDLE', 'PAYMENT_PENDING'] } }, { $set: { status: 'CLOSED', closedAt: new Date(), closedBy: req.user._id } }, { new: true });
+  const session = await DiningSession.findOneAndUpdate(
+    { _id: req.params.id, status: { $in: ['ACTIVE', 'IDLE', 'PAYMENT_PENDING'] } },
+    { $set: { status: 'CLOSED', closedAt: new Date(), closedBy: req.user._id } },
+    { new: true }
+  );
   if (!session) return res.status(404).json({ error: 'Active session not found.' });
+  if (session.tableNumber) {
+    await syncTableStatusForOrder(session.tableNumber, req.tenantId);
+  }
   return res.json({ session });
 });
 

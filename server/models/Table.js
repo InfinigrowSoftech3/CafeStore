@@ -18,6 +18,20 @@ const tableSchema = new mongoose.Schema({
   floor: { type: String, default: 'Ground Floor', trim: true },
   shape: { type: String, enum: ['square', 'round', 'rectangle'], default: 'square' },
   currentSessionId: { type: mongoose.Schema.Types.ObjectId, ref: 'DiningSession', default: null },
+  currentCustomer: {
+    customerId: { type: mongoose.Schema.Types.ObjectId, ref: 'Customer', default: null },
+    name: { type: String, default: '' },
+    phone: { type: String, default: '' },
+    email: { type: String, default: '' },
+  },
+  reservation: {
+    customerName: { type: String, default: '' },
+    customerPhone: { type: String, default: '' },
+    partySize: { type: Number, default: 0 },
+    reservedFor: { type: Date, default: null },
+    notes: { type: String, default: '' },
+    confirmedAt: { type: Date, default: null },
+  },
   paidAt: { type: Date, default: null },
 }, { timestamps: true });
 

@@ -416,7 +416,11 @@ router.get('/summary', protect, ownerOrManager, async (req, res) => {
 
       if (!hist) {
         hist = await coalesceInFlight(`analyticsHist:${String(req.tenantId || 'global')}:${histSubKey}`, async () => {
-          const histMatch = { ...branchFilter, createdAt: { $lt: todayStart } };
+          const histMatch = {
+            ...branchFilter,
+            createdAt: { $lt: todayStart },
+            $nor: [{ paymentMethod: 'razorpay', paymentStatus: { $nin: ['paid', 'refunded'] } }],
+          };
           const [
             histOrdersFacet,
             histTopProductsRaw,
@@ -537,7 +541,13 @@ router.get('/summary', protect, ownerOrManager, async (req, res) => {
       // Query ONLY today's orders (>= todayStart) in a single $facet pipeline + live catalog counts
       const [todayFacetRows, totalProducts, totalCategories] = await Promise.all([
         Order.aggregate([
-          { $match: { ...branchFilter, createdAt: { $gte: todayStart } } },
+          {
+            $match: {
+              ...branchFilter,
+              createdAt: { $gte: todayStart },
+              $nor: [{ paymentMethod: 'razorpay', paymentStatus: { $nin: ['paid', 'refunded'] } }],
+            },
+          },
           {
             $facet: {
               kpi: [

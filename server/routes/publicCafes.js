@@ -596,7 +596,10 @@ router.post('/orders', async (req, res, next) => {
         });
         await orderDoc.save();
         createdOrder = orderDoc;
-        publishNewOrder(createdOrder);
+        // Online (razorpay) orders must remain out of Admin/KDS live feeds until gateway verification succeeds.
+        if (createdOrder.paymentMethod !== 'razorpay') {
+          publishNewOrder(createdOrder);
+        }
       });
     } catch (err) {
       if (err?.code === 11000 && idempotencyKey) {

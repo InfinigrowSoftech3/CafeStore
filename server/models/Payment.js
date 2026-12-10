@@ -11,6 +11,10 @@ const paymentSchema = new mongoose.Schema({
   status: { type: String, enum: ['pending', 'created', 'captured', 'refunding', 'refunded', 'failed', 'cancelled', 'reconciliation_required'], default: 'pending' },
   razorpayOrderId: { type: String, default: '' },
   razorpayPaymentId: { type: String, default: '' },
+  webhookEventId: { type: String, default: '' },
+  processedWebhookEventIds: { type: [String], default: [] },
+  failureReason: { type: String, default: '' },
+  cancelledAt: { type: Date, default: null },
   refundId: { type: String, default: '' },
   capturedAt: { type: Date, default: null },
   ledger: [{

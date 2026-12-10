@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -63,15 +63,33 @@ export default function CheckoutPage() {
   const [paymentMethod, setPaymentMethod] = useState('razorpay');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [idempotencyKey] = useState(() => (
+  const [paymentFailedState, setPaymentFailedState] = useState(false);
+  const [failedOnlineOrder, setFailedOnlineOrder] = useState(null);
+  const submittingRef = useRef(false);
+  const paymentSucceededRef = useRef(false);
+
+  const newKey = () => (
+    typeof crypto !== 'undefined' && crypto.randomUUID
+      ? crypto.randomUUID()
+      : `chk_${Date.now()}_${Math.random().toString(36).substring(2, 10)}`
+  );
+
+  const [onlineIdempotencyKey, setOnlineIdempotencyKey] = useState(() => (
     sessionStorage.getItem('brewhaus_checkout_idempotency') || (() => {
-      const key = typeof crypto !== 'undefined' && crypto.randomUUID
-        ? crypto.randomUUID()
-        : `chk_${Date.now()}_${Math.random().toString(36).substring(2, 10)}`;
+      const key = newKey();
       sessionStorage.setItem('brewhaus_checkout_idempotency', key);
       return key;
     })()
   ));
+  const [cashIdempotencyKey, setCashIdempotencyKey] = useState(() => (
+    sessionStorage.getItem('brewhaus_checkout_cash_idempotency') || (() => {
+      const key = newKey();
+      sessionStorage.setItem('brewhaus_checkout_cash_idempotency', key);
+      return key;
+    })()
+  ));
+
+  const UNSUCCESSFUL_ONLINE_MSG = 'Online payment was unsuccessful. You can retry or choose Cash Payment.';
 
   const subtotal = items.reduce((s, i) => s + i.itemTotal, 0);
   const discount = appliedCoupon?.discount || 0;
@@ -128,8 +146,11 @@ export default function CheckoutPage() {
   const handleCashOrder = async () => {
     const err = validate();
     if (err) { setError(err); return; }
+    if (submittingRef.current) return;
+    submittingRef.current = true;
     setLoading(true);
     setError('');
+    setPaymentFailedState(false);
     try {
       const effectiveTableToken =
         tableToken ||
@@ -161,8 +182,13 @@ export default function CheckoutPage() {
         items: secureItems(),
         ...(appliedCoupon && { couponCode: appliedCoupon.code }),
         paymentMethod: 'cash',
-        idempotencyKey,
+        confirmCashOrder: true,
+        idempotencyKey: cashIdempotencyKey,
         ...(diningSessionToken && { diningSessionToken }),
+        ...(failedOnlineOrder?.orderId && {
+          replacedOrderId: failedOnlineOrder.orderId,
+          replacedOrderAccessToken: failedOnlineOrder.accessToken,
+        }),
       };
       const res = await api.post('/orders', orderData, {
         headers: {
@@ -177,6 +203,7 @@ export default function CheckoutPage() {
       }
       localStorage.setItem('brewhaus_customer_phone', phone.trim());
       sessionStorage.removeItem('brewhaus_checkout_idempotency');
+      sessionStorage.removeItem('brewhaus_checkout_cash_idempotency');
       if (addRecentOrder && order?._id) {
         addRecentOrder({
           orderId: order._id,
@@ -188,11 +215,13 @@ export default function CheckoutPage() {
           paymentMethod: 'cash',
         });
       }
+      setFailedOnlineOrder(null);
       clearCart();
       navigate(`/order-confirm/${res.data.order._id}?token=${accessToken}${extraSearch}`);
     } catch (e) {
-      setError(e.message || 'Failed to place order. Please try again.');
+      setError(e.response?.data?.error || e.message || 'Failed to place order. Please try again.');
     } finally {
+      submittingRef.current = false;
       setLoading(false);
     }
   };
@@ -200,8 +229,29 @@ export default function CheckoutPage() {
   const handleRazorpayOrder = async () => {
     const err = validate();
     if (err) { setError(err); return; }
+    if (submittingRef.current) return;
+    submittingRef.current = true;
+    paymentSucceededRef.current = false;
     setLoading(true);
     setError('');
+    setPaymentFailedState(false);
+
+    let createdOnlineOrder = failedOnlineOrder;
+
+    const getAuthHeaders = (cafeSlug, activeTenantId, effectiveTableToken) => ({
+      ...(cafeSlug && { 'X-Tenant-Slug': cafeSlug }),
+      ...(activeTenantId && { 'X-Tenant-Id': String(activeTenantId) }),
+      ...(effectiveTableToken && { 'X-Table-Token': effectiveTableToken }),
+    });
+
+    const markOnlineCancelledOrFailed = async (orderRef, status, reason, cafeSlug, activeTenantId) => {
+      if (!orderRef?.orderId || !orderRef?.accessToken) return;
+      await api.post(
+        '/payment/cancel',
+        { orderId: orderRef.orderId, accessToken: orderRef.accessToken, cafeSlug, status, reason },
+        { headers: getAuthHeaders(cafeSlug, activeTenantId, '') }
+      ).catch(() => {});
+    };
 
     try {
       const effectiveTableToken =
@@ -221,64 +271,61 @@ export default function CheckoutPage() {
         localStorage.getItem('active_tenant_id') ||
         '';
 
-      const orderData = {
-        tableNumber,
-        tableToken: effectiveTableToken,
-        cafeSlug,
-        customer: {
-          name: name.trim(),
-          phone: phone.trim(),
-          email: email.trim(),
-          marketingConsent,
-        },
-        items: secureItems(),
-        ...(appliedCoupon && { couponCode: appliedCoupon.code }),
-        paymentMethod: 'razorpay',
-        idempotencyKey,
-        ...(diningSessionToken && { diningSessionToken }),
-      };
-      const orderRes = await api.post('/orders', orderData, {
-        headers: {
-          ...(cafeSlug && { 'X-Tenant-Slug': cafeSlug }),
-          ...(activeTenantId && { 'X-Tenant-Id': String(activeTenantId) }),
-          ...(effectiveTableToken && { 'X-Table-Token': effectiveTableToken }),
-        },
-      });
-      const order = orderRes.data.order;
-      const { accessToken } = orderRes.data;
+      let order;
+      let accessToken;
 
-      if (order?.customerId) {
-        localStorage.setItem('brewhaus_customer_id', order.customerId);
-      }
-      localStorage.setItem('brewhaus_customer_phone', phone.trim());
-
-      if (addRecentOrder && order?._id) {
-        addRecentOrder({
-          orderId: order._id,
-          orderNumber: order.orderNumber,
-          accessToken,
+      if (createdOnlineOrder?.orderId && createdOnlineOrder?.accessToken) {
+        order = createdOnlineOrder.order;
+        accessToken = createdOnlineOrder.accessToken;
+      } else {
+        const orderData = {
           tableNumber,
-          createdAt: order.createdAt || new Date().toISOString(),
-          total: order.total,
+          tableToken: effectiveTableToken,
+          cafeSlug,
+          customer: {
+            name: name.trim(),
+            phone: phone.trim(),
+            email: email.trim(),
+            marketingConsent,
+          },
+          items: secureItems(),
+          ...(appliedCoupon && { couponCode: appliedCoupon.code }),
           paymentMethod: 'razorpay',
+          idempotencyKey: onlineIdempotencyKey,
+          ...(diningSessionToken && { diningSessionToken }),
+        };
+        const orderRes = await api.post('/orders', orderData, {
+          headers: getAuthHeaders(cafeSlug, activeTenantId, effectiveTableToken),
         });
+        order = orderRes.data.order;
+        accessToken = orderRes.data.accessToken;
+        createdOnlineOrder = { orderId: order._id, accessToken, order };
+        setFailedOnlineOrder(createdOnlineOrder);
+
+        if (order?.customerId) {
+          localStorage.setItem('brewhaus_customer_id', order.customerId);
+        }
+        localStorage.setItem('brewhaus_customer_phone', phone.trim());
       }
 
       const rzpRes = await api.post(
         '/payment/create-order',
         { orderId: order._id, accessToken, cafeSlug },
-        {
-          headers: {
-            ...(cafeSlug && { 'X-Tenant-Slug': cafeSlug }),
-            ...(activeTenantId && { 'X-Tenant-Id': String(activeTenantId) }),
-            ...(effectiveTableToken && { 'X-Table-Token': effectiveTableToken }),
-          },
-        }
+        { headers: getAuthHeaders(cafeSlug, activeTenantId, effectiveTableToken) }
       );
       const { razorpayOrderId, amount, keyId, currency } = rzpRes.data;
 
       const loaded = await loadRazorpay();
-      if (!loaded) throw new Error('Payment gateway failed to load. Check your internet connection.');
+      if (!loaded) {
+        await markOnlineCancelledOrFailed(
+          createdOnlineOrder,
+          'failed',
+          'Payment gateway failed to load.',
+          cafeSlug,
+          activeTenantId
+        );
+        throw new Error(UNSUCCESSFUL_ONLINE_MSG);
+      }
 
       const rzp = new window.Razorpay({
         key: keyId,
@@ -290,43 +337,134 @@ export default function CheckoutPage() {
         prefill: { name: name.trim(), contact: phone.trim(), email: email.trim() },
         theme: { color: tenant.primaryColor || '#C8963E' },
         modal: {
-          ondismiss: () => {
+          ondismiss: async () => {
+            if (paymentSucceededRef.current) return;
+            submittingRef.current = false;
             setLoading(false);
-            api.post(
-              '/payment/cancel',
-              { orderId: order._id, accessToken, cafeSlug },
-              {
-                headers: {
-                  ...(cafeSlug && { 'X-Tenant-Slug': cafeSlug }),
-                  ...(activeTenantId && { 'X-Tenant-Id': String(activeTenantId) }),
-                },
-              }
-            ).catch(() => {});
-            toast.error('Payment cancelled.');
-          }
+            await markOnlineCancelledOrFailed(
+              createdOnlineOrder,
+              'cancelled',
+              'Customer dismissed payment checkout.',
+              cafeSlug,
+              activeTenantId
+            );
+            setPaymentFailedState(true);
+            setError(UNSUCCESSFUL_ONLINE_MSG);
+            toast.error(UNSUCCESSFUL_ONLINE_MSG);
+          },
         },
-        handler: () => {
-          clearCart();
-          sessionStorage.removeItem('brewhaus_checkout_idempotency');
-          toast.success('Payment submitted. We are confirming it with the payment provider.');
-          navigate(`/order-confirm/${order._id}?token=${accessToken}${extraSearch}`);
+        handler: async (rzpResponse) => {
+          paymentSucceededRef.current = true;
+          try {
+            const verifyRes = await api.post(
+              '/payment/verify',
+              {
+                orderId: order._id,
+                accessToken,
+                cafeSlug,
+                razorpay_order_id: rzpResponse?.razorpay_order_id,
+                razorpay_payment_id: rzpResponse?.razorpay_payment_id,
+                razorpay_signature: rzpResponse?.razorpay_signature,
+              },
+              { headers: getAuthHeaders(cafeSlug, activeTenantId, effectiveTableToken) }
+            );
+            const verifiedOrder = verifyRes.data?.order || order;
+            const isVerifiedPaid = Boolean(verifyRes.data?.verified || verifiedOrder.paymentStatus === 'paid');
+
+            if (isVerifiedPaid) {
+              if (addRecentOrder && order?._id) {
+                addRecentOrder({
+                  orderId: order._id,
+                  orderNumber: order.orderNumber,
+                  accessToken,
+                  tableNumber,
+                  createdAt: order.createdAt || new Date().toISOString(),
+                  total: order.total,
+                  paymentMethod: 'razorpay',
+                });
+              }
+              sessionStorage.removeItem('brewhaus_checkout_idempotency');
+              sessionStorage.removeItem('brewhaus_checkout_cash_idempotency');
+              setFailedOnlineOrder(null);
+              clearCart();
+              toast.success('Payment verified! Order confirmed with the kitchen.');
+              navigate(`/order-confirm/${order._id}?token=${accessToken}${extraSearch}`);
+              return;
+            }
+
+            if (['failed', 'cancelled'].includes(verifiedOrder.paymentStatus)) {
+              setPaymentFailedState(true);
+              setError(UNSUCCESSFUL_ONLINE_MSG);
+              toast.error(UNSUCCESSFUL_ONLINE_MSG);
+              submittingRef.current = false;
+              setLoading(false);
+              return;
+            }
+
+            // Scenario C: Payment is still processing/pending confirmation from webhook
+            if (addRecentOrder && order?._id) {
+              addRecentOrder({
+                orderId: order._id,
+                orderNumber: order.orderNumber,
+                accessToken,
+                tableNumber,
+                createdAt: order.createdAt || new Date().toISOString(),
+                total: order.total,
+                paymentMethod: 'razorpay',
+              });
+            }
+            sessionStorage.removeItem('brewhaus_checkout_idempotency');
+            toast('Payment processing. Waiting for payment gateway confirmation...');
+            navigate(`/order-confirm/${order._id}?token=${accessToken}&pendingVerification=1${extraSearch}`);
+          } catch (verifyErr) {
+            setPaymentFailedState(true);
+            setError(verifyErr?.response?.data?.error || UNSUCCESSFUL_ONLINE_MSG);
+            toast.error(UNSUCCESSFUL_ONLINE_MSG);
+            submittingRef.current = false;
+            setLoading(false);
+          }
         },
       });
 
+      if (typeof rzp.on === 'function') {
+        rzp.on('payment.failed', async (failEvent) => {
+          paymentSucceededRef.current = false;
+          submittingRef.current = false;
+          setLoading(false);
+          await markOnlineCancelledOrFailed(
+            createdOnlineOrder,
+            'failed',
+            failEvent?.error?.description || 'Online payment failed.',
+            cafeSlug,
+            activeTenantId
+          );
+          setPaymentFailedState(true);
+          setError(UNSUCCESSFUL_ONLINE_MSG);
+          toast.error(UNSUCCESSFUL_ONLINE_MSG);
+        });
+      }
+
       rzp.open();
     } catch (e) {
-      const errorMsg =
-        e.response?.data?.error ||
-        e.response?.data?.message ||
-        e.message ||
-        'Failed to process payment. Please try again.';
-      setError(errorMsg);
-      toast.error(errorMsg);
+      if (createdOnlineOrder?.orderId) {
+        await markOnlineCancelledOrFailed(
+          createdOnlineOrder,
+          'failed',
+          e.response?.data?.error || e.message || 'Online payment gateway unavailable.',
+          tenant?.slug || '',
+          tenant?.id || tenant?._id || ''
+        );
+      }
+      setPaymentFailedState(true);
+      setError(UNSUCCESSFUL_ONLINE_MSG);
+      toast.error(e.response?.data?.error || UNSUCCESSFUL_ONLINE_MSG);
+      submittingRef.current = false;
       setLoading(false);
     }
   };
 
   const handleSubmit = () => {
+    if (submittingRef.current || loading) return;
     if (paymentMethod === 'cash') handleCashOrder();
     else handleRazorpayOrder();
   };
@@ -556,10 +694,39 @@ export default function CheckoutPage() {
                 animate={{ opacity: 1, y: 0 }}
                 role="alert"
                 aria-live="polite"
-                className="flex items-start gap-2.5 bg-red-50 border border-red-200 rounded-2xl p-3.5 shadow-2xs"
+                className="flex flex-col gap-3 bg-red-50 border border-red-200 rounded-2xl p-4 shadow-2xs"
               >
-                <AlertCircle size={18} className="text-red-600 flex-shrink-0 mt-0.5" />
-                <p className="text-red-800 text-xs font-medium">{error}</p>
+                <div className="flex items-start gap-2.5">
+                  <AlertCircle size={18} className="text-red-600 flex-shrink-0 mt-0.5" />
+                  <p className="text-red-800 text-xs font-semibold">{error}</p>
+                </div>
+                {paymentFailedState && (
+                  <div className="flex flex-wrap gap-2 pl-6">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPaymentMethod('razorpay');
+                        handleRazorpayOrder();
+                      }}
+                      disabled={loading}
+                      className="px-3.5 py-2 rounded-full bg-[#7A3316] text-white text-xs font-bold hover:bg-[#5E2610] transition disabled:opacity-50"
+                    >
+                      Retry Online Payment
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPaymentMethod('cash');
+                        setError('');
+                        setPaymentFailedState(false);
+                        toast('Cash Payment selected. Click "Confirm Cash Payment" below to place your order.');
+                      }}
+                      className="px-3.5 py-2 rounded-full bg-white border border-[#7A3316] text-[#7A3316] text-xs font-bold hover:bg-[#F3E9DC]/50 transition"
+                    >
+                      Choose Cash Payment
+                    </button>
+                  </div>
+                )}
               </motion.div>
             )}
           </div>
@@ -683,7 +850,7 @@ export default function CheckoutPage() {
             ) : (
               <>
                 {paymentMethod === 'razorpay' ? <CreditCard size={16} className="text-white" /> : <Banknote size={16} className="text-white" />}
-                <span className="text-white font-bold">{paymentMethod === 'razorpay' ? 'Proceed to Pay' : 'Confirm Order'}</span>
+                <span className="text-white font-bold">{paymentMethod === 'razorpay' ? 'Proceed to Pay' : 'Confirm Cash Payment'}</span>
               </>
             )}
           </motion.button>

@@ -242,7 +242,7 @@ export default function DashboardPage() {
       ] = await Promise.all([
         api.get(`/orders?date=${ordersQueryDate}&limit=100`),
         api.get('/analytics/summary').catch(() => ({ data: null })),
-        api.get('/tables/all?limit=100').catch(() => ({ data: { tables: [] } })),
+        api.get('/tables/floor-plan?limit=100').catch(() => ({ data: { tables: [] } })),
         api.get('/inventory/dashboard').catch(() => ({ data: null })),
         api.get('/menu?limit=100').catch(() => ({ data: { products: [] } })),
         api.get('/users?limit=100').catch(() => ({ data: { users: [] } })),
@@ -382,15 +382,22 @@ export default function DashboardPage() {
     loadDashboardData();
   }, [loadDashboardData]);
 
-  // Real-time order updates via SSE stream
+  // Real-time order & table updates via SSE stream + Socket.IO fallback
   useEffect(() => {
-    return subscribeToLiveStream('/orders/events/admin', {
+    const unsubOrders = subscribeToLiveStream('/orders/events/admin', {
       onEvent: (type, payload) => {
-        if ((type === 'new-order' || type === 'order-update') && payload?.order) {
+        if ((type === 'new-order' || type === 'order-update' || type === 'bill-updated' || type === 'table-status') && payload) {
           loadDashboardData();
         }
       },
     });
+    const unsubTables = subscribeToLiveStream('/tables/events', {
+      onEvent: () => loadDashboardData(),
+    });
+    return () => {
+      if (typeof unsubOrders === 'function') unsubOrders();
+      if (typeof unsubTables === 'function') unsubTables();
+    };
   }, [loadDashboardData]);
 
   const handleRefresh = () => {
@@ -426,7 +433,9 @@ export default function DashboardPage() {
   };
 
   // Table occupancy
-  const occupiedTables = tables.filter((t) => t.status === 'occupied').length;
+  const occupiedTables = tables.filter((t) =>
+    ['OCCUPIED', 'WAITING_PAYMENT'].includes(String(t.effectiveStatus || t.status || '').toUpperCase())
+  ).length;
   const tableOccupancyPercent =
     tables.length > 0 ? Math.round((occupiedTables / tables.length) * 100) : 0;
 

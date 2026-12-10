@@ -337,9 +337,11 @@ export const tenantResolver = async (req, res, next) => {
     // 6. Payment webhook lookup
     if (!tenant && req.path === '/api/payment/webhook') {
       const payment = req.body?.payload?.payment?.entity;
+      const orderEntity = req.body?.payload?.order?.entity;
       const refund = req.body?.payload?.refund?.entity;
       const collection = mongoose.connection.collection('payments');
-      let record = payment?.order_id ? await collection.findOne({ razorpayOrderId: String(payment.order_id) }, { projection: { tenantId: 1 } }) : null;
+      const razorpayOrderId = payment?.order_id || orderEntity?.id;
+      let record = razorpayOrderId ? await collection.findOne({ razorpayOrderId: String(razorpayOrderId) }, { projection: { tenantId: 1 } }) : null;
       if (!record && refund?.payment_id) record = await collection.findOne({ razorpayPaymentId: String(refund.payment_id) }, { projection: { tenantId: 1 } });
       if (!record?.tenantId) return cleanTenantError(res, 404, 'Payment tenant not found.');
       tenant = await findTenantByIdCached(record.tenantId);

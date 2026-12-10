@@ -156,9 +156,20 @@ export default function OrderTicketCard({
               ))}
             </div>
 
-            <span className={`rounded-md border px-2 py-0.5 text-[10px] font-bold ${statusMeta.badgeClass}`}>
-              {statusMeta.label}
-            </span>
+            <div className="flex items-center gap-1.5">
+              <span
+                className={`rounded-md border px-2 py-0.5 text-[10px] font-bold uppercase ${
+                  order.paymentStatus === 'paid'
+                    ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                    : 'border-amber-200 bg-amber-50 text-amber-800'
+                }`}
+              >
+                {order.paymentMethod === 'razorpay' ? 'ONLINE' : String(order.paymentMethod || 'CASH').toUpperCase()} · {String(order.paymentStatus || 'pending').toUpperCase()}
+              </span>
+              <span className={`rounded-md border px-2 py-0.5 text-[10px] font-bold ${statusMeta.badgeClass}`}>
+                {statusMeta.label}
+              </span>
+            </div>
           </div>
         </div>
 

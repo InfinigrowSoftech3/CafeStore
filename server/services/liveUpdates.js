@@ -9,9 +9,14 @@ const subscribers = new Map();
 let redisPublisher = null;
 let redisSubscriber = null;
 let socketOrderEmitter = null;
+let socketTableEmitter = null;
 
 export const registerSocketOrderEmitter = (emitterFn) => {
   socketOrderEmitter = typeof emitterFn === 'function' ? emitterFn : null;
+};
+
+export const registerSocketTableEmitter = (emitterFn) => {
+  socketTableEmitter = typeof emitterFn === 'function' ? emitterFn : null;
 };
 
 export const tenantChannel = (tenantId, channel) => (
@@ -75,11 +80,16 @@ if (process.env.NODE_ENV !== 'test' && !process.env.DISABLE_REDIS_PUBSUB && (pro
         const payload = JSON.parse(message);
         if (payload.originId === INSTANCE_ID) return; // Ignore own published messages
         dispatchToLocalSubscribers(payload.channel, payload.type, payload.data);
-        if (socketOrderEmitter && payload.channel?.endsWith(':admin')) {
-          if (payload.type === 'new-order' && payload.data?.order) {
-            socketOrderEmitter('order:new', payload.data.order);
-          } else if (payload.type === 'order-update' && payload.data?.order) {
-            socketOrderEmitter('order:updated', payload.data.order);
+        if (payload.channel?.endsWith(':admin')) {
+          if (socketOrderEmitter) {
+            if (payload.type === 'new-order' && payload.data?.order) {
+              socketOrderEmitter('order:new', payload.data.order);
+            } else if (payload.type === 'order-update' && payload.data?.order) {
+              socketOrderEmitter('order:updated', payload.data.order);
+            }
+          }
+          if (socketTableEmitter && payload.type === 'table-status' && payload.data?.table) {
+            socketTableEmitter('table:updated', payload.data.table);
           }
         }
       } catch (err) {
@@ -248,6 +258,13 @@ export const publishTableStatus = (table) => {
   publishLiveUpdate(tenantChannel(tid, 'floor'), 'table-status', { table: data });
   if (data?.branchId) {
     publishLiveUpdate(tenantChannel(tid, `branch:${data.branchId}`), 'table-status', { table: data });
+  }
+  if (socketTableEmitter) {
+    try {
+      socketTableEmitter('table:updated', data);
+    } catch {
+      // Ignore socket broadcast errors
+    }
   }
 };
 

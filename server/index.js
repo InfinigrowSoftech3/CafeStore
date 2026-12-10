@@ -52,6 +52,7 @@ import {
   stopFulfilmentRecoveryWorker,
 } from './services/fulfilmentService.js';
 import { closeAllLiveStreams, closeLiveUpdatesRedis } from './services/liveUpdates.js';
+import { startTableLifecycleWorker, stopTableLifecycleWorker } from './services/tableLifecycle.js';
 import { initSocketServer, closeSocketServer } from './services/socketServer.js';
 import { isEmailConfigured } from './services/emailService.js';
 import { requestContext } from './middleware/requestContext.js';
@@ -711,9 +712,10 @@ export const setupGracefulShutdown = (server) => {
     forceTimeout.unref();
 
     try {
-      // 1. Stop background campaign scheduler & durable fulfilment sweeper
+      // 1. Stop background campaign scheduler, durable fulfilment & table lifecycle sweepers
       stopCampaignScheduler();
       stopFulfilmentRecoveryWorker();
+      stopTableLifecycleWorker();
       console.log('[Shutdown] Campaign scheduler stopped.');
 
       // 2. End SSE streams cleanly, close Socket.IO, and close Redis pub/sub
@@ -769,6 +771,7 @@ export const startServer = async () => {
       console.warn('[Startup] Durable fulfilment recovery warning:', err.message);
     });
     startFulfilmentRecoveryWorker();
+    startTableLifecycleWorker();
   }
   const httpServer = http.createServer(app);
   initSocketServer(httpServer, { isAllowedOrigin: app.locals.isAllowedOrigin });

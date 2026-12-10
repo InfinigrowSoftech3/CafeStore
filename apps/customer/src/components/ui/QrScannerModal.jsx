@@ -110,15 +110,30 @@ export default function QrScannerModal({ onClose, onTableFound }) {
     await connectToTable(num, token);
   };
 
-  const connectToTable = async (num, token) => {
+  const connectToTable = async (num, token, tableId = null) => {
     setChecking(true);
     setError('');
     try {
+      const currentState = useCartStore.getState();
+      const existingSessionToken =
+        currentState.tableNumber === num ? currentState.diningSessionToken : null;
+
+      const sessionRes = await api.post('/session', {
+        tableToken: token,
+        tableNumber: num,
+        ...(existingSessionToken ? { diningSessionToken: existingSessionToken } : {}),
+        preventConflict: true,
+      });
+
       if (tableNumber != null && tableNumber !== num) {
         clearCart();
       }
-      setTable(num, token);
-      toast.success(`Table ${String(num).padStart(2, '0')} connected!`, {
+      const verifiedNum = Number(sessionRes.data?.tableNumber || num);
+      setTable(verifiedNum, token, sessionRes.data?.tableId || tableId);
+      if (sessionRes.data?.diningSessionToken) {
+        useCartStore.getState().setDiningSessionToken(sessionRes.data.diningSessionToken);
+      }
+      toast.success(`Table ${String(verifiedNum).padStart(2, '0')} connected!`, {
         id: 'table-connected',
         icon: '✅',
         duration: 4000,
@@ -126,14 +141,20 @@ export default function QrScannerModal({ onClose, onTableFound }) {
 
       if (onTableFound) {
         try {
-          onTableFound(num, token);
+          onTableFound(verifiedNum, token);
         } catch {
           // Guard callback errors
         }
       }
       await handleClose();
     } catch (err) {
-      setError('This table number is not active. Please scan a valid table QR code.');
+      const status = err?.response?.status;
+      const serverMsg = err?.response?.data?.error;
+      if (status === 409) {
+        setError(serverMsg || 'This table currently has an active session. Please ask staff or scan another table.');
+      } else {
+        setError(serverMsg || 'This table number is not active. Please scan a valid table QR code.');
+      }
       setTimeout(() => {
         isProcessingRef.current = false;
       }, 2000);

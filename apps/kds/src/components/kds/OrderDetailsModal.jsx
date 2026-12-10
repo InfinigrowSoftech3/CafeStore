@@ -82,7 +82,7 @@ export default function OrderDetailsModal({
         {/* Scrollable Content */}
         <div className="flex-1 overflow-y-auto p-6 space-y-5 kds-scrollbar">
           {/* Customer & Order Info */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 rounded-2xl border border-[#DCE8DF] bg-[#F4F8F5] p-4 text-xs">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 rounded-2xl border border-[#DCE8DF] bg-[#F4F8F5] p-4 text-xs">
             <div className="flex items-center gap-2.5">
               <User size={15} className="text-[#087443]" />
               <div>
@@ -97,6 +97,16 @@ export default function OrderDetailsModal({
             <div>
               <div className="text-[10px] font-bold uppercase tracking-wider text-[#64748B]">Order Type</div>
               <div className="font-bold text-[#102A20]">{orderTypeMeta.label}</div>
+            </div>
+
+            <div>
+              <div className="text-[10px] font-bold uppercase tracking-wider text-[#64748B]">Payment</div>
+              <div className="font-bold text-[#102A20]">
+                {order.paymentMethod === 'razorpay' ? 'Online' : String(order.paymentMethod || 'Cash').toUpperCase()} ·{' '}
+                <span className={order.paymentStatus === 'paid' ? 'text-emerald-700' : 'text-amber-700'}>
+                  {String(order.paymentStatus || 'pending').toUpperCase()}
+                </span>
+              </div>
             </div>
           </div>
 

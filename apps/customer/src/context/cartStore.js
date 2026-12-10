@@ -7,6 +7,7 @@ const useCartStore = create(
     (set, get) => ({
       items: [],
       tableNumber: null,
+      tableId: null,
       tableToken: null,
       diningSessionToken: null,
       recentOrders: [],
@@ -14,7 +15,7 @@ const useCartStore = create(
       lastAddedItemKey: null,
       currentSlug: null,
 
-      setTable: (num, token = null) => {
+      setTable: (num, token = null, tableId = null) => {
         const current = get();
         const nextNum = num != null ? Number(num) : null;
         const isTableChanged =
@@ -24,6 +25,7 @@ const useCartStore = create(
         if (isTableChanged) {
           set({
             tableNumber: nextNum,
+            tableId: tableId || null,
             tableToken: token,
             diningSessionToken: null,
             items: [],
@@ -33,7 +35,8 @@ const useCartStore = create(
         } else {
           set({
             tableNumber: nextNum,
-            tableToken: token,
+            ...(tableId ? { tableId } : {}),
+            tableToken: token || current.tableToken || null,
           });
         }
       },
@@ -161,6 +164,7 @@ const useCartStore = create(
       partialize: (state) => ({
         items: state.items,
         tableNumber: state.tableNumber,
+        tableId: state.tableId,
         tableToken: state.tableToken,
         recentOrders: state.recentOrders,
         diningSessionToken: state.diningSessionToken,
@@ -174,6 +178,7 @@ const useCartStore = create(
             ...currentState,
             items: [],
             tableNumber: null,
+            tableId: null,
             tableToken: null,
             diningSessionToken: null,
             recentOrders: [],
@@ -186,6 +191,7 @@ const useCartStore = create(
           recentOrders: Array.isArray(persistedState?.recentOrders) ? persistedState.recentOrders : [],
           diningSessionToken: typeof persistedState?.diningSessionToken === 'string' ? persistedState.diningSessionToken : null,
           tableNumber: Number.isInteger(persistedState?.tableNumber) ? persistedState.tableNumber : null,
+          tableId: typeof persistedState?.tableId === 'string' ? persistedState.tableId : null,
           tableToken: typeof persistedState?.tableToken === 'string' ? persistedState.tableToken : null,
           currentSlug: slug || persistedState?.currentSlug || null,
         };

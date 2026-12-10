@@ -205,8 +205,20 @@ export default function KitchenDisplayPage({ user, onLogout }) {
     });
   }, []);
 
+  const isKdsEligibleOrder = useCallback((order) => {
+    if (!order) return false;
+    if (order.paymentMethod === 'razorpay' && !['paid', 'refunded'].includes(order.paymentStatus)) {
+      return false;
+    }
+    return true;
+  }, []);
+
   const mergeOrder = useCallback((incoming) => {
     if (!incoming?._id) return;
+    if (!isKdsEligibleOrder(incoming)) {
+      setOrders((current) => current.filter((o) => String(o._id) !== String(incoming._id)));
+      return;
+    }
     setOrders((current) => {
       const idx = current.findIndex((o) => String(o._id) === String(incoming._id));
       if (idx === -1) {
@@ -222,7 +234,7 @@ export default function KitchenDisplayPage({ user, onLogout }) {
       nextList[idx] = { ...prevOrder, ...incoming };
       return nextList;
     });
-  }, []);
+  }, [isKdsEligibleOrder]);
 
   const fetchOrders = useCallback(async () => {
     setLoading(true);
@@ -232,10 +244,11 @@ export default function KitchenDisplayPage({ user, onLogout }) {
       if (activeBranchId) params.set('branchId', activeBranchId);
       const { data } = await api.get(`/orders?${params.toString()}`);
       const fetched = Array.isArray(data?.orders) ? data.orders : [];
-      // Deduplicate by _id on merge
+      // Deduplicate by _id and exclude unpaid online orders as defense-in-depth
       const seen = new Set();
       const deduped = [];
       for (const ord of fetched) {
+        if (!isKdsEligibleOrder(ord)) continue;
         const oid = String(ord._id);
         if (!seen.has(oid)) {
           seen.add(oid);
@@ -249,7 +262,7 @@ export default function KitchenDisplayPage({ user, onLogout }) {
     } finally {
       setLoading(false);
     }
-  }, [activeBranchId]);
+  }, [activeBranchId, isKdsEligibleOrder]);
 
   const fetchMenuProducts = useCallback(async () => {
     setMenuLoading(true);
@@ -345,7 +358,7 @@ export default function KitchenDisplayPage({ user, onLogout }) {
         setSseConnected(false);
       },
       onOrderNew: (incoming) => {
-        if (!incoming?._id) return;
+        if (!incoming?._id || !isKdsEligibleOrder(incoming)) return;
         const oid = String(incoming._id);
         const alreadySeen = seenOrderAlertsRef.current.has(oid);
         seenOrderAlertsRef.current.add(oid);
@@ -511,6 +524,7 @@ export default function KitchenDisplayPage({ user, onLogout }) {
   const queueOrders = useMemo(() => {
     const q = ticketSearch.trim().toLowerCase();
     return orders.filter((order) => {
+      if (!isKdsEligibleOrder(order)) return false;
       if (viewFilter === 'all-active' && !['pending', 'confirmed', 'preparing'].includes(order.orderStatus)) {
         return false;
       }

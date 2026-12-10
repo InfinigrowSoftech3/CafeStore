@@ -378,6 +378,17 @@ export default function POSPage({ onLogout, user: propUser }) {
             .catch(() => {});
         }
       },
+      onTableUpdated: (incomingTable) => {
+        if (!incomingTable) return;
+        setTables((prev) =>
+          prev.map((t) =>
+            (incomingTable._id && String(t._id) === String(incomingTable._id)) ||
+            (incomingTable.tableNumber && Number(t.tableNumber) === Number(incomingTable.tableNumber))
+              ? { ...t, status: incomingTable.status || t.status }
+              : t
+          )
+        );
+      },
     });
 
     return () => {

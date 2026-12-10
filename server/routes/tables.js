@@ -4,6 +4,7 @@ import QRCode from 'qrcode';
 import Table from '../models/Table.js';
 import Tenant from '../models/Tenant.js';
 import Order from '../models/Order.js';
+import DiningSession from '../models/DiningSession.js';
 import { adminOnly, ownerOrManager, protect, staffOrAdmin } from '../middleware/auth.js';
 import { checkTableLimit } from '../middleware/planLimits.js';
 import {
@@ -13,9 +14,11 @@ import {
   verifyTableQrToken,
 } from '../utils/tableQr.js';
 import { getTenantContext } from '../utils/tenantContext.js';
+import { isDiningSessionLive } from '../utils/diningSession.js';
 import { writeAuditLog } from '../services/auditLog.js';
 import { parsePagination, formatPagination } from '../utils/pagination.js';
 import {
+  ELIGIBLE_ORDER_CONDITION,
   markTableCleanedAndAvailable,
   checkAutoRelease,
   syncTableStatusForOrder,
@@ -165,16 +168,25 @@ router.get('/floor-plan', protect, ownerOrManager, async (req, res) => {
     const cleaningStepEnabled = tableSettings.cleaningStepEnabled !== false;
     const autoReleaseMinutes = Number(tableSettings.autoReleaseMinutes ?? 5);
 
-    // Query non-cancelled orders across these tables within the active 18h operational window
+    // Query eligible non-cancelled orders and active sessions across these tables within the 18h window
     const tableNumbers = tables.map(t => t.tableNumber);
-    const nonCancelledOrders = await Order.find({
-      tenantId: req.tenantId,
-      tableNumber: { $in: tableNumbers },
-      orderStatus: { $ne: 'cancelled' },
-      createdAt: { $gt: new Date(Date.now() - 18 * 60 * 60 * 1000) },
-    }).sort({ createdAt: 1 }).lean();
+    const sessionIds = tables.map(t => t.currentSessionId).filter(Boolean);
+    const [nonCancelledOrders, activeSessionDocs] = await Promise.all([
+      Order.find({
+        tenantId: req.tenantId,
+        tableNumber: { $in: tableNumbers },
+        orderStatus: { $ne: 'cancelled' },
+        createdAt: { $gt: new Date(Date.now() - 18 * 60 * 60 * 1000) },
+        ...ELIGIBLE_ORDER_CONDITION,
+      }).sort({ createdAt: 1 }).lean(),
+      sessionIds.length > 0
+        ? DiningSession.find({ _id: { $in: sessionIds }, tenantId: req.tenantId }).lean()
+        : Promise.resolve([]),
+    ]);
 
-    // Group non-cancelled orders by tableNumber
+    const sessionsById = new Map(activeSessionDocs.map((s) => [String(s._id), s]));
+
+    // Group eligible non-cancelled orders by tableNumber
     const ordersByTable = {};
     for (const ord of nonCancelledOrders) {
       if (!ordersByTable[ord.tableNumber]) {
@@ -186,14 +198,22 @@ router.get('/floor-plan', protect, ownerOrManager, async (req, res) => {
     const enrichedTables = await Promise.all(tables.map(async (tableDoc) => {
       const table = tableDoc.toObject();
       const tableOrders = ordersByTable[table.tableNumber] || [];
+      const linkedSession = table.currentSessionId ? sessionsById.get(String(table.currentSessionId)) || null : null;
+      const hasLiveSession = Boolean(linkedSession && isDiningSessionLive(linkedSession));
 
       // Open, unpaid orders that keep a table occupied and accrue a balance
       const unpaidOrders = tableOrders.filter(
         (o) => o.paymentStatus !== 'paid' && o.orderStatus !== 'completed'
       );
+      // Active orders (including online-paid orders still in kitchen or awaiting service)
+      const inKitchenOrders = tableOrders.filter(
+        (o) => ['pending', 'confirmed', 'preparing', 'ready'].includes(o.orderStatus)
+      );
+      const displayOrders = unpaidOrders.length > 0 ? unpaidOrders : inKitchenOrders;
+
       const totalUnpaidBill = unpaidOrders.reduce((sum, o) => sum + (o.total || 0), 0);
-      const totalItemsCount = unpaidOrders.reduce((sum, o) => sum + (o.items ? o.items.length : 0), 0);
-      const earliestOrder = unpaidOrders[0];
+      const totalItemsCount = displayOrders.reduce((sum, o) => sum + (o.items ? o.items.length : 0), 0);
+      const earliestOrder = displayOrders[0] || tableOrders[0];
 
       let effectiveStatus;
 
@@ -204,31 +224,42 @@ router.get('/floor-plan', protect, ownerOrManager, async (req, res) => {
           effectiveStatus = 'AVAILABLE';
           table.status = 'AVAILABLE';
           table.currentSessionId = null;
+          table.currentCustomer = null;
           table.paidAt = null;
         } else {
           effectiveStatus = 'CLEANING';
         }
       } else if (['DISABLED', 'RESERVED'].includes(table.status)) {
         effectiveStatus = table.status;
-      } else if (unpaidOrders.length > 0) {
-        // Active orders with open balance
-        effectiveStatus = table.status === 'WAITING_PAYMENT' ? 'WAITING_PAYMENT' : 'OCCUPIED';
+      } else if (unpaidOrders.length > 0 || inKitchenOrders.length > 0 || hasLiveSession) {
+        // Active orders (unpaid or still in kitchen) OR live QR dining session keeps table OCCUPIED / WAITING_PAYMENT
+        effectiveStatus = (table.status === 'WAITING_PAYMENT' || linkedSession?.status === 'PAYMENT_PENDING')
+          ? 'WAITING_PAYMENT'
+          : 'OCCUPIED';
         if (tableDoc.status !== effectiveStatus) {
           tableDoc.status = effectiveStatus;
           await tableDoc.save();
+          publishTableStatus(tableDoc);
         }
       } else {
-        // All orders on table are settled/paid/completed or no orders at all!
+        // No live session, no unpaid orders, and no in-kitchen orders
+        if (linkedSession && ['ACTIVE', 'IDLE', 'PAYMENT_PENDING'].includes(linkedSession.status)) {
+          await DiningSession.updateOne(
+            { _id: linkedSession._id, status: { $in: ['ACTIVE', 'IDLE', 'PAYMENT_PENDING'] } },
+            { $set: { status: 'EXPIRED', closedAt: new Date() } }
+          ).catch(() => {});
+        }
         if (['OCCUPIED', 'WAITING_PAYMENT'].includes(table.status)) {
-          // Heal stuck table immediately
-          if (cleaningStepEnabled) {
+          if (cleaningStepEnabled && tableOrders.length > 0) {
             effectiveStatus = 'CLEANING';
             tableDoc.status = 'CLEANING';
+            tableDoc.currentSessionId = null;
             tableDoc.paidAt = tableDoc.paidAt || new Date();
           } else {
             effectiveStatus = 'AVAILABLE';
             tableDoc.status = 'AVAILABLE';
             tableDoc.currentSessionId = null;
+            tableDoc.currentCustomer = null;
             tableDoc.paidAt = null;
           }
           await tableDoc.save();
@@ -238,19 +269,37 @@ router.get('/floor-plan', protect, ownerOrManager, async (req, res) => {
         }
       }
 
+      const resolvedCustomer =
+        (table.currentCustomer?.name || table.currentCustomer?.phone)
+          ? table.currentCustomer
+          : (linkedSession?.customer?.name || linkedSession?.customer?.phone)
+            ? linkedSession.customer
+            : earliestOrder?.customer || null;
+
       return {
         ...table,
         status: effectiveStatus,
         effectiveStatus,
-        activeOrdersCount: unpaidOrders.length,
+        currentCustomer: resolvedCustomer,
+        activeSession: hasLiveSession ? {
+          _id: linkedSession._id,
+          id: linkedSession._id,
+          status: linkedSession.status,
+          startedAt: linkedSession.startedAt,
+          lastActivityAt: linkedSession.lastActivityAt,
+          expiresAt: linkedSession.expiresAt,
+        } : null,
+        activeOrdersCount: displayOrders.length,
         currentBillAmount: Number(totalUnpaidBill.toFixed(2)),
         totalItemsCount,
-        occupiedSince: earliestOrder ? earliestOrder.createdAt : null,
-        activeOrders: unpaidOrders.map(o => ({
+        occupiedSince: earliestOrder ? earliestOrder.createdAt : (hasLiveSession ? linkedSession.startedAt : null),
+        activeOrders: displayOrders.map(o => ({
           _id: o._id,
           orderNumber: o.orderNumber,
           orderStatus: o.orderStatus,
           paymentStatus: o.paymentStatus,
+          paymentMethod: o.paymentMethod,
+          customer: o.customer,
           total: o.total,
           itemsSummary: o.items?.map(i => `${i.name} (x${i.quantity})`).join(', ') || '',
           createdAt: o.createdAt,
@@ -437,7 +486,7 @@ router.post('/reconcile', protect, ownerOrManager, async (req, res) => {
 // PATCH /api/tables/:id/status — admin/staff (Change table status)
 router.patch('/:id/status', protect, ownerOrManager, async (req, res) => {
   try {
-    const { status } = req.body;
+    const { status, reservation } = req.body;
     const force = Boolean(req.body?.force);
     const allowed = ['AVAILABLE', 'OCCUPIED', 'RESERVED', 'WAITING_PAYMENT', 'CLEANING', 'DISABLED'];
     if (!allowed.includes(status)) {
@@ -455,6 +504,38 @@ router.patch('/:id/status', protect, ownerOrManager, async (req, res) => {
     table.status = status;
     if (status === 'CLEANING') {
       table.paidAt = new Date();
+    } else if (status === 'RESERVED') {
+      table.paidAt = null;
+      table.currentSessionId = null;
+      table.currentCustomer = null;
+      if (reservation && typeof reservation === 'object') {
+        table.reservation = {
+          customerName: String(reservation.customerName || '').trim().slice(0, 100),
+          customerPhone: String(reservation.customerPhone || '').trim().slice(0, 32),
+          partySize: Number(reservation.partySize) || table.seats || 2,
+          reservedFor: reservation.reservedFor ? new Date(reservation.reservedFor) : new Date(),
+          notes: String(reservation.notes || '').trim().slice(0, 300),
+          confirmedAt: new Date(),
+        };
+      } else {
+        table.reservation = {
+          customerName: table.reservation?.customerName || 'Reserved Guest',
+          customerPhone: table.reservation?.customerPhone || '',
+          partySize: table.reservation?.partySize || table.seats || 2,
+          reservedFor: table.reservation?.reservedFor || new Date(),
+          notes: table.reservation?.notes || '',
+          confirmedAt: new Date(),
+        };
+      }
+    } else if (status === 'OCCUPIED') {
+      table.paidAt = null;
+      if (table.reservation?.customerName && !table.currentCustomer?.name) {
+        table.currentCustomer = {
+          name: table.reservation.customerName,
+          phone: table.reservation.customerPhone || '',
+        };
+      }
+      table.reservation = undefined;
     }
     await table.save();
     publishTableStatus(table);
@@ -466,7 +547,7 @@ router.patch('/:id/status', protect, ownerOrManager, async (req, res) => {
   }
 });
 
-// POST /api/tables/transfer — admin/staff (Transfer open orders between tables)
+// POST /api/tables/transfer — admin/staff (Transfer open orders & session between tables)
 router.post('/transfer', protect, ownerOrManager, async (req, res) => {
   try {
     const fromTableNumber = Number(req.body.fromTableNumber);
@@ -497,9 +578,27 @@ router.post('/transfer', protect, ownerOrManager, async (req, res) => {
       }
     );
 
+    if (fromTable.currentSessionId) {
+      await DiningSession.updateOne(
+        { _id: fromTable.currentSessionId },
+        { $set: { tableNumber: toTableNumber, tableId: toTable._id } }
+      );
+      toTable.currentSessionId = fromTable.currentSessionId;
+    }
+    if (fromTable.currentCustomer) {
+      toTable.currentCustomer = fromTable.currentCustomer;
+    }
+
     fromTable.status = 'AVAILABLE';
+    fromTable.currentSessionId = null;
+    fromTable.currentCustomer = null;
+    fromTable.paidAt = null;
     toTable.status = 'OCCUPIED';
+    toTable.reservation = undefined;
+    toTable.paidAt = null;
     await Promise.all([fromTable.save(), toTable.save()]);
+    publishTableStatus(fromTable);
+    publishTableStatus(toTable);
 
     await writeAuditLog({
       actor: req.user,
@@ -552,9 +651,22 @@ router.post('/merge', protect, ownerOrManager, async (req, res) => {
       }
     );
 
+    if (sourceTable.currentSessionId) {
+      await DiningSession.updateOne(
+        { _id: sourceTable.currentSessionId },
+        { $set: { status: 'CLOSED', closedAt: new Date() } }
+      );
+    }
+
     sourceTable.status = 'AVAILABLE';
+    sourceTable.currentSessionId = null;
+    sourceTable.currentCustomer = null;
+    sourceTable.paidAt = null;
     targetTable.status = 'OCCUPIED';
+    targetTable.reservation = undefined;
     await Promise.all([sourceTable.save(), targetTable.save()]);
+    publishTableStatus(sourceTable);
+    publishTableStatus(targetTable);
 
     res.json({
       success: true,

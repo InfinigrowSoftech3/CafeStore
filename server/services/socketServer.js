@@ -7,7 +7,7 @@ import User from '../models/User.js';
 import Branch from '../models/Branch.js';
 import { runWithSystemTenantAccess, runWithTenant } from '../utils/tenantContext.js';
 import { effectiveRole, hasPermission } from '../middleware/auth.js';
-import { registerSocketOrderEmitter } from './liveUpdates.js';
+import { registerSocketOrderEmitter, registerSocketTableEmitter } from './liveUpdates.js';
 
 let ioInstance = null;
 
@@ -114,6 +114,27 @@ export const emitOrderSocketEvent = (eventName, orderPayload) => {
     cafeId: tenantId,
     branchId,
     order: orderPayload,
+  };
+
+  ioInstance.to(targetRooms).emit(eventName, envelope);
+};
+
+export const emitTableSocketEvent = (eventName, tablePayload) => {
+  if (!ioInstance || !tablePayload?.tenantId) return;
+
+  const tenantId = String(tablePayload.tenantId);
+  const branchId = tablePayload.branchId ? String(tablePayload.branchId) : null;
+  const targetRooms = branchId
+    ? [getBranchRoom(tenantId, branchId), getAllBranchesRoom(tenantId)]
+    : [getCafeRoom(tenantId)];
+
+  const envelope = {
+    eventId: crypto.randomUUID(),
+    eventType: eventName,
+    emittedAt: new Date().toISOString(),
+    cafeId: tenantId,
+    branchId,
+    table: tablePayload,
   };
 
   ioInstance.to(targetRooms).emit(eventName, envelope);
@@ -239,7 +260,7 @@ export const initSocketServer = (httpServer, { isAllowedOrigin } = {}) => {
         socket.handshake.auth?.station || socket.handshake.query?.station || 'ALL'
       ).toUpperCase();
       const station = VALID_STATIONS.has(rawStation) ? rawStation : 'ALL';
-      const terminal = ['kds', 'pos'].includes(socket.handshake.auth?.terminal)
+      const terminal = ['kds', 'pos', 'admin'].includes(socket.handshake.auth?.terminal)
         ? socket.handshake.auth.terminal
         : 'kds';
 
@@ -350,11 +371,13 @@ export const initSocketServer = (httpServer, { isAllowedOrigin } = {}) => {
 
   ioInstance = io;
   registerSocketOrderEmitter(emitOrderSocketEvent);
+  registerSocketTableEmitter(emitTableSocketEvent);
   return io;
 };
 
 export const closeSocketServer = async () => {
   registerSocketOrderEmitter(null);
+  registerSocketTableEmitter(null);
   if (!ioInstance) return;
   const current = ioInstance;
   ioInstance = null;

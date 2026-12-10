@@ -9,7 +9,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import api from '../services/api';
 import { env } from '../config/env';
-import { getAccessToken } from '@cafe/shared';
+import { getAccessToken, subscribeOrderSocket } from '@cafe/shared';
 import { useTenant } from '../context/TenantContext';
 import { formatMoney } from '../utils/money';
 import PageHeader from '../components/common/PageHeader';
@@ -145,9 +145,19 @@ export default function TablesPage() {
         fetchFloorPlan();
       },
     });
+    const socketCtrl = subscribeOrderSocket({
+      baseUrl: env.apiUrl,
+      getAccessToken,
+      terminal: 'admin',
+      onReady: () => fetchFloorPlan(),
+      onTableUpdated: () => fetchFloorPlan(),
+      onOrderNew: () => fetchFloorPlan(),
+      onOrderUpdated: () => fetchFloorPlan(),
+    });
     const interval = setInterval(fetchFloorPlan, 15000);
     return () => {
       if (typeof unsubscribe === 'function') unsubscribe();
+      socketCtrl?.close?.();
       clearInterval(interval);
     };
   }, []);

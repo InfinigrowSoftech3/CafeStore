@@ -720,6 +720,37 @@ export default function TableDetailsView({
                       active order{activeOrdersCount === 1 ? '' : 's'} currently assigned to this table.
                     </p>
 
+                    {(table.currentCustomer?.name || table.activeSession?.id || (effectiveStatus === 'RESERVED' && table.reservation?.customerName)) && (
+                      <div className="rounded-xl border border-[#DCE8DF] bg-[#F4F8F5] px-3.5 py-2.5 text-xs space-y-1">
+                        {table.currentCustomer?.name && (
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[#64748B]">Guest</span>
+                            <span className="font-semibold text-[#102A20] truncate">
+                              {table.currentCustomer.name}
+                              {table.currentCustomer.phone ? ` (${table.currentCustomer.phone})` : ''}
+                            </span>
+                          </div>
+                        )}
+                        {(table.activeSession?._id || table.activeSession?.id || table.currentSessionId) && (
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[#64748B]">Session ID</span>
+                            <span className="font-mono text-[11px] font-semibold text-[#064E35]">
+                              {String(table.activeSession?._id || table.activeSession?.id || table.currentSessionId).slice(-8)}
+                            </span>
+                          </div>
+                        )}
+                        {effectiveStatus === 'RESERVED' && table.reservation?.customerName && (
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[#64748B]">Reserved For</span>
+                            <span className="font-semibold text-[#102A20]">
+                              {table.reservation.customerName}
+                              {table.reservation.partySize ? ` (${table.reservation.partySize}p)` : ''}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
                     {Array.isArray(table.activeOrders) && table.activeOrders.length > 0 && (
                       <div className="space-y-1.5 rounded-xl border border-[#DCE8DF] bg-[#F4F8F5] p-3">
                         {table.activeOrders.slice(0, 3).map((ord) => (

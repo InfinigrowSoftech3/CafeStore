@@ -22,7 +22,7 @@ import {
 import toast from 'react-hot-toast';
 import api from '../services/api';
 import { env } from '../config/env';
-import { getAccessToken } from '@cafe/shared';
+import { getAccessToken, subscribeOrderSocket } from '@cafe/shared';
 import { useTenant } from '../context/TenantContext';
 import { formatMoney } from '../utils/money';
 import { subscribeToLiveStream } from '../utils/liveStream';
@@ -160,12 +160,15 @@ export default function OrdersPage() {
 
   useEffect(() => {
     loadServiceRequests();
-    return subscribeToLiveStream('/orders/events/admin', {
+    const unsubSse = subscribeToLiveStream('/orders/events/admin', {
       onEvent: (type, payload) => {
         if (type === 'connected') {
           fetchOrders();
           loadServiceRequests();
         } else if ((type === 'new-order' || type === 'order-update') && payload.order) {
+          if (payload.order.paymentMethod === 'razorpay' && !['paid', 'refunded'].includes(payload.order.paymentStatus)) {
+            return;
+          }
           mergeOrder(payload.order);
           if (type === 'new-order') {
             toast.success(`New order ${payload.order.orderNumber} · Table ${payload.order.tableNumber}`);
@@ -184,6 +187,26 @@ export default function OrdersPage() {
         }
       },
     });
+    const socketCtrl = subscribeOrderSocket({
+      baseUrl: env.apiUrl,
+      getAccessToken,
+      terminal: 'admin',
+      onReady: () => fetchOrders(),
+      onOrderNew: (incoming) => {
+        if (!incoming?._id) return;
+        if (incoming.paymentMethod === 'razorpay' && !['paid', 'refunded'].includes(incoming.paymentStatus)) return;
+        mergeOrder(incoming);
+      },
+      onOrderUpdated: (incoming) => {
+        if (!incoming?._id) return;
+        if (incoming.paymentMethod === 'razorpay' && !['paid', 'refunded'].includes(incoming.paymentStatus)) return;
+        mergeOrder(incoming);
+      },
+    });
+    return () => {
+      if (typeof unsubSse === 'function') unsubSse();
+      socketCtrl?.close?.();
+    };
   }, [status, dateFilter, audioEnabled]);
 
   const filteredOrders = useMemo(() => orders.filter((order) => {
@@ -657,15 +680,15 @@ export default function OrdersPage() {
                         {/* Payment badge */}
                         {order.paymentStatus === 'paid' ? (
                           <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 border border-emerald-200/60">
-                            <CheckCircle2 size={10} /> Paid via {order.paymentMethod?.toUpperCase()}
+                            <CheckCircle2 size={10} /> PAID · {order.paymentMethod === 'razorpay' ? 'ONLINE' : String(order.paymentMethod || 'CASH').toUpperCase()}
                           </span>
-                        ) : order.paymentMethod === 'cash' && order.cashVerificationStatus === 'pending' ? (
+                        ) : order.paymentMethod === 'cash' && order.cashVerificationStatus === 'pending' && order.orderStatus === 'pending' ? (
                           <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800 border border-amber-200/80">
-                            <AlertCircle size={10} /> Verify Cash
+                            <AlertCircle size={10} /> CASH · PENDING (Verify)
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 rounded-md bg-rose-50 px-2 py-0.5 text-[10px] font-semibold text-rose-700 border border-rose-200/60">
-                            Unpaid ({order.paymentMethod || 'Counter'})
+                          <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800 border border-amber-200/80">
+                            {order.paymentMethod === 'cash' ? 'CASH' : String(order.paymentMethod || 'Counter').toUpperCase()} · {String(order.paymentStatus || 'PENDING').toUpperCase()}
                           </span>
                         )}
                       </div>
@@ -724,6 +747,9 @@ export default function OrdersPage() {
                                 <p className="font-semibold text-stone-900">
                                   {item.quantity}× {item.name}
                                   {item.variant?.name && <span className="ml-1 text-stone-500 font-normal">({item.variant.name})</span>}
+                                  <span className="ml-2 text-[11px] font-normal text-stone-500 tabular-nums">
+                                    @ {formatMoney(item.price, currency)}
+                                  </span>
                                 </p>
                                 {item.addons?.length > 0 && (
                                   <p className="text-[11px] text-stone-400 mt-0.5">
@@ -817,7 +843,7 @@ export default function OrdersPage() {
                             </>
                           )}
 
-                          {order.paymentMethod === 'cash' && order.paymentStatus !== 'paid' && order.cashVerificationStatus === 'confirmed' && (
+                          {order.paymentMethod === 'cash' && order.paymentStatus !== 'paid' && order.orderStatus !== 'cancelled' && (
                             <button
                               type="button"
                               onClick={(e) => { e.stopPropagation(); settleCashPayment(order._id); }}

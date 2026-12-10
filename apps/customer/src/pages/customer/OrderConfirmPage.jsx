@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Download, UtensilsCrossed, CheckCircle2, Clock, Loader2, Sparkles, Receipt, ArrowRight, ShieldCheck } from 'lucide-react';
+import { Download, UtensilsCrossed, CheckCircle2, Clock, Loader2, Sparkles, Receipt, AlertCircle } from 'lucide-react';
 import api from '../../services/api';
 import toast from 'react-hot-toast';
 import { downloadPdf } from '../../utils/download';
 import NotificationPermissionPrompt from '../../components/ui/NotificationPermissionPrompt';
 import { subscribeToLiveStream } from '../../utils/liveStream';
 import { useTenant } from '../../context/TenantContext';
+import useCartStore from '../../context/cartStore';
 import { formatMoney } from '../../utils/money';
 import usePageMeta from '../../hooks/usePageMeta';
 
@@ -37,7 +38,14 @@ export default function OrderConfirmPage() {
   useEffect(() => {
     if (!accessToken) return undefined;
     const fetchOrder = () => api.get(`/orders/${orderId}?accessToken=${encodeURIComponent(accessToken)}`)
-      .then((res) => { setOrder(res.data.order); setLoading(false); })
+      .then((res) => {
+        const fetched = res.data.order;
+        setOrder(fetched);
+        setLoading(false);
+        if (fetched?.paymentStatus === 'paid') {
+          useCartStore.getState().clearCart();
+        }
+      })
       .catch(() => setLoading(false));
     fetchOrder();
     return subscribeToLiveStream(`/orders/${orderId}/events`, {
@@ -47,10 +55,45 @@ export default function OrderConfirmPage() {
         if (type === 'order-update' && payload.order) {
           setOrder((current) => ({ ...current, ...payload.order }));
           setLoading(false);
+          if (payload.order.paymentStatus === 'paid') {
+            useCartStore.getState().clearCart();
+          }
         }
       },
     });
   }, [orderId, accessToken]);
+
+  // Fallback polling for pending online payment verification until gateway confirms
+  useEffect(() => {
+    if (!accessToken || !order) return undefined;
+    if (order.paymentMethod !== 'razorpay' || ['paid', 'failed', 'cancelled', 'refunded'].includes(order.paymentStatus)) {
+      return undefined;
+    }
+    let polls = 0;
+    const interval = setInterval(async () => {
+      polls += 1;
+      if (polls > 24) {
+        clearInterval(interval);
+        return;
+      }
+      try {
+        const verifyRes = await api.post('/payment/verify', { orderId, accessToken });
+        const next = verifyRes.data?.order;
+        if (next) {
+          setOrder((current) => ({ ...current, ...next }));
+          if (next.paymentStatus === 'paid') {
+            useCartStore.getState().clearCart();
+            clearInterval(interval);
+          } else if (['failed', 'cancelled'].includes(next.paymentStatus)) {
+            clearInterval(interval);
+          }
+        }
+      } catch {
+        // Retry on next tick
+      }
+    }, 2500);
+    return () => clearInterval(interval);
+  }, [orderId, accessToken, order?.paymentMethod, order?.paymentStatus]);
 
   const handleDownloadReceipt = async () => {
     setDownloading(true);
@@ -92,18 +135,32 @@ export default function OrderConfirmPage() {
   }
 
   const status = STATUS_CONFIG[order.orderStatus] || STATUS_CONFIG.pending;
+  const isUnpaidOnlinePending = order.paymentMethod === 'razorpay' && ['pending', 'payment_created'].includes(order.paymentStatus);
+  const isUnpaidOnlineFailed = order.paymentMethod === 'razorpay' && ['failed', 'cancelled'].includes(order.paymentStatus);
 
   return (
     <div className="min-h-[100dvh] bg-[#FBF6EF] pb-16">
-      {/* Celebration Header */}
+      {/* Status Header */}
       <div className="relative bg-[#FFFDF9] border-b border-[#EFE4D6] px-6 py-10 text-center overflow-hidden">
         <motion.div
           initial={{ scale: 0, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: 'spring', damping: 14, stiffness: 300 }}
-          className="relative z-10 w-20 h-20 rounded-full bg-[#7A3316] flex items-center justify-center mx-auto mb-4 shadow-xl shadow-[#7A3316]/20 text-white"
+          className={`relative z-10 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4 shadow-xl text-white ${
+            isUnpaidOnlineFailed
+              ? 'bg-red-600 shadow-red-600/20'
+              : isUnpaidOnlinePending
+                ? 'bg-amber-600 shadow-amber-600/20'
+                : 'bg-[#7A3316] shadow-[#7A3316]/20'
+          }`}
         >
-          <CheckCircle2 size={42} strokeWidth={2.4} />
+          {isUnpaidOnlineFailed ? (
+            <AlertCircle size={42} strokeWidth={2.4} />
+          ) : isUnpaidOnlinePending ? (
+            <Loader2 size={42} strokeWidth={2.4} className="animate-spin" />
+          ) : (
+            <CheckCircle2 size={42} strokeWidth={2.4} />
+          )}
         </motion.div>
 
         <motion.div
@@ -114,18 +171,42 @@ export default function OrderConfirmPage() {
         >
           <div className="inline-flex items-center gap-1.5 rounded-full bg-[#F3E9DC] px-3.5 py-1 text-xs font-bold text-[#7A3316] border border-amber-300 mb-2.5">
             <Sparkles size={13} />
-            <span>{order.paymentStatus === 'paid' ? 'Payment Verified' : 'Order Placed'}</span>
+            <span>
+              {order.paymentStatus === 'paid'
+                ? 'Payment Verified'
+                : isUnpaidOnlineFailed
+                  ? 'Payment Unsuccessful'
+                  : isUnpaidOnlinePending
+                    ? 'Payment Verification Pending'
+                    : 'Cash Order Confirmed'}
+            </span>
           </div>
           <h1 className="font-display text-2xl font-bold text-[#7A3316] tracking-tight">
-            Order #{order.orderNumber} Confirmed!
+            {isUnpaidOnlineFailed
+              ? `Payment Not Completed (#${order.orderNumber})`
+              : isUnpaidOnlinePending
+                ? `Verifying Payment for #${order.orderNumber}...`
+                : `Order #${order.orderNumber} Confirmed!`}
           </h1>
           <p className="text-stone-600 text-xs mt-2 leading-relaxed">
-            {order.paymentMethod === 'cash'
-              ? 'Your order has been sent to the kitchen. You can pay at the billing counter when leaving.'
-              : order.paymentStatus === 'paid'
-                ? 'Your payment was received successfully! The kitchen is preparing your dishes.'
-                : 'Payment submitted. We are confirming it with the payment gateway.'}
+            {isUnpaidOnlineFailed
+              ? 'Online payment was unsuccessful. You can retry or choose Cash Payment.'
+              : isUnpaidOnlinePending
+                ? 'Waiting for payment gateway confirmation. Your order will only enter the kitchen queue after payment is verified.'
+                : order.paymentMethod === 'cash'
+                  ? 'Your order has been sent to the kitchen. Payment Status is Pending — you can pay cash at the counter.'
+                  : 'Your payment was verified successfully! The kitchen is preparing your dishes.'}
           </p>
+          {(isUnpaidOnlineFailed || isUnpaidOnlinePending) && (
+            <div className="mt-4">
+              <Link
+                to="/checkout"
+                className="inline-flex items-center justify-center rounded-full bg-[#7A3316] px-5 py-2 text-xs font-bold text-white hover:bg-[#5E2610] transition"
+              >
+                Return to Checkout to Retry or Choose Cash
+              </Link>
+            </div>
+          )}
         </motion.div>
       </div>
 
@@ -137,8 +218,11 @@ export default function OrderConfirmPage() {
             {[
               { label: 'Order #', value: order.orderNumber },
               { label: 'Table', value: `Table ${String(order.tableNumber).padStart(2, '0')}` },
-              { label: 'Payment', value: order.paymentMethod === 'razorpay' ? 'Online' : 'Cash at Counter' },
-              { label: 'Total Paid', value: formatMoney(order.total, order.currency || tenant.currency) },
+              {
+                label: 'Payment',
+                value: `${order.paymentMethod === 'razorpay' ? 'Online' : 'Cash'} · ${String(order.paymentStatus || 'pending').toUpperCase()}`,
+              },
+              { label: order.paymentStatus === 'paid' ? 'Total Paid' : 'Total Amount', value: formatMoney(order.total, order.currency || tenant.currency) },
             ].map(row => (
               <div key={row.label} className="bg-[#FBF6EF] rounded-xl p-3 border border-[#EFE4D6]">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-stone-400">{row.label}</p>

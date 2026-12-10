@@ -14,6 +14,7 @@ import {
   setCustomerSessionItem,
 } from '../../utils/tenantHelper';
 import usePageMeta from '../../hooks/usePageMeta';
+import { useSessionValidator } from '../../hooks/useSessionValidator';
 import { getFavorites, toggleFavorite } from '../../utils/favorites';
 import { getCategoryVisual } from '../../utils/categoryIcons';
 
@@ -59,6 +60,7 @@ function getOperatingStatus(tenant) {
 
 export default function MenuPage() {
   const tenant = useTenant();
+  useSessionValidator();
   usePageMeta(
     `${tenant.name || 'Café'} — Menu & Ordering`,
     `Explore menu and order directly from your table at ${tenant.name || 'Café'}.`
@@ -74,6 +76,7 @@ export default function MenuPage() {
     items,
     tableNumber,
     tableToken,
+    diningSessionToken,
     setTable,
     setDiningSessionToken,
     isScannerOpen,
@@ -156,39 +159,81 @@ export default function MenuPage() {
     const slug = tenant?.slug || getResolvedTenantSlug();
     if (!tableNumber && slug) {
       const storedTable = getCustomerSessionItem(slug, 'table_number');
-      const storedToken = getCustomerSessionItem(slug, 'table_token');
+      const storedTableToken = getCustomerSessionItem(slug, 'table_token');
+      const storedDiningToken = getCustomerSessionItem(slug, 'dining_session_token');
       if (storedTable && !isNaN(Number(storedTable))) {
-        setTable(Number(storedTable));
-        if (storedToken) setDiningSessionToken(storedToken);
+        setTable(Number(storedTable), storedTableToken || null);
+        if (storedDiningToken) setDiningSessionToken(storedDiningToken);
       }
     }
   }, [tableNumber, tenant?.slug, setTable, setDiningSessionToken]);
 
-  // Table QR token verification
+  // Table QR token verification & real-time DB session activation
   useEffect(() => {
     const effectiveToken = tableTokenParam || tableToken;
     const slug = tenant?.slug || getResolvedTenantSlug();
-    if (effectiveToken && slug) {
-      setDiningSessionToken(effectiveToken);
-      setCustomerSessionItem(slug, 'table_token', effectiveToken);
-
-      api.get(`/tables/verify?token=${effectiveToken}`)
-        .then((res) => {
-          if (res.data?.tableNumber) {
-            setTable(res.data.tableNumber);
-            setCustomerSessionItem(slug, 'table_number', res.data.tableNumber);
-          }
-        })
-        .catch(() => {
-          if (queryTable && !isNaN(Number(queryTable))) {
-            setTable(Number(queryTable));
-            setCustomerSessionItem(slug, 'table_number', queryTable);
-          }
-        });
-    } else if (queryTable && !isNaN(Number(queryTable)) && slug) {
-      setTable(Number(queryTable));
-      setCustomerSessionItem(slug, 'table_number', queryTable);
+    if (!effectiveToken || !slug) {
+      if (queryTable && !isNaN(Number(queryTable)) && slug && !tableNumber) {
+        setTable(Number(queryTable));
+        setCustomerSessionItem(slug, 'table_number', queryTable);
+      }
+      return;
     }
+
+    let cancelled = false;
+    setCustomerSessionItem(slug, 'table_token', effectiveToken);
+    try {
+      sessionStorage.setItem('active_table_token', effectiveToken);
+    } catch { /* ignore */ }
+
+    const storedDiningToken = diningSessionToken || getCustomerSessionItem(slug, 'dining_session_token') || '';
+    api.post('/session', {
+      tableToken: effectiveToken,
+      ...(queryTable && !isNaN(Number(queryTable)) ? { tableNumber: Number(queryTable) } : {}),
+      ...(storedDiningToken && storedDiningToken !== effectiveToken ? { diningSessionToken: storedDiningToken } : {}),
+      preventConflict: true,
+    })
+      .then((res) => {
+        if (cancelled) return;
+        const nextNum = Number(res.data?.tableNumber);
+        if (nextNum) {
+          setTable(nextNum, effectiveToken, res.data?.tableId || null);
+          setCustomerSessionItem(slug, 'table_number', String(nextNum));
+        }
+        if (res.data?.diningSessionToken) {
+          setDiningSessionToken(res.data.diningSessionToken);
+          setCustomerSessionItem(slug, 'dining_session_token', res.data.diningSessionToken);
+        }
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        if (err?.response?.status === 409 && err?.response?.data?.code === 'TABLE_OCCUPIED') {
+          setDiningSessionToken(null);
+          toast.error(err.response.data.error || 'This table currently has an active session. Please ask staff or scan another table.', {
+            id: 'table-occupied-conflict',
+            duration: 5000,
+          });
+          return;
+        }
+        api.get(`/tables/verify?token=${encodeURIComponent(effectiveToken)}`)
+          .then((res) => {
+            if (cancelled) return;
+            if (res.data?.tableNumber) {
+              setTable(res.data.tableNumber, effectiveToken, res.data?.tableId || null);
+              setCustomerSessionItem(slug, 'table_number', String(res.data.tableNumber));
+            }
+          })
+          .catch(() => {
+            if (queryTable && !isNaN(Number(queryTable))) {
+              setTable(Number(queryTable), effectiveToken);
+              setCustomerSessionItem(slug, 'table_number', queryTable);
+            }
+          });
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, [tableTokenParam, queryTable, tableToken, tenant?.slug, setTable, setDiningSessionToken]);
 
   // Load menu categories and products

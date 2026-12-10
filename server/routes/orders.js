@@ -9,6 +9,7 @@ import Tenant from '../models/Tenant.js';
 import { decryptTenantCredentials } from '../utils/tenantSecrets.js';
 import Product from '../models/Product.js';
 import Table from '../models/Table.js';
+import DiningSession from '../models/DiningSession.js';
 import DiningBill from '../models/DiningBill.js';
 import Customer from '../models/Customer.js';
 import { normalizePhoneNumber } from '../utils/phoneNormalizer.js';
@@ -186,6 +187,13 @@ router.post('/', async (req, res) => {
         tableNumber: normalizedTableNumber,
         'customer.name': customerName,
         'customer.phone': { $in: [normalizedPhone, String(customer.phone).trim()] },
+        paymentMethod,
+        orderStatus: { $ne: 'cancelled' },
+        paymentStatus: { $nin: ['failed', 'cancelled'] },
+        idempotencyKey: { $ne: idempotencyKey },
+        ...(req.body?.replacedOrderId && mongoose.isValidObjectId(req.body.replacedOrderId)
+          ? { _id: { $ne: req.body.replacedOrderId } }
+          : {}),
         createdAt: { $gte: new Date(Date.now() - 2000) },
       }).sort({ createdAt: -1 }).select('items').lean(),
       validateInventoryForOrder(validatedItems),
@@ -236,7 +244,9 @@ router.post('/', async (req, res) => {
     const tax = Number(((subtotal - discount) * taxRate / 100).toFixed(2));
     const total = Number((subtotal - discount + tax).toFixed(2));
 
-    // Atomically upsert/increment Customer stats to eliminate concurrent read-modify-write lost updates
+    // Defer customer revenue/order stats & coupon redemption for online payments until gateway verification succeeds.
+    const isOnlinePayment = paymentMethod === 'razorpay';
+    const shouldConfirmCashImmediately = paymentMethod === 'cash' && req.body?.confirmCashOrder === true;
     const now = new Date();
     const customerUpsertOps = {
       $setOnInsert: {
@@ -248,9 +258,10 @@ router.post('/', async (req, res) => {
         marketingConsentAt: explicitMarketingConsent ? now : null,
         firstOrderAt: now,
         status: 'active',
+        ...(isOnlinePayment ? { totalOrders: 0, totalSpent: 0 } : {}),
       },
       $set: { lastOrderAt: now },
-      $inc: { totalOrders: 1, totalSpent: total },
+      ...(isOnlinePayment ? {} : { $inc: { totalOrders: 1, totalSpent: total } }),
     };
     let customerDoc;
     const upsertCustomerPromise = (async () => {
@@ -264,7 +275,9 @@ router.post('/', async (req, res) => {
         if (upsertErr?.code === 11000) {
           return Customer.findOneAndUpdate(
             { phone: normalizedPhone },
-            { $set: { lastOrderAt: now }, $inc: { totalOrders: 1, totalSpent: total } },
+            isOnlinePayment
+              ? { $set: { lastOrderAt: now } }
+              : { $set: { lastOrderAt: now }, $inc: { totalOrders: 1, totalSpent: total } },
             { new: true }
           );
         }
@@ -315,7 +328,7 @@ router.post('/', async (req, res) => {
     let couponClaimed = false;
     const createOrderAndPayment = async (session) => {
         try {
-        if (coupon) {
+        if (coupon && !isOnlinePayment) {
           const claimed = await claimCoupon(coupon, session);
           if (!claimed) {
             const error = new Error('Coupon is no longer available.');
@@ -339,6 +352,8 @@ router.post('/', async (req, res) => {
       subtotal,
       discount,
       couponCode: coupon?.code || '',
+      couponClaimed: Boolean(coupon && !isOnlinePayment && couponClaimed),
+      customerStatsRecorded: !isOnlinePayment,
       tax,
       total,
       taxRate,
@@ -379,19 +394,121 @@ router.post('/', async (req, res) => {
     };
     await withMongoTransaction(createOrderAndPayment, () => createOrderAndPayment(undefined));
 
-    if (needsTableUpdate) {
-      const tableUpdate = await Table.updateOne(
-        {
-          _id: table._id,
-          ...(diningSessionId ? {} : { status: { $ne: 'OCCUPIED' } }),
-        },
-        { $set: { status: 'OCCUPIED', ...(diningSessionId ? { currentSessionId: diningSessionId } : {}) } }
-      ).catch(() => null);
-      if (tableUpdate?.modifiedCount > 0) {
-        publishTableStatus({ ...table, status: 'OCCUPIED', ...(diningSessionId ? { currentSessionId: diningSessionId } : {}) });
+    // If customer explicitly confirmed Cash Payment at checkout, transition order to CONFIRMED immediately
+    // and deduct inventory so Admin Dashboard & KDS receive it as a ready-to-prepare cash order with PENDING payment.
+    if (shouldConfirmCashImmediately) {
+      try {
+        const confirmResult = await confirmOrderAndDeduct(order._id, {
+          additionalUpdates: {
+            cashVerificationStatus: 'confirmed',
+          },
+          reason: 'Customer confirmed Cash Payment',
+        });
+        order = confirmResult.order;
+      } catch (confirmErr) {
+        if (couponClaimed && coupon?._id) {
+          await Coupon.updateOne({ _id: coupon._id, usageCount: { $gt: 0 } }, { $inc: { usageCount: -1 } }).catch(() => {});
+        }
+        await Customer.updateOne(
+          { _id: customerDoc._id },
+          { $inc: { totalOrders: -1, totalSpent: -total } }
+        ).catch(() => {});
+        await Promise.all([
+          Order.deleteOne({ _id: order._id }),
+          Payment.deleteOne({ orderId: order._id }),
+        ]).catch(() => {});
+        const status = confirmErr.statusCode || confirmErr.status || 409;
+        return res.status(status).json({
+          error: confirmErr.message || 'Unable to confirm cash order due to inventory.',
+          code: confirmErr.code || 'ORDER_CONFIRM_FAILED',
+          details: confirmErr.details,
+        });
       }
     }
-    publishNewOrder(order);
+
+    // If switching to Cash after a failed/cancelled online attempt, cancel the abandoned online order cleanly.
+    const replacedOrderId = req.body?.replacedOrderId;
+    const replacedOrderAccessToken = req.body?.replacedOrderAccessToken;
+    if (
+      shouldConfirmCashImmediately &&
+      replacedOrderId &&
+      mongoose.isValidObjectId(replacedOrderId) &&
+      typeof replacedOrderAccessToken === 'string' &&
+      replacedOrderAccessToken.length > 0
+    ) {
+      try {
+        const priorOrder = await Order.findById(replacedOrderId);
+        if (
+          priorOrder &&
+          priorOrder.paymentMethod === 'razorpay' &&
+          priorOrder.paymentStatus !== 'paid' &&
+          verifyAccessToken(replacedOrderAccessToken, priorOrder.accessTokenHash)
+        ) {
+          if (priorOrder.orderStatus !== 'cancelled') {
+            priorOrder.orderStatus = 'cancelled';
+            if (priorOrder.paymentStatus !== 'failed') {
+              priorOrder.paymentStatus = 'cancelled';
+            }
+            priorOrder.paymentFailureReason = priorOrder.paymentFailureReason || 'Customer switched to Cash Payment';
+            priorOrder.statusHistory.push({
+              status: 'cancelled',
+              previousStatus: priorOrder.orderStatus,
+              changedAt: new Date(),
+              reason: 'Replaced by explicit Cash Payment order',
+            });
+            await priorOrder.save();
+          }
+          await Payment.updateOne(
+            { orderId: priorOrder._id, status: { $ne: 'captured' } },
+            { $set: { status: 'cancelled', cancelledAt: new Date() } }
+          );
+        }
+      } catch {
+        // Non-fatal cleanup of prior unpaid online attempt
+      }
+    }
+
+    const customerSnapshot = {
+      customerId: customerDoc._id,
+      name: customerName,
+      phone: normalizedPhone,
+      email: customerDoc.email || customerEmail || '',
+    };
+
+    if (diningSessionId) {
+      await DiningSession.updateOne(
+        { _id: diningSessionId },
+        { $set: { customer: customerSnapshot } }
+      ).catch(() => {});
+    }
+
+    if (!isOnlinePayment || diningSessionId) {
+      if (needsTableUpdate || !table.currentCustomer?.name) {
+        const updatedTable = await Table.findOneAndUpdate(
+          {
+            _id: table._id,
+            ...(diningSessionId ? {} : { status: { $ne: 'OCCUPIED' } }),
+          },
+          {
+            $set: {
+              status: 'OCCUPIED',
+              currentCustomer: customerSnapshot,
+              reservation: {},
+              ...(diningSessionId ? { currentSessionId: diningSessionId } : {}),
+            },
+          },
+          { new: true }
+        ).lean().catch(() => null);
+        if (updatedTable) {
+          publishTableStatus(updatedTable);
+        }
+      }
+    }
+
+    // Online (razorpay) orders MUST NOT appear in Admin Dashboard or KDS until backend verifies payment!
+    if (!isOnlinePayment) {
+      publishNewOrder(order);
+    }
     invalidateOrderCaches(req.tenantId, { todayOnly: true }).catch(() => {});
 
     // Return order with access token (only on creation)
@@ -551,6 +668,11 @@ router.get('/:id([0-9a-fA-F]{24})', async (req, res) => {
         orderStatus: order.orderStatus,
         paymentStatus: order.paymentStatus,
         cashVerificationStatus: order.cashVerificationStatus,
+        paymentFailureReason: order.paymentFailureReason || '',
+        paymentTransactionId: order.paymentTransactionId || '',
+        razorpayOrderId: order.razorpayOrderId || '',
+        razorpayPaymentId: order.razorpayPaymentId || '',
+        diningSessionId: order.diningSessionId || null,
         createdAt: order.createdAt,
         updatedAt: order.updatedAt,
         rating: order.rating,
@@ -583,6 +705,13 @@ router.get(['/', '/list/all'], protect, orderReaders, async (req, res) => {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
+    // Exclude unpaid/failed/cancelled online (razorpay) orders from Admin & KDS feeds unless explicitly requested
+    const includeUnpaidOnline = req.query.includeUnpaidOnline === 'true';
+    const eligibleOrderFilter = includeUnpaidOnline
+      ? {}
+      : { $nor: [{ paymentMethod: 'razorpay', paymentStatus: { $nin: ['paid', 'refunded'] } }] };
+    Object.assign(query, eligibleOrderFilter);
+
     if (status) query.orderStatus = status;
     if (branchId && branchId !== 'all') query.branchId = branchId;
 
@@ -592,7 +721,7 @@ router.get(['/', '/list/all'], protect, orderReaders, async (req, res) => {
       query.createdAt = { $lt: today };
     }
 
-    const todayKey = `summary:${today.getFullYear()}-${today.getMonth() + 1}-${today.getDate()}`;
+    const todayKey = `summary:${today.getFullYear()}-${today.getMonth() + 1}-${today.getDate()}${includeUnpaidOnline ? ':all' : ''}`;
     const computeOrdersResponse = async () => {
       const [cachedStats, cachedPrev] = req.tenantId
         ? await Promise.all([
@@ -608,7 +737,7 @@ router.get(['/', '/list/all'], protect, orderReaders, async (req, res) => {
           ? Promise.resolve(null)
           : coalesceInFlight(`orderStats:${String(req.tenantId || 'global')}:${todayKey}`, () =>
               Order.aggregate([
-                { $match: { createdAt: { $gte: today } } },
+                { $match: { createdAt: { $gte: today }, ...eligibleOrderFilter } },
                 {
                   $group: {
                     _id: null,
@@ -624,7 +753,7 @@ router.get(['/', '/list/all'], protect, orderReaders, async (req, res) => {
           ? Promise.resolve(null)
           : coalesceInFlight(`orderPrev:${String(req.tenantId || 'global')}:${todayKey}`, () =>
               Order.aggregate([
-                { $match: { createdAt: { $lt: today } } },
+                { $match: { createdAt: { $lt: today }, ...eligibleOrderFilter } },
                 {
                   $group: {
                     _id: null,
@@ -1000,6 +1129,18 @@ router.put('/:id/cash-payment', protect, cashiers, async (req, res) => {
       },
       performedBy: req.user?._id,
     });
+    if (result.order.customerId && result.order.customerStatsRecorded === false) {
+      const marked = await Order.findOneAndUpdate(
+        { _id: result.order._id, customerStatsRecorded: { $ne: true } },
+        { $set: { customerStatsRecorded: true } }
+      );
+      if (marked) {
+        await Customer.updateOne(
+          { _id: result.order.customerId },
+          { $set: { lastOrderAt: new Date() }, $inc: { totalOrders: 1, totalSpent: result.order.total } }
+        ).catch(() => {});
+      }
+    }
     await awardLoyaltyPoints(result.order._id);
     await Payment.findOneAndUpdate(
       { orderId: current._id, provider: 'cash' },

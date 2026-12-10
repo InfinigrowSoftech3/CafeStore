@@ -21,6 +21,7 @@ export const subscribeOrderSocket = ({
   onDisconnect,
   onOrderNew,
   onOrderUpdated,
+  onTableUpdated,
   onBrandingUpdated,
   onError,
 } = {}) => {
@@ -87,6 +88,13 @@ export const subscribeOrderSocket = ({
     if (markAndCheckDuplicate(payload?.eventId)) return;
     if (payload?.order) {
       onOrderUpdated?.(payload.order, payload);
+    }
+  });
+
+  socket.on('table:updated', (payload) => {
+    if (markAndCheckDuplicate(payload?.eventId)) return;
+    if (payload?.table) {
+      onTableUpdated?.(payload.table, payload);
     }
   });
 
