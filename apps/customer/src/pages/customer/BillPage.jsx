@@ -57,15 +57,30 @@ export default function BillPage() {
         name: tenant.name,
         order_id: created.data.razorpayOrderId,
         handler: async () => {
-          toast.success('Payment submitted. Waiting for provider confirmation.');
-          await loadBill();
+          try {
+            const verifyRes = await api.post('/session/bill/payment/verify', { diningSessionToken });
+            if (verifyRes.data?.success) {
+              toast.success('Payment confirmed.');
+            } else {
+              toast('Payment submitted. Waiting for confirmation.');
+            }
+          } catch (verifyErr) {
+            toast(verifyErr.response?.data?.message || 'Payment submitted. Waiting for confirmation.');
+          } finally {
+            setPayingOnline(false);
+            await loadBill();
+          }
+        },
+        modal: {
+          ondismiss: () => {
+            setPayingOnline(false);
+          },
         },
       });
       checkout.open();
     } catch (error) {
-      toast.error(error.response?.data?.error || error.response?.data?.message || error.message || 'Final bill payment failed');
-    } finally {
       setPayingOnline(false);
+      toast.error(error.response?.data?.error || error.response?.data?.message || error.message || 'Final bill payment failed');
     }
   };
 

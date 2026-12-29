@@ -54,48 +54,49 @@ html.light {
   --bg-overlay: rgba(15, 23, 42, 0.5);
 
   /* Sidebar */
-  --sidebar-bg: #ffffff;
-  --sidebar-border: #e2e8f0;
-  --sidebar-text: #0f172a;
-  --sidebar-text-muted: #64748b;
-  --sidebar-active-bg: #fef3e7;
-  --sidebar-active-border: #f59e0b;
-  --sidebar-active-text: #92400e;
-  --sidebar-hover-bg: #f1f5f9;
+  --sidebar-bg: #064E35;
+  --sidebar-border: #136146;
+  --sidebar-text: #F5FFF9;
+  --sidebar-text-muted: #A9C7B8;
+  --sidebar-active-bg: #087443;
+  --sidebar-active-border: #22C55E;
+  --sidebar-active-text: #FFFFFF;
+  --sidebar-hover-bg: #0A5E3E;
 
   /* Header */
   --header-bg: rgba(255, 255, 255, 0.95);
-  --header-border: #e2e8f0;
-  --header-text: #0f172a;
-  --header-text-muted: #64748b;
+  --header-border: #DCE8DF;
+  --header-text: #102A20;
+  --header-text-muted: #64748B;
 
   /* Text */
-  --text-primary: #0f172a;
+  --text-primary: #102A20;
   --text-secondary: #475569;
-  --text-muted: #64748b;
-  --text-inverse: #fafafa;
+  --text-muted: #64748B;
+  --text-inverse: #FFFFFF;
 
   /* Borders */
-  --border-primary: #e2e8f0;
-  --border-subtle: rgba(226, 232, 240, 0.8);
-  --border-focus: #c96b18;
+  --border-primary: #DCE8DF;
+  --border-subtle: rgba(220, 232, 223, 0.8);
+  --border-focus: #087443;
 
   /* Inputs */
   --input-bg: #ffffff;
-  --input-border: #e2e8f0;
-  --input-text: #0f172a;
+  --input-border: #DCE8DF;
+  --input-text: #102A20;
   --input-placeholder: #94a3b8;
-  --input-focus-border: #c96b18;
-  --input-focus-ring: rgba(201, 107, 24, 0.2);
+  --input-focus-border: #087443;
+  --input-focus-ring: rgba(8, 116, 67, 0.2);
 
   /* Brand */
-  --brand-primary: #c96b18;
-  --brand-primary-hover: #b45a10;
-  --brand-primary-subtle: rgba(201, 107, 24, 0.12);
-  --brand-primary-border: rgba(201, 107, 24, 0.28);
-  --brand-accent: #d97706;
-  --brand-accent-hover: #b45309;
-  --brand-accent-subtle: rgba(217, 119, 6, 0.12);
+  --brand-primary: #064E35;
+  --brand-primary-hover: #087443;
+  --brand-primary-subtle: rgba(6, 78, 53, 0.10);
+  --brand-primary-border: rgba(6, 78, 53, 0.25);
+  --brand-accent: #087443;
+  --brand-accent-hover: #064E35;
+  --brand-accent-subtle: rgba(8, 116, 67, 0.10);
+  --brand-active-text: #064E35;
 
   /* Semantic Colors */
   --success: #059669;
@@ -120,9 +121,9 @@ html.light {
 
   /* Interactive States */
   --hover-bg: #f1f5f9;
-  --selected-bg: #fef3e7;
-  --active-bg: #fde68a;
-  --focus-ring: rgba(201, 107, 24, 0.3);
+  --selected-bg: #ecfdf5;
+  --active-bg: #d1fae5;
+  --focus-ring: rgba(8, 116, 67, 0.25);
 
   /* Tables */
   --table-header-bg: #f8fafc;
@@ -244,17 +245,17 @@ html.light {
   --status-draft-bg: #f3f4f6;
   --status-draft-text: #374151;
   --status-draft-border: #e5e7eb;
-  --status-draft-dot: #9ca3af.
+  --status-draft-dot: #9ca3af;
 
   --status-ordered-bg: #dbeafe;
   --status-ordered-text: #1e40af;
   --status-ordered-border: #bfdbfe;
-  --status-ordered-dot: #3b82f6.
+  --status-ordered-dot: #3b82f6;
 
   --status-received-bg: #dcfce7;
   --status-received-text: #166534;
-  --status-received-border: #bbf7d0.
-  --status-received-dot: #22c55e.
+  --status-received-border: #bbf7d0;
+  --status-received-dot: #22c55e;
 }
 
 /* ============================================================
@@ -272,7 +273,7 @@ html.light {
 
   /* Input Fields */
   .input-field {
-    @apply w-full rounded-xl px-3.5 py-2.5 text-sm shadow-sm transition duration-150
+    @apply w-full rounded-xl border px-3 py-2 text-sm shadow-sm transition duration-150
            disabled:cursor-not-allowed disabled:opacity-50;
     background-color: var(--input-bg);
     border-color: var(--input-border);
@@ -299,7 +300,7 @@ html.light {
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-2 text-sm font-medium transition
            hover:active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60;
     background-color: var(--bg-surface);
     border-color: var(--border-primary);

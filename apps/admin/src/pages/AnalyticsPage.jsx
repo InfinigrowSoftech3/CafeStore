@@ -180,17 +180,10 @@ export default function AnalyticsPage() {
                   </div>
                   <button
                     type="button"
-                    onClick={() => downloadReport('/analytics/reports/gst.csv', `brewhaus-gst-${new Date().toISOString().slice(0, 10)}.csv`)}
+                    onClick={() => downloadReport('/analytics/reports/gst.csv', `gst-summary-${new Date().toISOString().slice(0, 10)}.csv`)}
                     className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-stone-700 hover:bg-stone-50 text-left transition"
                   >
-                    <FileText size={14} className="text-blue-600" /> GST Summary (.CSV)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => downloadReport('/analytics/reports/gst.xlsx', `brewhaus-gst-${new Date().toISOString().slice(0, 10)}.xlsx`)}
-                    className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-stone-700 hover:bg-stone-50 text-left transition"
-                  >
-                    <FileSpreadsheet size={14} className="text-purple-600" /> GST Audit (.XLSX)
+                    <FileText size={14} className="text-[var(--brand-primary)]" /> GST Summary (.CSV)
                   </button>
                 </div>
               )}
@@ -209,63 +202,57 @@ export default function AnalyticsPage() {
         }
       />
 
-      {/* KPI Cards Row (8 Standard Cards with Trends & Comparisons) */}
-      <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+      {/* KPI Cards Row */}
+      <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <KpiCard
           label="Today's Revenue"
           value={formatMoney(kpi.todayRevenue, currency)}
-          trend={kpi.revenueGrowth ? `${kpi.revenueGrowth > 0 ? '+' : ''}${kpi.revenueGrowth}%` : '+8.4%'}
-          trendDirection={kpi.revenueGrowth >= 0 ? 'up' : 'down'}
-          subtext="vs yesterday"
+          sublabel="Collected today"
           variant="highlight"
         />
 
         <KpiCard
           label="Today's Orders"
           value={kpi.todayOrders}
-          trend="+12%"
-          trendDirection="up"
-          subtext="table & counter orders"
+          sublabel="Table & counter orders"
         />
 
         <KpiCard
           label="This Month Revenue"
           value={formatMoney(kpi.thisMonthRevenue, currency)}
-          trend={kpi.revenueGrowth ? `${kpi.revenueGrowth}%` : '+14.2%'}
-          trendDirection="up"
-          subtext={`vs last month (${formatMoney(kpi.lastMonthRevenue, currency)})`}
+          change={typeof kpi.revenueGrowth === 'number' ? kpi.revenueGrowth : undefined}
+          changeLabel="vs last month"
+          sublabel={`Last month: ${formatMoney(kpi.lastMonthRevenue, currency)}`}
         />
 
         <KpiCard
           label="Average Order Value"
           value={formatMoney(kpi.avgOrderValue, currency)}
-          trend="+5.1%"
-          trendDirection="up"
-          subtext={`${kpi.thisMonthOrders || 0} orders this month`}
+          sublabel={`${kpi.thisMonthOrders || 0} orders this month`}
         />
 
         <KpiCard
-          label="Total All-Time Orders"
+          label="Total Orders"
           value={Number(kpi.totalOrders || 0).toLocaleString('en-IN')}
-          subtext="across all tables"
+          sublabel="All-time recorded"
         />
 
         <KpiCard
           label="Active Menu Items"
           value={kpi.totalProducts}
-          subtext="in digital catalog"
+          sublabel="In catalog"
         />
 
         <KpiCard
-          label="Food Categories"
+          label="Categories"
           value={kpi.totalCategories}
-          subtext="active sections"
+          sublabel="Menu sections"
         />
 
         <KpiCard
           label="Estimated GST (5%)"
           value={formatMoney(thisMonthGstTotal, currency)}
-          subtext={`Net Taxable: ${formatMoney(thisMonthNet, currency)}`}
+          sublabel={`Net taxable: ${formatMoney(thisMonthNet, currency)}`}
         />
       </div>
 
@@ -423,8 +410,8 @@ export default function AnalyticsPage() {
                     <td className="py-3.5 px-4">
                       <span className="font-bold text-stone-900">{product.name}</span>
                     </td>
-                    <td className="py-3.5 px-4 text-center font-bold text-stone-700 tabular-nums">
-                      {product.soldCount}
+                    <td className="py-3.5 px-4 text-center font-medium text-[var(--text-primary)] tabular-nums">
+                      {product.quantity ?? product.soldCount ?? 0}
                     </td>
                     <td className="py-3.5 px-4 text-right font-bold text-espresso-950 tabular-nums font-mono">
                       {formatMoney(product.revenue, currency)}

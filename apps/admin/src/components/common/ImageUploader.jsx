@@ -1,6 +1,13 @@
 import { useState, useRef } from 'react';
-import { UploadCloud, Image as ImageIcon, X, Link as LinkIcon, Check } from 'lucide-react';
+import { UploadCloud, X, Check } from 'lucide-react';
+import toast from 'react-hot-toast';
 import ImageWithFallback from './ImageWithFallback';
+
+const ASPECT_CLASSES = {
+  square: 'aspect-square max-w-[220px]',
+  video: 'aspect-video max-w-sm',
+  banner: 'aspect-[16/7] max-w-md',
+};
 
 export default function ImageUploader({
   value,
@@ -12,13 +19,15 @@ export default function ImageUploader({
   const [tab, setTab] = useState('upload'); // 'upload' | 'url'
   const [urlInput, setUrlInput] = useState('');
   const fileInputRef = useRef(null);
+  const aspectClass = ASPECT_CLASSES[aspectRatio] || ASPECT_CLASSES.square;
 
   const handleFileChange = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
     if (file.size > 2 * 1024 * 1024) {
-      alert('File size exceeds 2MB limit. Please choose a smaller image.');
+      toast.error('File size exceeds 2MB limit. Please choose a smaller image.');
+      e.target.value = '';
       return;
     }
 
@@ -41,31 +50,32 @@ export default function ImageUploader({
 
   return (
     <div className="space-y-2">
-      <label className="block text-xs font-semibold text-stone-700">
+      <label className="block text-xs font-medium text-[var(--text-secondary)]">
         {label}
       </label>
 
       {value ? (
-        <div className="relative group overflow-hidden rounded-2xl border border-stone-200 bg-stone-50 w-full max-w-xs aspect-square flex items-center justify-center">
+        <div className={`relative group overflow-hidden rounded-xl border border-[var(--border-primary)] bg-[var(--bg-elevated)] w-full ${aspectClass} flex items-center justify-center`}>
           <ImageWithFallback
             src={value}
-            alt="Preview"
+            alt={fallbackText}
             fallbackText={fallbackText}
             className="h-full w-full object-cover"
           />
-          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+          <div className="absolute inset-0 bg-black/45 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity flex items-center justify-center gap-2">
             <button
               type="button"
               onClick={() => onChange('')}
-              className="rounded-xl bg-white/90 p-2 text-red-600 hover:bg-white shadow-md transition"
+              className="rounded-lg bg-white/95 p-2 text-red-600 hover:bg-white shadow-sm transition"
               title="Remove image"
+              aria-label="Remove image"
             >
               <X size={16} />
             </button>
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="rounded-xl bg-white/90 p-2 text-stone-800 hover:bg-white shadow-md transition text-xs font-semibold"
+              className="rounded-lg bg-white/95 px-3 py-1.5 text-slate-900 hover:bg-white shadow-sm transition text-xs font-medium"
               title="Change image"
             >
               Replace
@@ -73,13 +83,15 @@ export default function ImageUploader({
           </div>
         </div>
       ) : (
-        <div className="space-y-2.5">
-          <div className="flex gap-1.5 border-b border-stone-200 pb-1.5">
+        <div className="space-y-2">
+          <div className="flex gap-1.5 border-b border-[var(--border-primary)] pb-2">
             <button
               type="button"
               onClick={() => setTab('upload')}
-              className={`text-xs font-semibold px-2.5 py-1 rounded-lg transition ${
-                tab === 'upload' ? 'bg-stone-200 text-stone-900' : 'text-stone-500 hover:text-stone-800'
+              className={`text-xs font-medium px-2.5 py-1 rounded-lg transition ${
+                tab === 'upload'
+                  ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
               }`}
             >
               Upload file
@@ -87,43 +99,52 @@ export default function ImageUploader({
             <button
               type="button"
               onClick={() => setTab('url')}
-              className={`text-xs font-semibold px-2.5 py-1 rounded-lg transition ${
-                tab === 'url' ? 'bg-stone-200 text-stone-900' : 'text-stone-500 hover:text-stone-800'
+              className={`text-xs font-medium px-2.5 py-1 rounded-lg transition ${
+                tab === 'url'
+                  ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
+                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
               }`}
             >
-              Paste Web URL
+              Image URL
             </button>
           </div>
 
           {tab === 'upload' ? (
-            <div
+            <button
+              type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-stone-200 bg-stone-50/60 p-6 text-center cursor-pointer hover:border-amber-400 hover:bg-amber-50/20 transition group"
+              className="w-full flex flex-col items-center justify-center rounded-xl border border-dashed border-[var(--border-primary)] bg-[var(--bg-elevated)]/60 p-6 text-center cursor-pointer hover:border-[var(--brand-primary)] hover:bg-[var(--soft-bg)]/40 transition group"
             >
-              <div className="h-10 w-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
-                <UploadCloud size={20} />
+              <div className="h-10 w-10 rounded-lg bg-[var(--soft-bg)] text-[var(--soft-text)] flex items-center justify-center mb-2">
+                <UploadCloud size={18} />
               </div>
-              <p className="text-xs font-semibold text-stone-800">
-                Click to browse or drop an image
+              <p className="text-xs font-medium text-[var(--text-primary)]">
+                Click to upload an image
               </p>
-              <p className="mt-0.5 text-[11px] text-stone-400">
-                PNG, JPG, WebP up to 2MB
+              <p className="mt-1 text-[11px] text-[var(--text-muted)]">
+                PNG, JPG, or WebP up to 2 MB
               </p>
-            </div>
+            </button>
           ) : (
             <div className="flex gap-2">
               <input
                 type="url"
                 value={urlInput}
                 onChange={(e) => setUrlInput(e.target.value)}
-                placeholder="https://images.unsplash.com/..."
-                className="flex-1 rounded-xl border border-stone-200 px-3 py-2 text-xs focus:border-amber-500 focus:outline-none"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    applyUrl();
+                  }
+                }}
+                placeholder="https://..."
+                className="flex-1 rounded-xl border border-[var(--border-primary)] bg-[var(--input-bg)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--input-focus-border)] focus:outline-none"
               />
               <button
                 type="button"
                 onClick={applyUrl}
                 disabled={!urlInput.trim()}
-                className="btn-primary rounded-xl px-3 py-2 text-xs font-semibold flex items-center gap-1.5 disabled:opacity-50"
+                className="btn-primary px-3 py-2 text-xs disabled:opacity-50"
               >
                 <Check size={14} /> Add
               </button>

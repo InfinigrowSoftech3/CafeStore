@@ -96,6 +96,10 @@ const initial = {
 export default function TenantSettingsPage({ defaultTab = 'brand' }) {
   const tenantContext = useTenant();
   const [activeTab, setActiveTab] = useState(defaultTab); // 'brand' | 'tax' | 'hours' | 'tables' | 'payments' | 'qr'
+
+  useEffect(() => {
+    setActiveTab(defaultTab);
+  }, [defaultTab]);
   const [settings, setSettings] = useState(initial);
   const [payment, setPayment] = useState({
     keyId: '',
@@ -286,13 +290,14 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
   useEffect(() => {
     const handleKeyDown = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+        if (activeTab === 'brand' || activeTab === 'qr') return;
         e.preventDefault();
         save();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [settings, payment, schedule]);
+  }, [activeTab, settings, payment, schedule]);
 
   if (loading) {
     return (
@@ -761,52 +766,46 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
 
           {/* TAB 5: QR & ORDERING PREFERENCES */}
           {activeTab === 'qr' && (
-            <div className="rounded-3xl border border-stone-200/90 bg-white p-6 shadow-xs space-y-6">
+            <div className="rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-card)] p-6 space-y-5">
               <div>
-                <h3 className="font-display text-lg font-bold text-espresso-950">
-                  QR Table Ordering Preferences
+                <h3 className="text-base font-semibold text-[var(--text-primary)]">
+                  QR Table Ordering Defaults
                 </h3>
-                <p className="text-xs text-stone-500">
-                  Configure digital menu behavior, kitchen dispatch timers, and customer convenience options.
+                <p className="text-xs text-[var(--text-secondary)] mt-1">
+                  Active platform defaults for your customer QR menu. Configurable table timeouts and cleaning steps are managed under Tables &amp; Floor Plan.
                 </p>
               </div>
 
-              <div className="space-y-4">
-                <label className="flex items-start gap-3 rounded-2xl border border-stone-200 p-4 cursor-pointer hover:bg-stone-50 transition">
-                  <input
-                    type="checkbox"
-                    defaultChecked
-                    className="mt-0.5 rounded border-stone-300 text-amber-600 focus:ring-amber-500"
-                  />
+              <div className="divide-y divide-[var(--border-subtle)] rounded-xl border border-[var(--border-primary)]">
+                <div className="p-4 flex items-center justify-between gap-4">
                   <div>
-                    <p className="text-xs font-bold text-stone-900">Allow Customer Notes & Cooking Instructions</p>
-                    <p className="text-[11px] text-stone-500 mt-0.5">Guests can request customizations like 'Less spicy', 'Oat milk', or 'No onions'.</p>
+                    <p className="text-sm font-medium text-[var(--text-primary)]">Order notes &amp; cooking instructions</p>
+                    <p className="text-xs text-[var(--text-muted)] mt-0.5">Guests can attach preparation notes to items at checkout.</p>
                   </div>
-                </label>
+                  <span className="shrink-0 rounded-md bg-[var(--success-bg)] border border-[var(--success-border)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--success-text)]">
+                    Enabled
+                  </span>
+                </div>
 
-                <label className="flex items-start gap-3 rounded-2xl border border-stone-200 p-4 cursor-pointer hover:bg-stone-50 transition">
-                  <input
-                    type="checkbox"
-                    defaultChecked
-                    className="mt-0.5 rounded border-stone-300 text-amber-600 focus:ring-amber-500"
-                  />
+                <div className="p-4 flex items-center justify-between gap-4">
                   <div>
-                    <p className="text-xs font-bold text-stone-900">Enable 'Call Waiter' & 'Request Bill' Buttons</p>
-                    <p className="text-[11px] text-stone-500 mt-0.5">Alerts front-of-house staff instantly on the Orders live dashboard.</p>
+                    <p className="text-sm font-medium text-[var(--text-primary)]">Call Waiter &amp; Request Bill actions</p>
+                    <p className="text-xs text-[var(--text-muted)] mt-0.5">Guests on active table sessions can alert staff from their phone.</p>
                   </div>
-                </label>
+                  <span className="shrink-0 rounded-md bg-[var(--success-bg)] border border-[var(--success-border)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--success-text)]">
+                    Enabled
+                  </span>
+                </div>
 
-                <label className="flex items-start gap-3 rounded-2xl border border-stone-200 p-4 cursor-pointer hover:bg-stone-50 transition">
-                  <input
-                    type="checkbox"
-                    defaultChecked
-                    className="mt-0.5 rounded border-stone-300 text-amber-600 focus:ring-amber-500"
-                  />
+                <div className="p-4 flex items-center justify-between gap-4">
                   <div>
-                    <p className="text-xs font-bold text-stone-900">Strict Pure-Veg Tag Display</p>
-                    <p className="text-[11px] text-stone-500 mt-0.5">Enforces Indian FSSAI green vegetarian icons across all items.</p>
+                    <p className="text-sm font-medium text-[var(--text-primary)]">Signed QR table sessions</p>
+                    <p className="text-xs text-[var(--text-muted)] mt-0.5">Table QR codes are cryptographically signed to prevent tampering.</p>
                   </div>
-                </label>
+                  <span className="shrink-0 rounded-md bg-[var(--success-bg)] border border-[var(--success-border)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--success-text)]">
+                    Enforced
+                  </span>
+                </div>
               </div>
             </div>
           )}

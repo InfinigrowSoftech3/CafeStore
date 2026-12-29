@@ -50,6 +50,9 @@ export default function DashboardPage() {
   const [auditLogs, setAuditLogs] = useState([]);
   const [platformSettings, setPlatformSettings] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [savingSettings, setSavingSettings] = useState(false);
+  const [planSaving, setPlanSaving] = useState(false);
+  const [dialogLoading, setDialogLoading] = useState(false);
   const [dateRange, setDateRange] = useState('30d'); // 'today' | '7d' | '30d' | 'all'
 
   // Modals & Drawer states
@@ -144,6 +147,8 @@ export default function DashboardPage() {
         ? ['Account verified', 'Payment received', 'Investigation concluded']
         : ['Non-payment / Subscription overdue', 'Terms of Service violation', 'Owner requested hold', 'Suspicious activity detected'],
       onConfirm: async (reason) => {
+        if (dialogLoading) return;
+        setDialogLoading(true);
         try {
           const newStatus = isSuspended ? 'active' : 'suspended';
           await api.put(
@@ -157,6 +162,8 @@ export default function DashboardPage() {
           await loadData();
         } catch (err) {
           toast.error(err.message || 'Could not update tenant status.');
+        } finally {
+          setDialogLoading(false);
         }
       },
     });
@@ -164,7 +171,8 @@ export default function DashboardPage() {
 
   // Action: Change Plan with PlanModal
   const handleSavePlan = async (newPlan) => {
-    if (!planModalTenant) return;
+    if (!planModalTenant || planSaving) return;
+    setPlanSaving(true);
     try {
       await api.put(
         `/platform/admin/tenants/${planModalTenant.id}/plan`,
@@ -176,6 +184,8 @@ export default function DashboardPage() {
       await loadData();
     } catch (err) {
       toast.error(err.message || 'Could not update tenant plan.');
+    } finally {
+      setPlanSaving(false);
     }
   };
 
@@ -189,6 +199,8 @@ export default function DashboardPage() {
       type: 'warning',
       requireReason: false,
       onConfirm: async () => {
+        if (dialogLoading) return;
+        setDialogLoading(true);
         try {
           const res = await api.post(
             `/platform/admin/tenants/${tenant.id}/impersonate`,
@@ -206,6 +218,8 @@ export default function DashboardPage() {
           window.open(targetAdminUrl, '_blank', 'noopener,noreferrer');
         } catch (err) {
           toast.error(err.message || 'Failed to impersonate tenant.');
+        } finally {
+          setDialogLoading(false);
         }
       },
     });
@@ -214,12 +228,16 @@ export default function DashboardPage() {
   // Action: Save Global Platform Settings
   const handleSaveSettings = async (e) => {
     e.preventDefault();
+    if (savingSettings) return;
+    setSavingSettings(true);
     try {
       await api.put('/platform/admin/settings', platformSettings, { headers });
       toast.success('Platform configurations saved successfully!');
       await loadData();
     } catch (err) {
       toast.error(err.message || 'Failed to update platform settings.');
+    } finally {
+      setSavingSettings(false);
     }
   };
 
@@ -702,9 +720,10 @@ export default function DashboardPage() {
                 <div className="pt-4 border-t border-[var(--border-primary)] flex justify-end">
                   <button
                     type="submit"
-                    className="rounded-xl bg-[var(--sa-primary)] px-5 py-2 text-xs font-bold text-white hover:bg-[var(--sa-primary-hover)] transition shadow-xs"
+                    disabled={savingSettings}
+                    className="rounded-xl bg-[var(--sa-primary)] px-5 py-2 text-xs font-semibold text-white hover:bg-[var(--sa-primary-hover)] transition disabled:opacity-60"
                   >
-                    Save Platform Settings
+                    {savingSettings ? 'Saving...' : 'Save Platform Settings'}
                   </button>
                 </div>
               </form>
@@ -731,9 +750,10 @@ export default function DashboardPage() {
       {/* ── Change Plan Modal ────────────────────────────────────── */}
       <PlanModal
         isOpen={Boolean(planModalTenant)}
-        onClose={() => setPlanModalTenant(null)}
+        onClose={() => !planSaving && setPlanModalTenant(null)}
         tenant={planModalTenant}
         onSave={handleSavePlan}
+        loading={planSaving}
       />
 
       {/* ── Invite Owner Modal ───────────────────────────────────── */}
@@ -751,7 +771,7 @@ export default function DashboardPage() {
       {/* ── Confirm Action Dialog (Safety UX) ────────────────────── */}
       <ConfirmDialog
         isOpen={confirmDialogProps.isOpen}
-        onClose={() => setConfirmDialogProps((prev) => ({ ...prev, isOpen: false }))}
+        onClose={() => !dialogLoading && setConfirmDialogProps((prev) => ({ ...prev, isOpen: false }))}
         onConfirm={confirmDialogProps.onConfirm}
         title={confirmDialogProps.title}
         description={confirmDialogProps.description}
@@ -759,6 +779,7 @@ export default function DashboardPage() {
         type={confirmDialogProps.type}
         requireReason={confirmDialogProps.requireReason}
         suggestedReasons={confirmDialogProps.suggestedReasons}
+        loading={dialogLoading}
       />
 
       {/* ── Command Palette (⌘K) ─────────────────────────────────── */}

@@ -13,7 +13,7 @@ import toast from 'react-hot-toast';
 
 import { useAuth } from '../context/AuthContext';
 import { useTenant } from '../context/TenantContext';
-import { canAccessPos, canManageMenu, canManageTeam, canViewOrders } from '../utils/roles';
+import { canAccessPos, canManageMenu, canManageTeam, canViewOrders, effectiveRole } from '../utils/roles';
 import api from '../services/api';
 import { env } from '../config/env';
 import { CafeLogo, getAccessToken } from '@cafe/shared';
@@ -160,10 +160,10 @@ export default function AdminLayout({ children, title }) {
   useEffect(() => {
     const checkLiveCounters = () => {
       api.get('/orders?status=pending&limit=1').then(res => {
-        setPendingOrdersCount(res.data?.total || res.data?.orders?.length || 0);
+        setPendingOrdersCount(res.data?.pagination?.total ?? res.data?.total ?? res.data?.orders?.length ?? 0);
       }).catch(() => {});
 
-      if (user?.role === 'owner') {
+      if (effectiveRole(user?.role) === 'owner') {
         api.get('/tenant/billing/summary').then(res => {
           setBillingSummary(res.data);
         }).catch(() => {});
@@ -216,7 +216,7 @@ export default function AdminLayout({ children, title }) {
   const trialDaysRemaining = billingSummary?.subscription?.trialDaysRemaining;
 
   return (
-    <div className="flex h-screen bg-[var(--background)] text-[var(--text-primary)] overflow-hidden font-body select-none" style={{ height: '100dvh' }}>
+    <div className="flex h-screen bg-[var(--background)] text-[var(--text-primary)] overflow-hidden font-body" style={{ height: '100dvh' }}>
       {/* ── Left Sidebar (Dynamic Theme Driven) ── */}
       <aside
         style={{ backgroundColor: 'var(--sidebar-bg)', borderColor: 'var(--sidebar-border)' }}
@@ -249,16 +249,10 @@ export default function AdminLayout({ children, title }) {
                   style={{ color: 'var(--sidebar-text-muted)' }}
                   className="flex items-center gap-1.5 text-[11px] font-medium mt-0.5"
                 >
-                  <span className="relative flex h-2 w-2 shrink-0">
-                    <span
-                      style={{ backgroundColor: 'var(--secondary)' }}
-                      className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75"
-                    />
-                    <span
-                      style={{ backgroundColor: 'var(--secondary)' }}
-                      className="relative inline-flex rounded-full h-2 w-2"
-                    />
-                  </span>
+                  <span
+                    style={{ backgroundColor: 'var(--secondary)' }}
+                    className="inline-flex rounded-full h-1.5 w-1.5 shrink-0"
+                  />
                   <span className="truncate">Admin Console</span>
                 </div>
               </div>
@@ -470,10 +464,7 @@ export default function AdminLayout({ children, title }) {
                       style={{ color: 'var(--sidebar-text-muted)' }}
                       className="flex items-center gap-1.5 text-[11px] font-medium mt-0.5"
                     >
-                      <span className="relative flex h-2 w-2 shrink-0">
-                        <span style={{ backgroundColor: 'var(--secondary)' }} className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" />
-                        <span style={{ backgroundColor: 'var(--secondary)' }} className="relative inline-flex rounded-full h-2 w-2" />
-                      </span>
+                      <span style={{ backgroundColor: 'var(--secondary)' }} className="inline-flex rounded-full h-1.5 w-1.5 shrink-0" />
                       <span className="truncate">Admin Console</span>
                     </div>
                   </div>
@@ -504,7 +495,7 @@ export default function AdminLayout({ children, title }) {
                     }}
                     options={branches.map((b) => ({
                       value: b._id,
-                      label: `${b.name} (${b.code})${b.isMain ? ' ★' : ''}`,
+                      label: `${b.name} (${b.code})${b.isMain ? ' · Main' : ''}`,
                       dot: b.isMain ? 'bg-amber-400' : 'bg-emerald-400',
                     }))}
                     icon={Store}
@@ -648,16 +639,17 @@ export default function AdminLayout({ children, title }) {
       <div className="flex min-w-0 flex-1 flex-col h-full overflow-hidden">
         {/* Impersonation Banner if active */}
         {user?.impersonatedBy && (
-          <div className="bg-gradient-to-r from-amber-600 to-orange-600 px-4 py-2 text-white text-xs font-semibold flex items-center justify-between shadow-sm shrink-0">
-            <div className="flex items-center gap-2">
-              <span className="text-base">🕵️</span>
-              <span>Platform Impersonation Mode: viewing café as Super Admin ({user.impersonatedBy})</span>
+          <div className="bg-amber-700 px-4 py-2 text-white text-xs font-medium flex items-center justify-between gap-2 shrink-0">
+            <div className="flex items-center gap-2 min-w-0">
+              <Shield size={14} className="shrink-0" />
+              <span className="truncate">Impersonation mode: viewing as Super Admin ({user.impersonatedBy})</span>
             </div>
             <button
+              type="button"
               onClick={() => { window.location.href = '/super-admin'; }}
-              className="bg-black/30 hover:bg-black/50 text-white rounded-lg px-2.5 py-1 text-[11px] font-bold transition"
+              className="shrink-0 bg-black/25 hover:bg-black/40 text-white rounded-lg px-2.5 py-1 text-[11px] font-medium transition"
             >
-              Exit to Super Admin
+              Exit
             </button>
           </div>
         )}
@@ -703,9 +695,9 @@ export default function AdminLayout({ children, title }) {
                 <span style={{ color: 'var(--accent)' }} className="hidden sm:inline">/</span>
                 <span style={{ color: 'var(--primary)' }} className="hidden sm:inline">{title}</span>
               </div>
-              <h1 className="min-w-0 truncate font-display text-base sm:text-lg md:text-xl font-bold text-[var(--text-primary)] leading-tight">
+              <p className="min-w-0 truncate text-base sm:text-lg font-semibold text-[var(--text-primary)] leading-tight">
                 {title}
-              </h1>
+              </p>
             </div>
           </div>
 
@@ -721,8 +713,8 @@ export default function AdminLayout({ children, title }) {
               title="Open Live Customer Ordering Storefront in new tab"
             >
               <ExternalLink size={13} />
-              <span className="hidden sm:inline">Live Storefront</span>
-              <span className="sm:hidden text-[10px] font-bold">Store ↗</span>
+              <span className="hidden sm:inline">Storefront</span>
+              <span className="sm:hidden text-[10px] font-semibold">Store</span>
             </a>
 
             {/* Global ⌘K Trigger Button */}
@@ -747,7 +739,7 @@ export default function AdminLayout({ children, title }) {
                   onChange={(val) => handleBranchChange(typeof val === 'object' ? val.target.value : val)}
                   options={branches.map((b) => ({
                     value: b._id,
-                    label: `${b.name} (${b.code})${b.isMain ? ' ★' : ''}`,
+                    label: `${b.name} (${b.code})${b.isMain ? ' · Main' : ''}`,
                     dot: b.isMain ? 'bg-amber-500' : 'bg-emerald-500',
                   }))}
                   icon={Store}
@@ -779,14 +771,14 @@ export default function AdminLayout({ children, title }) {
             >
               <Bell size={16} />
               {pendingOrdersCount > 0 && (
-                <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red-600 px-1 text-[9px] font-extrabold text-white shadow-xs animate-bounce">
-                  {pendingOrdersCount}
+                <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red-600 px-1 text-[9px] font-semibold text-white tabular-nums">
+                  {pendingOrdersCount > 99 ? '99+' : pendingOrdersCount}
                 </span>
               )}
             </NavLink>
 
             {/* Quick "Open POS" CTA Button */}
-            {canAccessPos(user?.role) && (
+            {canAccessPos(user) && (
               <a
                 href={getAppHref(env.posUrl)}
                 target="_blank"
@@ -805,8 +797,9 @@ export default function AdminLayout({ children, title }) {
               type="button"
               onClick={handleRefresh}
               disabled={refreshing}
-              title="Refresh all admin data"
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E7E5DF] bg-white text-[#718096] hover:bg-[#FAFAF7] hover:text-[#172B27] disabled:cursor-wait transition shadow-2xs cursor-pointer"
+              title="Refresh admin data"
+              aria-label="Refresh admin data"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] hover:bg-[var(--background)] hover:text-[var(--text-primary)] disabled:cursor-wait transition cursor-pointer"
             >
               <RefreshCw size={14} className={refreshing ? 'animate-spin' : ''} />
             </button>
@@ -814,21 +807,21 @@ export default function AdminLayout({ children, title }) {
         </header>
 
         {/* Main Body */}
-        <main className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto p-3.5 pb-24 sm:p-6 sm:pb-[max(1.5rem,env(safe-area-inset-bottom))] lg:p-8 touch-scroll" style={{ backgroundColor: '#FAFAF7' }}>
+        <main className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto bg-[var(--bg-canvas)] p-4 pb-24 sm:p-6 sm:pb-[max(1.5rem,env(safe-area-inset-bottom))] lg:p-8 touch-scroll">
           {children}
         </main>
 
         {/* Mobile Bottom Navigation Bar (Shown on phones < 768px) */}
         <nav
-          className="fixed bottom-0 left-0 right-0 z-40 flex min-h-[64px] items-center justify-around border-t border-slate-200 bg-white/95 backdrop-blur-md px-1 pt-1 pb-[max(0.375rem,env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(15,23,42,0.06)] md:hidden select-none"
+          className="fixed bottom-0 left-0 right-0 z-40 flex min-h-[64px] items-center justify-around border-t border-[var(--border-primary)] bg-[var(--bg-surface)]/95 backdrop-blur-md px-1 pt-1 pb-[max(0.375rem,env(safe-area-inset-bottom))] shadow-[0_-4px_20px_rgba(15,23,42,0.06)] md:hidden select-none"
           aria-label="Mobile Bottom Navigation"
         >
           {/* 1. Dashboard */}
           <NavLink
             to="/dashboard"
             className={({ isActive }) =>
-              `flex flex-1 flex-col items-center justify-center py-1 text-[10px] font-semibold transition ${
-                isActive ? 'text-[#0F3D2E] font-bold' : 'text-slate-500 hover:text-slate-900'
+              `flex flex-1 flex-col items-center justify-center py-1 text-[10px] font-medium transition ${
+                isActive ? 'text-[var(--brand-primary)] font-semibold' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
               }`
             }
           >
@@ -840,16 +833,16 @@ export default function AdminLayout({ children, title }) {
           <NavLink
             to="/orders"
             className={({ isActive }) =>
-              `relative flex flex-1 flex-col items-center justify-center py-1 text-[10px] font-semibold transition ${
-                isActive ? 'text-[#0F3D2E] font-bold' : 'text-slate-500 hover:text-slate-900'
+              `relative flex flex-1 flex-col items-center justify-center py-1 text-[10px] font-medium transition ${
+                isActive ? 'text-[var(--brand-primary)] font-semibold' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
               }`
             }
           >
             <div className="relative">
               <ShoppingBag size={18} className="mb-0.5" />
               {pendingOrdersCount > 0 && (
-                <span className="absolute -top-1 -right-2 flex h-3.5 min-w-[14px] items-center justify-center rounded-full bg-red-600 px-1 text-[8px] font-extrabold text-white animate-bounce">
-                  {pendingOrdersCount}
+                <span className="absolute -top-1 -right-2 flex h-3.5 min-w-[14px] items-center justify-center rounded-full bg-red-600 px-1 text-[8px] font-semibold text-white tabular-nums">
+                  {pendingOrdersCount > 99 ? '99+' : pendingOrdersCount}
                 </span>
               )}
             </div>
@@ -860,8 +853,8 @@ export default function AdminLayout({ children, title }) {
           <NavLink
             to="/products"
             className={({ isActive }) =>
-              `flex flex-1 flex-col items-center justify-center py-1 text-[10px] font-semibold transition ${
-                isActive ? 'text-[#0F3D2E] font-bold' : 'text-slate-500 hover:text-slate-900'
+              `flex flex-1 flex-col items-center justify-center py-1 text-[10px] font-medium transition ${
+                isActive ? 'text-[var(--brand-primary)] font-semibold' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
               }`
             }
           >
@@ -873,8 +866,8 @@ export default function AdminLayout({ children, title }) {
           <NavLink
             to="/tables"
             className={({ isActive }) =>
-              `flex flex-1 flex-col items-center justify-center py-1 text-[10px] font-semibold transition ${
-                isActive ? 'text-[#0F3D2E] font-bold' : 'text-slate-500 hover:text-slate-900'
+              `flex flex-1 flex-col items-center justify-center py-1 text-[10px] font-medium transition ${
+                isActive ? 'text-[var(--brand-primary)] font-semibold' : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
               }`
             }
           >
@@ -887,10 +880,10 @@ export default function AdminLayout({ children, title }) {
             type="button"
             onClick={() => setSidebarOpen((prev) => !prev)}
             aria-expanded={sidebarOpen}
-            className={`flex flex-1 flex-col items-center justify-center py-1 text-[10px] font-semibold transition cursor-pointer ${
+            className={`flex flex-1 flex-col items-center justify-center py-1 text-[10px] font-medium transition cursor-pointer ${
               sidebarOpen || !['/dashboard', '/', '/orders', '/products', '/tables'].some((p) => location.pathname === p || (p !== '/' && location.pathname.startsWith(`${p}/`)))
-                ? 'text-[#0F3D2E] font-bold'
-                : 'text-slate-500 hover:text-slate-900'
+                ? 'text-[var(--brand-primary)] font-semibold'
+                : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
             }`}
             aria-label="Open navigation menu"
           >

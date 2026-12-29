@@ -62,7 +62,7 @@ export default function PurchasesPage() {
       const [pRes, sRes, invRes] = await Promise.all([
         api.get(`/purchases?${params.toString()}`),
         api.get('/suppliers?active=true').catch(() => ({ data: { suppliers: [] } })),
-        api.get('/inventory/items').catch(() => ({ data: { items: [] } })),
+        api.get('/inventory/items?limit=200').catch(() => ({ data: { items: [] } })),
       ]);
 
       setPurchases(pRes.data.purchases || []);
@@ -92,17 +92,19 @@ export default function PurchasesPage() {
   };
 
   const updateLineItem = (index, field, value) => {
-    setLineItems((prev) => {
-      const updated = [...prev];
-      updated[index][field] = value;
-      if (field === 'inventoryItemId') {
-        const item = inventoryItems.find((i) => i._id === value);
-        if (item && item.costPerUnit) {
-          updated[index].unitCost = item.costPerUnit;
+    setLineItems((prev) =>
+      prev.map((row, idx) => {
+        if (idx !== index) return row;
+        const nextRow = { ...row, [field]: value };
+        if (field === 'inventoryItemId') {
+          const item = inventoryItems.find((i) => i._id === value);
+          if (item && item.costPerUnit) {
+            nextRow.unitCost = item.costPerUnit;
+          }
         }
-      }
-      return updated;
-    });
+        return nextRow;
+      })
+    );
   };
 
   const calculatedTotals = () => {
@@ -557,7 +559,9 @@ export default function PurchasesPage() {
                 {viewingPurchase.items?.map((it, idx) => (
                   <div key={idx} className="py-2 flex justify-between">
                     <span>{it.quantity}× {it.inventoryItem?.name || 'Item'}</span>
-                    <span className="font-mono font-bold">{formatMoney(it.itemTotal || (it.quantity * it.unitCost), currency)}</span>
+                    <span className="font-mono font-bold">
+                      {formatMoney(it.total ?? it.itemTotal ?? (it.quantity * it.unitCost), currency)}
+                    </span>
                   </div>
                 ))}
               </div>

@@ -46,7 +46,7 @@ export default function RecentOrdersModal({
   const handleSettleCash = async (ord) => {
     setSettlingId(ord._id);
     try {
-      const { data } = await api.put(`/pos/orders/${ord._id}/pay`, {
+      const { data } = await api.post(`/pos/orders/${ord._id}/pay`, {
         paymentMethod: 'cash',
         preserveOrderStatus: true,
       });

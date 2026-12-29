@@ -30,8 +30,25 @@ function formatInternationalTel(phone) {
   return digits.startsWith('91') && digits.length === 12 ? `+${digits}` : `+${digits}`;
 }
 
+const formatOpeningHoursValue = (value) => {
+  if (!value) return '';
+  if (typeof value === 'string') return value;
+  if (typeof value === 'object') {
+    if (value.isClosed) return 'Closed';
+    if (value.open && value.close) return `${value.open} – ${value.close}`;
+    return '';
+  }
+  return String(value);
+};
+
 const contactDetails = (tenant) => {
-  const hours = Object.entries(tenant.openingHours || {}).map(([day, value]) => `${day}: ${value}`).join(' · ');
+  const hours = Object.entries(tenant.openingHours || {})
+    .map(([day, value]) => {
+      const formatted = formatOpeningHoursValue(value);
+      return formatted ? `${day}: ${formatted}` : '';
+    })
+    .filter(Boolean)
+    .join(' · ');
   return [
   {
     id: 'address',

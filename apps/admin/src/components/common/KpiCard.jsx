@@ -3,71 +3,89 @@ import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
 export default function KpiCard({
   icon: Icon,
   label,
+  title,
   value,
   sublabel,
+  subtext,
   change,
+  trend,
+  trendDirection,
   changeLabel = 'vs yesterday',
-  accentColor = 'brand',
+  variant,
   onClick,
   badge,
 }) {
-  const isPositive = typeof change === 'number' && change > 0;
-  const isNegative = typeof change === 'number' && change < 0;
-  const isNeutral = typeof change === 'number' && change === 0;
+  const displayLabel = label ?? title ?? '';
+  const displaySublabel = sublabel ?? subtext ?? '';
+  const numericChange = typeof change === 'number'
+    ? change
+    : typeof trend === 'number'
+    ? trend
+    : null;
+  const textTrend = typeof trend === 'string' && trend.trim() ? trend.trim() : null;
+
+  const isPositive = numericChange !== null ? numericChange > 0 : trendDirection === 'up';
+  const isNegative = numericChange !== null ? numericChange < 0 : trendDirection === 'down';
+  const isNeutral = numericChange !== null && numericChange === 0;
+  const isHighlight = variant === 'highlight';
 
   return (
     <div
       onClick={onClick}
-      className={`rounded-none border border-slate-200 bg-white p-3.5 sm:p-5 shadow-2xs transition-all hover:border-slate-300 ${
-        onClick ? 'cursor-pointer hover:bg-slate-50/50' : ''
-      }`}
+      className={`rounded-xl border p-4 sm:p-5 transition-colors ${
+        isHighlight
+          ? 'bg-[var(--soft-bg)] border-[var(--brand-primary-border)]'
+          : 'bg-[var(--bg-card)] border-[var(--border-primary)]'
+      } ${onClick ? 'cursor-pointer hover:bg-[var(--hover-bg)]' : ''}`}
     >
-      <div className="flex items-start justify-between gap-2.5 sm:gap-3">
+      <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <span className="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-slate-500 truncate">
-              {label}
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-medium text-[var(--text-secondary)] truncate">
+              {displayLabel}
             </span>
             {badge && (
-              <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[9px] sm:text-[10px] font-bold text-emerald-800 border border-emerald-200 shrink-0">
+              <span className="rounded-md bg-[var(--soft-bg)] px-2 py-0.5 text-[11px] font-medium text-[var(--soft-text)] border border-[var(--border-primary)] shrink-0">
                 {badge}
               </span>
             )}
           </div>
 
-          <div className="mt-1.5 sm:mt-2 text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-slate-900 tabular-nums truncate">
+          <div className="mt-2 text-2xl font-semibold tracking-tight text-[var(--text-primary)] tabular-nums truncate">
             {value}
           </div>
 
-          {sublabel && (
-            <div className="mt-0.5 sm:mt-1 text-[11px] sm:text-xs text-slate-500 truncate font-medium">
-              {sublabel}
+          {displaySublabel && (
+            <div className="mt-1 text-xs text-[var(--text-muted)] truncate">
+              {displaySublabel}
             </div>
           )}
         </div>
 
         {Icon && (
-          <div className="flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-700 border border-slate-200 shadow-2xs">
-            <Icon size={18} className="text-slate-800 sm:w-5 sm:h-5" />
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--bg-elevated)] text-[var(--text-secondary)] border border-[var(--border-primary)]">
+            <Icon size={18} strokeWidth={1.75} />
           </div>
         )}
       </div>
 
-      {typeof change === 'number' && (
-        <div className="mt-2.5 sm:mt-3 pt-2.5 sm:pt-3 border-t border-slate-100 flex items-center justify-between text-xs gap-1">
-          <div className={`inline-flex items-center gap-1 rounded-full px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-xs font-bold shrink-0 ${
+      {(numericChange !== null || textTrend) && (
+        <div className="mt-3 pt-3 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs gap-2">
+          <div className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium shrink-0 border ${
             isPositive
-              ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+              ? 'bg-[var(--success-bg)] text-[var(--success-text)] border-[var(--success-border)]'
               : isNegative
-              ? 'bg-rose-50 text-rose-800 border border-rose-200'
-              : 'bg-slate-50 text-slate-600 border border-slate-200'
+              ? 'bg-[var(--danger-bg)] text-[var(--danger-text)] border-[var(--danger-border)]'
+              : 'bg-[var(--bg-elevated)] text-[var(--text-secondary)] border-[var(--border-primary)]'
           }`}>
             {isPositive && <TrendingUp size={12} />}
             {isNegative && <TrendingDown size={12} />}
             {isNeutral && <Minus size={12} />}
-            <span>{isPositive ? '+' : ''}{change}%</span>
+            <span className="tabular-nums">
+              {numericChange !== null ? `${isPositive ? '+' : ''}${numericChange}%` : textTrend}
+            </span>
           </div>
-          <span className="text-[10px] sm:text-[11px] text-slate-400 font-semibold truncate text-right">{changeLabel}</span>
+          <span className="text-[11px] text-[var(--text-muted)] truncate text-right">{changeLabel}</span>
         </div>
       )}
     </div>

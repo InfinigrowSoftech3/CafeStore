@@ -276,8 +276,12 @@ export default function TenantDrawer({
                       <span className="font-semibold text-[var(--text-primary)] capitalize">{tenant.settings?.theme || 'Default Emerald'}</span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-[var(--text-muted)]">Pure Vegetarian Mode:</span>
-                      <span className="font-semibold text-[var(--sa-success-text)]">Active (100% Veg Enforced)</span>
+                      <span className="text-[var(--text-muted)]">Plan:</span>
+                      <span className="font-semibold text-[var(--text-primary)] capitalize">{tenant.plan || 'starter'}</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-[var(--text-muted)]">Currency:</span>
+                      <span className="font-semibold text-[var(--text-primary)]">{tenant.settings?.currency || 'INR'}</span>
                     </div>
                   </div>
                 </div>

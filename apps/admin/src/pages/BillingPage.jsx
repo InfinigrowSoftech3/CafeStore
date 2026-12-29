@@ -467,47 +467,27 @@ export default function BillingPage() {
 
       {/* Invoices List */}
       <div className="rounded-3xl border border-stone-200/90 bg-white p-6 shadow-xs space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="font-display text-base font-bold text-espresso-950">
+            <h3 className="text-base font-semibold text-[var(--text-primary)]">
               Tax Invoices & Receipts
             </h3>
-            <p className="text-xs text-stone-500">
-              Download GST compliant tax invoices for your café accounting and filings.
+            <p className="text-xs text-[var(--text-secondary)]">
+              Subscription invoices are issued upon payment confirmation. Export your account summary below.
             </p>
           </div>
+          <button
+            type="button"
+            onClick={() => handleExportData()}
+            className="btn-secondary text-xs px-3.5 py-2"
+          >
+            <Download size={14} />
+            <span>Export Account Data</span>
+          </button>
         </div>
 
-        <div className="divide-y divide-stone-100 text-xs">
-          {[
-            { id: 'INV-2026-003', date: 'Oct 01, 2026', amount: '₹2,499 + 18% GST', status: 'Paid', plan: 'Pro Monthly' },
-            { id: 'INV-2026-002', date: 'Sep 01, 2026', amount: '₹2,499 + 18% GST', status: 'Paid', plan: 'Pro Monthly' },
-            { id: 'INV-2026-001', date: 'Aug 01, 2026', amount: '₹999 + 18% GST', status: 'Paid', plan: 'Starter Monthly' },
-          ].map((inv) => (
-            <div key={inv.id} className="py-3 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <FileText size={16} className="text-stone-400" />
-                <div>
-                  <p className="font-bold text-stone-900">{inv.id} · {inv.plan}</p>
-                  <p className="text-[11px] text-stone-400">{inv.date}</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3">
-                <span className="font-mono font-semibold text-stone-800">{inv.amount}</span>
-                <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 border border-emerald-200">
-                  {inv.status}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => handleExportData()}
-                  className="rounded-lg p-1.5 text-stone-400 hover:text-stone-700"
-                  title="Download Invoice"
-                >
-                  <Download size={13} />
-                </button>
-              </div>
-            </div>
-          ))}
+        <div className="rounded-xl border border-dashed border-[var(--border-primary)] bg-[var(--bg-elevated)]/50 px-4 py-6 text-center text-xs text-[var(--text-secondary)]">
+          No billing invoices have been issued in this workspace yet.
         </div>
       </div>
 

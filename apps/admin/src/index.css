@@ -127,6 +127,7 @@ html.light {
   --hover-bg: #f1f5f9;
   --selected-bg: #ecfdf5;
   --active-bg: #d1fae5;
+  --brand-active-text: #065f46;
   --focus-ring: rgba(15, 61, 46, 0.25);
 
   /* Tables */
@@ -277,7 +278,7 @@ html.light {
 
   /* Input Fields */
   .input-field {
-    @apply w-full rounded-xl px-3.5 py-2.5 text-sm shadow-sm transition duration-150
+    @apply w-full rounded-xl border px-3 py-2 text-sm shadow-sm transition duration-150
            disabled:cursor-not-allowed disabled:opacity-50;
     background-color: var(--input-bg);
     border-color: var(--input-border);
@@ -304,7 +305,7 @@ html.light {
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border px-4 py-2 text-sm font-medium transition
            hover:active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60;
     background-color: var(--bg-surface);
     border-color: var(--border-primary);

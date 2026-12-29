@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   Grid,
   List,
@@ -53,6 +54,7 @@ const toLocalDateTime = (value) => {
 
 export default function ProductsPage() {
   const tenant = useTenant();
+  const [searchParams, setSearchParams] = useSearchParams();
   const currency = tenant.currency || tenant.settings?.currency || '₹';
 
   const [products, setProducts] = useState([]);
@@ -90,6 +92,18 @@ export default function ProductsPage() {
   useEffect(() => {
     fetchData();
   }, []);
+
+  // Support Command Palette deep link (/products?create=true)
+  useEffect(() => {
+    if (searchParams.get('create') === 'true' && !loading) {
+      setEditingId(null);
+      setForm({ ...EMPTY_FORM, category: categories[0]?._id || '' });
+      setShowDrawer(true);
+      const next = new URLSearchParams(searchParams);
+      next.delete('create');
+      setSearchParams(next, { replace: true });
+    }
+  }, [searchParams, loading, categories, setSearchParams]);
 
   const filteredProducts = useMemo(() => products.filter((product) => {
     const matchesSearch = !query || product.name?.toLowerCase().includes(query.toLowerCase());
@@ -427,13 +441,12 @@ export default function ProductsPage() {
                         </div>
                         <div>
                           <div className="flex items-center gap-1.5">
-                            <span className="flex h-2.5 w-2.5 items-center justify-center rounded-[2px] border border-emerald-600 p-[1px]">
-                              <span className="h-1 w-1 rounded-full bg-emerald-600" />
-                            </span>
-                            <span className="font-bold text-stone-900">{product.name}</span>
+                            <span className="font-semibold text-[var(--text-primary)]">{product.name}</span>
                           </div>
                           {product.popular && (
-                            <span className="text-[10px] text-amber-600 font-semibold">★ Bestseller</span>
+                            <span className="inline-flex items-center gap-1 text-[11px] text-[var(--warning-text)] font-medium mt-0.5">
+                              <Star size={11} className="fill-current" /> Bestseller
+                            </span>
                           )}
                         </div>
                       </div>

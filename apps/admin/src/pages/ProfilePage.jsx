@@ -96,35 +96,17 @@ export default function ProfilePage() {
   const [modalBusy, setModalBusy] = useState(false);
   const [modalError, setModalError] = useState('');
 
-  /* Sessions state */
+  /* Current browser session metadata (no backend multi-session list endpoint) */
   const [revokingSessions, setRevokingSessions] = useState(false);
-  const [sessions, setSessions] = useState([
+  const [sessions] = useState([
     {
       id: 'sess-curr',
-      device: 'Desktop Browser (Chrome on Windows 11)',
-      location: 'Mumbai, India',
-      ip: '10.196.83.173',
+      device: typeof navigator !== 'undefined' && /mobile/i.test(navigator.userAgent) ? 'Current Mobile Browser' : 'Current Desktop Browser',
+      location: 'Signed in on this device',
+      ip: 'Managed via token',
       lastActive: 'Active now',
       isCurrent: true,
       icon: Laptop,
-    },
-    {
-      id: 'sess-tablet',
-      device: 'Apple iPad Pro (Safari)',
-      location: 'Counter POS Station 1',
-      ip: '10.196.83.104',
-      lastActive: '12 minutes ago',
-      isCurrent: false,
-      icon: Tablet,
-    },
-    {
-      id: 'sess-kds',
-      device: 'Android Terminal (Firefox)',
-      location: 'Kitchen Display KDS',
-      ip: '10.196.83.189',
-      lastActive: '45 minutes ago',
-      isCurrent: false,
-      icon: Smartphone,
     },
   ]);
 
@@ -137,7 +119,7 @@ export default function ProfilePage() {
 
   const memberSince = user?.createdAt
     ? new Date(user.createdAt).toLocaleDateString('en-IN', { year: 'numeric', month: 'long' })
-    : 'October 2026';
+    : '—';
 
   /* save profile */
   const handleProfileSave = async (e) => {
@@ -345,12 +327,8 @@ export default function ProfilePage() {
   };
 
   const handleRevokeOtherSessions = () => {
-    setRevokingSessions(true);
-    setTimeout(() => {
-      setSessions((prev) => prev.filter((s) => s.isCurrent));
-      setRevokingSessions(false);
-      toast.success('All other devices have been signed out successfully');
-    }, 600);
+    setRevokingSessions(false);
+    toast('Remote session revocation requires signing out and changing your password.');
   };
 
   /* password strength */
@@ -1014,9 +992,9 @@ export default function ProfilePage() {
 
         <dl className="grid gap-3 sm:grid-cols-2">
           {[
-            { label: 'Admin User ID', value: user?._id || user?.id || 'USR-684291' },
-            { label: 'Permission Tier', value: <span className="capitalize font-semibold">{user?.role || 'Owner'}</span> },
-            { label: 'Primary Contact Email', value: user?.email || 'owner@brewhaus.in' },
+            { label: 'Admin User ID', value: user?._id || user?.id || '—' },
+            { label: 'Permission Tier', value: <span className="capitalize font-semibold">{user?.role || '—'}</span> },
+            { label: 'Primary Contact Email', value: user?.email || '—' },
             { label: 'Platform Registration Date', value: memberSince },
           ].map(({ label, value }) => (
             <div key={label} className="rounded-2xl bg-stone-50 p-4 border border-stone-200/60">

@@ -2,6 +2,15 @@ import { useEffect } from 'react';
 import { X } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 
+const WIDTH_CLASS_MAP = {
+  'max-w-sm': 'sm:max-w-sm',
+  'max-w-md': 'sm:max-w-md',
+  'max-w-lg': 'sm:max-w-lg',
+  'max-w-xl': 'sm:max-w-xl',
+  'max-w-2xl': 'sm:max-w-2xl',
+  'max-w-3xl': 'sm:max-w-3xl',
+};
+
 export default function Drawer({
   isOpen,
   onClose,
@@ -11,6 +20,7 @@ export default function Drawer({
   footer,
   width = 'max-w-md', // max-w-md, max-w-lg, max-w-xl, max-w-2xl
 }) {
+  const responsiveWidthClass = WIDTH_CLASS_MAP[width] || 'sm:max-w-md';
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden';
@@ -52,7 +62,7 @@ export default function Drawer({
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 25, stiffness: 240 }}
-            className={`relative z-10 flex h-full w-full sm:${width} max-w-full flex-col custom-scrollbar touch-scroll`}
+            className={`relative z-10 flex h-full w-full ${responsiveWidthClass} max-w-full flex-col custom-scrollbar touch-scroll border-l`}
             style={{
               backgroundColor: 'var(--bg-card)',
               borderColor: 'var(--border-primary)',

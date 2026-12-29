@@ -76,6 +76,7 @@ export default function SplitPaymentModal({
           </label>
           <Input
             type="number"
+            inputMode="decimal"
             min="0"
             step="any"
             placeholder="0.00"
@@ -90,6 +91,7 @@ export default function SplitPaymentModal({
           </label>
           <Input
             type="number"
+            inputMode="decimal"
             min="0"
             step="any"
             placeholder="0.00"
@@ -104,6 +106,7 @@ export default function SplitPaymentModal({
           </label>
           <Input
             type="number"
+            inputMode="decimal"
             min="0"
             step="any"
             placeholder="0.00"
@@ -112,10 +115,10 @@ export default function SplitPaymentModal({
           />
         </div>
 
-        <div className="p-3.5 rounded-xl bg-pos-raised border border-pos-border text-xs flex justify-between font-bold">
-          <span>Entered: {formatMoney(enteredSum, currency)}</span>
-          <span className={isValid ? 'text-[#059669]' : 'text-pos-accent font-extrabold'}>
-            {isValid ? 'Ready to Pay ✓' : `Remaining: ${formatMoney(remaining, currency)}`}
+        <div className="p-3.5 rounded-xl bg-pos-raised border border-pos-border text-xs flex justify-between font-semibold">
+          <span className="tabular-nums">Entered: {formatMoney(enteredSum, currency)}</span>
+          <span className={isValid ? 'text-[#059669]' : 'text-pos-accent font-semibold tabular-nums'}>
+            {isValid ? 'Balanced' : `Remaining: ${formatMoney(remaining, currency)}`}
           </span>
         </div>
       </div>

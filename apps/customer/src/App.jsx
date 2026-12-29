@@ -1,5 +1,6 @@
 import { Component, lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useSearchParams, useLocation, Outlet } from 'react-router-dom';
+import { RefreshCw, AlertCircle } from 'lucide-react';
 import { Toaster } from 'react-hot-toast';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
@@ -84,8 +85,8 @@ class ChunkErrorBoundary extends Component {
       if (this.state.isChunkError) {
         return (
           <div className="min-h-[100dvh] bg-[#FAFAF8] text-[#2B1810] flex flex-col items-center justify-center p-6 text-center">
-            <div className="w-14 h-14 rounded-full border border-amber-200 bg-[#F3E9DC] flex items-center justify-center mb-4 text-2xl shadow-xs">
-              ☕
+            <div className="w-12 h-12 rounded-xl border border-[#EFE4D6] bg-[#F3E9DC] text-[#7A3316] flex items-center justify-center mb-4">
+              <RefreshCw size={22} />
             </div>
             <h2 className="text-2xl font-bold font-display text-[#2B1810] mb-2 tracking-tight">Updated Version Available</h2>
             <p className="text-sm text-stone-600 max-w-sm mb-6 leading-relaxed">
@@ -107,8 +108,8 @@ class ChunkErrorBoundary extends Component {
 
       return (
         <div className="min-h-[100dvh] bg-[#FAFAF8] text-[#2B1810] flex flex-col items-center justify-center p-6 text-center">
-          <div className="w-14 h-14 rounded-full border border-amber-200 bg-[#F3E9DC] flex items-center justify-center mb-4 text-2xl shadow-xs">
-            ☕
+          <div className="w-12 h-12 rounded-xl border border-[#EFE4D6] bg-[#F3E9DC] text-[#7A3316] flex items-center justify-center mb-4">
+            <AlertCircle size={22} />
           </div>
           <h2 className="text-xl font-bold font-display text-[#2B1810] mb-2">Something went wrong</h2>
           <p className="text-sm text-stone-600 max-w-sm mb-6">

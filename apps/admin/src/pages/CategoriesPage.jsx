@@ -56,14 +56,17 @@ export default function CategoriesPage() {
     fetchCategories();
   }, []);
 
-  // Detect potential near-duplicate categories
+  // Detect potential near-duplicate categories (exact match or plural/singular only)
   const nearDuplicates = useMemo(() => {
+    const normalize = (name) => String(name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const stem = (s) => (s.length > 3 && s.endsWith('s') ? s.slice(0, -1) : s);
     const dups = [];
     for (let i = 0; i < categories.length; i++) {
       for (let j = i + 1; j < categories.length; j++) {
-        const a = categories[i].name.toLowerCase().replace(/[^a-z]/g, '');
-        const b = categories[j].name.toLowerCase().replace(/[^a-z]/g, '');
-        if (a.includes(b) || b.includes(a)) {
+        const a = normalize(categories[i].name);
+        const b = normalize(categories[j].name);
+        if (!a || !b) continue;
+        if (a === b || stem(a) === stem(b)) {
           dups.push({ source: categories[j], target: categories[i] });
         }
       }
@@ -165,17 +168,21 @@ export default function CategoriesPage() {
     }
   };
 
-  // Merge near-duplicate category helper
+  // Remove duplicate empty category (backend rejects if products are still assigned)
   const handleMerge = async () => {
     if (!mergeModal.source || !mergeModal.target) return;
     try {
-      // Delete the duplicate source category
       await api.delete(`/categories/${mergeModal.source._id}`);
       setCategories((current) => current.filter((c) => c._id !== mergeModal.source._id));
-      toast.success(`Merged "${mergeModal.source.name}" into "${mergeModal.target.name}"`);
+      toast.success(`Removed duplicate "${mergeModal.source.name}". Keep "${mergeModal.target.name}".`);
       setMergeModal({ isOpen: false, source: null, target: null });
     } catch (error) {
-      toast.error(error.message || 'Merge failed');
+      const msg = error?.response?.data?.error || error.message || 'Merge failed';
+      toast.error(
+        msg.includes('in use') || error?.response?.status === 409
+          ? `Reassign products from "${mergeModal.source.name}" to "${mergeModal.target.name}" in Products before merging.`
+          : msg
+      );
     }
   };
 

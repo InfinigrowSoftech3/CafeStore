@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../services/api';
+import { useTenant } from '../context/TenantContext';
 import PageHeader from '../components/common/PageHeader';
 import StatusPill from '../components/common/StatusPill';
 import EmptyState from '../components/common/EmptyState';
@@ -13,6 +14,8 @@ import Drawer from '../components/common/Drawer';
 import ConfirmDialog from '../components/common/ConfirmDialog';
 
 export default function NotificationsPage() {
+  const tenant = useTenant();
+  const cafeName = tenant?.name || 'Café';
   const [stats, setStats] = useState(null);
   const [statsLoading, setStatsLoading] = useState(true);
 
@@ -204,7 +207,7 @@ export default function NotificationsPage() {
   const totalDispatched = stats?.notificationsSent || 0;
   const successRate = totalDispatched > 0
     ? `${Math.round((deliveriesSuccessful / totalDispatched) * 100)}%`
-    : '100%';
+    : '—';
 
   return (
     <div className="space-y-6 pb-12">
@@ -415,10 +418,10 @@ export default function NotificationsPage() {
             <div className="rounded-2xl bg-white/10 p-3.5 backdrop-blur-md border border-white/15 space-y-1">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5">
-                  <div className="h-4 w-4 rounded-full bg-amber-500 flex items-center justify-center text-[9px] font-bold text-white">
-                    ☕
+                  <div className="h-4 w-4 rounded-full bg-[var(--brand-primary)] flex items-center justify-center text-white">
+                    <Bell size={10} />
                   </div>
-                  <span className="text-[11px] font-bold text-white/90">Brewhaus Café</span>
+                  <span className="text-[11px] font-semibold text-white/90">{cafeName}</span>
                 </div>
                 <span className="text-[9px] text-white/50">now</span>
               </div>

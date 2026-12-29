@@ -44,18 +44,11 @@ export default function CustomersModal({
     }
     setSaving(true);
     try {
-      const { data } = await api.post('/customers', {
-        name: newName.trim(),
-        phone: newPhone.trim(),
-        email: newEmail.trim() || undefined,
-      });
-      toast.success('Customer registered successfully!');
-      const created = data?.customer || data;
-      onSelectCustomer(created.name, created.phone);
+      // Attach guest directly to the current POS ticket (backend registers customers automatically on order checkout)
+      onSelectCustomer(newName.trim(), newPhone.trim());
+      toast.success('Guest attached to current order');
       setIsAdding(false);
       onClose();
-    } catch (err) {
-      toast.error(err.response?.data?.error || err.message || 'Failed to save customer');
     } finally {
       setSaving(false);
     }

@@ -36,6 +36,7 @@ import { useTenant } from '../context/TenantContext';
 import { useAuth } from '../context/AuthContext';
 import { formatMoney } from '../utils/money';
 import { subscribeToLiveStream } from '../utils/liveStream';
+import KpiCard from '../components/common/KpiCard';
 
 const formatYmd = (date) => {
   const y = date.getFullYear();
@@ -354,12 +355,9 @@ export default function DashboardPage() {
         setTopProducts([]);
       }
 
-      // Low stock items
-      if (inventoryRes.data?.lowStockItems) {
-        setLowStockItems(inventoryRes.data.lowStockItems.slice(0, 4));
-      } else {
-        setLowStockItems([]);
-      }
+      // Low stock items (backend returns `alerts` with `currentQuantity` and `minimumStock`)
+      const rawAlerts = inventoryRes.data?.alerts || inventoryRes.data?.lowStockItems || [];
+      setLowStockItems(Array.isArray(rawAlerts) ? rawAlerts.slice(0, 5) : []);
 
       // Checklist status
       setChecklist({
@@ -552,122 +550,61 @@ export default function DashboardPage() {
   ];
 
   return (
-    <div className="space-y-6 sm:space-y-7 max-w-[1600px] mx-auto">
-      {/* ── 1. Welcome Banner Section ───────────────────────────── */}
-      <section className="relative overflow-hidden rounded-2xl border border-[#E7E5DF] bg-gradient-to-br from-[#FFFFFF] via-[#FFFFFF] to-[#F4EFE4] p-5 sm:p-7 shadow-[0_2px_14px_-4px_rgba(6,78,59,0.07)]">
-        {/* Decorative Coffee & Champagne-Gold SVG Flourish */}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 260 180"
-          fill="none"
-          className="pointer-events-none absolute -right-4 -bottom-4 h-36 w-52 opacity-20 sm:opacity-30 lg:opacity-45"
-        >
-          <circle cx="195" cy="95" r="78" stroke="#D4AF63" strokeWidth="1" strokeDasharray="4 4" />
-          <circle cx="195" cy="95" r="56" stroke="#064E3B" strokeWidth="1" strokeOpacity="0.25" />
-          {/* Minimalist coffee cup silhouette */}
-          <path
-            d="M162 84 H216 V106 C216 121 204 132 189 132 C174 132 162 121 162 106 V84 Z"
-            fill="#064E3B"
-            fillOpacity="0.1"
-            stroke="#064E3B"
-            strokeOpacity="0.35"
-            strokeWidth="1.5"
-          />
-          <path
-            d="M216 90 H224 C230 90 234 94 234 100 C234 106 230 110 224 110 H216"
-            stroke="#064E3B"
-            strokeOpacity="0.35"
-            strokeWidth="1.5"
-          />
-          <path d="M154 136 H224" stroke="#D4AF63" strokeWidth="2" strokeLinecap="round" />
-          <path
-            d="M178 74 C175 66, 183 61, 180 53"
-            stroke="#D4AF63"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-          />
-          <path
-            d="M192 72 C189 63, 197 58, 194 49"
-            stroke="#064E3B"
-            strokeOpacity="0.35"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-          />
-          <path
-            d="M205 74 C202 66, 210 61, 207 53"
-            stroke="#D4AF63"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-          />
-        </svg>
-
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-          <div className="min-w-0 max-w-2xl">
-            <div className="mb-2.5 inline-flex items-center gap-2 rounded-full border border-[#D4AF63]/40 bg-[#FBF7EB] px-3 py-1 text-[11px] font-semibold text-[#8A6518]">
-              <Coffee size={13} className="text-[#064E3B]" />
-              <span>{todayLabel} · Live Operations</span>
-            </div>
-
-            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#172B27]">
-              {greeting}, {cafeName}!
-            </h2>
-            <p className="mt-1.5 text-xs sm:text-sm text-[#718096] leading-relaxed">
-              Live café activity {rangeLabelText}:{' '}
-              <span className="font-semibold text-[#172B27]">{stats.orderCount} orders</span>,{' '}
-              <span className="font-semibold text-[#064E3B]">{stats.pending} active in kitchen</span>
-              {tables.length > 0 && (
-                <>
-                  {' '}
-                  and{' '}
-                  <span className="font-semibold text-[#172B27]">
-                    {occupiedTables}/{tables.length} tables occupied
-                  </span>
-                </>
-              )}
-              .
-            </p>
-          </div>
-
-          {/* Date Filter Controls & Refresh */}
-          <div className="flex flex-wrap items-center gap-2.5 self-start lg:self-center">
-            <div
-              role="group"
-              aria-label="Dashboard date range"
-              className="inline-flex rounded-xl border border-[#E7E5DF] bg-[#F5F2EA] p-1 text-xs font-semibold text-[#718096]"
-            >
-              {[
-                { key: 'today', label: 'Today' },
-                { key: 'yesterday', label: 'Yesterday' },
-                { key: '7d', label: '7 Days' },
-              ].map((opt) => (
-                <button
-                  key={opt.key}
-                  type="button"
-                  onClick={() => setDateRange(opt.key)}
-                  className={`rounded-lg px-3.5 py-1.5 transition-all cursor-pointer ${
-                    dateRange === opt.key
-                      ? 'bg-[#064E3B] text-white font-bold shadow-xs'
-                      : 'hover:text-[#172B27]'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              ))}
-            </div>
-
-            <button
-              type="button"
-              onClick={handleRefresh}
-              disabled={refreshing}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#E7E5DF] bg-white px-3 text-xs font-semibold text-[#172B27] hover:bg-[#FAFAF7] hover:border-[#064E3B]/30 transition shadow-2xs cursor-pointer disabled:opacity-60"
-              title="Refresh dashboard metrics"
-            >
-              <RefreshCw size={14} className={refreshing ? 'animate-spin text-[#064E3B]' : 'text-[#064E3B]'} />
-              <span className="hidden sm:inline">Refresh</span>
-            </button>
-          </div>
+    <div className="space-y-6 max-w-[1600px] mx-auto">
+      {/* ── 1. Compact Operations Header ─────────────────────────── */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[var(--border-primary)]">
+        <div className="min-w-0">
+          <p className="text-xs font-medium text-[var(--text-muted)]">
+            {todayLabel}
+          </p>
+          <h1 className="mt-0.5 text-xl sm:text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
+            {greeting}, {cafeName}
+          </h1>
+          <p className="mt-1 text-xs sm:text-sm text-[var(--text-secondary)]">
+            {stats.orderCount} orders {rangeLabelText} · {stats.pending} active in kitchen
+            {tables.length > 0 && ` · ${occupiedTables}/${tables.length} tables occupied`}
+          </p>
         </div>
-      </section>
+
+        {/* Date Filter Controls & Refresh */}
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div
+            role="group"
+            aria-label="Dashboard date range"
+            className="inline-flex rounded-xl border border-[var(--border-primary)] bg-[var(--bg-surface)] p-1 text-xs font-medium text-[var(--text-secondary)]"
+          >
+            {[
+              { key: 'today', label: 'Today' },
+              { key: 'yesterday', label: 'Yesterday' },
+              { key: '7d', label: '7 Days' },
+            ].map((opt) => (
+              <button
+                key={opt.key}
+                type="button"
+                onClick={() => setDateRange(opt.key)}
+                className={`rounded-lg px-3 py-1.5 transition cursor-pointer ${
+                  dateRange === opt.key
+                    ? 'bg-[var(--brand-primary)] text-white font-semibold'
+                    : 'hover:text-[var(--text-primary)] hover:bg-[var(--hover-bg)]'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={handleRefresh}
+            disabled={refreshing}
+            className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-surface)] px-3 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--hover-bg)] transition cursor-pointer disabled:opacity-60"
+            title="Refresh dashboard metrics"
+          >
+            <RefreshCw size={14} className={refreshing ? 'animate-spin' : ''} />
+            <span className="hidden sm:inline">Refresh</span>
+          </button>
+        </div>
+      </div>
 
       {/* Error State Banner */}
       {loadError && (
@@ -790,17 +727,16 @@ export default function DashboardPage() {
           ))}
         </div>
       ) : (
-        <section className="grid gap-3.5 sm:gap-4 grid-cols-2 lg:grid-cols-5">
-          <DashboardKpiCard
+        <section className="grid gap-4 grid-cols-2 lg:grid-cols-5">
+          <KpiCard
             icon={ShoppingBag}
             label={orderKpiLabel}
             value={stats.orderCount}
             sublabel={dateRange === 'today' ? `Yesterday: ${stats.prevCount} orders` : `Filtered ${rangeLabelText}`}
             change={ordersChange}
             changeLabel={dateRange === 'today' ? 'vs yesterday' : 'Selected window'}
-            accent="emerald"
           />
-          <DashboardKpiCard
+          <KpiCard
             icon={Banknote}
             label="Gross Revenue"
             value={formatMoney(stats.revenue, currency)}
@@ -811,38 +747,32 @@ export default function DashboardPage() {
             }
             change={revenueChange}
             changeLabel={dateRange === 'today' ? 'vs yesterday' : 'Gross sales'}
-            accent="gold"
           />
-          <DashboardKpiCard
+          <KpiCard
             icon={Clock}
             label="Pending / Kitchen"
             value={stats.pending}
-            sublabel={`${pendingQueue.length} new · ${preparingQueue.length} cooking`}
+            sublabel={`${pendingQueue.length} new · ${preparingQueue.length} preparing`}
             badge={stats.pending > 0 ? 'Active' : null}
-            changeLabel={stats.pending > 0 ? 'In progress' : 'All clear'}
-            accent="amber"
           />
-          <DashboardKpiCard
+          <KpiCard
             icon={CheckCircle2}
             label="Completed"
             value={stats.completed}
             sublabel={`${completionRate}% completion rate`}
-            changeLabel={dateRange === 'today' ? 'Served today' : 'Served orders'}
-            accent="teal"
           />
           <div className="col-span-2 lg:col-span-1">
-            <DashboardKpiCard
+            <KpiCard
               icon={TrendingUp}
-              label="Average Order Value"
+              label="Avg Order Value"
               value={formatMoney(stats.avgOrderValue, currency)}
               sublabel={
                 dateRange === 'today' && stats.prevAov > 0
-                  ? `Yesterday AOV: ${formatMoney(stats.prevAov, currency)}`
-                  : 'Per order basket'
+                  ? `Yesterday: ${formatMoney(stats.prevAov, currency)}`
+                  : 'Per order'
               }
               change={aovChange}
-              changeLabel={dateRange === 'today' ? 'AOV trend' : 'Basket avg'}
-              accent="forest"
+              changeLabel={dateRange === 'today' ? 'vs yesterday' : 'Basket avg'}
             />
           </div>
         </section>
@@ -851,99 +781,62 @@ export default function DashboardPage() {
       {/* ── 4. Live Orders Flow + Revenue by Hour ───────────────── */}
       <section className="grid gap-6 lg:grid-cols-12">
         {/* Left Column (7 cols): Live Orders Flow */}
-        <div className="lg:col-span-7 rounded-2xl border border-[#E7E5DF] bg-white p-5 sm:p-6 shadow-[0_2px_12px_-4px_rgba(6,78,59,0.06)] space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-stone-100">
+        <div className="lg:col-span-7 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-card)] p-5 sm:p-6 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--border-subtle)]">
             <div>
-              <div className="flex items-center gap-2">
-                <span className="relative flex h-2.5 w-2.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500" />
-                </span>
-                <h3 className="font-display text-lg font-bold text-[#172B27]">Live Orders Flow</h3>
-              </div>
-              <p className="mt-0.5 text-xs text-[#718096]">
-                Real-time progression from customer placement to served completion.
+              <h2 className="text-base font-semibold text-[var(--text-primary)]">Live Orders</h2>
+              <p className="mt-0.5 text-xs text-[var(--text-muted)]">
+                Active queue from placement through pickup.
               </p>
             </div>
             <NavLink
               to="/orders"
-              className="inline-flex items-center gap-1 rounded-xl border border-[#E7E5DF] bg-[#FAFAF7] px-3 py-1.5 text-xs font-bold text-[#064E3B] hover:border-[#064E3B]/30 hover:bg-emerald-50/50 transition"
+              className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-primary)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--hover-bg)] transition"
             >
-              <span>View All Orders</span>
+              <span>All Orders</span>
               <ChevronRight size={14} />
             </NavLink>
           </div>
 
-          {/* 4-Stage Order Progression Pipeline */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
-            {flowStages.map((stage, idx) => (
-              <div key={stage.title} className="relative flex items-center">
-                <div
-                  className={`w-full rounded-xl border p-3.5 transition-all ${stage.ring}`}
-                >
-                  <div className="flex items-center justify-between gap-1.5">
-                    <span className="flex items-center gap-1.5 text-[11px] font-bold text-[#172B27] truncate">
-                      <span className={`h-2 w-2 rounded-full shrink-0 ${stage.dot}`} />
-                      <span className="truncate">{stage.title}</span>
-                    </span>
-                  </div>
-                  <div className="mt-2 flex items-baseline justify-between">
-                    <span className="font-display text-2xl font-extrabold text-[#172B27] tabular-nums">
-                      {stage.count}
-                    </span>
-                    <span className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${stage.badge}`}>
-                      {idx === 0 ? 'Queue' : idx === 1 ? 'Cooking' : idx === 2 ? 'Pickup' : 'Done'}
-                    </span>
-                  </div>
+          {/* 4-Stage Summary Strip (clean divider layout instead of nested cards) */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[var(--border-subtle)] border-b border-[var(--border-subtle)] pb-4">
+            {flowStages.map((stage) => (
+              <div key={stage.title} className="py-2 sm:py-0 sm:px-4 first:sm:pl-0 last:sm:pr-0">
+                <div className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
+                  <span className={`h-2 w-2 rounded-full shrink-0 ${stage.dot}`} />
+                  <span className="truncate">{stage.title}</span>
                 </div>
-
-                {idx < flowStages.length - 1 && (
-                  <div
-                    aria-hidden="true"
-                    className="hidden sm:flex absolute -right-2.5 z-10 h-5 w-5 items-center justify-center rounded-full border border-[#E7E5DF] bg-white text-[#718096] shadow-2xs"
-                  >
-                    <ArrowRight size={11} />
-                  </div>
-                )}
+                <div className="mt-1 text-2xl font-semibold text-[var(--text-primary)] tabular-nums">
+                  {stage.count}
+                </div>
               </div>
             ))}
           </div>
 
-          {/* Active Ticket Columns (New Orders, In Kitchen, Ready) */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {/* Active Ticket Lists */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 divide-y sm:divide-y-0 sm:divide-x divide-[var(--border-subtle)]">
             {/* Column 1: New Orders */}
-            <div className="rounded-xl border border-[#E7E5DF] bg-[#FAFAF7] p-3 space-y-2.5">
-              <div className="flex items-center justify-between text-xs font-bold text-[#172B27] pb-2 border-b border-[#E7E5DF]">
-                <span>New Orders</span>
-                <span className="rounded-full bg-amber-100 text-amber-800 px-2 py-0.5 text-[10px] font-bold border border-amber-200">
-                  {pendingQueue.length}
-                </span>
+            <div className="pt-3 sm:pt-0 space-y-2">
+              <div className="flex items-center justify-between text-xs font-semibold text-[var(--text-secondary)] pb-2 border-b border-[var(--border-subtle)]">
+                <span>New</span>
+                <span className="tabular-nums text-[var(--text-muted)]">{pendingQueue.length}</span>
               </div>
 
-              <div className="space-y-2 max-h-[260px] overflow-y-auto custom-scrollbar pr-1">
+              <div className="divide-y divide-[var(--border-subtle)] max-h-[260px] overflow-y-auto custom-scrollbar pr-1">
                 {pendingQueue.length === 0 ? (
-                  <div className="py-7 text-center text-[11px] text-[#718096]">No new orders in queue.</div>
+                  <div className="py-6 text-center text-xs text-[var(--text-muted)]">No new orders.</div>
                 ) : (
-                  pendingQueue.slice(0, 4).map((order) => (
-                    <div
-                      key={order._id}
-                      className="rounded-xl bg-white p-3 border border-[#E7E5DF] shadow-2xs space-y-1.5"
-                    >
-                      <div className="flex items-center justify-between text-xs font-bold text-[#172B27]">
-                        <span>#{order.orderNumber || order._id.slice(-4)}</span>
-                        <span className="text-[10px] text-amber-700 font-mono font-medium">
+                  pendingQueue.slice(0, 5).map((order) => (
+                    <div key={order._id} className="py-2.5 space-y-1">
+                      <div className="flex items-center justify-between text-xs font-medium text-[var(--text-primary)]">
+                        <span className="tabular-nums">#{order.orderNumber || order._id.slice(-4)}</span>
+                        <span className="text-[11px] text-[var(--warning-text)] tabular-nums">
                           {getElapsedMinutes(order.createdAt)}
                         </span>
                       </div>
-                      <div className="text-[11px] text-[#718096] truncate font-medium">
-                        {order.tableNumber ? `Table ${order.tableNumber}` : 'Counter / Takeaway'} ·{' '}
-                        {order.items?.length || 1} items
-                      </div>
-                      <div className="text-xs font-bold text-[#172B27] pt-1.5 border-t border-stone-100 flex justify-between items-center">
-                        <span className="tabular-nums">{formatMoney(order.total, currency)}</span>
-                        <span className="text-[10px] rounded-full bg-amber-50 text-amber-800 border border-amber-200 px-2 py-0.5 uppercase font-bold">
-                          New
-                        </span>
+                      <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
+                        <span className="truncate">{order.tableNumber ? `T${order.tableNumber}` : 'Takeaway'} · {order.items?.length || 1} items</span>
+                        <span className="font-medium text-[var(--text-primary)] tabular-nums">{formatMoney(order.total, currency)}</span>
                       </div>
                     </div>
                   ))
@@ -952,38 +845,27 @@ export default function DashboardPage() {
             </div>
 
             {/* Column 2: In Kitchen */}
-            <div className="rounded-xl border border-[#E7E5DF] bg-[#FAFAF7] p-3 space-y-2.5">
-              <div className="flex items-center justify-between text-xs font-bold text-[#172B27] pb-2 border-b border-[#E7E5DF]">
-                <span>In Kitchen</span>
-                <span className="rounded-full bg-orange-100 text-orange-800 px-2 py-0.5 text-[10px] font-bold border border-orange-200">
-                  {preparingQueue.length}
-                </span>
+            <div className="pt-3 sm:pt-0 sm:pl-4 space-y-2">
+              <div className="flex items-center justify-between text-xs font-semibold text-[var(--text-secondary)] pb-2 border-b border-[var(--border-subtle)]">
+                <span>Preparing</span>
+                <span className="tabular-nums text-[var(--text-muted)]">{preparingQueue.length}</span>
               </div>
 
-              <div className="space-y-2 max-h-[260px] overflow-y-auto custom-scrollbar pr-1">
+              <div className="divide-y divide-[var(--border-subtle)] max-h-[260px] overflow-y-auto custom-scrollbar pr-1">
                 {preparingQueue.length === 0 ? (
-                  <div className="py-7 text-center text-[11px] text-[#718096]">Kitchen is all clear!</div>
+                  <div className="py-6 text-center text-xs text-[var(--text-muted)]">Kitchen is clear.</div>
                 ) : (
-                  preparingQueue.slice(0, 4).map((order) => (
-                    <div
-                      key={order._id}
-                      className="rounded-xl bg-white p-3 border border-[#E7E5DF] shadow-2xs space-y-1.5"
-                    >
-                      <div className="flex items-center justify-between text-xs font-bold text-[#172B27]">
-                        <span>#{order.orderNumber || order._id.slice(-4)}</span>
-                        <span className="text-[10px] text-orange-700 font-mono font-medium">
+                  preparingQueue.slice(0, 5).map((order) => (
+                    <div key={order._id} className="py-2.5 space-y-1">
+                      <div className="flex items-center justify-between text-xs font-medium text-[var(--text-primary)]">
+                        <span className="tabular-nums">#{order.orderNumber || order._id.slice(-4)}</span>
+                        <span className="text-[11px] text-[var(--text-muted)] tabular-nums">
                           {getElapsedMinutes(order.createdAt)}
                         </span>
                       </div>
-                      <div className="text-[11px] text-[#718096] truncate font-medium">
-                        {order.tableNumber ? `Table ${order.tableNumber}` : 'Takeaway'} ·{' '}
-                        {order.items?.length || 1} items
-                      </div>
-                      <div className="text-xs font-bold text-[#172B27] pt-1.5 border-t border-stone-100 flex justify-between items-center">
-                        <span className="tabular-nums">{formatMoney(order.total, currency)}</span>
-                        <span className="text-[10px] rounded-full bg-orange-50 text-orange-800 border border-orange-200 px-2 py-0.5 uppercase font-bold">
-                          Cooking
-                        </span>
+                      <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
+                        <span className="truncate">{order.tableNumber ? `T${order.tableNumber}` : 'Takeaway'} · {order.items?.length || 1} items</span>
+                        <span className="font-medium text-[var(--text-primary)] tabular-nums">{formatMoney(order.total, currency)}</span>
                       </div>
                     </div>
                   ))
@@ -992,38 +874,27 @@ export default function DashboardPage() {
             </div>
 
             {/* Column 3: Ready */}
-            <div className="rounded-xl border border-[#E7E5DF] bg-[#FAFAF7] p-3 space-y-2.5">
-              <div className="flex items-center justify-between text-xs font-bold text-[#172B27] pb-2 border-b border-[#E7E5DF]">
-                <span>Ready to Serve</span>
-                <span className="rounded-full bg-emerald-100 text-[#064E3B] px-2 py-0.5 text-[10px] font-bold border border-emerald-200">
-                  {readyQueue.length}
-                </span>
+            <div className="pt-3 sm:pt-0 sm:pl-4 space-y-2">
+              <div className="flex items-center justify-between text-xs font-semibold text-[var(--text-secondary)] pb-2 border-b border-[var(--border-subtle)]">
+                <span>Ready</span>
+                <span className="tabular-nums text-[var(--text-muted)]">{readyQueue.length}</span>
               </div>
 
-              <div className="space-y-2 max-h-[260px] overflow-y-auto custom-scrollbar pr-1">
+              <div className="divide-y divide-[var(--border-subtle)] max-h-[260px] overflow-y-auto custom-scrollbar pr-1">
                 {readyQueue.length === 0 ? (
-                  <div className="py-7 text-center text-[11px] text-[#718096]">No tickets waiting for pickup.</div>
+                  <div className="py-6 text-center text-xs text-[var(--text-muted)]">None waiting for pickup.</div>
                 ) : (
-                  readyQueue.slice(0, 4).map((order) => (
-                    <div
-                      key={order._id}
-                      className="rounded-xl bg-white p-3 border border-[#E7E5DF] shadow-2xs space-y-1.5"
-                    >
-                      <div className="flex items-center justify-between text-xs font-bold text-[#172B27]">
-                        <span>#{order.orderNumber || order._id.slice(-4)}</span>
-                        <span className="text-[10px] text-[#064E3B] font-mono font-medium">
+                  readyQueue.slice(0, 5).map((order) => (
+                    <div key={order._id} className="py-2.5 space-y-1">
+                      <div className="flex items-center justify-between text-xs font-medium text-[var(--text-primary)]">
+                        <span className="tabular-nums">#{order.orderNumber || order._id.slice(-4)}</span>
+                        <span className="text-[11px] text-[var(--success-text)] tabular-nums">
                           {getElapsedMinutes(order.createdAt)}
                         </span>
                       </div>
-                      <div className="text-[11px] text-[#718096] truncate font-medium">
-                        {order.tableNumber ? `Table ${order.tableNumber}` : 'Counter'} ·{' '}
-                        {order.items?.length || 1} items
-                      </div>
-                      <div className="text-xs font-bold text-[#172B27] pt-1.5 border-t border-stone-100 flex justify-between items-center">
-                        <span className="tabular-nums">{formatMoney(order.total, currency)}</span>
-                        <span className="text-[10px] rounded-full bg-emerald-50 text-[#064E3B] border border-emerald-200 px-2 py-0.5 uppercase font-bold">
-                          Ready
-                        </span>
+                      <div className="flex items-center justify-between text-xs text-[var(--text-muted)]">
+                        <span className="truncate">{order.tableNumber ? `T${order.tableNumber}` : 'Counter'} · {order.items?.length || 1} items</span>
+                        <span className="font-medium text-[var(--text-primary)] tabular-nums">{formatMoney(order.total, currency)}</span>
                       </div>
                     </div>
                   ))
@@ -1034,73 +905,62 @@ export default function DashboardPage() {
         </div>
 
         {/* Right Column (5 cols): Revenue by Hour Bar Chart */}
-        <div className="lg:col-span-5 rounded-2xl border border-[#E7E5DF] bg-white p-5 sm:p-6 shadow-[0_2px_12px_-4px_rgba(6,78,59,0.06)] flex flex-col justify-between">
+        <div className="lg:col-span-5 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-card)] p-5 sm:p-6 flex flex-col justify-between">
           <div>
             <div className="flex flex-wrap items-start justify-between gap-2 mb-1">
               <div>
-                <h3 className="font-display text-lg font-bold text-[#172B27]">Revenue by Hour</h3>
-                <p className="text-xs text-[#718096] mt-0.5">
-                  Hourly café sales distribution ({rangeLabelText}).
+                <h2 className="text-base font-semibold text-[var(--text-primary)]">Revenue by Hour</h2>
+                <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                  Sales distribution ({rangeLabelText}).
                 </p>
               </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF63]/40 bg-[#FBF7EB] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#8A6518]">
-                <Flame size={12} className="text-[#064E3B]" />
-                <span>Hourly Rush</span>
-              </span>
             </div>
 
             <div className="mt-4 h-64 w-full">
               {!hasHourlyRevenue && !hourlyData.some((h) => h.orders > 0) ? (
-                <div className="flex h-full flex-col items-center justify-center rounded-xl border border-dashed border-[#E7E5DF] bg-[#FAFAF7] p-6 text-center">
-                  <BarChart3 size={24} className="text-[#718096]/60 mb-2" />
-                  <p className="text-xs font-semibold text-[#172B27]">No hourly revenue data yet</p>
-                  <p className="text-[11px] text-[#718096] mt-0.5">
-                    Sales bars will appear as orders come in {rangeLabelText}.
+                <div className="flex h-full flex-col items-center justify-center rounded-xl border border-dashed border-[var(--border-primary)] bg-[var(--bg-elevated)]/40 p-6 text-center">
+                  <BarChart3 size={22} className="text-[var(--text-muted)] mb-2" />
+                  <p className="text-xs font-medium text-[var(--text-primary)]">No hourly revenue yet</p>
+                  <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                    Bars appear as orders come in {rangeLabelText}.
                   </p>
                 </div>
               ) : (
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={hourlyData} margin={{ top: 10, right: 6, left: -16, bottom: 0 }}>
-                    <defs>
-                      <linearGradient id="hourlyRevenueBarGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stopColor="#10B981" stopOpacity={0.95} />
-                        <stop offset="55%" stopColor="#064E3B" stopOpacity={0.95} />
-                        <stop offset="100%" stopColor="#0B3D2E" stopOpacity={1} />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#EFECE4" vertical={false} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" vertical={false} />
                     <XAxis
                       dataKey="hour"
-                      tick={{ fontSize: 10, fill: '#718096' }}
+                      tick={{ fontSize: 10, fill: 'var(--text-muted)' }}
                       tickLine={false}
                       axisLine={false}
                       interval={2}
                     />
                     <YAxis
-                      tick={{ fontSize: 10, fill: '#718096' }}
+                      tick={{ fontSize: 10, fill: 'var(--text-muted)' }}
                       tickLine={false}
                       axisLine={false}
                       tickFormatter={(v) => `${currency}${v >= 1000 ? `${(v / 1000).toFixed(1)}k` : v}`}
                     />
                     <Tooltip
-                      cursor={{ fill: 'rgba(6, 78, 59, 0.05)' }}
+                      cursor={{ fill: 'var(--hover-bg)' }}
                       formatter={(val, name) =>
                         name === 'revenue'
                           ? [formatMoney(val, currency), 'Revenue']
                           : [val, 'Orders']
                       }
                       contentStyle={{
-                        borderRadius: '12px',
-                        border: '1px solid #E7E5DF',
-                        backgroundColor: '#FFFFFF',
+                        borderRadius: '10px',
+                        border: '1px solid var(--border-primary)',
+                        backgroundColor: 'var(--popover-bg)',
+                        color: 'var(--text-primary)',
                         fontSize: '12px',
-                        boxShadow: '0 10px 25px -5px rgba(6, 78, 59, 0.12)',
                       }}
                     />
                     <Bar
                       dataKey="revenue"
-                      fill="url(#hourlyRevenueBarGrad)"
-                      radius={[7, 7, 2, 2]}
+                      fill="var(--brand-primary)"
+                      radius={[4, 4, 0, 0]}
                       maxBarSize={26}
                     />
                   </BarChart>
@@ -1109,22 +969,22 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="mt-4 pt-3.5 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2 text-xs text-[#718096]">
+          <div className="mt-4 pt-3 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
             <span>
               {peakHourSlot ? (
                 <>
-                  Peak rush at <strong className="text-[#172B27]">{peakHourSlot.hour}</strong> (
+                  Peak at <strong className="text-[var(--text-primary)]">{peakHourSlot.hour}</strong> (
                   {formatMoney(peakHourSlot.revenue, currency)} · {peakHourSlot.orders} orders)
                 </>
               ) : (
-                'Peak rush will highlight once orders arrive'
+                'Peak hour highlights once orders arrive'
               )}
             </span>
             <NavLink
               to="/analytics"
-              className="inline-flex items-center gap-1 font-bold text-[#064E3B] hover:text-[#0B3D2E] hover:underline"
+              className="inline-flex items-center gap-1 font-medium text-[var(--brand-primary)] hover:underline"
             >
-              <span>Full Analytics</span>
+              <span>Reports</span>
               <ArrowRight size={12} />
             </NavLink>
           </div>
@@ -1219,20 +1079,25 @@ export default function DashboardPage() {
                   </div>
                 ) : (
                   tables.map((tbl) => {
-                    const isOcc = tbl.status === 'occupied';
+                    const num = tbl.tableNumber ?? tbl.number ?? '?';
+                    const st = String(tbl.effectiveStatus || tbl.status || '').toUpperCase();
+                    const isOcc = ['OCCUPIED', 'WAITING_PAYMENT'].includes(st);
+                    const isReserved = st === 'RESERVED';
                     return (
                       <div
-                        key={tbl._id || tbl.number}
-                        className={`flex flex-col items-center justify-center h-12 rounded-xl border text-[11px] font-bold transition ${
+                        key={tbl._id || num}
+                        className={`flex flex-col items-center justify-center h-12 rounded-lg border text-[11px] font-semibold transition ${
                           isOcc
-                            ? 'bg-emerald-50 border-emerald-300 text-[#064E3B] shadow-2xs'
-                            : 'bg-[#FAFAF7] border-[#E7E5DF] text-[#718096] hover:border-[#064E3B]/30'
+                            ? 'bg-[var(--warning-bg)] border-[var(--warning-border)] text-[var(--warning-text)]'
+                            : isReserved
+                            ? 'bg-[var(--info-bg)] border-[var(--info-border)] text-[var(--info-text)]'
+                            : 'bg-[var(--bg-elevated)] border-[var(--border-primary)] text-[var(--text-secondary)]'
                         }`}
-                        title={`Table ${tbl.number} (${isOcc ? 'Occupied' : 'Vacant'})`}
+                        title={`Table ${num} (${isOcc ? 'Occupied' : isReserved ? 'Reserved' : 'Available'})`}
                       >
-                        <span>T{tbl.number}</span>
-                        <span className="text-[8px] font-semibold uppercase">
-                          {isOcc ? 'Diners' : 'Free'}
+                        <span className="tabular-nums">T{num}</span>
+                        <span className="text-[9px] font-medium">
+                          {isOcc ? 'Busy' : isReserved ? 'Held' : 'Free'}
                         </span>
                       </div>
                     );
@@ -1273,22 +1138,26 @@ export default function DashboardPage() {
                   <span>All ingredients above reorder levels!</span>
                 </div>
               ) : (
-                lowStockItems.map((item, idx) => (
-                  <div
-                    key={idx}
-                    className="flex items-center justify-between p-2.5 rounded-xl bg-rose-50/55 border border-rose-200/60 text-xs"
-                  >
-                    <div className="min-w-0 pr-2">
-                      <span className="font-bold text-rose-950 block truncate">{item.name}</span>
-                      <span className="text-[10px] text-rose-700">
-                        Min buffer: {item.reorderLevel} {item.unit}
+                lowStockItems.map((item, idx) => {
+                  const qty = item.currentQuantity ?? item.currentStock ?? 0;
+                  const min = item.minimumStock ?? item.reorderLevel ?? 0;
+                  return (
+                    <div
+                      key={item._id || idx}
+                      className="flex items-center justify-between p-2.5 rounded-lg bg-[var(--danger-bg)] border border-[var(--danger-border)] text-xs"
+                    >
+                      <div className="min-w-0 pr-2">
+                        <span className="font-semibold text-[var(--danger-text)] block truncate">{item.name}</span>
+                        <span className="text-[11px] text-[var(--danger-text)] opacity-80">
+                          Min: {min} {item.unit}
+                        </span>
+                      </div>
+                      <span className="font-semibold text-[var(--danger-text)] tabular-nums shrink-0">
+                        {qty} {item.unit}
                       </span>
                     </div>
-                    <span className="font-bold text-rose-800 font-mono shrink-0">
-                      {item.currentStock} {item.unit}
-                    </span>
-                  </div>
-                ))
+                  );
+                })
               )}
             </div>
           </div>

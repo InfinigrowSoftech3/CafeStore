@@ -327,9 +327,9 @@ export default function CustomersPage() {
               placeholder="All Frequencies"
               options={[
                 { value: '', label: 'All Frequencies' },
-                { value: 'frequent', label: 'VIP (3+ Visits)' },
-                { value: 'repeat', label: 'Repeat (2 Visits)' },
-                { value: 'one-time', label: 'First Time (1 Visit)' },
+                { value: '5+', label: 'Regulars (5+ visits)' },
+                { value: '2-4', label: 'Repeat (2–4 visits)' },
+                { value: '1', label: 'First-time (1 visit)' },
               ]}
               className="flex-1 sm:flex-initial min-w-[140px]"
             />

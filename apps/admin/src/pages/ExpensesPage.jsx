@@ -17,16 +17,16 @@ import KpiCard from '../components/common/KpiCard';
 import SearchInput from '../components/common/SearchInput';
 
 const CATEGORY_META = {
-  raw_material: { label: 'Raw Ingredients / Groceries', icon: '🥛', color: '#10B981' },
-  rent: { label: 'Rent & Lease', icon: '🏠', color: '#F59E0B' },
-  electricity: { label: 'Electricity & Power', icon: '⚡', color: '#F97316' },
-  water: { label: 'Water & Utility', icon: '💧', color: '#06B6D4' },
-  salary: { label: 'Staff Salaries', icon: '👥', color: '#6366F1' },
-  marketing: { label: 'Marketing & Ads', icon: '📢', color: '#EC4899' },
-  maintenance: { label: 'Equipment Maintenance', icon: '🔧', color: '#8B5CF6' },
-  internet: { label: 'Internet & Software', icon: '🌐', color: '#3B82F6' },
-  transport: { label: 'Transport & Logistics', icon: '🚚', color: '#14B8A6' },
-  other: { label: 'Miscellaneous Other', icon: '📦', color: '#64748B' },
+  raw_material: { label: 'Raw Ingredients / Groceries', color: '#0F766E' },
+  rent: { label: 'Rent & Lease', color: '#D97706' },
+  electricity: { label: 'Electricity & Power', color: '#EA580C' },
+  water: { label: 'Water & Utility', color: '#0284C7' },
+  salary: { label: 'Staff Salaries', color: '#4F46E5' },
+  marketing: { label: 'Marketing & Ads', color: '#DB2777' },
+  maintenance: { label: 'Equipment Maintenance', color: '#7C3AED' },
+  internet: { label: 'Internet & Software', color: '#2563EB' },
+  transport: { label: 'Transport & Logistics', color: '#059669' },
+  other: { label: 'Miscellaneous', color: '#64748B' },
 };
 
 const PAYMENT_METHOD_LABELS = {
@@ -232,19 +232,20 @@ export default function ExpensesPage() {
       {/* Page Header with primary action */}
       <PageHeader
         title="Operating Expenses"
-        subtitle="Track day-to-day café overheads, ingredients, utilities, and vendor payouts with full GST compliance"
+        subtitle="Track overheads, ingredients, utilities, and vendor payouts."
         breadcrumbs={[
           { label: 'Finance', to: '/expenses' },
           { label: 'Operating Expenses' },
         ]}
         actions={
           <button
+            type="button"
             onClick={() => {
               resetForm();
               setEditingExpense(null);
               setShowDrawer(true);
             }}
-            className="btn-primary rounded-xl px-4 py-2 text-xs font-semibold flex items-center gap-1.5 shadow-sm"
+            className="btn-primary text-xs px-4 py-2"
           >
             <Plus size={15} />
             <span>Record Expense</span>
@@ -255,33 +256,28 @@ export default function ExpensesPage() {
       {/* KPI Cards Row */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <KpiCard
-          title="Total Operating Expenses"
-          value={formatMoney(totalSpend)}
-          subtext={`${expenses.length} record(s) matching selected filter`}
-          trend={expenses.length > 0 ? { direction: 'down', text: 'Expenditure Recorded' } : null}
+          label="Total Operating Expenses"
+          value={formatMoney(totalSpend, currency)}
+          sublabel={`${expenses.length} record${expenses.length === 1 ? '' : 's'} matching filter`}
           icon={TrendingDown}
-          iconColor="text-red-500 bg-red-50"
         />
 
         <KpiCard
-          title="Average Ticket Spend"
-          value={formatMoney(avgExpense)}
-          subtext="Per recorded voucher / invoice"
-          trend={{ direction: 'neutral', text: 'Avg per entry' }}
+          label="Average Expense"
+          value={formatMoney(avgExpense, currency)}
+          sublabel="Per recorded entry"
           icon={Receipt}
-          iconColor="text-[#0F3D2E] bg-emerald-50"
         />
 
         <KpiCard
-          title="Top Expense Category"
-          value={topCategory ? topCategory.name.split('/')[0] : 'None'}
-          subtext={
+          label="Top Category"
+          value={topCategory ? topCategory.name.split('/')[0].trim() : 'None'}
+          sublabel={
             topCategory && totalSpend > 0
-              ? `${formatMoney(topCategory.value)} (${Math.round((topCategory.value / totalSpend) * 100)}% of total)`
+              ? `${formatMoney(topCategory.value, currency)} (${Math.round((topCategory.value / totalSpend) * 100)}% of total)`
               : 'No entries'
           }
           icon={PieChartIcon}
-          iconColor="text-[#0F3D2E] bg-emerald-50"
         />
       </div>
 
@@ -306,20 +302,20 @@ export default function ExpensesPage() {
                     ))}
                   </Pie>
                   <Tooltip
-                    formatter={(val) => [`${currency} ${Number(val).toLocaleString('en-IN')}`, 'Spend']}
+                    formatter={(val) => [formatMoney(val, currency), 'Spend']}
                     contentStyle={{
-                      backgroundColor: '#1C120C',
-                      borderColor: '#43281C',
-                      borderRadius: '12px',
-                      color: '#fff',
+                      backgroundColor: 'var(--popover-bg)',
+                      borderColor: 'var(--popover-border)',
+                      borderRadius: '10px',
+                      color: 'var(--text-primary)',
                       fontSize: '12px',
                     }}
                   />
                 </PieChart>
               </ResponsiveContainer>
               <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-stone-400">Total</span>
-                <span className="text-sm font-bold font-mono text-espresso-950">{formatMoney(totalSpend)}</span>
+                <span className="text-[11px] font-medium text-[var(--text-muted)]">Total</span>
+                <span className="text-sm font-semibold tabular-nums text-[var(--text-primary)]">{formatMoney(totalSpend, currency)}</span>
               </div>
             </div>
 

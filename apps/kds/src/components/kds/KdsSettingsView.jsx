@@ -163,6 +163,7 @@ export default function KdsSettingsView({
               </label>
               <input
                 type="number"
+                inputMode="numeric"
                 min={3}
                 max={45}
                 value={settings.warningMinutes}
@@ -182,6 +183,7 @@ export default function KdsSettingsView({
               </label>
               <input
                 type="number"
+                inputMode="numeric"
                 min={5}
                 max={90}
                 value={settings.delayedMinutes}
@@ -249,7 +251,7 @@ export default function KdsSettingsView({
               </span>
             </div>
             <div className="flex items-center justify-between rounded-xl bg-[#F4F8F5] px-3.5 py-2.5">
-              <span className="font-medium text-[#64748B]">Live Order Stream (SSE)</span>
+              <span className="font-medium text-[#64748B]">Live Order Stream (Socket.IO)</span>
               <span className={`font-bold ${sseConnected ? 'text-[#16A34A]' : 'text-amber-700'}`}>
                 {sseConnected ? 'Connected · Real-Time' : 'Reconnecting / Polling'}
               </span>

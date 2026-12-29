@@ -136,6 +136,7 @@ export default function CheckoutPanel({
               />
               <input
                 type="tel"
+                inputMode="numeric"
                 maxLength={10}
                 placeholder="10-digit phone"
                 value={customerPhone}

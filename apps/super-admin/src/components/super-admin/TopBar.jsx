@@ -132,25 +132,29 @@ export default function TopBar({
                 onClick={(e) => e.stopPropagation()}
                 className="absolute right-0 top-full mt-2 w-72 max-w-[calc(100vw-1.5rem)] rounded-2xl border border-[var(--popover-border)] bg-[var(--popover-bg)] p-3 shadow-2xl text-xs z-40 animate-in fade-in zoom-in-95 duration-150"
               >
-                <div className="flex items-center justify-between pb-2 border-b border-[var(--border-primary)] font-bold text-[var(--text-primary)]">
-                  <span>Platform Notifications</span>
-                  <span className="text-[10px] text-[var(--sa-primary)] font-bold">Live</span>
+                <div className="flex items-center justify-between pb-2 border-b border-[var(--border-primary)] font-semibold text-[var(--text-primary)]">
+                  <span>Platform Alerts</span>
+                  <span className="text-[11px] font-medium text-[var(--text-muted)] tabular-nums">
+                    {activeAlertCount} active
+                  </span>
                 </div>
-                <div className="py-3 space-y-2 text-[var(--text-secondary)]">
-                  <div className="flex items-start gap-2 bg-[var(--hover-bg)] p-2.5 rounded-xl border border-[var(--border-primary)]">
-                    <CheckCircle2 size={14} className="text-[var(--sa-success)] mt-0.5 shrink-0" />
-                    <div>
-                      <div className="font-semibold text-[var(--text-primary)]">Platform Health 100%</div>
-                      <div className="text-[10px] text-[var(--text-muted)]">All registered café subdomains active and online.</div>
+                <div className="py-3 text-xs text-[var(--text-secondary)]">
+                  {activeAlertCount > 0 ? (
+                    <div className="flex items-start gap-2 bg-[var(--warning-bg)] p-2.5 rounded-xl border border-[var(--warning-border)] text-[var(--warning-text)]">
+                      <div>
+                        <div className="font-semibold">{activeAlertCount} tenant alert{activeAlertCount === 1 ? '' : 's'} need review</div>
+                        <div className="text-[11px] opacity-85 mt-0.5">Open the Cafés directory to inspect suspended or flagged accounts.</div>
+                      </div>
                     </div>
-                  </div>
-                  <div className="flex items-start gap-2 bg-[var(--hover-bg)] p-2.5 rounded-xl border border-[var(--border-primary)]">
-                    <ShieldCheck size={14} className="text-[var(--sa-primary)] mt-0.5 shrink-0" />
-                    <div>
-                      <div className="font-semibold text-[var(--text-primary)]">Pure Vegetarian Filter</div>
-                      <div className="text-[10px] text-[var(--text-muted)]">Zero-meat / zero-egg verification active across all menus.</div>
+                  ) : (
+                    <div className="flex items-start gap-2 bg-[var(--hover-bg)] p-2.5 rounded-xl border border-[var(--border-primary)]">
+                      <CheckCircle2 size={14} className="text-[var(--sa-success)] mt-0.5 shrink-0" />
+                      <div>
+                        <div className="font-medium text-[var(--text-primary)]">No active alerts</div>
+                        <div className="text-[11px] text-[var(--text-muted)]">All monitored cafés are operating normally.</div>
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </div>
               </div>
             )}

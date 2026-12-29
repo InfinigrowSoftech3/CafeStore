@@ -67,7 +67,7 @@ export default function CustomerProductCard({
   const handleDecrement = (e) => {
     e.stopPropagation();
     if (cartItems.length === 1) {
-      updateQuantity(cartItems[0]._id, cartItems[0].quantity - 1);
+      updateQuantity(cartItems[0].key, cartItems[0].quantity - 1);
     } else if (cartItems.length > 1) {
       // Multiple variant configurations in cart, open customize modal
       onSelect(product);

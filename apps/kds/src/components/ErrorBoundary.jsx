@@ -38,21 +38,21 @@ export default class ErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#F8F6F2] text-[#1C1815] flex items-center justify-center p-4 sm:p-6 font-sans select-none">
-          <div className="w-full max-w-lg rounded-3xl border border-[#E5DED5] bg-white p-6 sm:p-8 shadow-xl text-center">
-            <div className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-amber-50 border border-amber-200 px-3.5 py-1 text-xs font-bold text-amber-700">
+        <div className="min-h-[100dvh] bg-[#F4F8F5] text-[#102A20] flex items-center justify-center p-4 sm:p-6 font-sans">
+          <div className="w-full max-w-lg rounded-2xl border border-[#DCE8DF] bg-white p-6 sm:p-8 shadow-sm text-center">
+            <div className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-amber-50 border border-amber-200 px-3 py-1 text-xs font-semibold text-amber-700">
               <AlertTriangle size={14} className="text-amber-600" />
-              <span>Kitchen Display Recovery Mode</span>
+              <span>Kitchen Display Recovery</span>
             </div>
 
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-100 text-amber-600 border border-amber-200 shadow-sm">
-              <AlertTriangle size={32} />
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-amber-50 text-amber-600 border border-amber-200">
+              <AlertTriangle size={28} />
             </div>
 
-            <h1 className="font-display text-2xl font-bold tracking-tight text-[#1C1815] mb-2">
+            <h1 className="text-xl font-semibold tracking-tight text-[#102A20] mb-2">
               Kitchen Display Needs Attention
             </h1>
-            <p className="text-xs text-[#6E645B] mb-6 max-w-sm mx-auto leading-relaxed">
+            <p className="text-sm text-[#64748B] mb-6 max-w-sm mx-auto leading-relaxed">
               The ticket board protected the active queue. You can reload the kitchen display or reset the local station.
             </p>
 

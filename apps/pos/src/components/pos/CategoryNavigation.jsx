@@ -1,15 +1,15 @@
 import React from 'react';
+import { Coffee, CupSoda, Croissant, UtensilsCrossed, CakeSlice, LayoutGrid } from 'lucide-react';
 import CategoryChip from '../ui/CategoryChip';
 import { CategoryChipSkeleton } from '../ui/Skeleton';
 
-const getCategoryIcon = (catName) => {
+const renderCategoryIcon = (catName) => {
   const n = String(catName || '').toLowerCase();
-  if (n.includes('coffee') || n.includes('brew')) return '☕';
-  if (n.includes('cold') || n.includes('tonic') || n.includes('drink') || n.includes('beverage')) return '🧊';
-  if (n.includes('bakery') || n.includes('toast') || n.includes('croissant')) return '🥐';
-  if (n.includes('meal') || n.includes('pizza') || n.includes('burger') || n.includes('bites')) return '🍕';
-  if (n.includes('dessert') || n.includes('cake') || n.includes('sweet')) return '🍰';
-  return '🍽️';
+  if (n.includes('coffee') || n.includes('brew') || n.includes('tea')) return <Coffee size={14} />;
+  if (n.includes('cold') || n.includes('tonic') || n.includes('drink') || n.includes('beverage')) return <CupSoda size={14} />;
+  if (n.includes('bakery') || n.includes('toast') || n.includes('croissant')) return <Croissant size={14} />;
+  if (n.includes('dessert') || n.includes('cake') || n.includes('sweet')) return <CakeSlice size={14} />;
+  return <UtensilsCrossed size={14} />;
 };
 
 export default function CategoryNavigation({
@@ -26,7 +26,7 @@ export default function CategoryNavigation({
     >
       <CategoryChip
         name="All Menu"
-        icon="✨"
+        icon={<LayoutGrid size={14} />}
         count={products.length}
         isActive={selectedCategory === 'ALL'}
         onClick={() => onSelectCategory('ALL')}
@@ -48,7 +48,7 @@ export default function CategoryNavigation({
             <CategoryChip
               key={catId}
               name={cat.name || String(cat)}
-              icon={cat.icon || getCategoryIcon(cat.name)}
+              icon={renderCategoryIcon(cat.name)}
               count={count}
               isActive={selectedCategory === catId}
               onClick={() => onSelectCategory(catId)}

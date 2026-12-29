@@ -591,11 +591,12 @@ export default function POSPage({ onLogout, user: propUser }) {
     if (clean.length === 10 && isOnline) {
       try {
         const { data } = await api
-          .get(`/customers/lookup?phone=${clean}`)
+          .get(`/customers?search=${encodeURIComponent(clean)}&limit=1`)
           .catch(() => ({ data: null }));
-        if (data?.customer?.name) {
-          setCustomerName(data.customer.name);
-          toast.success(`Patron found: ${data.customer.name}`);
+        const matched = data?.customers?.[0] || data?.customer;
+        if (matched?.name) {
+          setCustomerName(matched.name);
+          toast.success(`Patron found: ${matched.name}`);
         }
       } catch {
         // Best-effort lookup

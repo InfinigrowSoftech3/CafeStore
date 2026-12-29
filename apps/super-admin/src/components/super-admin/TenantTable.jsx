@@ -3,7 +3,7 @@ import {
   Search, Filter, SlidersHorizontal, Download, ArrowUpDown, Copy, Check,
   MoreVertical, Eye, ArrowUpRight, ShieldAlert, CheckCircle2, UserPlus,
   ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Store, ExternalLink,
-  Layers, UtensilsCrossed, Calendar, Mail, User, Sparkles
+  Layers, UtensilsCrossed, Calendar, Mail, User, Sparkles, Pencil
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { env } from '../../config/env';
@@ -606,7 +606,7 @@ export default function TenantTable({
                               title="Click to change plan"
                             >
                               <span className="capitalize">{t.plan || 'Starter'}</span>
-                              <span className="text-[9px] text-[var(--text-muted)]">✎</span>
+                              <Pencil size={11} className="text-[var(--text-muted)]" />
                             </button>
                           </td>
                         )}

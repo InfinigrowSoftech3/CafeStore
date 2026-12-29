@@ -426,6 +426,8 @@ export default function LoginPage() {
                   <input
                     id="sa-two-factor"
                     type="text"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
                     required
                     value={twoFactorCode}
                     onChange={(e) => setTwoFactorCode(e.target.value)}

@@ -86,9 +86,15 @@ export default function OrdersPage() {
   const downloadReceipt = async (orderId, accessToken) => {
     setDownloadingId(orderId || 'session');
     try {
-      const endpoint = diningSessionToken
+      const endpoint = orderId && accessToken
+        ? `/orders/${orderId}/receipt?accessToken=${encodeURIComponent(accessToken)}`
+        : diningSessionToken
         ? `/session/bill/receipt?diningSessionToken=${encodeURIComponent(diningSessionToken)}`
-        : `/orders/${orderId}/receipt?accessToken=${encodeURIComponent(accessToken)}`;
+        : null;
+      if (!endpoint) {
+        toast.error('Receipt link is unavailable for this order.');
+        return;
+      }
       const response = await api.get(endpoint, { responseType: 'blob' });
       const slug = (tenant.slug || tenant.name || 'cafe').toLowerCase().replace(/[^a-z0-9]/g, '-');
       downloadPdf(response.data, `${slug}-receipt-${orderId || 'session'}.pdf`);

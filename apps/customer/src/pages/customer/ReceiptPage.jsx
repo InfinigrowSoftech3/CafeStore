@@ -17,8 +17,9 @@ const money = (value, currency = 'INR') => new Intl.NumberFormat(undefined, {
 }).format(Number(value || 0));
 
 function formatInternationalTel(phone) {
-  if (!phone) return 'tel:+919876543210';
+  if (!phone) return '';
   const clean = phone.replace(/[^\d+]/g, '');
+  if (!clean) return '';
   if (clean.startsWith('+')) return `tel:${clean}`;
   if (clean.length === 10) return `tel:+91${clean}`;
   return `tel:+${clean}`;
