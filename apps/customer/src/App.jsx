@@ -195,7 +195,7 @@ function GlobalScanner() {
  */
 function StorefrontLayout() {
   return (
-    <div className="flex min-h-[100dvh] w-full flex-col bg-[#FBF6EF] text-[#2B1810]">
+    <div className="flex min-h-[100dvh] w-full flex-col bg-[var(--background,#F5F8F5)] text-[var(--text-primary,#17251F)]">
       <Navbar />
       <CustomerBottomNav />
       <GlobalScanner />
@@ -265,19 +265,23 @@ export default function App() {
 
       <Toaster
         position="top-center"
+        containerStyle={{ top: 72, zIndex: 70 }}
         toastOptions={{
-          duration: 3000,
+          duration: 2800,
           style: {
-            background: '#193C32',
-            color: '#F5F2E9',
-            border: '1px solid #252A27',
+            background: 'var(--text-primary, #17251F)',
+            color: '#FFFFFF',
+            border: '1px solid var(--border, #E2EAE5)',
             borderRadius: '12px',
-            fontFamily: 'Inter, sans-serif',
-            fontSize: '14px',
-            boxShadow: '0 10px 25px -5px rgba(25, 60, 50, 0.25)',
+            fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, sans-serif',
+            fontSize: '13px',
+            fontWeight: 500,
+            padding: '10px 14px',
+            maxWidth: '400px',
+            boxShadow: '0 8px 24px -4px rgba(15, 23, 20, 0.22)',
           },
-          success: { iconTheme: { primary: '#F5F2E9', secondary: '#193C32' } },
-          error: { iconTheme: { primary: '#ef4444', secondary: '#ffffff' } },
+          success: { iconTheme: { primary: 'var(--secondary, #12A878)', secondary: '#FFFFFF' } },
+          error: { iconTheme: { primary: 'var(--danger, #DC2626)', secondary: '#FFFFFF' } },
         }}
       />
     </BrowserRouter>

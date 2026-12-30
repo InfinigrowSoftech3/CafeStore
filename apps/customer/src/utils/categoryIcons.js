@@ -1,6 +1,39 @@
+import {
+  Coffee,
+  CupSoda,
+  Utensils,
+  Pizza,
+  CakeSlice,
+  Sandwich,
+  Salad,
+  Soup,
+  Croissant,
+  IceCream,
+  UtensilsCrossed,
+} from 'lucide-react';
+
+/**
+ * Resolves a consistent Lucide icon component for a cafe category.
+ * Used across category chips, section headers, and empty states.
+ */
+export function getCategoryIcon(category) {
+  const name = String(category?.name || '').toLowerCase();
+  if (/coffee|brew|espresso|tea|chai|latte|cappuccino|mocha/.test(name)) return Coffee;
+  if (/cold|iced|beverage|drink|shake|smoothie|juice|soda|mojito|cooler/.test(name)) return CupSoda;
+  if (/pizza|flatbread/.test(name)) return Pizza;
+  if (/burger|sandwich|wrap|panini|toast|bite|snack/.test(name)) return Sandwich;
+  if (/dessert|cake|sweet|pastry|brownie|tiramisu/.test(name)) return CakeSlice;
+  if (/bakery|croissant|bread|muffin|bake|waffle|pancake|breakfast/.test(name)) return Croissant;
+  if (/ice\s*cream|gelato|sundae/.test(name)) return IceCream;
+  if (/salad|healthy|bowl/.test(name)) return Salad;
+  if (/pasta|soup|noodle|ramen/.test(name)) return Soup;
+  if (/main|platter|combo|meal|special/.test(name)) return Utensils;
+  return UtensilsCrossed;
+}
+
 /**
  * Resolves a category visual icon or emoji based on category metadata and keywords.
- * Defaults to 🍽️ per the design spec.
+ * Defaults to 🍽️ per the legacy design spec.
  */
 export function getCategoryVisual(category) {
   if (!category) return '🍽️';

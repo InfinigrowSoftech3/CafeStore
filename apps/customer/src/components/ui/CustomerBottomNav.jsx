@@ -1,9 +1,7 @@
 import { useMemo, useState, useEffect, useRef } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
-  Home,
   UtensilsCrossed,
-  ShoppingCart,
   QrCode,
   Clock,
   MoreHorizontal,
@@ -16,64 +14,60 @@ import {
   Wallet,
   Scale,
   BellOff,
+  ShoppingBag,
+  ArrowRight,
 } from 'lucide-react';
-import useCartStore, { cartItemCount } from '../../context/cartStore';
+import useCartStore, { cartItemCount, cartSubtotal } from '../../context/cartStore';
+import { useTenant } from '../../context/TenantContext';
+import { formatMoney } from '../../utils/money';
 
-// Pages exposed in the "More" sheet
 const MORE_ITEMS = [
-  { label: 'Offers',      path: '/offers',      icon: BadgePercent, desc: 'Daily deals & specials'  },
-  { label: 'About',       path: '/about',       icon: Store,        desc: 'Our story & team'         },
-  { label: 'Contact',     path: '/contact',     icon: MapPin,       desc: 'Location & hours'         },
-  { label: 'Gallery',     path: '/gallery',     icon: Camera,       desc: 'Photos & guest moments'   },
-  { label: 'Receipt',     path: '/receipt',     icon: ScrollText,   desc: 'View session receipt'     },
-  { label: 'Bill',        path: '/bill',        icon: Wallet,       desc: 'Table bill & payment'     },
-  { label: 'Legal',       path: '/privacy',     icon: Scale,        desc: 'Terms & privacy'          },
-  { label: 'Unsub',       path: '/unsubscribe', icon: BellOff,      desc: 'Manage notifications'     },
+  { label: 'Offers',  path: '/offers',      icon: BadgePercent, desc: 'Daily deals & specials' },
+  { label: 'About',   path: '/about',       icon: Store,        desc: 'Our story & team'       },
+  { label: 'Contact', path: '/contact',     icon: MapPin,       desc: 'Location & hours'       },
+  { label: 'Gallery', path: '/gallery',     icon: Camera,       desc: 'Photos & moments'       },
+  { label: 'Receipt', path: '/receipt',     icon: ScrollText,   desc: 'View session receipt'   },
+  { label: 'Bill',    path: '/bill',        icon: Wallet,       desc: 'Table bill & payment'   },
+  { label: 'Legal',   path: '/privacy',     icon: Scale,        desc: 'Terms & privacy'        },
+  { label: 'Alerts',  path: '/unsubscribe', icon: BellOff,      desc: 'Manage notifications'   },
 ];
 
 export default function CustomerBottomNav() {
+  const tenant = useTenant();
   const location = useLocation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const itemCount = useCartStore(cartItemCount);
+  const subtotal = useCartStore(cartSubtotal);
   const tableNumber = useCartStore((state) => state.tableNumber);
   const openScanner = useCartStore((state) => state.openScanner);
-  const [menuView, setMenuView] = useState('home');
   const [moreOpen, setMoreOpen] = useState(false);
   const sheetRef = useRef(null);
   const navRef = useRef(null);
 
-  // Track active menu view (home vs category) via custom event
-  useEffect(() => {
-    const handleViewChange = (e) => {
-      if (e.detail?.view) setMenuView(e.detail.view);
-    };
-    window.addEventListener('menu:viewchange', handleViewChange);
-    return () => window.removeEventListener('menu:viewchange', handleViewChange);
-  }, []);
-
-  // Close More sheet on route change
   useEffect(() => {
     setMoreOpen(false);
   }, [location.pathname]);
 
-  // Close on outside tap
   useEffect(() => {
     if (!moreOpen) return;
     const onOutside = (e) => {
       const target = e.target;
-      const insideSheet = sheetRef.current?.contains(target);
-      const insideNav = navRef.current?.contains(target);
-      if (!insideSheet && !insideNav) {
+      if (!sheetRef.current?.contains(target) && !navRef.current?.contains(target)) {
         setMoreOpen(false);
       }
     };
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setMoreOpen(false);
+    };
     document.addEventListener('pointerdown', onOutside);
-    return () => document.removeEventListener('pointerdown', onOutside);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onOutside);
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [moreOpen]);
 
-  // Hidden on focused flows (checkout, cart, confirmation) and the immersive
-  // scroll-to-pour story, which provides its own navigation.
   const isHiddenRoute = useMemo(() => {
     const p = location.pathname;
     return (
@@ -88,110 +82,68 @@ export default function CustomerBottomNav() {
   if (isHiddenRoute) return null;
 
   const currentSearch = searchParams.toString() ? `?${searchParams.toString()}` : '';
+  const showFloatingCartBar = location.pathname === '/menu' && itemCount > 0 && !moreOpen;
 
-  const handleHomeClick = (e) => {
-    e.preventDefault();
-    setMoreOpen(false);
-    if (location.pathname === '/menu') {
-      window.dispatchEvent(new CustomEvent('nav:home'));
-      setMenuView('home');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else {
-      navigate(`/menu${currentSearch}`);
-    }
-  };
+  const isMenuActive   = location.pathname === '/menu';
+  const isOrdersActive = location.pathname === '/orders';
+  const isMoreActive   = MORE_ITEMS.some((item) => location.pathname.startsWith(item.path));
 
-  const handleMenuClick = (e) => {
-    e.preventDefault();
-    setMoreOpen(false);
-    if (location.pathname === '/menu') {
-      window.dispatchEvent(new CustomEvent('nav:menu'));
-      setMenuView('category');
-    } else {
-      navigate(`/menu${currentSearch}`);
-    }
-  };
-
-  const handleOrdersClick = (e) => {
-    e.preventDefault();
-    setMoreOpen(false);
-    navigate(`/orders${currentSearch}`);
-  };
-
-  const handleCartClick = (e) => {
-    e.preventDefault();
-    setMoreOpen(false);
-    navigate(`/cart${currentSearch}`);
-  };
-
-  const handleScanClick = (e) => {
-    e.preventDefault();
-    setMoreOpen(false);
-    openScanner();
-  };
-
-  const handleMoreNav = (path) => {
+  const go = (path) => {
     setMoreOpen(false);
     navigate(`${path}${currentSearch}`);
   };
 
-  const isHomeActive   = location.pathname === '/menu' && menuView === 'home';
-  const isMenuActive   = location.pathname === '/menu' && menuView === 'category';
-  const isOrdersActive = location.pathname === '/orders';
-  const isMoreActive   = MORE_ITEMS.some((item) => location.pathname.startsWith(item.path));
-
   return (
     <>
-      {/* ── More sheet backdrop ── */}
+      {/* ── More sheet backdrop (mobile/tablet only) ── */}
       {moreOpen && (
         <div
-          className="fixed inset-0 z-30 bg-[#2B1810]/30 backdrop-blur-xs"
+          className="fixed inset-0 z-40 bg-black/35 backdrop-blur-[2px] lg:hidden"
           aria-hidden="true"
         />
       )}
 
-      {/* ── More sheet (slides up above nav bar) ── */}
+      {/* ── More sheet ── */}
       {moreOpen && (
         <div
           ref={sheetRef}
-          className="fixed left-1/2 z-40 w-[calc(100%-32px)] max-w-[640px] -translate-x-1/2 rounded-[24px] bg-[#FFFDF9] border border-[#EFE4D6] shadow-[0_-8px_32px_rgba(90,50,20,0.14)] overflow-hidden"
-          style={{ bottom: 'calc(82px + env(safe-area-inset-bottom, 0px))' }}
           role="dialog"
-          aria-label="More options"
+          aria-modal="true"
+          aria-label="More pages"
+          className="fixed inset-x-0 z-50 mx-auto w-[calc(100%-24px)] max-w-[480px] overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-xl lg:hidden"
+          style={{ bottom: 'calc(76px + env(safe-area-inset-bottom, 0px))' }}
         >
-          {/* Sheet header */}
-          <div className="flex items-center justify-between px-4 pt-3.5 pb-3 border-b border-[#EFE4D6]">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#7B6B5F]">More pages</p>
+          <div className="flex items-center justify-between border-b border-[var(--border)] px-4 py-3">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+              More
+            </p>
             <button
               type="button"
               onClick={() => setMoreOpen(false)}
               aria-label="Close more menu"
-              className="flex h-11 w-11 items-center justify-center rounded-full bg-[#F3E9DC] text-[#7B6B5F] hover:bg-[#EFE4D6] transition"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-[var(--text-secondary)] transition-colors hover:bg-[var(--surface-elevated)] hover:text-[var(--text-primary)]"
             >
-              <X size={14} />
+              <X size={18} strokeWidth={1.75} />
             </button>
           </div>
 
-          {/* 4-column grid of icon links */}
-          <div className="grid grid-cols-4 gap-1.5 p-3">
+          <div className="grid grid-cols-4 gap-2 p-3">
             {MORE_ITEMS.map(({ label, path, icon: Icon, desc }) => {
               const active = location.pathname.startsWith(path);
               return (
                 <button
                   key={path}
                   type="button"
-                  onClick={() => handleMoreNav(path)}
+                  onClick={() => go(path)}
                   aria-label={desc}
-                  className={`flex flex-col items-center gap-1.5 rounded-2xl py-3 px-1 transition-all active:scale-95 ${
+                  className={`flex min-h-[64px] flex-col items-center justify-center gap-1.5 rounded-xl px-2 py-2.5 text-center transition-colors active:scale-[0.97] ${
                     active
-                      ? 'bg-[#7A3316] text-[#FFFDF9]'
-                      : 'bg-[#F3E9DC] text-[#2B1810] hover:bg-[#EFE4D6]'
+                      ? 'bg-[var(--primary)] text-[var(--primary-foreground)]'
+                      : 'bg-[var(--surface-elevated)] text-[var(--text-primary)] hover:opacity-90'
                   }`}
                 >
-                  <Icon size={19} strokeWidth={1.8} />
-                  <span className="text-[9px] font-bold tracking-tight leading-none text-center">
-                    {label}
-                  </span>
+                  <Icon size={18} strokeWidth={1.75} />
+                  <span className="text-[11px] font-medium leading-none">{label}</span>
                 </button>
               );
             })}
@@ -199,112 +151,127 @@ export default function CustomerBottomNav() {
         </div>
       )}
 
-      {/* ── Bottom nav bar ── */}
+      {/* ── Mobile compact floating cart bar (only when items exist) ── */}
+      {showFloatingCartBar && (
+        <div
+          className="fixed inset-x-0 z-40 mx-auto w-[calc(100%-24px)] max-w-[480px] lg:hidden"
+          style={{ bottom: 'calc(74px + env(safe-area-inset-bottom, 0px))' }}
+        >
+          <button
+            type="button"
+            onClick={() => go('/cart')}
+            aria-label={`View order, ${itemCount} ${itemCount === 1 ? 'item' : 'items'}, subtotal ${formatMoney(subtotal, tenant.currency)}`}
+            className="flex min-h-[52px] w-full items-center justify-between gap-3 rounded-xl bg-[var(--primary)] px-4 py-3 text-[var(--primary-foreground)] shadow-[0_8px_24px_rgba(7,91,67,0.28)] transition-all hover:bg-[var(--primary-hover)] active:scale-[0.98]"
+          >
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/15 text-xs font-bold tabular-nums">
+                {itemCount}
+              </span>
+              <div className="text-left leading-tight">
+                <p className="text-xs font-semibold">
+                  {itemCount} {itemCount === 1 ? 'item' : 'items'} added
+                </p>
+                <p className="text-[11px] opacity-85 tabular-nums">
+                  {formatMoney(subtotal, tenant.currency)} before tax
+                </p>
+              </div>
+            </div>
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold">
+              <span>View Order</span>
+              <ArrowRight size={15} strokeWidth={2} />
+            </span>
+          </button>
+        </div>
+      )}
+
+      {/* ── Docked bottom navigation bar (mobile/tablet only) ── */}
       <nav
         ref={navRef}
-        aria-label="Bottom Navigation"
-        className="fixed left-1/2 z-40 w-[calc(100%-32px)] max-w-[640px] -translate-x-1/2"
-        style={{ bottom: 'calc(14px + env(safe-area-inset-bottom, 0px))' }}
+        aria-label="Mobile Navigation"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border)] bg-[var(--surface)] lg:hidden"
+        style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
       >
-        <div className="relative flex items-center justify-between px-1 py-2 bg-[#FFFDF9]/95 backdrop-blur-md border border-[#EFE4D6] rounded-[28px] shadow-[0_10px_30px_rgba(90,50,20,0.12)] sm:px-2">
-
-          {/* Home Tab */}
+        <div className="mx-auto grid h-16 max-w-[640px] grid-cols-5 items-center px-2">
           <button
             type="button"
-            onClick={handleHomeClick}
-            aria-label="Go to Home"
-            className={`flex flex-col items-center justify-center py-1.5 px-0.5 rounded-full transition-all duration-200 min-w-[36px] min-h-[44px] min-[360px]:min-w-[42px] min-[360px]:px-1.5 sm:min-w-[48px] sm:px-2 ${
-              isHomeActive
-                ? 'bg-[#7A3316] text-[#FFFDF9] shadow-xs'
-                : 'text-[#7B6B5F] hover:text-[#2B1810]'
-            }`}
-          >
-            <Home size={18} strokeWidth={isHomeActive ? 2.5 : 2} />
-            <span className="text-[10px] font-semibold mt-0.5 tracking-tight">Home</span>
-          </button>
-
-          {/* Menu Tab */}
-          <button
-            type="button"
-            onClick={handleMenuClick}
-            aria-label="Browse Full Menu"
-            className={`flex flex-col items-center justify-center py-1.5 px-0.5 rounded-full transition-all duration-200 min-w-[36px] min-h-[44px] min-[360px]:min-w-[42px] min-[360px]:px-1.5 sm:min-w-[48px] sm:px-2 ${
-              isMenuActive
-                ? 'bg-[#7A3316] text-[#FFFDF9] shadow-xs'
-                : 'text-[#7B6B5F] hover:text-[#2B1810]'
-            }`}
-          >
-            <UtensilsCrossed size={18} strokeWidth={isMenuActive ? 2.5 : 2} />
-            <span className="text-[10px] font-semibold mt-0.5 tracking-tight">Menu</span>
-          </button>
-
-          {/* Center Raised Scan + Cart Actions */}
-          <div className="relative -mt-7 flex items-center justify-center gap-1 sm:gap-1.5">
-            <button
-              type="button"
-              onClick={handleScanClick}
-              aria-label={
-                tableNumber
-                  ? `Table ${String(tableNumber).padStart(2, '0')} selected - tap to scan again`
-                  : 'Scan Table QR Code'
+            onClick={() => {
+              setMoreOpen(false);
+              if (location.pathname === '/menu') {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              } else {
+                go('/menu');
               }
-              title={tableNumber ? `Table ${String(tableNumber).padStart(2, '0')} - tap to change` : 'Scan Table'}
-              className="relative flex items-center justify-center w-14 h-14 rounded-full bg-[#7A3316] text-[#FFFDF9] shadow-[0_10px_22px_rgba(122,51,22,0.38)] border-4 border-[#FFFDF9] active:scale-95 transition-transform"
-            >
-              <QrCode size={22} strokeWidth={2.4} />
+            }}
+            aria-label="Menu"
+            className={`flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-lg transition-colors ${
+              isMenuActive ? 'text-[var(--primary)]' : 'text-[var(--text-secondary)]'
+            }`}
+          >
+            <UtensilsCrossed size={18} strokeWidth={isMenuActive ? 2.2 : 1.75} />
+            <span className="text-[11px] font-medium leading-none">Menu</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setMoreOpen(false);
+              openScanner();
+            }}
+            aria-label={tableNumber ? `Switch Table ${tableNumber}` : 'Scan Table QR'}
+            className="relative flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-lg text-[var(--text-secondary)] transition-colors active:text-[var(--primary)]"
+          >
+            <div className="relative">
+              <QrCode size={18} strokeWidth={1.75} />
               {tableNumber ? (
-                <span className="absolute -right-1 -top-1 h-3.5 w-3.5 rounded-full border-2 border-[#FFFDF9] bg-emerald-500" />
+                <span className="absolute -right-1.5 -top-1 h-2 w-2 rounded-full bg-[var(--success,#16A34A)] ring-2 ring-[var(--surface)]" />
               ) : null}
-            </button>
-            <button
-              type="button"
-              onClick={handleCartClick}
-              aria-label={`View Cart (${itemCount} items)`}
-              className="relative flex items-center justify-center w-14 h-14 rounded-full bg-[#7A3316] text-[#FFFDF9] shadow-[0_10px_22px_rgba(122,51,22,0.38)] border-4 border-[#FFFDF9] active:scale-95 transition-transform"
-            >
-              <ShoppingCart size={22} strokeWidth={2.4} />
+            </div>
+            <span className="text-[11px] font-medium leading-none">
+              {tableNumber ? `T${String(tableNumber).padStart(2, '0')}` : 'Scan'}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => go('/cart')}
+            aria-label={`Cart (${itemCount} ${itemCount === 1 ? 'item' : 'items'})`}
+            className="relative flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-lg text-[var(--text-secondary)] transition-colors active:text-[var(--primary)]"
+          >
+            <div className="relative">
+              <ShoppingBag size={18} strokeWidth={1.75} />
               {itemCount > 0 && (
-                <span className="absolute -top-1 -right-1 flex items-center justify-center min-w-[20px] h-5 px-1 rounded-full bg-[#E23B2E] text-white text-[10px] font-black border-2 border-white shadow-xs animate-in zoom-in-50">
+                <span className="absolute -right-2.5 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[var(--primary)] px-1 text-[10px] font-bold text-[var(--primary-foreground)] tabular-nums">
                   {itemCount > 99 ? '99+' : itemCount}
                 </span>
               )}
-            </button>
-          </div>
-
-          {/* Orders Tab */}
-          <button
-            type="button"
-            onClick={handleOrdersClick}
-            aria-label="View My Orders"
-            className={`flex flex-col items-center justify-center py-1.5 px-0.5 rounded-full transition-all duration-200 min-w-[36px] min-h-[44px] min-[360px]:min-w-[42px] min-[360px]:px-1.5 sm:min-w-[48px] sm:px-2 ${
-              isOrdersActive
-                ? 'bg-[#7A3316] text-[#FFFDF9] shadow-xs'
-                : 'text-[#7B6B5F] hover:text-[#2B1810]'
-            }`}
-          >
-            <Clock size={18} strokeWidth={isOrdersActive ? 2.5 : 2} />
-            <span className="text-[10px] font-semibold mt-0.5 tracking-tight">Orders</span>
+            </div>
+            <span className="text-[11px] font-medium leading-none">Cart</span>
           </button>
 
-          {/* More Tab */}
+          <button
+            type="button"
+            onClick={() => go('/orders')}
+            aria-label="Orders"
+            className={`flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-lg transition-colors ${
+              isOrdersActive ? 'text-[var(--primary)]' : 'text-[var(--text-secondary)]'
+            }`}
+          >
+            <Clock size={18} strokeWidth={isOrdersActive ? 2.2 : 1.75} />
+            <span className="text-[11px] font-medium leading-none">Orders</span>
+          </button>
+
           <button
             type="button"
             onClick={() => setMoreOpen((prev) => !prev)}
-            aria-label="More pages"
+            aria-label="More options"
             aria-expanded={moreOpen}
-            className={`flex flex-col items-center justify-center py-1.5 px-0.5 rounded-full transition-all duration-200 min-w-[36px] min-h-[44px] min-[360px]:min-w-[42px] min-[360px]:px-1.5 sm:min-w-[48px] sm:px-2 ${
-              moreOpen || isMoreActive
-                ? 'bg-[#7A3316] text-[#FFFDF9] shadow-xs'
-                : 'text-[#7B6B5F] hover:text-[#2B1810]'
+            className={`flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-lg transition-colors ${
+              moreOpen || isMoreActive ? 'text-[var(--primary)]' : 'text-[var(--text-secondary)]'
             }`}
           >
-            {moreOpen
-              ? <X size={18} strokeWidth={2.5} />
-              : <MoreHorizontal size={18} strokeWidth={2} />
-            }
-            <span className="text-[10px] font-semibold mt-0.5 tracking-tight">More</span>
+            {moreOpen ? <X size={18} strokeWidth={2.2} /> : <MoreHorizontal size={18} strokeWidth={1.75} />}
+            <span className="text-[11px] font-medium leading-none">More</span>
           </button>
-
         </div>
       </nav>
     </>

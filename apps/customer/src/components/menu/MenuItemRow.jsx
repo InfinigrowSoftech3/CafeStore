@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus, Minus, Clock, Coffee, Star, SlidersHorizontal, Heart } from 'lucide-react';
+import { Plus, Minus, Clock, Coffee, SlidersHorizontal, Heart } from 'lucide-react';
 import toast from 'react-hot-toast';
 import useCartStore from '../../context/cartStore';
 import { useTenant } from '../../context/TenantContext';
@@ -14,7 +14,8 @@ const CURRENCY_MAP = {
 
 function formatCardPrice(value, currency = 'INR') {
   const num = Number(value || 0);
-  const normalized = CURRENCY_MAP[currency] || (currency && currency.length === 3 ? currency.toUpperCase() : 'INR');
+  const normalized =
+    CURRENCY_MAP[currency] || (currency && currency.length === 3 ? currency.toUpperCase() : 'INR');
   const fractionDigits = Number.isInteger(num) ? 0 : 2;
 
   try {
@@ -36,21 +37,20 @@ export function MenuItemSkeleton() {
   return (
     <article
       aria-hidden="true"
-      className="flex aspect-square h-full w-full flex-col overflow-hidden rounded-none border border-[#EFE4D6] bg-[#FFFDF9] shadow-[0_4px_16px_rgba(90,50,20,0.05)] sm:aspect-auto"
+      className="flex flex-row-reverse items-start justify-between gap-4 border-b border-[var(--border)] py-4 sm:flex-col sm:justify-start sm:gap-0 sm:overflow-hidden sm:rounded-xl sm:border sm:bg-[var(--surface)] sm:p-0"
     >
-      <div className="aspect-auto min-h-0 w-full flex-1 skeleton sm:aspect-[4/3] sm:flex-none" />
-      <div className="flex flex-none flex-col p-3 sm:flex-1">
+      <div className="h-24 w-24 shrink-0 rounded-lg skeleton sm:aspect-[16/10] sm:h-auto sm:w-full sm:rounded-none" />
+      <div className="flex min-w-0 flex-1 flex-col sm:w-full sm:p-4">
         <div className="mb-2 flex items-center gap-2">
-          <span className="h-4 w-4 rounded-[4px] skeleton" />
-          <span className="h-3 w-14 rounded-full skeleton" />
+          <span className="h-3.5 w-3.5 rounded-[3px] skeleton" />
+          <span className="h-3 w-12 rounded skeleton" />
         </div>
-        <span className="h-4 w-4/5 rounded skeleton" />
-        <span className="mt-1 h-4 w-3/5 rounded skeleton" />
+        <span className="h-4 w-3/4 rounded skeleton" />
         <span className="mt-2 h-3 w-full rounded skeleton" />
-        <span className="mt-1 h-3 w-4/5 rounded skeleton" />
-        <div className="mt-auto flex items-center justify-between gap-2 pt-3">
-          <span className="h-5 w-12 rounded skeleton" />
-          <span className="h-9 min-w-[68px] rounded-full skeleton" />
+        <span className="mt-1 h-3 w-2/3 rounded skeleton" />
+        <div className="mt-4 flex items-center justify-between gap-2 sm:mt-auto sm:pt-4">
+          <span className="h-4 w-12 rounded skeleton" />
+          <span className="h-9 w-[72px] rounded-full skeleton" />
         </div>
       </div>
     </article>
@@ -63,12 +63,13 @@ export default function MenuItemRow({
   isFavorite = false,
   onToggleFavorite,
   isKitchenOpen = true,
+  eager = false,
 }) {
   const tenant = useTenant();
   const { items, addItem, updateQuantity, tableNumber, openScanner } = useCartStore();
   const [imgError, setImgError] = useState(false);
+  const [imgLoaded, setImgLoaded] = useState(false);
 
-  // Availability calculation
   const isAvailable =
     isKitchenOpen &&
     product.available !== false &&
@@ -76,8 +77,8 @@ export default function MenuItemRow({
     product.inventoryAvailable !== false;
 
   const hasCustomizations =
-    (product.addons && product.addons.length > 0) ||
-    (product.variants && product.variants.length > 0);
+    (Array.isArray(product.addons) && product.addons.length > 0) ||
+    (Array.isArray(product.variants) && product.variants.length > 0);
 
   const cartItems = items.filter((i) => i.product === product._id);
   const totalQtyInCart = cartItems.reduce((sum, i) => sum + i.quantity, 0);
@@ -87,7 +88,7 @@ export default function MenuItemRow({
     if (!isAvailable) return;
 
     if (!tableNumber) {
-      toast.error('Please scan your table QR code to order!');
+      toast.error('Scan your table QR code to start ordering.');
       openScanner();
       return;
     }
@@ -99,7 +100,7 @@ export default function MenuItemRow({
 
     const added = addItem(product, 1, [], null, '');
     if (added) {
-      toast.success(`${product.name} added!`);
+      toast.success(`${product.name} added to order`);
     }
   };
 
@@ -139,146 +140,189 @@ export default function MenuItemRow({
   };
 
   const isVeg = product.isVeg !== undefined ? product.isVeg : product.isVegetarian !== false;
+  const showImage = Boolean(product.image && !imgError);
 
   return (
     <article
+      role={isAvailable ? 'button' : undefined}
+      tabIndex={isAvailable ? 0 : undefined}
       onClick={isAvailable ? () => onSelect(product) : undefined}
-      className={`group flex aspect-square h-full w-full flex-col overflow-hidden rounded-none border border-[#EFE4D6] bg-[#FFFDF9] shadow-[0_4px_16px_rgba(90,50,20,0.05)] select-none transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-0.5 hover:border-[#7A3316]/30 hover:shadow-[0_10px_26px_rgba(90,50,20,0.12)] sm:aspect-auto ${
-        isAvailable ? 'cursor-pointer' : 'cursor-default opacity-60 grayscale-[40%]'
+      onKeyDown={
+        isAvailable
+          ? (e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                onSelect(product);
+              }
+            }
+          : undefined
+      }
+      className={`group flex flex-row-reverse items-start justify-between gap-4 border-b border-[var(--border)] py-4 transition-colors select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] sm:flex-col sm:justify-start sm:gap-0 sm:overflow-hidden sm:rounded-xl sm:border sm:bg-[var(--surface)] sm:p-0 ${
+        isAvailable
+          ? 'cursor-pointer sm:hover:border-[var(--primary)] sm:hover:shadow-[0_4px_16px_-4px_rgba(7,91,67,0.08)]'
+          : 'cursor-default opacity-65'
       }`}
     >
-      {/* Full-width food image */}
-      <div className="relative aspect-auto min-h-0 w-full flex-1 overflow-hidden border-b border-[#EFE4D6] bg-[#F3E9DC] sm:aspect-[4/3] sm:flex-none">
-        {product.image && !imgError ? (
-          <img
-            src={product.image}
-            alt={product.name}
-            loading="lazy"
-            decoding="async"
-            onError={() => setImgError(true)}
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-          />
+      {/* Thumbnail — compact 96x96 square on mobile, clean 16:10 header on tablet/desktop */}
+      <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-lg bg-[var(--surface-elevated)] sm:aspect-[16/10] sm:h-auto sm:w-full sm:rounded-none sm:border-b sm:border-[var(--border)]">
+        {showImage ? (
+          <>
+            {!imgLoaded && (
+              <div className="absolute inset-0 skeleton" aria-hidden="true" />
+            )}
+            <img
+              src={product.image}
+              alt={product.name}
+              loading={eager ? 'eager' : 'lazy'}
+              decoding="async"
+              onLoad={() => setImgLoaded(true)}
+              onError={() => setImgError(true)}
+              className={`h-full w-full object-cover object-center transition-[transform,opacity] duration-300 ${
+                imgLoaded ? 'opacity-100' : 'opacity-0'
+              } ${isAvailable ? 'sm:group-hover:scale-[1.03]' : 'grayscale-[45%]'}`}
+            />
+          </>
         ) : (
-          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#F7EDDE] via-[#F3E9DC] to-[#E6D2B8]">
-            <Coffee size={40} strokeWidth={1.5} className="text-[#9A7658]" aria-hidden="true" />
+          <div className="flex h-full w-full items-center justify-center bg-[var(--surface-elevated)] text-[var(--text-secondary)]">
+            <Coffee size={24} strokeWidth={1.5} aria-hidden="true" />
           </div>
         )}
 
-        {/* Bestseller overlay — kept out of the meta row */}
-        {product.popular && (
-          <span className="absolute left-2 top-2 z-10 inline-flex items-center gap-1 rounded-full border border-[#E8D3B9] bg-[#FFFDF9]/95 px-2 py-1 text-[9px] font-bold uppercase tracking-[0.08em] text-[#7A3316] shadow-sm backdrop-blur-sm">
-            <Star size={9} fill="currentColor" />
-            <span>Bestseller</span>
+        {/* Popular pill — desktop only to keep mobile 96x96 thumbnail crisp */}
+        {product.popular && isAvailable && (
+          <span className="absolute left-3 top-3 hidden rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--primary)] shadow-sm sm:inline-flex">
+            Popular
           </span>
         )}
 
-        {/* 36px wishlist button */}
+        {/* Favorite button — desktop overlay (mobile keeps thumbnail clean) */}
         {onToggleFavorite && (
           <button
             type="button"
             onClick={handleHeartClick}
-            aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
-            className={`absolute right-2 top-2 z-10 flex h-9 w-9 items-center justify-center rounded-full shadow-sm backdrop-blur-md transition-all after:absolute after:-inset-1.5 after:content-[''] active:scale-90 ${
+            aria-label={isFavorite ? `Remove ${product.name} from favorites` : `Add ${product.name} to favorites`}
+            aria-pressed={isFavorite}
+            className={`absolute right-2.5 top-2.5 hidden h-9 w-9 items-center justify-center rounded-full border shadow-sm transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] sm:flex ${
               isFavorite
-                ? 'bg-[#E23B2E] text-white'
-                : 'bg-white/90 text-[#2B1810] hover:bg-white'
+                ? 'border-transparent bg-[var(--danger,#DC2626)] text-white'
+                : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
-            <Heart size={16} fill={isFavorite ? 'currentColor' : 'none'} strokeWidth={isFavorite ? 2.5 : 2} />
+            <Heart
+              size={15}
+              strokeWidth={1.75}
+              fill={isFavorite ? 'currentColor' : 'none'}
+              aria-hidden="true"
+            />
           </button>
         )}
 
-        {/* Sold out overlay */}
+        {/* Unavailable overlay */}
         {!isAvailable && (
-          <div className="absolute inset-0 flex items-center justify-center bg-[#2B1810]/60 p-2 text-center backdrop-blur-[1px]">
-            <span className="rounded-full border border-white/20 bg-[#2B1810] px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-[#FFFDF9] shadow-sm">
-              Sold out
+          <div className="absolute inset-0 flex items-center justify-center bg-black/50 p-1 text-center">
+            <span className="rounded-md bg-black/80 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">
+              Unavailable
             </span>
           </div>
         )}
       </div>
 
-      {/* Content: meta, full-width name/description, then pinned footer */}
-      <div className="flex flex-none flex-col p-3 sm:flex-1">
-        <div className="mb-1.5 flex items-center gap-2 whitespace-nowrap text-[11px] font-medium text-[#7B6B5F]">
-          <VegMark isVeg={isVeg} size={15} />
-          <span className="inline-flex items-center gap-1">
-            <Clock size={12} className="text-[#7B6B5F]/70" />
-            <span>{product.prepTime || 10} mins</span>
-          </span>
+      {/* Content */}
+      <div className="flex min-w-0 flex-1 flex-col sm:w-full sm:p-4">
+        {/* Meta row: veg indicator, prep time, subtle popular text on mobile */}
+        <div className="mb-1.5 flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+          <VegMark isVeg={isVeg} size={14} />
+          {product.prepTime ? (
+            <span className="inline-flex items-center gap-1 tabular-nums">
+              <Clock size={12} strokeWidth={1.75} aria-hidden="true" />
+              <span>{product.prepTime} min</span>
+            </span>
+          ) : null}
+          {product.popular && isAvailable && (
+            <span className="text-[11px] font-semibold text-[var(--primary)] sm:hidden">
+              Popular
+            </span>
+          )}
         </div>
 
-        <h3 className="line-clamp-2 min-h-0 w-full text-base font-semibold leading-[1.3] text-[#2B1810] transition-colors group-hover:text-[#7A3316] sm:min-h-[2.6em]">
+        <h3 className="line-clamp-2 font-sora text-[15px] font-semibold leading-snug text-[var(--text-primary)] transition-colors group-hover:text-[var(--primary)]">
           {product.name}
         </h3>
 
         {product.description && (
-          <p className="mt-1 line-clamp-2 w-full text-[0.8125rem] leading-[1.45] text-[#7B6B5F]">
+          <p className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-[var(--text-secondary)]">
             {product.description}
           </p>
         )}
 
         {hasCustomizations && (
-          <div className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-[#7A3316]">
-            <SlidersHorizontal size={11} />
+          <div className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-[var(--primary)]">
+            <SlidersHorizontal size={12} strokeWidth={1.75} aria-hidden="true" />
             <span>Customisable</span>
           </div>
         )}
 
-        {/* Footer stays at the bottom of every card */}
-        <div className="mt-auto flex items-center justify-between gap-2 pt-3" onClick={(e) => e.stopPropagation()}>
-          <div className="flex min-w-0 items-baseline gap-1.5">
-            <span className="font-jakarta text-[17px] font-bold leading-none tracking-tight tabular-nums text-[#7A3316]">
+        {/* Footer: price + action button aligned cleanly */}
+        <div
+          className="mt-3 flex items-center justify-between gap-3 sm:mt-auto sm:pt-4"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="flex min-w-0 items-baseline gap-2">
+            <span className="font-sora text-[15px] font-bold leading-none tabular-nums text-[var(--text-primary)]">
               {formatCardPrice(product.price, tenant?.currency)}
             </span>
             {product.originalPrice && product.originalPrice > product.price && (
-              <span className="truncate text-[11px] text-[#7B6B5F] line-through tabular-nums">
+              <span className="text-xs tabular-nums text-[var(--text-secondary)] line-through">
                 {formatCardPrice(product.originalPrice, tenant?.currency)}
               </span>
             )}
           </div>
 
           <div className="shrink-0">
-            {!isAvailable ? null : totalQtyInCart > 0 && !hasCustomizations ? (
-              <div className="inline-flex h-9 shrink-0 items-center rounded-full border border-[#7A3316] bg-[#FFFDF9] px-0.5 shadow-2xs">
+            {!isAvailable ? (
+              <span className="inline-flex min-h-[36px] items-center rounded-full bg-[var(--surface-elevated)] px-3 text-xs font-medium text-[var(--text-secondary)]">
+                Sold out
+              </span>
+            ) : totalQtyInCart > 0 && !hasCustomizations ? (
+              <div className="inline-flex h-9 items-center rounded-full border border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]">
                 <button
                   type="button"
                   onClick={handleDecrement}
                   aria-label={`Decrease quantity of ${product.name}`}
-                  className="flex h-7 w-7 items-center justify-center rounded-full text-[#7A3316] transition hover:bg-[#F3E9DC] active:scale-90"
+                  className="flex h-9 w-9 items-center justify-center rounded-l-full transition-colors hover:bg-black/10 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                 >
-                  <Minus size={12} strokeWidth={2.5} />
+                  <Minus size={14} strokeWidth={2} />
                 </button>
-                <span className="min-w-[18px] px-0.5 text-center text-xs font-bold text-[#2B1810]">
+                <span className="min-w-[20px] text-center text-xs font-bold tabular-nums">
                   {totalQtyInCart}
                 </span>
                 <button
                   type="button"
                   onClick={handleIncrement}
                   aria-label={`Increase quantity of ${product.name}`}
-                  className="flex h-7 w-7 items-center justify-center rounded-full text-[#7A3316] transition hover:bg-[#F3E9DC] active:scale-90"
+                  className="flex h-9 w-9 items-center justify-center rounded-r-full transition-colors hover:bg-black/10 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
                 >
-                  <Plus size={12} strokeWidth={2.5} />
+                  <Plus size={14} strokeWidth={2} />
                 </button>
               </div>
             ) : totalQtyInCart > 0 && hasCustomizations ? (
               <button
                 type="button"
                 onClick={() => onSelect(product)}
-                aria-label={`Customize ${product.name}`}
-                className="flex h-9 min-w-[68px] shrink-0 items-center justify-center gap-1 rounded-full border border-[#7A3316] bg-[#7A3316] px-2.5 text-[10px] font-bold uppercase tracking-wide text-[#FFFDF9] shadow-2xs transition hover:bg-[#5E2610] active:scale-95"
+                aria-label={`Customize ${product.name} (${totalQtyInCart} in order)`}
+                className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[var(--primary)] px-3.5 text-xs font-semibold text-[var(--primary-foreground)] transition-colors hover:bg-[var(--primary-hover)] active:scale-[0.97]"
               >
-                <span>{totalQtyInCart} IN CART</span>
+                <span className="tabular-nums">{totalQtyInCart} in order</span>
               </button>
             ) : (
               <button
                 type="button"
                 onClick={handleQuickAdd}
                 aria-label={`Add ${product.name} to order`}
-                className="flex h-9 min-w-[68px] shrink-0 items-center justify-center gap-1 rounded-full border border-[#7A3316] bg-[#FFFDF9] px-3 text-xs font-bold uppercase tracking-wider text-[#7A3316] shadow-2xs transition hover:bg-[#7A3316] hover:text-[#FFFDF9] active:scale-95 active:bg-[#5E2610] active:text-[#FFFDF9]"
+                className="inline-flex h-9 min-w-[74px] items-center justify-center gap-1 rounded-full border border-[var(--primary)] bg-[var(--surface)] px-3.5 text-xs font-semibold text-[var(--primary)] transition-colors hover:bg-[var(--primary)] hover:text-[var(--primary-foreground)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
               >
-                <span>ADD</span>
-                <Plus size={12} strokeWidth={2.8} />
+                <span>Add</span>
+                <Plus size={14} strokeWidth={2} />
               </button>
             )}
           </div>

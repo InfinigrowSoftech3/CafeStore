@@ -1,21 +1,30 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
-import { X, Plus, Minus, ShoppingBag, Clock, Lock, Check, Sparkles } from 'lucide-react';
+import { X, Plus, Minus, ShoppingBag, Clock, QrCode, Check, Coffee } from 'lucide-react';
 import toast from 'react-hot-toast';
 import useCartStore from '../../context/cartStore';
 import { useTenant } from '../../context/TenantContext';
 import { formatMoney } from '../../utils/money';
 import VegMark from './VegMark';
 
-const PLACEHOLDER = '/images/coffee-placeholder.svg';
+function getInstructionPresets(product) {
+  const station = String(product?.kitchenStation || '').toUpperCase();
+  const catName = String(
+    typeof product?.category === 'object' ? product.category?.name || '' : ''
+  ).toLowerCase();
+  const name = String(product?.name || '').toLowerCase();
 
-const INSTRUCTION_PRESETS = [
-  'Extra hot',
-  'Less ice',
-  'No sugar',
-  'Mild spicy',
-  'Keep sauce separate',
-];
+  if (station === 'DESSERT' || station === 'BAKERY' || /dessert|bakery|cake|pastry|croissant|tiramisu/.test(catName + ' ' + name)) {
+    return ['Serve warm', 'Less sweet', 'Extra napkin'];
+  }
+  if (station === 'BAR' || /brew|coffee|tea|latte|espresso|beverage|drink|shake|cooler/.test(catName)) {
+    if (/cold|iced|shake|cooler|smoothie|juice/.test(catName + ' ' + name)) {
+      return ['Less ice', 'No sugar', 'Less sweet'];
+    }
+    return ['Extra hot', 'No sugar', 'Less sweet'];
+  }
+  return ['Mild spicy', 'No onions', 'Sauce on side'];
+}
 
 export default function ProductModal({ product, onClose }) {
   const tenant = useTenant();
@@ -24,23 +33,31 @@ export default function ProductModal({ product, onClose }) {
   const [selectedAddons, setSelectedAddons] = useState([]);
   const [selectedVariant, setSelectedVariant] = useState(null);
   const [instructions, setInstructions] = useState('');
+  const [imgError, setImgError] = useState(false);
+  const instructionsRef = useRef(null);
 
   const variants = Array.isArray(product?.variants) ? product.variants : [];
   const addons = Array.isArray(product?.addons) ? product.addons : [];
   const milkAddons = addons.filter((addon) => /milk/i.test(addon.name));
   const regularAddons = addons.filter((addon) => !/milk/i.test(addon.name));
+  const presets = getInstructionPresets(product);
 
-  // Inventory-based availability
-  const isAvailable = product.available && product.scheduledAvailable !== false && product.inventoryAvailable !== false;
+  const isAvailable =
+    product.available !== false &&
+    product.scheduledAvailable !== false &&
+    product.inventoryAvailable !== false;
   const maxQty = product.maxOrderableQty ?? 99;
+  const isVeg = product.isVeg !== undefined ? product.isVeg : product.isVegetarian !== false;
 
   useEffect(() => {
     document.body.style.overflow = 'hidden';
-    if (variants.length) setSelectedVariant(variants[0]);
-    return () => { document.body.style.overflow = ''; };
-  }, [variants]);
+    const nextVariants = Array.isArray(product?.variants) ? product.variants : [];
+    setSelectedVariant(nextVariants.length > 0 ? nextVariants[0] : null);
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [product?._id, product?.variants]);
 
-  // Handle ESC key
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') onClose();
@@ -62,14 +79,15 @@ export default function ProductModal({ product, onClose }) {
   };
 
   const changeQty = (delta) => {
-    setQuantity(prev => Math.min(maxQty, Math.max(1, prev + delta)));
+    setQuantity((prev) => Math.min(maxQty, Math.max(1, prev + delta)));
   };
 
   const handlePresetInstruction = (text) => {
-    setInstructions(prev => {
+    setInstructions((prev) => {
       if (!prev) return text;
       if (prev.toLowerCase().includes(text.toLowerCase())) return prev;
-      return `${prev}, ${text}`;
+      const next = `${prev}, ${text}`;
+      return next.length <= 120 ? next : prev;
     });
   };
 
@@ -81,7 +99,7 @@ export default function ProductModal({ product, onClose }) {
   const handleAdd = () => {
     if (!isAvailable) return;
     if (!tableNumber) {
-      toast.error('Please scan your table QR code to unlock ordering!');
+      toast.error('Scan your table QR code to start ordering.');
       openScanner();
       return;
     }
@@ -89,9 +107,9 @@ export default function ProductModal({ product, onClose }) {
       toast.error(`Only ${maxQty} available. Please reduce your quantity.`);
       return;
     }
-    const added = addItem(product, quantity, selectedAddons, selectedVariant, instructions);
+    const added = addItem(product, quantity, selectedAddons, selectedVariant, instructions.trim());
     if (added) {
-      toast.success(`${product.name} added to cart!`);
+      toast.success(`${product.name} added to order`);
       onClose();
     }
   };
@@ -102,123 +120,129 @@ export default function ProductModal({ product, onClose }) {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       onClick={onClose}
-      className="fixed inset-0 bg-[#2B1810]/60 backdrop-blur-md z-50 flex items-end justify-center p-0"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
     >
       <motion.div
-        initial={{ y: '100%', opacity: 0 }}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="product-modal-title"
+        initial={{ y: 40, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        exit={{ y: '100%', opacity: 0 }}
-        transition={{ type: 'spring', damping: 28, stiffness: 360 }}
-        onClick={e => e.stopPropagation()}
-        className="bg-[#FFFDF9] w-full max-w-[640px] mx-auto rounded-t-3xl overflow-hidden max-h-[92dvh] flex flex-col shadow-2xl border border-[#EFE4D6]"
+        exit={{ y: 40, opacity: 0 }}
+        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+        onClick={(e) => e.stopPropagation()}
+        className="flex max-h-[90dvh] w-full max-w-[540px] flex-col overflow-hidden rounded-t-2xl border border-[var(--border)] bg-[var(--surface)] shadow-2xl sm:rounded-2xl"
       >
-        {/* Swipe / Drag Handle */}
-        <div className="flex items-center justify-center pt-2.5 pb-1 bg-[#FFFDF9]">
-          <div className="w-10 h-1 rounded-full bg-stone-300" />
+        {/* Mobile drag handle */}
+        <div className="flex justify-center pb-1 pt-2 sm:hidden" aria-hidden="true">
+          <div className="h-1 w-10 rounded-full bg-[var(--border)]" />
         </div>
 
-        {/* Hero Image Section */}
-        <div className="relative h-60 flex-shrink-0 bg-[#F3E9DC] overflow-hidden">
-          <img
-            src={product.image || PLACEHOLDER}
-            alt={product.name}
-            className={`w-full h-full object-cover transition-opacity duration-300 ${!isAvailable ? 'opacity-50 grayscale' : ''}`}
-            onError={e => { e.currentTarget.src = PLACEHOLDER; }}
-          />
-          {/* Subtle Contrast Gradient Overlay */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
+        {/* Image Header */}
+        <div className="relative h-56 shrink-0 overflow-hidden bg-[var(--surface-elevated)] sm:h-60">
+          {product.image && !imgError ? (
+            <img
+              src={product.image}
+              alt={product.name}
+              onError={() => setImgError(true)}
+              className={`h-full w-full object-cover object-center ${!isAvailable ? 'opacity-50 grayscale' : ''}`}
+            />
+          ) : (
+            <div className="flex h-full w-full items-center justify-center text-[var(--text-secondary)]">
+              <Coffee size={40} strokeWidth={1.5} aria-hidden="true" />
+            </div>
+          )}
 
           {/* Close button */}
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close product modal"
-            className="absolute top-3.5 right-3.5 h-11 w-11 bg-[#FFFDF9] hover:bg-[#F3E9DC] text-[#2B1810] rounded-full flex items-center justify-center shadow-sm border border-[#EFE4D6] transition-all active:scale-95 focus:outline-none focus:ring-1 focus:ring-[#7A3316]"
+            aria-label="Close item details"
+            className="absolute right-3 top-3 flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] shadow-md transition-colors hover:bg-[var(--surface-elevated)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
           >
-            <X size={18} strokeWidth={2.4} aria-hidden="true" />
+            <X size={18} strokeWidth={2} aria-hidden="true" />
           </button>
+        </div>
 
-          {/* Badges on Hero */}
-          <div className="absolute top-3.5 left-4 flex flex-wrap items-center gap-1.5">
-            {/* Veg / Non-Veg Badge */}
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFFDF9] px-2.5 py-1 text-[11px] font-sora font-bold text-[#2B1810] shadow-2xs border border-[#EFE4D6]">
-              <VegMark isVeg={product.isVeg} size={13} />
-              <span>{product.isVeg !== false ? 'VEG' : 'NON-VEG'}</span>
-            </span>
-
-            {/* Popular Badge */}
-            {product.popular && isAvailable && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#7A3316] text-white border border-[#7A3316] px-2.5 py-1 text-[11px] font-sora font-bold shadow-2xs">
-                <Sparkles size={11} className="text-[#F3E9DC]" />
-                <span>POPULAR</span>
-              </span>
-            )}
-          </div>
-
-          {/* Bottom title & price overlay */}
-          <div className="absolute bottom-3.5 left-4 right-4 flex items-end justify-between gap-3">
-            <div>
-              <h2 className="font-sora text-xl font-extrabold text-white drop-shadow-sm leading-tight tracking-tight">
-                {product.name}
-              </h2>
-              {product.prepTime && (
-                <span className="inline-flex items-center gap-1 text-xs text-white/90 font-jakarta font-semibold mt-1">
-                  <Clock size={12} className="text-white" /> Prep time: ~{product.prepTime} mins
-                </span>
+        {/* Scrollable Content */}
+        <div className="no-scrollbar flex-1 space-y-5 overflow-y-auto p-4 scroll-pb-24 sm:p-6">
+          {/* Title, meta, price */}
+          <div className="space-y-2 border-b border-[var(--border)] pb-4">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-secondary)]">
+              <VegMark isVeg={isVeg} size={14} />
+              <span>{isVeg ? 'Vegetarian' : 'Non-Vegetarian'}</span>
+              {product.prepTime ? (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="inline-flex items-center gap-1 tabular-nums">
+                    <Clock size={13} strokeWidth={1.75} aria-hidden="true" />
+                    <span>{product.prepTime} min</span>
+                  </span>
+                </>
+              ) : null}
+              {product.popular && isAvailable && (
+                <>
+                  <span aria-hidden="true">·</span>
+                  <span className="font-semibold text-[var(--primary)]">Popular</span>
+                </>
               )}
             </div>
-            <div className="text-right shrink-0">
-              <span className="font-sora text-xl font-extrabold text-white drop-shadow-sm">
+
+            <div className="flex items-start justify-between gap-4">
+              <h2
+                id="product-modal-title"
+                className="font-sora text-xl font-bold leading-tight tracking-tight text-[var(--text-primary)]"
+              >
+                {product.name}
+              </h2>
+              <span className="shrink-0 font-sora text-lg font-bold tabular-nums text-[var(--text-primary)]">
                 {formatMoney(basePrice, tenant.currency)}
               </span>
             </div>
-          </div>
-        </div>
 
-        {/* Modal Scrollable Body */}
-        <div className="p-5 flex-1 overflow-y-auto space-y-5 bg-[#FFFDF9] no-scrollbar">
-          {/* Description */}
-          {product.description && (
-            <div className="rounded-2xl bg-[#FBF6EF] p-4 border border-[#EFE4D6] shadow-2xs">
-              <p className="text-stone-700 text-sm font-jakarta font-medium leading-relaxed">
+            {product.description && (
+              <p className="text-sm leading-relaxed text-[var(--text-secondary)]">
                 {product.description}
               </p>
-            </div>
-          )}
+            )}
+          </div>
 
-          {/* Variants / Sizes */}
+          {/* Variants */}
           {variants.length > 0 && (
-            <div>
-              <div className="flex items-center justify-between mb-2.5">
-                <p className="text-xs font-sora font-extrabold uppercase tracking-wider text-[#2B1810]">
-                  Select Size / Option <span className="text-[#7A3316]">*</span>
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)]">
+                  Size / Option
                 </p>
-                <span className="text-[11px] font-sora font-semibold text-stone-500">Required</span>
+                <span className="text-[11px] font-medium text-[var(--text-secondary)]">Required</span>
               </div>
-              <div className="grid grid-cols-2 gap-2.5">
-                {variants.map(v => {
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {variants.map((v) => {
                   const isSelected = selectedVariant?.name === v.name;
                   return (
                     <button
                       key={v.name}
                       type="button"
                       onClick={() => setSelectedVariant(v)}
-                      className={`min-h-[48px] flex items-center justify-between p-3 rounded-xl border transition-all text-left ${
+                      aria-pressed={isSelected}
+                      className={`flex min-h-[46px] items-center justify-between rounded-xl border px-3.5 py-2.5 text-left transition-colors ${
                         isSelected
-                          ? 'border-[#7A3316] bg-[#FBF6EF] text-[#2B1810] font-sora font-bold ring-1 ring-[#7A3316]'
-                          : 'border-[#EFE4D6] bg-[#FFFDF9] text-stone-700 hover:border-stone-400 font-jakarta font-semibold'
+                          ? 'border-[var(--primary)] bg-[var(--soft-bg,var(--surface-elevated))] text-[var(--text-primary)]'
+                          : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] hover:border-[var(--primary)]'
                       }`}
                     >
-                      <div className="flex items-center gap-2">
-                        <div className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${
-                          isSelected ? 'border-[#7A3316] bg-[#7A3316]' : 'border-stone-400 bg-white'
-                        }`}>
-                          {isSelected && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
-                        </div>
-                        <span className="text-xs font-sora font-bold">{v.name}</span>
-                      </div>
-                      <span className="text-xs font-sora font-extrabold text-[#2B1810]">
-                        {v.price > 0 ? `+${formatMoney(v.price, tenant.currency)}` : 'Standard'}
+                      <span className="flex items-center gap-2.5 text-sm font-medium">
+                        <span
+                          className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
+                            isSelected ? 'border-[var(--primary)] bg-[var(--primary)]' : 'border-[var(--text-secondary)]'
+                          }`}
+                        >
+                          {isSelected && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
+                        </span>
+                        <span>{v.name}</span>
+                      </span>
+                      <span className="text-xs font-semibold tabular-nums text-[var(--text-primary)]">
+                        {formatMoney(v.price, tenant.currency)}
                       </span>
                     </button>
                   );
@@ -229,11 +253,11 @@ export default function ProductModal({ product, onClose }) {
 
           {/* Milk Options */}
           {milkAddons.length > 0 && (
-            <div>
-              <p className="text-xs font-sora font-extrabold uppercase tracking-wider text-[#2B1810] mb-2.5">
+            <div className="space-y-2.5">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)]">
                 Choice of Milk
               </p>
-              <div className="grid grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {milkAddons.map((milk) => {
                   const selected = selectedAddons.some((addon) => addon.name === milk.name);
                   return (
@@ -242,14 +266,14 @@ export default function ProductModal({ product, onClose }) {
                       type="button"
                       onClick={() => toggleAddon(milk)}
                       aria-pressed={selected}
-                      className={`min-h-[44px] flex items-center justify-between p-3 rounded-xl border text-xs transition-all ${
+                      className={`flex min-h-[44px] items-center justify-between rounded-xl border px-3.5 py-2 text-sm transition-colors ${
                         selected
-                          ? 'border-[#7A3316] bg-[#FBF6EF] text-[#2B1810] ring-1 ring-[#7A3316] font-sora font-bold'
-                          : 'border-[#EFE4D6] bg-[#FFFDF9] text-stone-700 hover:border-stone-400 font-jakarta font-semibold'
+                          ? 'border-[var(--primary)] bg-[var(--soft-bg,var(--surface-elevated))] font-semibold text-[var(--text-primary)]'
+                          : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] hover:border-[var(--primary)]'
                       }`}
                     >
-                      <span className="font-sora font-bold">{milk.name}</span>
-                      <span className="text-[#2B1810] font-sora font-extrabold">
+                      <span>{milk.name}</span>
+                      <span className="text-xs font-semibold tabular-nums">
                         +{formatMoney(milk.price, tenant.currency)}
                       </span>
                     </button>
@@ -259,35 +283,40 @@ export default function ProductModal({ product, onClose }) {
             </div>
           )}
 
-          {/* Add-ons & Extras */}
+          {/* Add-ons */}
           {regularAddons.length > 0 && (
-            <div>
-              <p className="text-xs font-sora font-extrabold uppercase tracking-wider text-[#2B1810] mb-2.5">
-                Add-ons &amp; Extras
+            <div className="space-y-2.5">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)]">
+                Add-ons
               </p>
-              <div className="space-y-2">
-                {regularAddons.map(addon => {
-                  const selected = selectedAddons.some(a => a.name === addon.name);
+              <div className="divide-y divide-[var(--border)] overflow-hidden rounded-xl border border-[var(--border)]">
+                {regularAddons.map((addon) => {
+                  const selected = selectedAddons.some((a) => a.name === addon.name);
                   return (
                     <button
                       key={addon.name}
                       type="button"
                       onClick={() => toggleAddon(addon)}
-                      className={`min-h-[48px] w-full flex items-center justify-between p-3 rounded-xl border transition-all ${
+                      aria-pressed={selected}
+                      className={`flex min-h-[46px] w-full items-center justify-between px-3.5 py-2.5 text-left text-sm transition-colors ${
                         selected
-                          ? 'border-[#7A3316] bg-[#FBF6EF] text-[#2B1810] ring-1 ring-[#7A3316] font-sora font-bold'
-                          : 'border-[#EFE4D6] bg-[#FFFDF9] text-stone-700 hover:border-stone-400 font-jakarta font-semibold'
+                          ? 'bg-[var(--soft-bg,var(--surface-elevated))] font-semibold text-[var(--text-primary)]'
+                          : 'bg-[var(--surface)] text-[var(--text-primary)] hover:bg-[var(--surface-elevated)]'
                       }`}
                     >
-                      <div className="flex items-center gap-2.5">
-                        <div className={`w-4 h-4 rounded-md border flex items-center justify-center transition-colors ${
-                          selected ? 'border-[#7A3316] bg-[#7A3316] text-white' : 'border-stone-400 bg-white'
-                        }`}>
-                          {selected && <Check size={12} strokeWidth={3} />}
-                        </div>
-                        <span className="font-sora font-bold text-xs">{addon.name}</span>
-                      </div>
-                      <span className="text-xs font-sora font-extrabold text-[#2B1810]">
+                      <span className="flex items-center gap-2.5">
+                        <span
+                          className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors ${
+                            selected
+                              ? 'border-[var(--primary)] bg-[var(--primary)] text-white'
+                              : 'border-[var(--text-secondary)] bg-[var(--surface)]'
+                          }`}
+                        >
+                          {selected && <Check size={12} strokeWidth={2.5} />}
+                        </span>
+                        <span>{addon.name}</span>
+                      </span>
+                      <span className="text-xs font-semibold tabular-nums">
                         +{formatMoney(addon.price, tenant.currency)}
                       </span>
                     </button>
@@ -297,23 +326,27 @@ export default function ProductModal({ product, onClose }) {
             </div>
           )}
 
-          {/* Special Instructions & Presets */}
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <p className="text-xs font-sora font-extrabold uppercase tracking-wider text-[#2B1810]">
+          {/* Special Instructions */}
+          <div className="space-y-2.5">
+            <div className="flex items-center justify-between">
+              <label
+                htmlFor="special-instructions-input"
+                className="text-xs font-semibold uppercase tracking-wider text-[var(--text-primary)]"
+              >
                 Special Instructions
-              </p>
-              <span className="text-[11px] font-sora font-bold text-stone-500">{instructions.length}/120</span>
+              </label>
+              <span className="text-[11px] tabular-nums text-[var(--text-secondary)]">
+                {instructions.length}/120
+              </span>
             </div>
 
-            {/* Quick preset chips */}
-            <div className="flex flex-wrap gap-1.5 mb-2.5">
-              {INSTRUCTION_PRESETS.map((preset) => (
+            <div className="flex flex-wrap gap-2">
+              {presets.map((preset) => (
                 <button
                   key={preset}
                   type="button"
                   onClick={() => handlePresetInstruction(preset)}
-                  className="min-h-[44px] rounded-full border border-[#EFE4D6] bg-[#FBF6EF] hover:bg-[#F3E9DC] hover:border-stone-400 px-3.5 py-1.5 text-xs font-sora font-bold text-[#2B1810] transition active:scale-95 shadow-2xs"
+                  className="inline-flex min-h-[36px] items-center rounded-full border border-[var(--border)] bg-[var(--surface-elevated)] px-3 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--primary)] active:scale-[0.97]"
                 >
                   + {preset}
                 </button>
@@ -321,30 +354,40 @@ export default function ProductModal({ product, onClose }) {
             </div>
 
             <input
+              ref={instructionsRef}
+              id="special-instructions-input"
               type="text"
-              placeholder="e.g. Extra hot, no sugar, separate sauce..."
+              placeholder="Any preference for the kitchen..."
               value={instructions}
-              onChange={e => setInstructions(e.target.value)}
+              onChange={(e) => setInstructions(e.target.value)}
+              onFocus={() => {
+                setTimeout(() => {
+                  instructionsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 150);
+              }}
               maxLength={120}
-              className="w-full min-h-[44px] rounded-full bg-[#FFFDF9] border border-[#EFE4D6] px-4 py-2.5 text-sm font-jakarta font-medium text-[#2B1810] placeholder:text-stone-400 focus:outline-none focus:ring-1 focus:ring-[#7A3316] focus:border-[#7A3316] transition shadow-2xs"
+              className="min-h-[44px] w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)] focus:border-[var(--primary)] focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring)]"
             />
           </div>
         </div>
 
-        {/* Modal Sticky Footer Action */}
-        <div className="p-4 border-t border-[#EFE4D6] bg-[#FFFDF9] flex items-center gap-3 flex-shrink-0">
-          {/* Quantity Stepper */}
-          <div className="flex items-center gap-1 border border-[#EFE4D6] bg-[#FFFDF9] rounded-full p-1 shadow-2xs">
+        {/* Sticky Footer */}
+        <div
+          className="flex shrink-0 items-center gap-3 border-t border-[var(--border)] bg-[var(--surface)] px-4 py-3 sm:px-6"
+          style={{ paddingBottom: 'calc(12px + env(safe-area-inset-bottom, 0px))' }}
+        >
+          {/* Quantity stepper */}
+          <div className="inline-flex h-11 shrink-0 items-center rounded-full border border-[var(--border)] bg-[var(--surface-elevated)]">
             <button
               type="button"
               onClick={() => changeQty(-1)}
               disabled={!isAvailable || quantity <= 1}
               aria-label="Decrease quantity"
-              className="flex h-11 w-11 items-center justify-center rounded-full bg-[#FBF6EF] text-[#2B1810] hover:bg-[#F3E9DC] transition-all duration-150 disabled:opacity-30 disabled:cursor-not-allowed active:scale-95 border border-[#EFE4D6]"
+              className="flex h-11 w-10 items-center justify-center rounded-l-full text-[var(--text-primary)] transition-colors hover:bg-[var(--border)] disabled:opacity-35"
             >
-              <Minus size={15} strokeWidth={2.5} aria-hidden="true" />
+              <Minus size={15} strokeWidth={2} />
             </button>
-            <span className="w-8 text-center font-sora font-extrabold text-base text-[#2B1810]">
+            <span className="min-w-[24px] text-center font-sora text-sm font-bold tabular-nums text-[var(--text-primary)]">
               {quantity}
             </span>
             <button
@@ -352,45 +395,44 @@ export default function ProductModal({ product, onClose }) {
               onClick={() => changeQty(1)}
               disabled={!isAvailable || quantity >= maxQty}
               aria-label="Increase quantity"
-              className="flex h-11 w-11 items-center justify-center rounded-full bg-[#FBF6EF] text-[#2B1810] hover:bg-[#F3E9DC] transition-all duration-150 disabled:opacity-30 disabled:cursor-not-allowed active:scale-95 border border-[#EFE4D6]"
+              className="flex h-11 w-10 items-center justify-center rounded-r-full text-[var(--text-primary)] transition-colors hover:bg-[var(--border)] disabled:opacity-35"
             >
-              <Plus size={15} strokeWidth={2.5} aria-hidden="true" />
+              <Plus size={15} strokeWidth={2} />
             </button>
           </div>
 
-          {/* Add to Cart CTA */}
-          <motion.button
+          {/* Primary Add CTA */}
+          <button
             type="button"
-            whileTap={isAvailable ? { scale: 0.98 } : {}}
             onClick={handleAdd}
             disabled={!isAvailable}
-            className={`flex-1 min-h-[48px] flex items-center justify-between py-3 px-6 rounded-full font-sora font-extrabold text-sm transition-all shadow-xs focus:outline-none focus:ring-2 focus:ring-[#7A3316]
-              ${!isAvailable
-                ? 'bg-[#F3E9DC] text-stone-400 border border-[#EFE4D6] cursor-not-allowed'
-                : 'bg-[#7A3316] text-white hover:brightness-105 active:scale-98'
-              }`}
+            className={`flex h-11 min-w-0 flex-1 items-center justify-between gap-2 whitespace-nowrap rounded-full px-5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] ${
+              !isAvailable
+                ? 'cursor-not-allowed bg-[var(--surface-elevated)] text-[var(--text-secondary)]'
+                : 'bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] active:scale-[0.98]'
+            }`}
           >
-            <div className="flex items-center gap-2">
+            <span className="inline-flex items-center gap-2 whitespace-nowrap">
               {!isAvailable ? (
-                <span>Out of Stock</span>
+                <span>Unavailable</span>
               ) : !tableNumber ? (
                 <>
-                  <Lock size={17} strokeWidth={2.4} aria-hidden="true" />
-                  <span>Scan Table to Order</span>
+                  <QrCode size={16} strokeWidth={1.75} aria-hidden="true" />
+                  <span>Scan Table</span>
                 </>
               ) : (
                 <>
-                  <ShoppingBag size={17} strokeWidth={2.4} aria-hidden="true" />
+                  <ShoppingBag size={16} strokeWidth={1.75} aria-hidden="true" />
                   <span>Add to Order</span>
                 </>
               )}
-            </div>
+            </span>
             {isAvailable && (
-              <span className="font-sora font-extrabold text-base text-white">
+              <span className="shrink-0 font-sora text-sm font-bold tabular-nums">
                 {formatMoney(total, tenant.currency)}
               </span>
             )}
-          </motion.button>
+          </button>
         </div>
       </motion.div>
     </motion.div>

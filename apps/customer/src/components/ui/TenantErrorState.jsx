@@ -1,26 +1,25 @@
-import React from 'react';
-import { Coffee, AlertTriangle, RefreshCw, QrCode } from 'lucide-react';
+import { Coffee, AlertTriangle, RefreshCw } from 'lucide-react';
 
 export function TenantNotFoundScreen({ message }) {
   return (
     <main
       id="tenant-not-found-screen"
       role="main"
-      className="flex min-h-[100dvh] flex-col items-center justify-center bg-white px-6 text-center text-[#2B1810]"
+      className="flex min-h-[100dvh] flex-col items-center justify-center bg-[var(--background,#F5F8F5)] px-6 text-center text-[var(--text-primary,#17251F)]"
     >
-      <div className="relative mb-6 flex h-20 w-20 items-center justify-center rounded-2xl border border-amber-300 bg-[#F3E9DC] shadow-sm">
-        <Coffee className="h-10 w-10 text-[#7A3316]" />
-        <span className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full bg-rose-500 text-xs font-bold text-white shadow-xs">
-          ?
-        </span>
+      <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-2xl border border-[var(--border,#E2EAE5)] bg-[var(--surface,#FFFFFF)] text-[var(--primary,#075B43)]">
+        <Coffee className="h-8 w-8" strokeWidth={1.75} aria-hidden="true" />
       </div>
 
-      <p className="font-mono text-xs uppercase tracking-widest text-[#7A3316] font-semibold">404 Not Found</p>
-      <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-[#2B1810]">
+      <p className="text-xs font-semibold uppercase tracking-widest text-[var(--primary,#075B43)]">
+        404 Not Found
+      </p>
+      <h1 className="mt-2 font-sora text-2xl font-bold tracking-tight text-[var(--text-primary,#17251F)] sm:text-3xl">
         Cafe Not Found
       </h1>
-      <p className="mt-3 max-w-md text-sm leading-relaxed text-stone-600">
-        {message || 'We could not find any active cafe registered at this web address. Please scan your cafe table QR code or browse our menu.'}
+      <p className="mt-3 max-w-md text-sm leading-relaxed text-[var(--text-secondary,#718078)]">
+        {message ||
+          'We could not find an active cafe at this address. Please scan your table QR code or check the link.'}
       </p>
 
       <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -43,10 +42,10 @@ export function TenantNotFoundScreen({ message }) {
             }
             window.location.href = '/menu';
           }}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#7A3316] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-xs transition hover:bg-[#5E2610] active:scale-95"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[var(--primary,#075B43)] px-6 text-xs font-semibold text-[var(--primary-foreground,#FFFFFF)] transition-colors hover:bg-[var(--primary-hover,#064A37)] active:scale-[0.98]"
         >
-          <RefreshCw className="h-3.5 w-3.5" />
-          <span>Browse Menu</span>
+          <RefreshCw className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
+          <span>Try Again</span>
         </button>
       </div>
     </main>
@@ -58,27 +57,30 @@ export function TenantSuspendedScreen({ message }) {
     <main
       id="tenant-suspended-screen"
       role="main"
-      className="flex min-h-[100dvh] flex-col items-center justify-center bg-white px-6 text-center text-[#2B1810]"
+      className="flex min-h-[100dvh] flex-col items-center justify-center bg-[var(--background,#F5F8F5)] px-6 text-center text-[var(--text-primary,#17251F)]"
     >
-      <div className="relative mb-6 flex h-20 w-20 items-center justify-center rounded-2xl border border-amber-300 bg-[#F3E9DC] shadow-sm">
-        <AlertTriangle className="h-10 w-10 text-amber-600" />
+      <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-2xl border border-[var(--warning-border,#FDE68A)] bg-[var(--warning-bg,rgba(217,119,6,0.12))] text-[var(--warning,#D97706)]">
+        <AlertTriangle className="h-8 w-8" strokeWidth={1.75} aria-hidden="true" />
       </div>
 
-      <p className="font-mono text-xs uppercase tracking-widest text-amber-700 font-semibold">Account Inactive</p>
-      <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-[#2B1810]">
+      <p className="text-xs font-semibold uppercase tracking-widest text-[var(--warning-text,#92400E)]">
+        Account Inactive
+      </p>
+      <h1 className="mt-2 font-sora text-2xl font-bold tracking-tight text-[var(--text-primary,#17251F)] sm:text-3xl">
         Ordering Temporarily Paused
       </h1>
-      <p className="mt-3 max-w-md text-sm leading-relaxed text-stone-600">
-        {message || 'Online table ordering for this cafe is temporarily paused. Please place your order directly with the counter or wait staff.'}
+      <p className="mt-3 max-w-md text-sm leading-relaxed text-[var(--text-secondary,#718078)]">
+        {message ||
+          'Online table ordering for this cafe is temporarily paused. Please place your order directly with the counter or staff.'}
       </p>
 
       <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#7A3316] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-xs transition hover:bg-[#5E2610] active:scale-95"
+          className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[var(--primary,#075B43)] px-6 text-xs font-semibold text-[var(--primary-foreground,#FFFFFF)] transition-colors hover:bg-[var(--primary-hover,#064A37)] active:scale-[0.98]"
         >
-          <RefreshCw className="h-3.5 w-3.5" />
+          <RefreshCw className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
           <span>Check Again</span>
         </button>
       </div>

@@ -94,6 +94,7 @@ const useCartStore = create(
               name: product.name,
               price: unitPrice,
               image: product.image,
+              isVeg: product.isVeg !== undefined ? product.isVeg : product.isVegetarian !== false,
               quantity,
               addons,
               variant,

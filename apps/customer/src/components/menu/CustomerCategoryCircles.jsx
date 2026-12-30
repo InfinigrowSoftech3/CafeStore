@@ -1,67 +1,90 @@
+import { useEffect, useRef } from 'react';
 import { LayoutGrid } from 'lucide-react';
-import { getCategoryFallbackImage, getCategoryImage } from '../../utils/categoryIcons';
+import { getCategoryIcon } from '../../utils/categoryIcons';
 
 export default function CustomerCategoryCircles({
   categories = [],
   selectedCategory = 'all',
-  imagesByCategoryId = {},
+  countsByCategoryId = {},
+  totalCount = 0,
   onSelectCategory,
 }) {
-  return (
-    <div className="w-full">
-      <div className="flex snap-x snap-mandatory items-start gap-4 overflow-x-auto pb-2 pt-1 no-scrollbar">
-        {/* "All" circular button */}
-        <div className="flex min-w-[84px] shrink-0 snap-start flex-col items-center">
-          <button
-            type="button"
-            onClick={() => onSelectCategory('all')}
-            aria-label="View all categories"
-            className={`flex h-16 w-16 items-center justify-center rounded-full transition-all duration-200 active:scale-95 ${
-              selectedCategory === 'all'
-                ? 'bg-[#2B1810] text-[#FFFDF9] shadow-[0_6px_18px_rgba(43,24,16,0.3)] ring-2 ring-[#2B1810] ring-offset-2 ring-offset-[#FBF6EF]'
-                : 'bg-[#FFFDF9] text-[#7B6B5F] border border-[#EFE4D6] shadow-[0_4px_12px_rgba(90,50,20,0.06)] hover:border-[#7A3316]/40'
-            }`}
-          >
-            <LayoutGrid size={22} strokeWidth={2.4} />
-          </button>
-          <span className="mt-1.5 min-h-[2.1rem] w-full max-w-[104px] px-1 text-center text-xs font-bold leading-[1.15] tracking-tight text-[#2B1810]">
-            All
-          </span>
-        </div>
+  const scrollRef = useRef(null);
 
-        {/* Dynamic Café Categories */}
+  // Keep active category chip scrolled smoothly into horizontal view
+  useEffect(() => {
+    const container = scrollRef.current;
+    if (!container) return;
+    const activeBtn = container.querySelector('[aria-pressed="true"]');
+    if (activeBtn && typeof activeBtn.scrollIntoView === 'function') {
+      activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+    }
+  }, [selectedCategory]);
+
+  return (
+    <div className="relative w-full">
+      <div
+        ref={scrollRef}
+        role="tablist"
+        aria-label="Menu categories"
+        className="no-scrollbar scroll-fade-right flex items-center gap-1.5 overflow-x-auto py-1 pr-6 sm:pr-0"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={selectedCategory === 'all'}
+          aria-pressed={selectedCategory === 'all'}
+          onClick={() => onSelectCategory('all')}
+          className={`inline-flex min-h-[38px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-xs font-semibold transition-colors active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] ${
+            selectedCategory === 'all'
+              ? 'border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]'
+              : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] hover:border-[var(--primary)] hover:bg-[var(--surface-elevated)]'
+          }`}
+        >
+          <LayoutGrid size={15} strokeWidth={1.75} aria-hidden="true" />
+          <span>All</span>
+          {totalCount > 0 && (
+            <span
+              className={`tabular-nums text-[11px] font-medium ${
+                selectedCategory === 'all' ? 'opacity-80' : 'text-[var(--text-secondary)]'
+              }`}
+            >
+              {totalCount}
+            </span>
+          )}
+        </button>
+
         {categories.map((cat) => {
           const isSelected = selectedCategory === cat._id;
-          const image = getCategoryImage(cat, imagesByCategoryId);
-          const fallbackImage = getCategoryFallbackImage(cat);
+          const Icon = getCategoryIcon(cat);
+          const count = countsByCategoryId[String(cat._id)];
 
           return (
-            <div key={cat._id} className="flex min-w-[84px] shrink-0 snap-start flex-col items-center">
-              <button
-                type="button"
-                onClick={() => onSelectCategory(cat._id)}
-                aria-label={`View ${cat.name} category`}
-                className={`relative flex h-16 w-16 items-center justify-center overflow-hidden rounded-full border bg-[#F3E9DC] transition-all duration-200 active:scale-95 ${
-                  isSelected
-                    ? 'border-[#7A3316] shadow-[0_6px_18px_rgba(122,51,22,0.35)] ring-2 ring-[#7A3316] ring-offset-2 ring-offset-[#FBF6EF]'
-                    : 'border-[#EFE4D6] shadow-[0_4px_12px_rgba(90,50,20,0.06)] hover:border-[#7A3316]/40'
-                }`}
-              >
-                <img
-                  src={image}
-                  alt=""
-                  loading="lazy"
-                  onError={(event) => {
-                    event.currentTarget.onerror = null;
-                    event.currentTarget.src = fallbackImage;
-                  }}
-                  className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
-                />
-              </button>
-              <span className="mt-1.5 min-h-[2.1rem] w-full max-w-[104px] break-words px-1 text-center text-xs font-semibold leading-[1.15] tracking-tight text-[#2B1810]">
-                {cat.name}
-              </span>
-            </div>
+            <button
+              key={cat._id}
+              type="button"
+              role="tab"
+              aria-selected={isSelected}
+              aria-pressed={isSelected}
+              onClick={() => onSelectCategory(cat._id)}
+              className={`inline-flex min-h-[38px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-xs font-semibold transition-colors active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] ${
+                isSelected
+                  ? 'border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]'
+                  : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] hover:border-[var(--primary)] hover:bg-[var(--surface-elevated)]'
+              }`}
+            >
+              <Icon size={15} strokeWidth={1.75} aria-hidden="true" />
+              <span>{cat.name}</span>
+              {typeof count === 'number' && count > 0 && (
+                <span
+                  className={`tabular-nums text-[11px] font-medium ${
+                    isSelected ? 'opacity-80' : 'text-[var(--text-secondary)]'
+                  }`}
+                >
+                  {count}
+                </span>
+              )}
+            </button>
           );
         })}
       </div>

@@ -1,65 +1,115 @@
-import { ArrowRight } from 'lucide-react';
+import { useState } from 'react';
+import { MapPin, Phone, Clock, Mail } from 'lucide-react';
 import { useTenant } from '../../context/TenantContext';
 
-export default function CustomerHero({ onOrderNow }) {
-  const tenant = useTenant();
+function getTodayHoursText(openingHours) {
+  if (!openingHours || typeof openingHours !== 'object') return '';
+  const days = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+  const today = openingHours[days[new Date().getDay()]];
+  if (!today) return '';
+  if (today.isClosed) return 'Closed today';
+  if (today.open && today.close) return `${today.open} – ${today.close}`;
+  return '';
+}
 
-  // Prefer café's custom cover/hero image if available, otherwise bundled default coffee logo
-  const heroImage =
-    tenant.heroImageUrl ||
-    tenant.settings?.heroImageUrl ||
-    '/logo.png';
+export default function CustomerHero({
+  featuredImage = '',
+  featuredAlt = '',
+  itemCount = 0,
+  categoryCount = 0,
+  operatingStatus = null,
+}) {
+  const tenant = useTenant();
+  const [imgError, setImgError] = useState(false);
+
+  const coverImage = tenant.heroImageUrl || tenant.settings?.heroImageUrl || featuredImage || '';
+  const showImage = Boolean(coverImage && !imgError);
+  const hoursText = getTodayHoursText(tenant.openingHours || tenant.settings?.openingHours);
+  const address = tenant.address || tenant.settings?.address || '';
+  const phone = tenant.contactPhone || tenant.settings?.contactPhone || '';
+  const email = tenant.contactEmail || tenant.settings?.contactEmail || '';
+  const hasRealSchedule = Boolean(hoursText);
+  const description =
+    tenant.tagline ||
+    (tenant.description && tenant.description !== `Welcome to ${tenant.name}` ? tenant.description : '');
+
+  const metaItems = [
+    hasRealSchedule && { icon: Clock, text: hoursText },
+    address && { icon: MapPin, text: address },
+    phone && { icon: Phone, text: phone },
+    !phone && email && { icon: Mail, text: email },
+  ].filter(Boolean);
 
   return (
-    <div className="relative w-full overflow-hidden rounded-[28px] border border-[#EFE4D6] bg-gradient-to-br from-[#F6E9D6] via-[#F1E0C7] to-[#E9D3B4] p-[clamp(20px,3vw,40px)] shadow-[0_8px_24px_rgba(90,50,20,0.08)]">
-      {/* Decorative Warm Blur Accents */}
+    <section
+      aria-label={`${tenant.name || 'Café'} overview`}
+      className="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]"
+    >
       <div
-        className="absolute top-0 right-1/4 h-48 w-48 rounded-full bg-[#B5702F]/15 blur-2xl pointer-events-none"
-        aria-hidden="true"
-      />
-      <div
-        className="absolute bottom-0 right-0 h-64 w-64 rounded-full bg-[#7A3316]/10 blur-3xl pointer-events-none"
-        aria-hidden="true"
-      />
+        className={`grid grid-cols-1 ${
+          showImage ? 'sm:grid-cols-[minmax(0,1.4fr)_minmax(200px,0.9fr)]' : ''
+        }`}
+      >
+        {/* Left: Editorial Cafe Identity */}
+        <div className="flex flex-col justify-center gap-3 p-4 sm:p-6">
+          <div className="flex flex-wrap items-center gap-2">
+            <h1 className="font-sora text-2xl font-bold leading-tight tracking-tight text-[var(--text-primary)] sm:text-[28px]">
+              Our Menu
+            </h1>
+            {operatingStatus && hasRealSchedule && (
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                  operatingStatus.isOpen
+                    ? 'bg-[var(--success-bg,rgba(22,163,74,0.1))] text-[var(--success-text,#166534)]'
+                    : 'bg-[var(--warning-bg,rgba(217,119,6,0.12))] text-[var(--warning-text,#92400E)]'
+                }`}
+              >
+                <span
+                  className={`h-1.5 w-1.5 rounded-full ${
+                    operatingStatus.isOpen ? 'bg-[var(--success,#16A34A)]' : 'bg-[var(--warning,#D97706)]'
+                  }`}
+                  aria-hidden="true"
+                />
+                <span>{operatingStatus.text}</span>
+              </span>
+            )}
+          </div>
 
-      <div className="relative z-10 grid grid-cols-[minmax(0,1.4fr)_minmax(128px,1fr)] items-center gap-[clamp(12px,2vw,32px)]">
-        {/* Left Column: 4-Line Serif Headline, Tagline, Order Button */}
-        <div className="min-w-0 max-w-[34rem]">
-          <h1 className="font-display font-extrabold text-[clamp(2rem,5vw,4rem)] leading-[1.04] tracking-tight text-[#2B1810]">
-            Good
-            <br />
-            Food
-            <br />
-            <span className="italic font-normal text-[#B5702F]">Brighter</span>
-            <br />
-            Moments
-          </h1>
-
-          <p className="mt-2.5 max-w-[26rem] text-[clamp(0.75rem,1vw,0.95rem)] leading-relaxed font-medium text-[#7B6B5F]">
-            Fresh ingredients. Great taste. Always a good time!
+          <p className="max-w-xl text-sm leading-relaxed text-[var(--text-secondary)]">
+            {description ||
+              (itemCount > 0
+                ? `${itemCount} ${itemCount === 1 ? 'item' : 'items'} across ${categoryCount} ${
+                    categoryCount === 1 ? 'category' : 'categories'
+                  } at ${tenant.name || 'our café'}.`
+                : `Browse the menu at ${tenant.name || 'our café'}.`)}
           </p>
 
-          <button
-            type="button"
-            onClick={onOrderNow}
-            aria-label="Order Now and browse menu"
-            className="mt-4 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#7A3316] px-5 py-2.5 text-xs font-bold text-[#FFFDF9] shadow-[0_6px_20px_rgba(122,51,22,0.32)] transition-all hover:bg-[#5E2610] active:scale-95"
-          >
-            <span>Order Now</span>
-            <ArrowRight size={16} strokeWidth={2.4} />
-          </button>
+          {metaItems.length > 0 && (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-xs text-[var(--text-secondary)]">
+              {metaItems.map(({ icon: Icon, text }, idx) => (
+                <span key={idx} className="inline-flex items-center gap-1.5">
+                  <Icon size={14} strokeWidth={1.75} className="shrink-0 text-[var(--primary)]" aria-hidden="true" />
+                  <span>{text}</span>
+                </span>
+              ))}
+            </div>
+          )}
         </div>
 
-        {/* Right Column: cup stays fully inside the card */}
-        <div className="flex min-w-0 items-center justify-center">
-          <img
-            src={heroImage}
-            alt={`${tenant.name || 'Café'} Gourmet Coffee`}
-            fetchpriority="high"
-            className="h-[clamp(180px,25vw,420px)] w-full max-w-[420px] object-contain drop-shadow-[0_14px_22px_rgba(90,50,20,0.2)]"
-          />
-        </div>
+        {/* Right: Cafe's own cover photo or real menu item photo (never fake stock) */}
+        {showImage && (
+          <div className="relative hidden aspect-[16/10] w-full overflow-hidden bg-[var(--surface-elevated)] sm:block sm:aspect-auto sm:h-full sm:min-h-[164px]">
+            <img
+              src={coverImage}
+              alt={featuredAlt || `${tenant.name || 'Café'} featured dish`}
+              loading="eager"
+              decoding="async"
+              onError={() => setImgError(true)}
+              className="h-full w-full object-cover object-center"
+            />
+          </div>
+        )}
       </div>
-    </div>
+    </section>
   );
 }

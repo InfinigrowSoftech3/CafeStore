@@ -8,15 +8,15 @@ export default function CustomerSubcategoryTabs({
   }
 
   return (
-    <div className="relative w-full py-2">
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none snap-x pr-8">
+    <div className="relative w-full py-1">
+      <div className="no-scrollbar scroll-fade-right flex items-center gap-2 overflow-x-auto pb-1 pr-6">
         <button
           type="button"
           onClick={() => onSelectSubcategory('all')}
-          className={`shrink-0 px-4 py-2 rounded-full text-xs font-bold transition-all active:scale-95 ${
+          className={`min-h-[36px] shrink-0 whitespace-nowrap rounded-full border px-3.5 text-xs font-semibold transition-colors active:scale-[0.97] ${
             selectedSubcategory === 'all'
-              ? 'bg-[#7A3316] text-[#FFFDF9] shadow-xs'
-              : 'bg-[#F3E9DC] text-[#2B1810] hover:bg-[#EFE4D6]'
+              ? 'border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]'
+              : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] hover:border-[var(--primary)]'
           }`}
         >
           All
@@ -32,10 +32,10 @@ export default function CustomerSubcategoryTabs({
               key={id}
               type="button"
               onClick={() => onSelectSubcategory(id)}
-              className={`shrink-0 px-4 py-2 rounded-full text-xs font-bold transition-all active:scale-95 ${
+              className={`min-h-[36px] shrink-0 whitespace-nowrap rounded-full border px-3.5 text-xs font-semibold transition-colors active:scale-[0.97] ${
                 isSelected
-                  ? 'bg-[#7A3316] text-[#FFFDF9] shadow-xs'
-                  : 'bg-[#F3E9DC] text-[#2B1810] hover:bg-[#EFE4D6]'
+                  ? 'border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]'
+                  : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-primary)] hover:border-[var(--primary)]'
               }`}
             >
               {label}
@@ -43,12 +43,6 @@ export default function CustomerSubcategoryTabs({
           );
         })}
       </div>
-
-      {/* Right Edge Gradient Fade */}
-      <div
-        className="pointer-events-none absolute right-0 top-0 bottom-0 w-10 bg-gradient-to-l from-[#FFFDF9] to-transparent"
-        aria-hidden="true"
-      />
     </div>
   );
 }
