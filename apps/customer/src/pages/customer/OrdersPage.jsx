@@ -10,12 +10,12 @@ import { useTenant } from '../../context/TenantContext';
 import usePageMeta from '../../hooks/usePageMeta';
 
 const STATUS = {
-  pending: { label: 'Order received', detail: 'Waiting for the cafe to confirm your order.', tone: 'border-amber-200 bg-amber-50 text-amber-800' },
-  confirmed: { label: 'Confirmed', detail: 'Your order is confirmed and queued for preparation.', tone: 'border-emerald-200 bg-emerald-50 text-[#7A3316]' },
-  preparing: { label: 'Being prepared', detail: 'The kitchen is preparing your order now.', tone: 'border-amber-200 bg-[#F3E9DC]/60 text-[#7A3316]' },
-  ready: { label: 'Ready to serve', detail: 'Your order is ready and coming to your table.', tone: 'border-emerald-200 bg-emerald-50 text-emerald-800' },
-  completed: { label: 'Served', detail: 'This order has been served.', tone: 'border-[#EFE4D6] bg-[#F3E9DC] text-stone-700' },
-  cancelled: { label: 'Cancelled', detail: 'This order was cancelled.', tone: 'border-rose-200 bg-rose-50 text-rose-800' },
+  pending: { label: 'Order received', detail: 'Waiting for the cafe to confirm your order.', tone: 'border-[var(--warning-border,#FDE68A)] bg-[var(--warning-bg,rgba(217,119,6,0.12))] text-[var(--warning-text,#92400E)]' },
+  confirmed: { label: 'Confirmed', detail: 'Your order is confirmed and queued for preparation.', tone: 'border-[var(--border)] bg-[var(--soft-bg)] text-[var(--primary)]' },
+  preparing: { label: 'Being prepared', detail: 'The kitchen is preparing your order now.', tone: 'border-[var(--border)] bg-[var(--surface-elevated)] text-[var(--primary)]' },
+  ready: { label: 'Ready to serve', detail: 'Your order is ready and coming to your table.', tone: 'border-[var(--success-border,#86EFAC)] bg-[var(--success-bg,rgba(22,163,74,0.12))] text-[var(--success-text,#166534)]' },
+  completed: { label: 'Served', detail: 'This order has been served.', tone: 'border-[var(--border)] bg-[var(--surface-elevated)] text-[var(--text-primary)]' },
+  cancelled: { label: 'Cancelled', detail: 'This order was cancelled.', tone: 'border-[var(--danger-border,#FECACA)] bg-[var(--danger-bg,rgba(220,38,38,0.12))] text-[var(--danger-text,#991B1B)]' },
 };
 
 const PAYMENT = {
@@ -153,15 +153,15 @@ export default function OrdersPage() {
       </header>
 
       <main className="mx-auto max-w-2xl space-y-4 p-4 pb-10">
-        <div className="flex items-center justify-between rounded-2xl border border-amber-300 bg-amber-50/60 p-4 text-[#2B1810]">
+        <div className="flex items-center justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 text-[var(--text-primary)] shadow-2xs">
           <div className="flex items-center gap-3">
-            <Clock3 size={20} className="text-[#2B1810]" />
+            <Clock3 size={20} className="text-[var(--primary)]" />
             <div>
               <p className="font-semibold">Kitchen updates are live</p>
-              <p className="text-xs text-stone-600">This page refreshes automatically every 10 seconds.</p>
+              <p className="text-xs text-[var(--text-secondary)]">This page refreshes automatically every 10 seconds.</p>
             </div>
           </div>
-          <Link to="/menu" className="inline-flex items-center gap-1 text-xs font-bold text-[#2B1810] hover:underline">
+          <Link to="/menu" className="inline-flex items-center gap-1 text-xs font-bold text-[var(--primary)] hover:underline">
             <UtensilsCrossed size={14} /> Order more
           </Link>
         </div>

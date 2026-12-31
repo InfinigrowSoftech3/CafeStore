@@ -13,11 +13,11 @@ import { formatMoney } from '../../utils/money';
 import usePageMeta from '../../hooks/usePageMeta';
 
 const STATUS_CONFIG = {
-  pending:   { label: 'Order Received',    color: 'text-amber-800', bg: 'bg-amber-50/80', border: 'border-amber-200', icon: '📋' },
-  confirmed: { label: 'Order Confirmed',   color: 'text-[#7A3316]', bg: 'bg-emerald-50/80', border: 'border-emerald-200', icon: '✅' },
-  preparing: { label: 'Being Prepared',    color: 'text-[#7A3316]', bg: 'bg-[#F3E9DC]/60', border: 'border-amber-200', icon: '👨‍🍳' },
-  ready:     { label: 'Ready to Serve!',   color: 'text-emerald-800',  bg: 'bg-emerald-50/80',  border: 'border-emerald-200',  icon: '🔔' },
-  completed: { label: 'Served & Enjoyed',  color: 'text-[#2B1810]',   bg: 'bg-[#F3E9DC]',   border: 'border-[#EFE4D6]',   icon: '🎉' },
+  pending:   { label: 'Order Received',    color: 'text-[var(--warning-text,#92400E)]', bg: 'bg-[var(--warning-bg,rgba(217,119,6,0.12))]', border: 'border-[var(--warning-border,#FDE68A)]', icon: '📋' },
+  confirmed: { label: 'Order Confirmed',   color: 'text-[var(--primary)]', bg: 'bg-[var(--soft-bg)]', border: 'border-[var(--border)]', icon: '✅' },
+  preparing: { label: 'Being Prepared',    color: 'text-[var(--primary)]', bg: 'bg-[var(--surface-elevated)]', border: 'border-[var(--border)]', icon: '👨‍🍳' },
+  ready:     { label: 'Ready to Serve!',   color: 'text-[var(--success-text,#166534)]',  bg: 'bg-[var(--success-bg,rgba(22,163,74,0.12))]',  border: 'border-[var(--success-border,#86EFAC)]',  icon: '🔔' },
+  completed: { label: 'Served & Enjoyed',  color: 'text-[var(--text-primary)]',   bg: 'bg-[var(--surface-elevated)]',   border: 'border-[var(--border)]',   icon: '🎉' },
 };
 
 export default function OrderConfirmPage() {
@@ -169,7 +169,7 @@ export default function OrderConfirmPage() {
           transition={{ delay: 0.15 }}
           className="relative z-10 max-w-lg mx-auto"
         >
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-[#F3E9DC] px-3.5 py-1 text-xs font-bold text-[#7A3316] border border-amber-300 mb-2.5">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--soft-bg)] px-3.5 py-1 text-xs font-bold text-[var(--primary)] border border-[var(--border)] mb-2.5">
             <Sparkles size={13} />
             <span>
               {order.paymentStatus === 'paid'
@@ -343,7 +343,7 @@ export default function OrderConfirmPage() {
 
           <Link
             to={`/track/${orderId}?token=${encodeURIComponent(accessToken)}`}
-            className="min-h-[46px] flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-wider rounded-full bg-[#F3E9DC] hover:bg-[#fde68a] text-[#7A3316] border border-amber-300 transition-colors shadow-2xs"
+            className="min-h-[46px] flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-wider rounded-full bg-[var(--soft-bg)] hover:bg-[var(--surface-elevated)] text-[var(--primary)] border border-[var(--border)] transition-colors shadow-2xs"
           >
             <Clock size={16} />
             <span>Track Kitchen Live</span>

@@ -121,7 +121,7 @@ const tenantSchema = new mongoose.Schema({
     primaryColor: { type: String, match: /^#[0-9a-fA-F]{6}$/, default: '#075B43' },
     theme: {
       type: String,
-      enum: ['emerald', 'ocean', 'purple', 'sunset', 'rose'],
+      enum: ['emerald', 'ocean', 'purple', 'sunset', 'rose', 'stone'],
       default: 'emerald',
     },
     appearance: {

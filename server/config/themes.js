@@ -1,4 +1,4 @@
-export const VALID_THEMES = ['emerald', 'ocean', 'purple', 'sunset', 'rose'];
+export const VALID_THEMES = ['emerald', 'ocean', 'purple', 'sunset', 'rose', 'stone'];
 export const VALID_APPEARANCES = ['light', 'dark'];
 export const VALID_LOGO_TYPES = ['custom', 'builtin'];
 export const VALID_LOGO_SHAPES = ['original', 'square', 'circular', 'horizontal'];
@@ -61,6 +61,16 @@ export const BACKEND_THEME_PALETTES = {
     accentColor: '#F9A8D4',
     backgroundColor: '#FFF5F8',
     textPrimary: '#500724',
+  },
+  stone: {
+    id: 'stone',
+    name: 'Stone Grey',
+    primaryColor: '#374151',
+    primaryHover: '#1F2937',
+    secondaryColor: '#6B7280',
+    accentColor: '#9CA3AF',
+    backgroundColor: '#F3F4F6',
+    textPrimary: '#111827',
   },
 };
 

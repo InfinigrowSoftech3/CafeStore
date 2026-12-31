@@ -3,44 +3,59 @@
 @tailwind utilities;
 
 :root {
-  --bg-cream: #FBF6EF;
-  --surface: #FFFDF9;
-  --text-espresso: #2B1810;
-  --text-muted: #7B6B5F;
-  --primary-rust: #7A3316;
-  --primary-pressed: #5E2610;
-  --caramel: #B5702F;
-  --divider: #EFE4D6;
-  --inactive-chip: #F3E9DC;
+  --primary: #075B43;
+  --primary-hover: #064A37;
+  --primary-foreground: #FFFFFF;
+  --secondary: #12A878;
+  --secondary-foreground: #FFFFFF;
+  --accent: #D6AE63;
+  --accent-foreground: #17251F;
+  --background: #F5F8F5;
+  --surface: #FFFFFF;
+  --surface-elevated: #EEF4F0;
+  --text-primary: #17251F;
+  --text-secondary: #718078;
+  --text-muted: #718078;
+  --border: #E2EAE5;
+  --soft-bg: #DCFCE7;
+  --soft-text: #075B43;
+  --focus-ring: rgba(7, 91, 67, 0.24);
+
+  --bg-cream: var(--background);
+  --text-espresso: var(--text-primary);
+  --primary-rust: var(--primary);
+  --primary-pressed: var(--primary-hover);
+  --caramel: var(--secondary);
+  --divider: var(--border);
+  --inactive-chip: var(--surface-elevated);
   --badge-red: #E23B2E;
 
-  --bg: #FBF6EF;
-  --surface-clean: #FFFDF9;
-  --ink: #2B1810;
-  --muted: #7B6B5F;
-  --border: #EFE4D6;
-  --hero: #7A3316;
-  --brand: #7A3316;
-  --brand-strong: #5E2610;
-  --brand-soft: #F3E9DC;
-  --tenant-primary: #7A3316;
-  --tenant-accent: #B5702F;
+  --bg: var(--background);
+  --surface-clean: var(--surface);
+  --ink: var(--text-primary);
+  --muted: var(--text-secondary);
+  --hero: var(--primary);
+  --brand: var(--primary);
+  --brand-strong: var(--primary-hover);
+  --brand-soft: var(--soft-bg);
+  --tenant-primary: var(--primary);
+  --tenant-accent: var(--accent);
 
-  /* Customer Menu Tokens (Light Warm Cream / Espresso Theme) */
-  --menu-bg: #FBF6EF;
-  --menu-ink: #2B1810;
-  --menu-accent: #7A3316;
-  --menu-accent-text: #FFFDF9;
-  --menu-card: #FFFDF9;
+  /* Customer Menu Tokens */
+  --menu-bg: var(--background);
+  --menu-ink: var(--text-primary);
+  --menu-accent: var(--primary);
+  --menu-accent-text: var(--primary-foreground);
+  --menu-card: var(--surface);
   --menu-card-radius: 20px;
   --menu-veg: #16A34A;
   --menu-nonveg: #DC2626;
-  --menu-butter: #F3E9DC;
+  --menu-butter: var(--surface-elevated);
 }
 
 body {
-  background-color: #FBF6EF;
-  color: #2B1810;
+  background-color: var(--background, #F5F8F5);
+  color: var(--text-primary, #17251F);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
@@ -164,28 +179,38 @@ body {
   }
 
   .btn-primary {
-    background-color: var(--tenant-primary, #7A3316);
-    color: #FFFFFF;
+    background-color: var(--primary, #075B43);
+    color: var(--primary-foreground, #FFFFFF);
     @apply font-sora font-bold px-6 py-3 rounded-full
-           hover:bg-[#5E2610] active:scale-[0.98] transition-all duration-200
+           active:scale-[0.98] transition-all duration-200
            disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] inline-flex items-center justify-center gap-2 shadow-sm;
+  }
+  .btn-primary:hover {
+    background-color: var(--primary-hover, #064A37);
   }
 
   .btn-secondary {
-    @apply border border-[#EFE4D6] bg-[#FFFDF9] text-[#2B1810] font-sora font-semibold px-5 py-2.5 rounded-full
-           hover:bg-[#FBF6EF] hover:border-[#EFE4D6] active:scale-[0.98] transition-all duration-200 min-h-[44px] inline-flex items-center justify-center gap-2 shadow-2xs;
+    border: 1px solid var(--border, #E2EAE5);
+    background-color: var(--surface, #FFFFFF);
+    color: var(--text-primary, #17251F);
+    @apply font-sora font-semibold px-5 py-2.5 rounded-full
+           active:scale-[0.98] transition-all duration-200 min-h-[44px] inline-flex items-center justify-center gap-2 shadow-2xs;
+  }
+  .btn-secondary:hover {
+    background-color: var(--surface-elevated, #EEF4F0);
+    border-color: var(--primary, #075B43);
   }
 
   .btn-accent {
-    background-color: var(--primary-rust, #7A3316);
-    color: #FFFFFF;
+    background-color: var(--primary, #075B43);
+    color: var(--primary-foreground, #FFFFFF);
     @apply font-sora font-bold px-6 py-3 rounded-full
            hover:brightness-95 active:scale-[0.98] transition-all duration-200
            disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px] inline-flex items-center justify-center gap-2 shadow-sm;
   }
 
   .card {
-    background-color: #FFFFFF;
+    background-color: var(--surface, #FFFFFF);
     border-radius: 16px;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
     border: 1px solid var(--border, #E5E7EB);
@@ -198,18 +223,20 @@ body {
     transition: all 200ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .card-interactive:hover {
-    box-shadow: 0 4px 16px rgba(90, 50, 20, 0.08);
-    border-color: #7A3316;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+    border-color: var(--primary, #075B43);
   }
 
   .glass {
-    @apply bg-[#FFFDF9] border border-[#EFE4D6] shadow-xs rounded-2xl;
+    background-color: var(--surface, #FFFFFF);
+    border: 1px solid var(--border, #E2EAE5);
+    @apply shadow-xs rounded-2xl;
   }
 
   .glass-dark {
-    background-color: #7A3316;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    color: #FFFFFF;
+    background-color: var(--primary, #075B43);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: var(--primary-foreground, #FFFFFF);
     border-radius: 16px;
     box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2);
   }
@@ -219,19 +246,19 @@ body {
     padding: 0.75rem 1rem;
     border-radius: 12px;
     border: 1px solid var(--border, #D1D5DB);
-    background-color: #FFFFFF;
-    color: var(--ink, #1C1612);
+    background-color: var(--surface, #FFFFFF);
+    color: var(--text-primary, #111827);
     min-height: 44px;
     font-size: 16px;
     transition: all 180ms ease;
   }
   .input-field:focus {
     outline: none;
-    border-color: var(--brand, #7A3316);
-    box-shadow: 0 0 0 2px rgba(122, 51, 22, 0.15);
+    border-color: var(--primary, #075B43);
+    box-shadow: 0 0 0 3px var(--focus-ring, rgba(7, 91, 67, 0.2));
   }
   .input-field::placeholder {
-    color: var(--muted, #9CA3AF);
+    color: var(--text-secondary, #9CA3AF);
   }
 }
 
@@ -253,7 +280,7 @@ canvas {
 
 .about-page,
 .contact-page {
-  background: #FBF6EF;
+  background: var(--background, #F5F8F5);
 }
 
 .about-hero::after,
@@ -438,96 +465,96 @@ canvas {
 }
 
 .btn-primary {
-  background-color: var(--tenant-primary, #7A3316) !important;
-  color: #FFFFFF !important;
+  background-color: var(--primary, #075B43) !important;
+  color: var(--primary-foreground, #FFFFFF) !important;
 }
 .btn-primary:hover {
-  background-color: #5E2610 !important;
-  color: #FFFFFF !important;
+  background-color: var(--primary-hover, #064A37) !important;
+  color: var(--primary-foreground, #FFFFFF) !important;
 }
 .btn-primary svg {
   stroke: currentColor !important;
-  color: #FFFFFF !important;
+  color: var(--primary-foreground, #FFFFFF) !important;
 }
 .btn-accent {
-  background-color: var(--primary-rust, #7A3316) !important;
-  color: #FFFFFF !important;
+  background-color: var(--primary, #075B43) !important;
+  color: var(--primary-foreground, #FFFFFF) !important;
 }
 .btn-accent:hover {
-  filter: brightness(0.95);
-  color: #FFFFFF !important;
+  background-color: var(--primary-hover, #064A37) !important;
+  color: var(--primary-foreground, #FFFFFF) !important;
 }
 .btn-accent svg {
   stroke: currentColor !important;
-  color: #FFFFFF !important;
+  color: var(--primary-foreground, #FFFFFF) !important;
 }
 .text-brew-500, .text-brand {
-  color: var(--tenant-primary, #7A3316) !important;
+  color: var(--primary, #075B43) !important;
 }
 .text-brew-600, .text-brand-strong {
-  color: var(--brand-strong, #A87420) !important;
+  color: var(--primary-hover, #064A37) !important;
 }
 .text-brew-700 {
-  color: #885B17 !important;
+  color: var(--primary-hover, #064A37) !important;
 }
 .text-brew-400 {
-  color: #D6AB5E !important;
+  color: var(--secondary, #12A878) !important;
 }
 .bg-brew-600, .bg-brand-strong {
-  background-color: var(--brand-strong, #A87420) !important;
-  color: #1C1612 !important;
+  background-color: var(--primary-hover, #064A37) !important;
+  color: var(--primary-foreground, #FFFFFF) !important;
 }
 .bg-brew-400 {
-  background-color: #D6AB5E !important;
+  background-color: var(--secondary, #12A878) !important;
 }
 .bg-brew-100, .bg-brand-soft {
-  background-color: var(--inactive-chip, #F3E9DC) !important;
+  background-color: var(--soft-bg, #DCFCE7) !important;
 }
 .bg-brew-50 {
-  background-color: #FDF9F2 !important;
+  background-color: var(--surface-elevated, #EEF4F0) !important;
 }
 .border-brew-500, .border-brand {
-  border-color: var(--tenant-primary, #7A3316) !important;
+  border-color: var(--primary, #075B43) !important;
 }
 .border-brew-400 {
-  border-color: #D6AB5E !important;
+  border-color: var(--accent, #D6AE63) !important;
 }
 .border-brew-300 {
-  border-color: #E3C182 !important;
+  border-color: var(--border, #E2EAE5) !important;
 }
 .border-brew-200 {
-  border-color: #EDD7AC !important;
+  border-color: var(--border, #E2EAE5) !important;
 }
 
 /* Gradient stops override for brew/brand */
 .from-brew-500 {
-  --tw-gradient-from: var(--brand, #C8963E) var(--tw-gradient-from-position) !important;
-  --tw-gradient-to: rgb(200 150 62 / 0) var(--tw-gradient-to-position) !important;
+  --tw-gradient-from: var(--primary, #075B43) var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: rgb(0 0 0 / 0) var(--tw-gradient-to-position) !important;
   --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
 }
 .via-brew-400 {
-  --tw-gradient-to: rgb(214 171 94 / 0) var(--tw-gradient-to-position) !important;
-  --tw-gradient-stops: var(--tw-gradient-from), #D6AB5E var(--tw-gradient-via-position), var(--tw-gradient-to) !important;
+  --tw-gradient-to: rgb(0 0 0 / 0) var(--tw-gradient-to-position) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), var(--secondary, #12A878) var(--tw-gradient-via-position), var(--tw-gradient-to) !important;
 }
 .to-brew-500 {
-  --tw-gradient-to: var(--brand, #C8963E) var(--tw-gradient-to-position) !important;
+  --tw-gradient-to: var(--primary, #075B43) var(--tw-gradient-to-position) !important;
 }
 .to-brew-600 {
-  --tw-gradient-to: var(--brand-strong, #A87420) var(--tw-gradient-to-position) !important;
+  --tw-gradient-to: var(--primary-hover, #064A37) var(--tw-gradient-to-position) !important;
 }
 
 .badge-popular {
-  background: linear-gradient(135deg, var(--brand, #C8963E) 0%, var(--brand-strong, #A87420) 100%) !important;
-  color: #1C1612 !important;
-  border: 1px solid rgba(233, 224, 210, 0.4) !important;
-  box-shadow: 0 2px 8px rgba(200, 150, 62, 0.25) !important;
+  background: linear-gradient(135deg, var(--primary, #075B43) 0%, var(--primary-hover, #064A37) 100%) !important;
+  color: var(--primary-foreground, #FFFFFF) !important;
+  border: 1px solid var(--border, #E2EAE5) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12) !important;
 }
 
 .btn-hero-cta {
-  background: linear-gradient(135deg, var(--brand, #C8963E) 0%, var(--brand-strong, #A87420) 100%) !important;
-  color: #1C1612 !important;
-  border: 1px solid rgba(246, 235, 213, 0.5) !important;
-  box-shadow: 0 4px 20px rgba(200, 150, 62, 0.35) !important;
+  background: linear-gradient(135deg, var(--primary, #075B43) 0%, var(--primary-hover, #064A37) 100%) !important;
+  color: var(--primary-foreground, #FFFFFF) !important;
+  border: 1px solid var(--border, #E2EAE5) !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.16) !important;
 }
 
 /* ============================================================
@@ -626,8 +653,14 @@ html[data-cafe-theme] body {
 
 html[data-cafe-theme] .bg-\[\#7A3316\],
 html[data-cafe-theme] .bg-\[\#193C32\],
-html[data-cafe-theme] .bg-\[\#064E35\] {
+html[data-cafe-theme] .bg-\[\#064E35\],
+html[data-cafe-theme] .bg-\[\#7A3316\]\/80 {
   background-color: var(--primary) !important;
+}
+
+html[data-cafe-theme] .bg-\[\#7A3316\]\/5,
+html[data-cafe-theme] .bg-\[\#7A3316\]\/10 {
+  background-color: var(--soft-bg) !important;
 }
 
 html[data-cafe-theme] .hover\:bg-\[\#5E2610\]:hover,
@@ -637,31 +670,83 @@ html[data-cafe-theme] .hover\:bg-\[\#193C32\]\/90:hover {
 
 html[data-cafe-theme] .text-\[\#7A3316\],
 html[data-cafe-theme] .text-\[\#193C32\],
-html[data-cafe-theme] .text-\[\#064E35\] {
+html[data-cafe-theme] .text-\[\#064E35\],
+html[data-cafe-theme] .hover\:text-\[\#7A3316\]:hover,
+html[data-cafe-theme] .group:hover .group-hover\:text-\[\#7A3316\],
+html[data-cafe-theme] .hover\:text-\[\#5E2610\]:hover {
   color: var(--primary) !important;
 }
 
 html[data-cafe-theme] .bg-\[\#FBF6EF\],
-html[data-cafe-theme] .bg-\[\#F3E9DC\] {
+html[data-cafe-theme] .bg-\[\#FAFAF8\] {
   background-color: var(--background) !important;
 }
 
-html[data-cafe-theme] .bg-\[\#FFFDF9\] {
+html[data-cafe-theme] .bg-\[\#F3E9DC\],
+html[data-cafe-theme] .bg-\[\#F3E9DC\]\/60,
+html[data-cafe-theme] .hover\:bg-\[\#F3E9DC\]:hover,
+html[data-cafe-theme] .hover\:bg-\[\#FBF6EF\]:hover {
+  background-color: var(--surface-elevated) !important;
+}
+
+html[data-cafe-theme] .bg-\[\#FFFDF9\],
+html[data-cafe-theme] .hover\:bg-\[\#FFFDF9\]:hover {
   background-color: var(--surface) !important;
 }
 
-html[data-cafe-theme] .text-\[\#2B1810\] {
+html[data-cafe-theme] .text-\[\#2B1810\],
+html[data-cafe-theme] .hover\:text-\[\#2B1810\]:hover {
   color: var(--text-primary) !important;
+}
+
+html[data-cafe-theme] .text-\[\#FFFDF9\] {
+  color: var(--primary-foreground) !important;
 }
 
 html[data-cafe-theme] .text-\[\#7B6B5F\] {
   color: var(--text-secondary) !important;
 }
 
-html[data-cafe-theme] .border-\[\#EFE4D6\] {
+html[data-cafe-theme] .border-\[\#EFE4D6\],
+html[data-cafe-theme] .border-\[\#EFE4D6\]\/60,
+html[data-cafe-theme] .hover\:border-\[\#EFE4D6\]:hover {
   border-color: var(--border) !important;
+}
+
+html[data-cafe-theme] .border-\[\#7A3316\],
+html[data-cafe-theme] .hover\:border-\[\#7A3316\]:hover,
+html[data-cafe-theme] .focus\:border-\[\#7A3316\]:focus {
+  border-color: var(--primary) !important;
+}
+
+html[data-cafe-theme] .focus\:ring-\[\#7A3316\]:focus,
+html[data-cafe-theme] .focus-visible\:ring-\[\#7A3316\]:focus-visible {
+  --tw-ring-color: var(--focus-ring) !important;
 }
 
 html[data-theme="dark"] .bg-white {
   background-color: var(--surface) !important;
+}
+
+html[data-theme="dark"] .bg-stone-50,
+html[data-theme="dark"] .bg-stone-100,
+html[data-theme="dark"] .bg-stone-200 {
+  background-color: var(--surface-elevated) !important;
+}
+
+html[data-theme="dark"] .text-stone-700,
+html[data-theme="dark"] .text-stone-800,
+html[data-theme="dark"] .text-stone-900 {
+  color: var(--text-primary) !important;
+}
+
+html[data-theme="dark"] .text-stone-400,
+html[data-theme="dark"] .text-stone-500,
+html[data-theme="dark"] .text-stone-600 {
+  color: var(--text-secondary) !important;
+}
+
+html[data-theme="dark"] .border-stone-200,
+html[data-theme="dark"] .border-stone-300 {
+  border-color: var(--border) !important;
 }

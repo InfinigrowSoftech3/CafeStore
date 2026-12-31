@@ -148,9 +148,9 @@ export default function TrackOrderPage() {
             {STATUS_DESCS[order.orderStatus] || 'Your order is progressing smoothly.'}
           </p>
 
-          <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#F3E9DC]/60 px-4 py-1.5 text-xs font-bold text-[#7A3316] border border-amber-300">
+          <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-[var(--soft-bg)] px-4 py-1.5 text-xs font-bold text-[var(--primary)] border border-[var(--border)]">
             <span>Table {String(order.tableNumber).padStart(2, '0')}</span>
-            <span className="text-amber-400">•</span>
+            <span className="opacity-60">•</span>
             <span className="font-mono">Order #{order.orderNumber}</span>
           </div>
         </div>
@@ -198,8 +198,8 @@ export default function TrackOrderPage() {
                         {STATUS_LABELS[step]}
                       </p>
                       {active && (
-                        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#7A3316] bg-[#F3E9DC] px-2.5 py-0.5 rounded-full border border-amber-300">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#7A3316] animate-pulse" />
+                        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[var(--primary)] bg-[var(--soft-bg)] px-2.5 py-0.5 rounded-full border border-[var(--border)]">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[var(--primary)] animate-pulse" />
                           <span>Current</span>
                         </span>
                       )}

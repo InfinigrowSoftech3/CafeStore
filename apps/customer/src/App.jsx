@@ -25,11 +25,11 @@ const FeaturesPage = lazy(() => import('./pages/marketing/FeaturesPage'));
 const PricingPage = lazy(() => import('./pages/marketing/PricingPage'));
 const LiveDemosPage = lazy(() => import('./pages/marketing/LiveDemosPage'));
 const ContactPage = lazy(() => import('./pages/marketing/ContactPage'));
-const AboutPage = lazy(() => import('./pages/marketing/AboutPage'));
 const SecurityPage = lazy(() => import('./pages/marketing/SecurityPage'));
 const LegalPage = lazy(() => import('./pages/marketing/LegalPage'));
 
 // Customer Dining Pages (Lazy-loaded)
+const AboutPage = lazy(() => import('./pages/customer/AboutPage'));
 const CartPage = lazy(() => import('./pages/customer/CartPage'));
 const CheckoutPage = lazy(() => import('./pages/customer/CheckoutPage'));
 const OrderConfirmPage = lazy(() => import('./pages/customer/OrderConfirmPage'));
@@ -84,12 +84,12 @@ class ChunkErrorBoundary extends Component {
     if (this.state.hasError) {
       if (this.state.isChunkError) {
         return (
-          <div className="min-h-[100dvh] bg-[#FAFAF8] text-[#2B1810] flex flex-col items-center justify-center p-6 text-center">
-            <div className="w-12 h-12 rounded-xl border border-[#EFE4D6] bg-[#F3E9DC] text-[#7A3316] flex items-center justify-center mb-4">
+          <div className="min-h-[100dvh] bg-[var(--background,#F5F8F5)] text-[var(--text-primary,#17251F)] flex flex-col items-center justify-center p-6 text-center">
+            <div className="w-12 h-12 rounded-xl border border-[var(--border,#E2EAE5)] bg-[var(--surface-elevated,#EEF4F0)] text-[var(--primary,#075B43)] flex items-center justify-center mb-4">
               <RefreshCw size={22} />
             </div>
-            <h2 className="text-2xl font-bold font-display text-[#2B1810] mb-2 tracking-tight">Updated Version Available</h2>
-            <p className="text-sm text-stone-600 max-w-sm mb-6 leading-relaxed">
+            <h2 className="text-2xl font-bold font-display text-[var(--text-primary,#17251F)] mb-2 tracking-tight">Updated Version Available</h2>
+            <p className="text-sm text-[var(--text-secondary,#718078)] max-w-sm mb-6 leading-relaxed">
               A new version of Infinidine was just deployed. Please refresh to load the updated page.
             </p>
             <button
@@ -98,7 +98,7 @@ class ChunkErrorBoundary extends Component {
                 sessionStorage.removeItem('chunk_boundary_reload');
                 window.location.reload();
               }}
-              className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#193C32] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-xs transition hover:bg-[#193C32]/90 active:scale-95 cursor-pointer"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[var(--primary,#075B43)] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-[var(--primary-foreground,#FFFFFF)] shadow-xs transition hover:bg-[var(--primary-hover,#064A37)] active:scale-95 cursor-pointer"
             >
               Refresh Now
             </button>
@@ -107,12 +107,12 @@ class ChunkErrorBoundary extends Component {
       }
 
       return (
-        <div className="min-h-[100dvh] bg-[#FAFAF8] text-[#2B1810] flex flex-col items-center justify-center p-6 text-center">
-          <div className="w-12 h-12 rounded-xl border border-[#EFE4D6] bg-[#F3E9DC] text-[#7A3316] flex items-center justify-center mb-4">
+        <div className="min-h-[100dvh] bg-[var(--background,#F5F8F5)] text-[var(--text-primary,#17251F)] flex flex-col items-center justify-center p-6 text-center">
+          <div className="w-12 h-12 rounded-xl border border-[var(--border,#E2EAE5)] bg-[var(--surface-elevated,#EEF4F0)] text-[var(--primary,#075B43)] flex items-center justify-center mb-4">
             <AlertCircle size={22} />
           </div>
-          <h2 className="text-xl font-bold font-display text-[#2B1810] mb-2">Something went wrong</h2>
-          <p className="text-sm text-stone-600 max-w-sm mb-6">
+          <h2 className="text-xl font-bold font-display text-[var(--text-primary,#17251F)] mb-2">Something went wrong</h2>
+          <p className="text-sm text-[var(--text-secondary,#718078)] max-w-sm mb-6">
             We encountered a temporary issue. Tap below to return to the homepage.
           </p>
           <button
@@ -121,7 +121,7 @@ class ChunkErrorBoundary extends Component {
               this.setState({ hasError: false, isChunkError: false });
               window.location.href = '/';
             }}
-            className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#193C32] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-xs transition hover:bg-[#193C32]/90 active:scale-95 cursor-pointer"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[var(--primary,#075B43)] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-[var(--primary-foreground,#FFFFFF)] shadow-xs transition hover:bg-[var(--primary-hover,#064A37)] active:scale-95 cursor-pointer"
           >
             Back to Homepage
           </button>
@@ -227,7 +227,6 @@ export default function App() {
               <Route path="/pricing" element={<PricingPage />} />
               <Route path="/demo" element={<LiveDemosPage />} />
               <Route path="/contact" element={<ContactPage />} />
-              <Route path="/about" element={<AboutPage />} />
               <Route path="/security" element={<SecurityPage />} />
               <Route path="/privacy" element={<LegalPage />} />
               <Route path="/terms" element={<LegalPage />} />
@@ -237,6 +236,7 @@ export default function App() {
             {/* Storefront Dining & Ordering Routes (Wrapped in StorefrontLayout) */}
             <Route element={<StorefrontLayout />}>
               <Route path="/menu" element={<MenuRouteWrapper />} />
+              <Route path="/about" element={<AboutPage />} />
               <Route path="/cart" element={<CartPage />} />
               <Route path="/checkout" element={<CheckoutPage />} />
               <Route path="/bill" element={<BillPage />} />

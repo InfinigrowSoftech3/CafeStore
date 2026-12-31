@@ -351,7 +351,7 @@ export default function AppearanceBrandingPanel({ onSaved }) {
         onCommitted={handleSavedLogoSync}
       />
 
-      {/* B. Theme Selection (Five Professional Palettes) */}
+      {/* B. Theme Selection (Six Professional Palettes) */}
       <section className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-xs space-y-5">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -360,7 +360,7 @@ export default function AppearanceBrandingPanel({ onSaved }) {
               B. Theme Selection
             </h3>
             <p className="text-xs text-[var(--text-secondary)]">
-              Preview any of the five curated theme palettes before saving.
+              Preview any of the six curated theme palettes before saving.
             </p>
           </div>
 

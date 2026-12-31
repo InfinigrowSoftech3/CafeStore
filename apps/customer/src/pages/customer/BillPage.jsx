@@ -155,7 +155,7 @@ export default function BillPage() {
         <section className="card space-y-3 p-5 bg-[#FFFDF9] border border-[#EFE4D6] rounded-2xl shadow-2xs">
           <div className="flex items-center justify-between">
             <span className="text-sm font-semibold text-stone-700">Table {bill.tableNumber || ''}</span>
-            <span className="rounded-full bg-[#F3E9DC] border border-amber-300 px-3 py-1 text-xs font-bold uppercase tracking-wider text-[#7A3316]">
+            <span className="rounded-full bg-[var(--soft-bg)] border border-[var(--border)] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[var(--primary)]">
               {bill.status}
             </span>
           </div>
@@ -203,7 +203,7 @@ export default function BillPage() {
             Cash payment requested. Please see the cashier at the counter. Your bill will close after staff confirms payment.
           </div>
         ) : bill.status === 'PAYMENT_PENDING' ? (
-          <div className="rounded-2xl border border-[#7A3316]/20 bg-emerald-50/60 p-4 text-sm text-[#7A3316] leading-relaxed shadow-2xs">
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--soft-bg)] p-4 text-sm text-[var(--primary)] leading-relaxed shadow-2xs">
             Online payment submitted. Waiting for secure payment provider confirmation…
           </div>
         ) : bill.dueAmount > 0 ? (

@@ -606,7 +606,7 @@ export default function CheckoutPage() {
                     type="checkbox"
                     checked={marketingConsent}
                     onChange={e => setMarketingConsent(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 rounded-md border-[#EFE4D6] text-[#2B1810] focus:ring-[#7A3316] cursor-pointer transition accent-stone-900"
+                    className="mt-0.5 h-4 w-4 rounded-md border-[var(--border)] text-[var(--primary)] focus:ring-[var(--focus-ring)] cursor-pointer transition accent-[var(--primary)]"
                   />
                   <span className="text-xs leading-relaxed text-[#7B6B5F] group-hover:text-[#2B1810] transition">
                     Keep me updated with chef specials, seasonal brews, and promotions from {tenant.name}.
@@ -631,26 +631,26 @@ export default function CheckoutPage() {
                   onClick={() => setPaymentMethod('razorpay')}
                   className={`p-4 rounded-2xl border transition-all text-left flex flex-col justify-between min-h-[92px] ${
                     paymentMethod === 'razorpay'
-                      ? 'border-stone-900 bg-[#F3E9DC]/40 ring-1 ring-[#7A3316] shadow-2xs'
-                      : 'border-[#EFE4D6] bg-[#FFFDF9] hover:border-[#EFE4D6]'
+                      ? 'border-[var(--primary)] bg-[var(--soft-bg)] ring-1 ring-[var(--focus-ring)] shadow-2xs'
+                      : 'border-[var(--border)] bg-[var(--surface)] hover:border-[var(--primary)]'
                   }`}
                 >
                   <div className="flex items-center justify-between w-full">
                     <div className="flex items-center gap-2.5">
-                      <div className={`p-2 rounded-xl ${paymentMethod === 'razorpay' ? 'bg-[#7A3316] text-white' : 'bg-[#F3E9DC] text-[#2B1810]'}`}>
+                      <div className={`p-2 rounded-xl ${paymentMethod === 'razorpay' ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--surface-elevated)] text-[var(--text-primary)]'}`}>
                         <CreditCard size={18} />
                       </div>
-                      <span className="font-sora font-bold text-sm text-[#2B1810]">
+                      <span className="font-sora font-bold text-sm text-[var(--text-primary)]">
                         Online Payment
                       </span>
                     </div>
                     <div className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${
-                      paymentMethod === 'razorpay' ? 'border-[#7A3316] bg-[#7A3316]' : 'border-[#EFE4D6]'
+                      paymentMethod === 'razorpay' ? 'border-[var(--primary)] bg-[var(--primary)]' : 'border-[var(--border)]'
                     }`}>
-                      {paymentMethod === 'razorpay' && <span className="w-1.5 h-1.5 rounded-full bg-[#FFFDF9]" />}
+                      {paymentMethod === 'razorpay' && <span className="w-1.5 h-1.5 rounded-full bg-[var(--primary-foreground)]" />}
                     </div>
                   </div>
-                  <p className="text-[11px] text-[#7B6B5F] mt-2">
+                  <p className="text-[11px] text-[var(--text-secondary)] mt-2">
                     Instant UPI (GPay, PhonePe), Cards & Net Banking
                   </p>
                 </button>
@@ -661,26 +661,26 @@ export default function CheckoutPage() {
                   onClick={() => setPaymentMethod('cash')}
                   className={`p-4 rounded-2xl border transition-all text-left flex flex-col justify-between min-h-[92px] ${
                     paymentMethod === 'cash'
-                      ? 'border-stone-900 bg-[#F3E9DC]/40 ring-1 ring-[#7A3316] shadow-2xs'
-                      : 'border-[#EFE4D6] bg-[#FFFDF9] hover:border-[#EFE4D6]'
+                      ? 'border-[var(--primary)] bg-[var(--soft-bg)] ring-1 ring-[var(--focus-ring)] shadow-2xs'
+                      : 'border-[var(--border)] bg-[var(--surface)] hover:border-[var(--primary)]'
                   }`}
                 >
                   <div className="flex items-center justify-between w-full">
                     <div className="flex items-center gap-2.5">
-                      <div className={`p-2 rounded-xl ${paymentMethod === 'cash' ? 'bg-[#7A3316] text-white' : 'bg-[#F3E9DC] text-[#2B1810]'}`}>
+                      <div className={`p-2 rounded-xl ${paymentMethod === 'cash' ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--surface-elevated)] text-[var(--text-primary)]'}`}>
                         <Banknote size={18} />
                       </div>
-                      <span className="font-sora font-bold text-sm text-[#2B1810]">
+                      <span className="font-sora font-bold text-sm text-[var(--text-primary)]">
                         Cash at Counter
                       </span>
                     </div>
                     <div className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${
-                      paymentMethod === 'cash' ? 'border-[#7A3316] bg-[#7A3316]' : 'border-[#EFE4D6]'
+                      paymentMethod === 'cash' ? 'border-[var(--primary)] bg-[var(--primary)]' : 'border-[var(--border)]'
                     }`}>
-                      {paymentMethod === 'cash' && <span className="w-1.5 h-1.5 rounded-full bg-[#FFFDF9]" />}
+                      {paymentMethod === 'cash' && <span className="w-1.5 h-1.5 rounded-full bg-[var(--primary-foreground)]" />}
                     </div>
                   </div>
-                  <p className="text-[11px] text-[#7B6B5F] mt-2">
+                  <p className="text-[11px] text-[var(--text-secondary)] mt-2">
                     Pay at the billing counter when leaving
                   </p>
                 </button>
@@ -840,17 +840,17 @@ export default function CheckoutPage() {
             whileTap={{ scale: 0.98 }}
             onClick={handleSubmit}
             disabled={loading}
-            className="flex-1 min-h-[46px] !bg-[#7A3316] hover:!bg-[#5E2610] !text-[#FFFDF9] flex items-center justify-center gap-2 text-xs font-sora font-bold uppercase tracking-wider rounded-full shadow-2xs transition active:scale-98 disabled:opacity-50"
+            className="flex-1 min-h-[46px] bg-[var(--primary,#075B43)] hover:bg-[var(--primary-hover,#064A37)] text-[var(--primary-foreground,#FFFFFF)] flex items-center justify-center gap-2 text-xs font-sora font-bold uppercase tracking-wider rounded-full shadow-2xs transition active:scale-98 disabled:opacity-50"
           >
             {loading ? (
               <>
-                <Loader2 size={16} className="animate-spin text-white" />
-                <span className="text-white font-bold">Processing...</span>
+                <Loader2 size={16} className="animate-spin text-current" />
+                <span className="font-bold">Processing...</span>
               </>
             ) : (
               <>
-                {paymentMethod === 'razorpay' ? <CreditCard size={16} className="text-white" /> : <Banknote size={16} className="text-white" />}
-                <span className="text-white font-bold">{paymentMethod === 'razorpay' ? 'Proceed to Pay' : 'Confirm Cash Payment'}</span>
+                {paymentMethod === 'razorpay' ? <CreditCard size={16} className="text-current" /> : <Banknote size={16} className="text-current" />}
+                <span className="font-bold">{paymentMethod === 'razorpay' ? 'Proceed to Pay' : 'Confirm Cash Payment'}</span>
               </>
             )}
           </motion.button>

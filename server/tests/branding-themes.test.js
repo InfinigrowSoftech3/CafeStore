@@ -246,12 +246,29 @@ test('MULTI-CAFÉ DYNAMIC BRANDING & FIVE-COLOR THEME ISOLATION SUITE', async (t
     await new Promise((r) => setTimeout(r, 150));
     assert.equal(velvetEvents, 0, 'VelvetRosie must NEVER receive BrewHaus events');
 
+    // Switch VelvetRosie to Stone Grey and verify palette & persistence
+    const waitVelvetStone = waitForSocketEvent(velvetCustConn.socket, 'cafe:branding_updated');
+    const stoneThemeRes = await fetch(`${baseUrl}/api/cafes/current/branding/theme`, {
+      method: 'PATCH',
+      headers: { Authorization: `Bearer ${tokVelvetOwner}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ theme: 'stone', appearance: 'light' }),
+    });
+    assert.equal(stoneThemeRes.status, 200);
+    const stoneJson = await stoneThemeRes.json();
+    assert.equal(stoneJson.branding.theme, 'stone');
+    assert.equal(stoneJson.branding.primaryColor, '#374151');
+    assert.equal(stoneJson.branding.secondaryColor, '#6B7280');
+    assert.equal(stoneJson.branding.accentColor, '#9CA3AF');
+    const stoneEv = await waitVelvetStone;
+    assert.equal(stoneEv.branding.theme, 'stone');
+
     // Verify persistence on reload / re-fetch
     const [velvetCheck, brewCheck] = await Promise.all([
       fetch(`${baseUrl}/api/cafes/current/branding`, { headers: { Authorization: `Bearer ${tokVelvetPos}` } }).then((r) => r.json()),
       fetch(`${baseUrl}/api/cafes/current/branding`, { headers: { Authorization: `Bearer ${tokBrewPos}` } }).then((r) => r.json()),
     ]);
-    assert.equal(velvetCheck.branding.theme, 'ocean');
+    assert.equal(velvetCheck.branding.theme, 'stone');
+    assert.equal(velvetCheck.branding.primaryColor, '#374151');
     assert.equal(brewCheck.branding.theme, 'purple');
     assert.equal(brewCheck.branding.appearance, 'dark');
   });
