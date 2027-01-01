@@ -132,10 +132,10 @@ export default function PlanModal({ isOpen, onClose, tenant, onSave, loading }) 
 
                     <div className="my-4 border-t border-[var(--border-primary)]/80 pt-3 space-y-1.5">
                       <div className="text-[11px] font-semibold text-[var(--text-secondary)] flex items-center gap-1.5">
-                        <Check size={12} className="text-emerald-500 dark:text-emerald-400" /> {plan.tables}
+                        <Check size={12} className="text-[var(--sa-success,#12A37A)]" /> {plan.tables}
                       </div>
                       <div className="text-[11px] font-semibold text-[var(--text-secondary)] flex items-center gap-1.5">
-                        <Check size={12} className="text-emerald-500 dark:text-emerald-400" /> {plan.items}
+                        <Check size={12} className="text-[var(--sa-success,#12A37A)]" /> {plan.items}
                       </div>
                       {plan.features.map((feat) => (
                         <div key={feat} className="text-[10px] text-[var(--text-muted)] flex items-center gap-1.5">

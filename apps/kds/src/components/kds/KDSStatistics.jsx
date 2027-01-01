@@ -5,17 +5,17 @@ export function KitchenStatCard({
   value,
   sublabel,
   icon: Icon,
-  cardClass = 'border-[var(--color-border,#E5E7EB)] bg-[var(--color-card,#FFFFFF)]',
-  iconWrapClass = 'bg-[var(--color-primary-soft,#DCFCE7)] text-[var(--color-primary,#047857)]',
-  valueClass = 'text-[var(--color-text-primary,#111827)]',
+  cardClass = 'border-theme-border bg-theme-card',
+  iconWrapClass = 'bg-theme-primary-subtle text-theme-primary-text',
+  valueClass = 'text-theme-text-primary',
   compact = false,
 }) {
   return (
     <div
-      className={`rounded-[16px] border ${compact ? 'p-3.5' : 'p-4'} shadow-[0_1px_3px_rgba(17,24,39,0.04)] transition-shadow duration-150 hover:shadow-[0_6px_18px_-6px_var(--color-primary-shadow,rgba(4,120,87,0.12))] ${cardClass}`}
+      className={`rounded-[16px] border ${compact ? 'p-3.5' : 'p-4'} shadow-[0_1px_3px_rgba(17,24,39,0.04)] transition-shadow duration-150 hover:shadow-[0_6px_18px_-6px_var(--theme-shadow)] ${cardClass}`}
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-secondary,#64748B)]">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-theme-text-secondary">
           {label}
         </span>
         {Icon && (
@@ -27,7 +27,7 @@ export function KitchenStatCard({
       <div className={`mt-2 font-display text-2xl font-bold tabular-nums ${valueClass}`}>
         {value}
       </div>
-      <p className="mt-0.5 text-[11px] font-medium text-[var(--color-text-secondary,#64748B)]">
+      <p className="mt-0.5 text-[11px] font-medium text-theme-text-secondary">
         {sublabel}
       </p>
     </div>
@@ -42,9 +42,9 @@ export default function KDSStatistics({ counts, delayedMinutes = 20, compact = f
       value: counts.totalActive,
       sublabel: 'In kitchen queue',
       icon: Layers,
-      cardClass: 'border-[var(--color-border,#E5E7EB)] bg-[var(--color-card,#FFFFFF)]',
-      iconWrapClass: 'bg-[var(--color-primary-soft,#DCFCE7)] text-[var(--color-primary,#047857)]',
-      valueClass: 'text-[var(--color-text-primary,#111827)]',
+      cardClass: 'border-theme-border bg-theme-card',
+      iconWrapClass: 'bg-theme-primary-subtle text-theme-primary-text',
+      valueClass: 'text-theme-text-primary',
     },
     {
       id: 'newOrders',
@@ -52,9 +52,9 @@ export default function KDSStatistics({ counts, delayedMinutes = 20, compact = f
       value: counts.newOrders,
       sublabel: 'Awaiting prep start',
       icon: BellRing,
-      cardClass: 'border-[var(--color-border,#E5E7EB)] bg-[var(--color-card,#FFFFFF)]',
-      iconWrapClass: 'bg-amber-100 text-[#D97706]',
-      valueClass: 'text-[var(--color-text-primary,#111827)]',
+      cardClass: 'border-theme-border bg-theme-card',
+      iconWrapClass: 'bg-theme-warning-bg text-theme-warning-text',
+      valueClass: 'text-theme-text-primary',
     },
     {
       id: 'preparing',
@@ -62,9 +62,9 @@ export default function KDSStatistics({ counts, delayedMinutes = 20, compact = f
       value: counts.preparing,
       sublabel: 'Active on stations',
       icon: Flame,
-      cardClass: 'border-[var(--color-border,#E5E7EB)] bg-[var(--color-card,#FFFFFF)]',
-      iconWrapClass: 'bg-[var(--color-primary-soft,#DCFCE7)] text-[var(--color-primary,#047857)]',
-      valueClass: 'text-[var(--color-text-primary,#111827)]',
+      cardClass: 'border-theme-border bg-theme-card',
+      iconWrapClass: 'bg-theme-primary-subtle text-theme-primary-text',
+      valueClass: 'text-theme-text-primary',
     },
     {
       id: 'ready',
@@ -72,9 +72,9 @@ export default function KDSStatistics({ counts, delayedMinutes = 20, compact = f
       value: counts.ready,
       sublabel: 'Awaiting serve / handoff',
       icon: CheckCircle2,
-      cardClass: 'border-[var(--color-border,#E5E7EB)] bg-[var(--color-card,#FFFFFF)]',
-      iconWrapClass: 'bg-[#DCFCE7] text-[#16A34A]',
-      valueClass: 'text-[var(--color-text-primary,#111827)]',
+      cardClass: 'border-theme-border bg-theme-card',
+      iconWrapClass: 'bg-theme-success-bg text-theme-success-text',
+      valueClass: 'text-theme-text-primary',
     },
     {
       id: 'delayed',
@@ -82,9 +82,9 @@ export default function KDSStatistics({ counts, delayedMinutes = 20, compact = f
       value: counts.delayed,
       sublabel: `Exceeding ${delayedMinutes}m target`,
       icon: AlertTriangle,
-      cardClass: counts.delayed > 0 ? 'border-red-200 bg-[var(--color-card,#FFFFFF)]' : 'border-[var(--color-border,#E5E7EB)] bg-[var(--color-card,#FFFFFF)]',
-      iconWrapClass: 'bg-red-50 text-[#DC2626]',
-      valueClass: counts.delayed > 0 ? 'text-[#DC2626]' : 'text-[var(--color-text-primary,#111827)]',
+      cardClass: counts.delayed > 0 ? 'border-theme-danger-border bg-theme-card' : 'border-theme-border bg-theme-card',
+      iconWrapClass: 'bg-theme-danger-bg text-theme-danger-text',
+      valueClass: counts.delayed > 0 ? 'text-theme-danger-text' : 'text-theme-text-primary',
     },
   ];
 

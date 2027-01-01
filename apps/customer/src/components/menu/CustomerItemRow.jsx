@@ -91,10 +91,10 @@ export default function CustomerItemRow({
       role="button"
       tabIndex={0}
       onKeyDown={(e) => e.key === 'Enter' && onSelect && onSelect(product)}
-      className="group flex items-center justify-between gap-3.5 py-3.5 border-b border-[#EFE4D6] last:border-b-0 cursor-pointer text-left transition-colors hover:bg-white/60 rounded-xl px-1"
+      className="group flex items-center justify-between gap-3.5 py-3.5 border-b border-theme-border last:border-b-0 cursor-pointer text-left transition-colors hover:bg-theme-surface-elevated/60 rounded-xl px-1"
     >
       {/* Left: 88x88 Rounded Thumbnail */}
-      <div className="relative w-[88px] h-[88px] rounded-[16px] overflow-hidden bg-[#F6EBD5]/40 shrink-0">
+      <div className="relative w-[88px] h-[88px] rounded-[16px] overflow-hidden bg-theme-surface-elevated shrink-0">
         <img
           src={displayImage}
           alt={product.name}
@@ -116,14 +116,14 @@ export default function CustomerItemRow({
           onClick={handleHeartClick}
           aria-label={isFavorite ? 'Remove favorite' : 'Save favorite'}
           className={`absolute top-1.5 right-1.5 z-10 w-6 h-6 rounded-full flex items-center justify-center backdrop-blur-md transition-all active:scale-90 ${
-            isFavorite ? 'bg-[#E23B2E] text-white' : 'bg-white/80 text-[#2B1810]'
+            isFavorite ? 'bg-theme-danger text-white' : 'bg-theme-surface/85 text-theme-text-primary'
           }`}
         >
           <Heart size={11} fill={isFavorite ? 'currentColor' : 'none'} strokeWidth={isFavorite ? 2.5 : 2} />
         </button>
 
         {!isAvailable && (
-          <div className="absolute inset-0 bg-[#2B1810]/40 flex items-center justify-center">
+          <div className="absolute inset-0 bg-black/45 flex items-center justify-center">
             <span className="text-[9px] font-bold text-white uppercase tracking-wider bg-black/60 px-1.5 py-0.5 rounded">
               Out
             </span>
@@ -133,14 +133,14 @@ export default function CustomerItemRow({
 
       {/* Middle: Name, Description, Price */}
       <div className="flex-1 min-w-0 pr-1">
-        <h3 className="font-bold text-sm text-[#2B1810] leading-snug truncate group-hover:text-[#7A3316] transition-colors">
+        <h3 className="font-bold text-sm text-theme-text-primary leading-snug truncate group-hover:text-theme-primary-text transition-colors">
           {product.name}
         </h3>
-        <p className="text-xs text-[#7B6B5F] line-clamp-2 mt-0.5 leading-relaxed">
+        <p className="text-xs text-theme-text-secondary line-clamp-2 mt-0.5 leading-relaxed">
           {product.description || 'Crafted with ethically sourced ingredients.'}
         </p>
         <div className="mt-1.5">
-          <span className="font-display font-bold text-sm text-[#2B1810]">
+          <span className="font-display font-bold text-sm text-theme-text-primary">
             {formatMoney(product.price, tenant.currency)}
           </span>
         </div>
@@ -151,24 +151,24 @@ export default function CustomerItemRow({
         {totalQtyInCart > 0 && isAvailable ? (
           <div
             onClick={(e) => e.stopPropagation()}
-            className="flex items-center gap-1.5 bg-[#F3E9DC] rounded-full p-1 border border-[#EFE4D6]"
+            className="flex items-center gap-1.5 bg-theme-surface-elevated rounded-full p-1 border border-theme-border"
           >
             <button
               type="button"
               onClick={handleDecrement}
               aria-label={`Decrease ${product.name} quantity`}
-              className="w-7 h-7 rounded-full bg-white text-[#7A3316] flex items-center justify-center active:scale-90 shadow-2xs"
+              className="w-7 h-7 rounded-full bg-theme-surface text-theme-primary-text flex items-center justify-center active:scale-90 shadow-2xs"
             >
               <Minus size={14} strokeWidth={2.5} />
             </button>
-            <span className="font-bold text-xs text-[#2B1810] min-w-[16px] text-center">
+            <span className="font-bold text-xs text-theme-text-primary min-w-[16px] text-center">
               {totalQtyInCart}
             </span>
             <button
               type="button"
               onClick={handleIncrement}
               aria-label={`Increase ${product.name} quantity`}
-              className="w-7 h-7 rounded-full bg-[#7A3316] text-[#FFFDF9] flex items-center justify-center active:scale-90 shadow-2xs"
+              className="w-7 h-7 rounded-full bg-theme-primary text-theme-primary-foreground flex items-center justify-center active:scale-90 shadow-2xs"
             >
               <Plus size={14} strokeWidth={2.5} />
             </button>
@@ -181,8 +181,8 @@ export default function CustomerItemRow({
             aria-label={`Add ${product.name} to order`}
             className={`w-9 h-9 rounded-full flex items-center justify-center transition-all ${
               isAvailable
-                ? 'bg-[#7A3316] text-[#FFFDF9] shadow-[0_4px_12px_rgba(122,51,22,0.25)] hover:bg-[#5E2610] active:scale-90'
-                : 'bg-[#F3E9DC] text-stone-400 cursor-not-allowed'
+                ? 'bg-theme-primary text-theme-primary-foreground shadow-[0_4px_12px_rgb(var(--theme-primary-rgb)/0.25)] hover:bg-theme-primary-hover active:scale-90'
+                : 'bg-theme-surface-elevated text-theme-text-muted cursor-not-allowed'
             }`}
           >
             <Plus size={18} strokeWidth={2.5} />

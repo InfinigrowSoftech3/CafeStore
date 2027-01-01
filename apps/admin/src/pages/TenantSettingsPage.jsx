@@ -1,35 +1,24 @@
-import { useEffect, useState, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import {
-  Store,
   Palette,
   Clock,
   CreditCard,
   Percent,
-  MapPin,
-  Mail,
-  Phone,
   ShieldCheck,
-  Check,
   Loader2,
   Eye,
   EyeOff,
-  Copy,
-  Sparkles,
-  AlertCircle,
-  Smartphone,
   QrCode,
   Save,
   CheckCircle2,
   Layers,
-  ExternalLink
+  ExternalLink,
 } from 'lucide-react';
+import { getThemeTokens, normalizeHex, resolveThemeId } from '@cafe/shared';
 import api from '../services/api';
 import { env } from '../config/env';
-import { useTenant } from '../context/TenantContext';
 import PageHeader from '../components/common/PageHeader';
-import ImageUploader from '../components/common/ImageUploader';
 import AppearanceBrandingPanel from '../components/settings/AppearanceBrandingPanel';
 
 const DAYS_OF_WEEK = [
@@ -65,20 +54,16 @@ const TIMEZONE_OPTIONS = [
   { tz: 'UTC', label: 'Coordinated Universal Time (UTC)' },
 ];
 
-const BRAND_PALETTES = [
-  { name: 'Berry Velvet', primary: '#B8284C', accent: '#1a050e' },
-  { name: 'Warm Amber', primary: '#c96b18', accent: '#1a0f08' },
-  { name: 'Rich Espresso', primary: '#8b4513', accent: '#23120b' },
-  { name: 'Golden Roast', primary: '#d97706', accent: '#1e1b18' },
-  { name: 'Botanical Matcha', primary: '#059669', accent: '#06281e' },
-  { name: 'Midnight Bistro', primary: '#4f46e5', accent: '#0f172a' },
-];
+const DEFAULT_THEME_PALETTE = getThemeTokens('emerald', 'light').palette;
 
 const initial = {
   cafeName: '',
   logoUrl: '',
-  primaryColor: '#B8284C',
-  accentColor: '#1a050e',
+  theme: 'emerald',
+  appearance: 'light',
+  primaryColor: DEFAULT_THEME_PALETTE.primary,
+  accentColor: DEFAULT_THEME_PALETTE.accent,
+  useCustomPrimary: false,
   currency: 'INR',
   timezone: 'Asia/Kolkata',
   gstNumber: '',
@@ -101,12 +86,12 @@ const sanitizeSecretInput = (value) => {
 };
 
 export default function TenantSettingsPage({ defaultTab = 'brand' }) {
-  const tenantContext = useTenant();
   const [activeTab, setActiveTab] = useState(defaultTab); // 'brand' | 'tax' | 'hours' | 'tables' | 'payments' | 'qr'
 
   useEffect(() => {
     setActiveTab(defaultTab);
   }, [defaultTab]);
+
   const [settings, setSettings] = useState(initial);
   const [payment, setPayment] = useState({
     keyId: '',
@@ -141,16 +126,23 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
     api.get('/tenant/settings')
       .then(({ data }) => {
         if (!isMounted) return;
-        const tenantData = { ...initial, ...data.tenant };
-        setSettings(tenantData);
+        const rawTenant = data.tenant || {};
+        const branding = rawTenant.branding || {};
+        const resolvedTheme = resolveThemeId(branding.theme || rawTenant.theme || 'emerald');
+        const resolvedAppearance = (branding.appearance || rawTenant.appearance) === 'dark' ? 'dark' : 'light';
+        const palette = getThemeTokens(resolvedTheme, resolvedAppearance).palette;
+        const rawPrimary = normalizeHex(branding.primaryColor || rawTenant.primaryColor || '', palette.primary);
 
-        // Apply branding immediately to document
-        if (tenantData.primaryColor) {
-          document.documentElement.style.setProperty('--tenant-primary', tenantData.primaryColor);
-        }
-        if (tenantData.accentColor) {
-          document.documentElement.style.setProperty('--tenant-accent', tenantData.accentColor);
-        }
+        const tenantData = {
+          ...initial,
+          ...rawTenant,
+          theme: resolvedTheme,
+          appearance: resolvedAppearance,
+          primaryColor: rawPrimary,
+          accentColor: rawTenant.accentColor || branding.accentColor || palette.accent,
+          useCustomPrimary: Boolean(branding.useCustomPrimary ?? rawTenant.useCustomPrimary ?? resolvedTheme === 'custom'),
+        };
+        setSettings(tenantData);
 
         const rawHours = tenantData.openingHours || {};
         const parsedSchedule = {};
@@ -179,7 +171,12 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
         setConfirmDisconnect(false);
       })
       .catch((error) => {
-        const msg = (typeof error.response?.data?.error === 'string' ? error.response.data.error : error.response?.data?.error?.message) || error.message || 'Could not load café settings.';
+        const msg =
+          (typeof error.response?.data?.error === 'string'
+            ? error.response.data.error
+            : error.response?.data?.error?.message) ||
+          error.message ||
+          'Could not load café settings.';
         toast.error(msg);
       })
       .finally(() => {
@@ -192,28 +189,6 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
   const updateSetting = (key, value) => {
     setSettings((current) => ({ ...current, [key]: value }));
     setIsDirty(true);
-
-    // Live update CSS variables for instant theme preview!
-    if (key === 'primaryColor') {
-      document.documentElement.style.setProperty('--tenant-primary', value);
-      tenantContext.setBranding?.({ primaryColor: value });
-    }
-    if (key === 'accentColor') {
-      document.documentElement.style.setProperty('--tenant-accent', value);
-      tenantContext.setBranding?.({ accentColor: value });
-    }
-    if (key === 'cafeName') {
-      tenantContext.setBranding?.({ name: value });
-    }
-    if (key === 'logoUrl') {
-      tenantContext.setBranding?.({ logo: value });
-    }
-  };
-
-  const applyPalette = (palette) => {
-    updateSetting('primaryColor', palette.primary);
-    updateSetting('accentColor', palette.accent);
-    toast.success(`Theme preset "${palette.name}" applied`);
   };
 
   const handleScheduleChange = (dayKey, field, value) => {
@@ -409,7 +384,7 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
   if (loading) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <div className="h-9 w-9 animate-spin rounded-full border-3 border-[#E5E7EB] border-t-amber-600" />
+        <div className="h-9 w-9 animate-spin rounded-full border-3 border-theme-border border-t-theme-primary" />
       </div>
     );
   }
@@ -428,7 +403,7 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
       {/* Page Header */}
       <PageHeader
         title="Café Settings"
-        subtitle="Customize your café branding, five-color theme palette, regional taxation, and payment gateways."
+        subtitle="Customize your café branding, 12 color themes or custom HEX palette, regional taxation, and payment gateways."
         breadcrumbs={[
           { label: 'Admin', to: '/dashboard' },
           { label: 'Settings', to: '/settings' },
@@ -451,10 +426,10 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
               href={env.customerUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--hover-bg)] shadow-2xs transition"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-md border border-theme-border bg-theme-surface px-3.5 py-2 text-xs font-semibold text-theme-text-primary hover:bg-theme-hover-bg shadow-2xs transition"
               title="Open Live Customer Storefront"
             >
-              <ExternalLink size={14} className="text-[var(--primary)]" />
+              <ExternalLink size={14} className="text-theme-primary-text" />
               <span>Live Storefront ↗</span>
             </a>
           </div>
@@ -464,7 +439,7 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
       {/* Main 2-column layout: Left sub-navigation + Right active section panel */}
       <div className="grid gap-6 md:grid-cols-4 items-start">
         {/* Left Sub-nav */}
-        <div className="md:col-span-1 flex md:flex-col overflow-x-auto gap-1.5 p-2 bg-white rounded-2xl md:rounded-3xl border border-[#E5E7EB]/90 shadow-xs no-scrollbar touch-scroll">
+        <div className="md:col-span-1 flex md:flex-col overflow-x-auto gap-1.5 p-2 bg-theme-surface rounded-2xl md:rounded-3xl border border-theme-border shadow-xs no-scrollbar touch-scroll">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
@@ -476,21 +451,21 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
                 style={
                   isActive
                     ? {
-                        background: 'var(--sidebar-active-background)',
-                        color: 'var(--sidebar-active-text, #FFFFFF)',
+                        background: 'var(--theme-sidebar-active)',
+                        color: 'var(--theme-sidebar-active-foreground)',
                       }
                     : undefined
                 }
                 className={`flex items-center gap-2 rounded-xl md:rounded-2xl px-3 py-2 md:px-3.5 md:py-2.5 text-xs font-bold transition text-left shrink-0 md:shrink md:w-full whitespace-nowrap cursor-pointer ${
                   isActive
                     ? 'shadow-xs'
-                    : 'text-[var(--color-text-secondary,#64748B)] hover:bg-[var(--color-primary-soft,#ECFDF5)] hover:text-[var(--color-primary,#047857)] bg-[var(--color-background,#F8FAF9)] md:bg-transparent'
+                    : 'text-theme-text-secondary hover:bg-theme-primary-subtle hover:text-theme-primary-text bg-theme-background md:bg-transparent'
                 }`}
               >
                 <Icon
                   size={15}
-                  style={isActive ? { color: 'var(--sidebar-active-text, #FFFFFF)' } : undefined}
-                  className={isActive ? '' : 'text-[#94A3B8]'}
+                  style={isActive ? { color: 'var(--theme-sidebar-active-foreground)' } : undefined}
+                  className={isActive ? '' : 'text-theme-text-muted'}
                 />
                 <span>{item.label}</span>
               </button>
@@ -507,13 +482,17 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
               onSavingChange={setBrandSaving}
               onSaved={(data) => {
                 if (data?.tenant) {
+                  const b = data.branding || data.tenant.branding || {};
                   setSettings((prev) => ({
                     ...prev,
                     cafeName: data.tenant.name || prev.cafeName,
                     logoUrl: data.tenant.logoUrl ?? prev.logoUrl,
                     tagline: data.tenant.tagline ?? prev.tagline,
-                    primaryColor: data.tenant.primaryColor || prev.primaryColor,
-                    accentColor: data.tenant.accentColor || prev.accentColor,
+                    theme: b.theme || data.tenant.theme || prev.theme,
+                    appearance: b.appearance || data.tenant.appearance || prev.appearance,
+                    primaryColor: b.primaryColor || data.tenant.primaryColor || prev.primaryColor,
+                    accentColor: b.accentColor || data.tenant.accentColor || prev.accentColor,
+                    useCustomPrimary: Boolean(b.useCustomPrimary ?? prev.useCustomPrimary),
                   }));
                 }
               }}
@@ -522,25 +501,25 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
 
           {/* TAB 2: TAX, CURRENCY & CONTACT */}
           {activeTab === 'tax' && (
-            <div className="rounded-3xl border border-[#E5E7EB]/90 bg-white p-6 shadow-xs space-y-6">
+            <div className="rounded-3xl border border-theme-border bg-theme-surface p-6 shadow-xs space-y-6">
               <div>
-                <h3 className="font-display text-lg font-bold text-espresso-950">
-                  Tax, Currency & Outlet Contact
+                <h3 className="font-display text-lg font-bold text-theme-text-primary">
+                  Tax, Currency &amp; Outlet Contact
                 </h3>
-                <p className="text-xs text-[#64748B]">
+                <p className="text-xs text-theme-text-secondary">
                   Regional settings printed on customer receipts and used in daily tax settlement.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#334155] mb-1">
+                  <label className="block text-xs font-semibold text-theme-text-primary mb-1">
                     Currency *
                   </label>
                   <select
                     value={settings.currency}
                     onChange={(e) => updateSetting('currency', e.target.value)}
-                    className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-amber-500 focus:outline-none font-medium"
+                    className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-3 py-2 text-xs text-theme-input-text focus:border-theme-primary focus:outline-none font-medium"
                   >
                     {CURRENCY_OPTIONS.map((c) => (
                       <option key={c.code} value={c.code}>{c.label}</option>
@@ -549,13 +528,13 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#334155] mb-1">
+                  <label className="block text-xs font-semibold text-theme-text-primary mb-1">
                     Timezone *
                   </label>
                   <select
                     value={settings.timezone}
                     onChange={(e) => updateSetting('timezone', e.target.value)}
-                    className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-amber-500 focus:outline-none font-medium"
+                    className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-3 py-2 text-xs text-theme-input-text focus:border-theme-primary focus:outline-none font-medium"
                   >
                     {TIMEZONE_OPTIONS.map((t) => (
                       <option key={t.tz} value={t.tz}>{t.label}</option>
@@ -564,7 +543,7 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#334155] mb-1">
+                  <label className="block text-xs font-semibold text-theme-text-primary mb-1">
                     GSTIN / Tax Registration No.
                   </label>
                   <input
@@ -572,12 +551,12 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
                     value={settings.gstNumber || ''}
                     onChange={(e) => updateSetting('gstNumber', e.target.value.toUpperCase())}
                     placeholder="e.g. 24ABCDE1234F1Z5"
-                    className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs font-mono uppercase focus:border-amber-500 focus:outline-none"
+                    className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-3 py-2 text-xs font-mono uppercase text-theme-input-text placeholder:text-theme-input-placeholder focus:border-theme-primary focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-[#334155] mb-1">
+                  <label className="block text-xs font-semibold text-theme-text-primary mb-1">
                     GST Rate (% applied on bills)
                   </label>
                   <input
@@ -587,15 +566,15 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
                     step="0.5"
                     value={settings.taxRate}
                     onChange={(e) => updateSetting('taxRate', Number(e.target.value))}
-                    className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-amber-500 focus:outline-none"
+                    className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-3 py-2 text-xs text-theme-input-text focus:border-theme-primary focus:outline-none"
                   />
                 </div>
               </div>
 
               {/* Physical Address & Contact */}
-              <div className="space-y-4 pt-4 border-t border-[#F1F5F9]">
+              <div className="space-y-4 pt-4 border-t border-theme-divider">
                 <div>
-                  <label className="block text-xs font-semibold text-[#334155] mb-1">
+                  <label className="block text-xs font-semibold text-theme-text-primary mb-1">
                     Storefront Physical Address
                   </label>
                   <textarea
@@ -603,13 +582,13 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
                     value={settings.address || ''}
                     onChange={(e) => updateSetting('address', e.target.value)}
                     placeholder="Shop 4, Ground Floor, Indiranagar 100ft Road, Bengaluru, Karnataka"
-                    className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-amber-500 focus:outline-none"
+                    className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-3 py-2 text-xs text-theme-input-text placeholder:text-theme-input-placeholder focus:border-theme-primary focus:outline-none"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-[#334155] mb-1">
+                    <label className="block text-xs font-semibold text-theme-text-primary mb-1">
                       Support Email
                     </label>
                     <input
@@ -617,11 +596,11 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
                       value={settings.contactEmail || ''}
                       onChange={(e) => updateSetting('contactEmail', e.target.value)}
                       placeholder="support@brewhauscafe.com"
-                      className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-amber-500 focus:outline-none"
+                      className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-3 py-2 text-xs text-theme-input-text placeholder:text-theme-input-placeholder focus:border-theme-primary focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-[#334155] mb-1">
+                    <label className="block text-xs font-semibold text-theme-text-primary mb-1">
                       Support Phone / WhatsApp
                     </label>
                     <input
@@ -629,7 +608,7 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
                       value={settings.contactPhone || ''}
                       onChange={(e) => updateSetting('contactPhone', e.target.value)}
                       placeholder="+91 98765 43210"
-                      className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-amber-500 focus:outline-none"
+                      className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-3 py-2 text-xs text-theme-input-text placeholder:text-theme-input-placeholder focus:border-theme-primary focus:outline-none"
                     />
                   </div>
                 </div>
@@ -639,31 +618,31 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
 
           {/* TAB 3: OPENING HOURS */}
           {activeTab === 'hours' && (
-            <div className="rounded-3xl border border-[#E5E7EB]/90 bg-white p-6 shadow-xs space-y-6">
+            <div className="rounded-3xl border border-theme-border bg-theme-surface p-6 shadow-xs space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                  <h3 className="font-display text-lg font-bold text-espresso-950">
+                  <h3 className="font-display text-lg font-bold text-theme-text-primary">
                     Weekly Operating Hours
                   </h3>
-                  <p className="text-xs text-[#64748B]">
+                  <p className="text-xs text-theme-text-secondary">
                     Tables will only accept QR orders during operating hours.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={copyMondayToAll}
-                  className="rounded-xl border border-[#E5E7EB] bg-[#F8FAF9] px-3 py-1.5 text-xs font-semibold text-[#334155] hover:bg-[#F1F5F3] transition"
+                  className="rounded-xl border border-theme-border bg-theme-background px-3 py-1.5 text-xs font-semibold text-theme-text-primary hover:bg-theme-hover-bg transition cursor-pointer"
                 >
                   Copy Monday to All Days
                 </button>
               </div>
 
-              <div className="divide-y divide-[#F1F5F9]">
+              <div className="divide-y divide-theme-divider">
                 {DAYS_OF_WEEK.map(({ key, label }) => {
                   const day = schedule[key] || { open: true, from: '09:00', to: '22:00' };
                   return (
                     <div key={key} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                      <div className="w-28 font-bold text-[#111827]">
+                      <div className="w-28 font-bold text-theme-text-primary">
                         {label}
                       </div>
 
@@ -673,9 +652,9 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
                             type="checkbox"
                             checked={day.open}
                             onChange={(e) => handleScheduleChange(key, 'open', e.target.checked)}
-                            className="rounded border-[#D1D5DB] text-amber-600 focus:ring-amber-500"
+                            className="rounded border-theme-border text-theme-primary accent-[var(--theme-primary)] focus:ring-[var(--theme-focus-ring)]"
                           />
-                          <span className={day.open ? 'font-semibold text-emerald-700' : 'text-[#94A3B8]'}>
+                          <span className={day.open ? 'font-semibold text-theme-success-text' : 'text-theme-text-muted'}>
                             {day.open ? 'Open' : 'Closed'}
                           </span>
                         </label>
@@ -686,14 +665,14 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
                               type="time"
                               value={day.from}
                               onChange={(e) => handleScheduleChange(key, 'from', e.target.value)}
-                              className="rounded-lg border border-[#E5E7EB] bg-white px-2 py-1 text-xs"
+                              className="rounded-lg border border-theme-input-border bg-theme-input-bg px-2 py-1 text-xs text-theme-input-text focus:border-theme-primary focus:outline-none"
                             />
-                            <span className="text-[#94A3B8]">to</span>
+                            <span className="text-theme-text-muted">to</span>
                             <input
                               type="time"
                               value={day.to}
                               onChange={(e) => handleScheduleChange(key, 'to', e.target.value)}
-                              className="rounded-lg border border-[#E5E7EB] bg-white px-2 py-1 text-xs"
+                              className="rounded-lg border border-theme-input-border bg-theme-input-bg px-2 py-1 text-xs text-theme-input-text focus:border-theme-primary focus:outline-none"
                             />
                           </div>
                         )}
@@ -707,28 +686,28 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
 
           {/* TAB: TABLES & FLOOR PLAN */}
           {activeTab === 'tables' && (
-            <div className="rounded-3xl border border-[#E5E7EB]/90 bg-white p-6 shadow-xs space-y-6">
+            <div className="rounded-3xl border border-theme-border bg-theme-surface p-6 shadow-xs space-y-6">
               <div>
-                <h3 className="font-display text-lg font-bold text-espresso-950">
-                  Tables & Floor Plan Lifecycle
+                <h3 className="font-display text-lg font-bold text-theme-text-primary">
+                  Tables &amp; Floor Plan Lifecycle
                 </h3>
-                <p className="text-xs text-[#64748B]">
+                <p className="text-xs text-theme-text-secondary">
                   Control how tables transition between Occupied, Cleaning, and Available states after customer checkout.
                 </p>
               </div>
 
               <div className="space-y-5">
-                <div className="rounded-2xl border border-[#E5E7EB] bg-[#F8FAF9] p-4 flex items-start justify-between gap-4">
+                <div className="rounded-2xl border border-theme-border bg-theme-background p-4 flex items-start justify-between gap-4">
                   <div className="space-y-0.5">
-                    <label className="text-xs font-bold text-[#111827] block">
+                    <label className="text-xs font-bold text-theme-text-primary block">
                       Enable Cleaning Step
                     </label>
-                    <p className="text-xs text-[#64748B]">
+                    <p className="text-xs text-theme-text-secondary">
                       When enabled, tables move to &quot;Cleaning&quot; after payment so staff can sanitize before new guests arrive.
                       If disabled, paid tables move immediately to &quot;Available&quot;.
                     </p>
                   </div>
-                  <label className="relative inline-flex items-center cursor-pointer">
+                  <label className="relative inline-flex items-center cursor-pointer shrink-0">
                     <input
                       type="checkbox"
                       checked={settings.tableSettings?.cleaningStepEnabled !== false}
@@ -740,16 +719,16 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
                       }}
                       className="sr-only peer"
                     />
-                    <div className="w-11 h-6 bg-stone-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-[#D1D5DB] after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+                    <div className="w-11 h-6 bg-theme-surface-elevated border border-theme-border peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-[var(--theme-focus-ring)] rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-theme-border after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-theme-primary peer-checked:border-theme-primary"></div>
                   </label>
                 </div>
 
-                <div className="rounded-2xl border border-[#E5E7EB] bg-[#F8FAF9] p-4 space-y-2">
+                <div className="rounded-2xl border border-theme-border bg-theme-background p-4 space-y-2">
                   <div>
-                    <label className="text-xs font-bold text-[#111827] block">
+                    <label className="text-xs font-bold text-theme-text-primary block">
                       Auto-Release Table (Minutes)
                     </label>
-                    <p className="text-xs text-[#64748B]">
+                    <p className="text-xs text-theme-text-secondary">
                       Automatically free a table from &quot;Cleaning&quot; to &quot;Available&quot; N minutes after payment.
                       Set to 0 to disable auto-release and require manual staff clearance.
                     </p>
@@ -767,9 +746,9 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
                           autoReleaseMinutes: val,
                         });
                       }}
-                      className="w-28 rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs font-semibold focus:border-amber-500 focus:outline-none"
+                      className="w-28 rounded-xl border border-theme-input-border bg-theme-input-bg px-3 py-2 text-xs font-semibold text-theme-input-text focus:border-theme-primary focus:outline-none"
                     />
-                    <span className="text-xs font-medium text-[#64748B]">minutes after payment (default: 5 min)</span>
+                    <span className="text-xs font-medium text-theme-text-secondary">minutes after payment (default: 5 min)</span>
                   </div>
                 </div>
               </div>
@@ -778,26 +757,26 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
 
           {/* TAB 4: PAYMENT GATEWAY (RAZORPAY) */}
           {activeTab === 'payments' && (
-            <div className="rounded-3xl border border-[#E5E7EB]/90 bg-white p-6 shadow-xs space-y-6">
+            <div className="rounded-3xl border border-theme-border bg-theme-surface p-6 shadow-xs space-y-6">
               <div>
-                <h3 className="font-display text-lg font-bold text-espresso-950">
+                <h3 className="font-display text-lg font-bold text-theme-text-primary">
                   Razorpay Payment Gateway Setup
                 </h3>
-                <p className="text-xs text-[#64748B]">
+                <p className="text-xs text-theme-text-secondary">
                   Enable instant UPI, Google Pay, PhonePe, Paytm, and credit cards directly into your café bank account.
                 </p>
               </div>
 
               {payment.configured ? (
-                <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 space-y-3">
+                <div className="rounded-2xl border border-theme-success-border bg-theme-success-bg p-4 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-200 text-emerald-900">
+                      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-theme-surface text-theme-success-text border border-theme-success-border">
                         <ShieldCheck size={20} />
                       </span>
                       <div>
-                        <p className="font-bold text-xs text-emerald-950">Razorpay Integration Active</p>
-                        <p className="text-[11px] text-emerald-700 font-mono">Key ID: {payment.savedKeyId || payment.keyId}</p>
+                        <p className="font-bold text-xs text-theme-success-text">Razorpay Integration Active</p>
+                        <p className="text-[11px] text-theme-success-text font-mono opacity-90">Key ID: {payment.savedKeyId || payment.keyId}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
@@ -807,14 +786,14 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
                           setEditingCredentials((prev) => !prev);
                           setPayment((cur) => ({ ...cur, keySecret: '', webhookSecret: '' }));
                         }}
-                        className="rounded-xl border border-emerald-300 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-50 transition"
+                        className="rounded-xl border border-theme-success-border bg-theme-surface px-3 py-1.5 text-xs font-semibold text-theme-success-text hover:opacity-90 transition cursor-pointer"
                       >
                         {editingCredentials ? 'Cancel Update' : 'Update Credentials'}
                       </button>
                       <button
                         type="button"
                         onClick={() => setConfirmDisconnect(true)}
-                        className="rounded-xl border border-rose-200 bg-white px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 transition"
+                        className="rounded-xl border border-theme-danger-border bg-theme-surface px-3 py-1.5 text-xs font-semibold text-theme-danger-text hover:bg-theme-danger-bg transition cursor-pointer"
                       >
                         Disconnect
                       </button>
@@ -822,28 +801,28 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
                   </div>
 
                   {!editingCredentials && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-emerald-200/80 text-xs">
-                      <div className="rounded-xl bg-white/80 px-3 py-2 border border-emerald-100">
-                        <span className="block text-[10px] font-bold uppercase tracking-wide text-emerald-800">Razorpay Key Secret</span>
-                        <span className="font-mono text-emerald-950">••••••••••••••••••••••••</span>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-theme-success-border text-xs">
+                      <div className="rounded-xl bg-theme-surface px-3 py-2 border border-theme-success-border">
+                        <span className="block text-[10px] font-bold uppercase tracking-wide text-theme-success-text">Razorpay Key Secret</span>
+                        <span className="font-mono text-theme-text-primary">••••••••••••••••••••••••</span>
                       </div>
-                      <div className="rounded-xl bg-white/80 px-3 py-2 border border-emerald-100">
-                        <span className="block text-[10px] font-bold uppercase tracking-wide text-emerald-800">Webhook Secret</span>
-                        <span className="font-mono text-emerald-950">••••••••••••••••••••••••</span>
+                      <div className="rounded-xl bg-theme-surface px-3 py-2 border border-theme-success-border">
+                        <span className="block text-[10px] font-bold uppercase tracking-wide text-theme-success-text">Webhook Secret</span>
+                        <span className="font-mono text-theme-text-primary">••••••••••••••••••••••••</span>
                       </div>
                     </div>
                   )}
 
                   {confirmDisconnect && (
-                    <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 flex flex-wrap items-center justify-between gap-3">
-                      <p className="text-xs font-semibold text-rose-900">
+                    <div className="rounded-xl border border-theme-danger-border bg-theme-danger-bg p-3 flex flex-wrap items-center justify-between gap-3">
+                      <p className="text-xs font-semibold text-theme-danger-text">
                         Disconnect Razorpay? Online UPI/card checkout will revert to Cash until reconfigured.
                       </p>
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
                           onClick={() => setConfirmDisconnect(false)}
-                          className="rounded-lg border border-stone-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                          className="rounded-lg border border-theme-border bg-theme-surface px-3 py-1 text-xs font-semibold text-theme-text-primary hover:bg-theme-hover-bg cursor-pointer"
                         >
                           Cancel
                         </button>
@@ -851,7 +830,7 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
                           type="button"
                           onClick={disconnectPaymentGateway}
                           disabled={saving}
-                          className="rounded-lg bg-rose-600 px-3 py-1 text-xs font-bold text-white hover:bg-rose-700 disabled:opacity-60"
+                          className="rounded-lg bg-theme-danger px-3 py-1 text-xs font-bold text-white hover:opacity-90 disabled:opacity-60 cursor-pointer"
                         >
                           Confirm Disconnect
                         </button>
@@ -860,8 +839,8 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
                   )}
                 </div>
               ) : (
-                <div className="rounded-2xl border border-amber-200 bg-amber-50/60 p-4">
-                  <p className="text-xs text-amber-900 font-semibold">
+                <div className="rounded-2xl border border-theme-warning-border bg-theme-warning-bg p-4">
+                  <p className="text-xs text-theme-warning-text font-semibold">
                     No custom payment gateway attached. Dine-in orders will default to Counter Cash settlement.
                   </p>
                 </div>
@@ -870,7 +849,7 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
               {(!payment.configured || editingCredentials) && (
                 <div className="space-y-4 pt-2">
                   <div>
-                    <label className="block text-xs font-semibold text-[#334155] mb-1">
+                    <label className="block text-xs font-semibold text-theme-text-primary mb-1">
                       Razorpay Key ID (rzp_test_... or rzp_live_...)
                     </label>
                     <input
@@ -881,12 +860,12 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
                         setIsDirty(true);
                       }}
                       placeholder="rzp_live_xxxxxxxxxxxxxxxx"
-                      className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs font-mono focus:border-amber-500 focus:outline-none"
+                      className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-3 py-2 text-xs font-mono text-theme-input-text placeholder:text-theme-input-placeholder focus:border-theme-primary focus:outline-none"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#334155] mb-1">
+                    <label className="block text-xs font-semibold text-theme-text-primary mb-1">
                       Razorpay Key Secret
                     </label>
                     <div className="relative">
@@ -902,12 +881,12 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
                             ? 'Leave blank to keep existing configured Key Secret'
                             : 'Enter Razorpay Key Secret'
                         }
-                        className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs font-mono focus:border-amber-500 focus:outline-none pr-9"
+                        className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-3 py-2 text-xs font-mono text-theme-input-text placeholder:text-theme-input-placeholder focus:border-theme-primary focus:outline-none pr-9"
                       />
                       <button
                         type="button"
                         onClick={() => setShowKeySecret(!showKeySecret)}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#334155]"
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-theme-text-muted hover:text-theme-text-primary cursor-pointer"
                       >
                         {showKeySecret ? <EyeOff size={15} /> : <Eye size={15} />}
                       </button>
@@ -915,7 +894,7 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-[#334155] mb-1">
+                    <label className="block text-xs font-semibold text-theme-text-primary mb-1">
                       Webhook Secret
                     </label>
                     <div className="relative">
@@ -931,12 +910,12 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
                             ? 'Leave blank to keep existing configured Webhook Secret'
                             : 'Enter Razorpay Webhook Secret'
                         }
-                        className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs font-mono focus:border-amber-500 focus:outline-none pr-9"
+                        className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-3 py-2 text-xs font-mono text-theme-input-text placeholder:text-theme-input-placeholder focus:border-theme-primary focus:outline-none pr-9"
                       />
                       <button
                         type="button"
                         onClick={() => setShowWebhookSecret(!showWebhookSecret)}
-                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#334155]"
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-theme-text-muted hover:text-theme-text-primary cursor-pointer"
                       >
                         {showWebhookSecret ? <EyeOff size={15} /> : <Eye size={15} />}
                       </button>
@@ -949,43 +928,43 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
 
           {/* TAB 5: QR & ORDERING PREFERENCES */}
           {activeTab === 'qr' && (
-            <div className="rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-card)] p-6 space-y-5">
+            <div className="rounded-2xl border border-theme-border bg-theme-surface p-6 space-y-5">
               <div>
-                <h3 className="text-base font-semibold text-[var(--text-primary)]">
+                <h3 className="text-base font-semibold text-theme-text-primary">
                   QR Table Ordering Defaults
                 </h3>
-                <p className="text-xs text-[var(--text-secondary)] mt-1">
+                <p className="text-xs text-theme-text-secondary mt-1">
                   Active platform defaults for your customer QR menu. Configurable table timeouts and cleaning steps are managed under Tables &amp; Floor Plan.
                 </p>
               </div>
 
-              <div className="divide-y divide-[var(--border-subtle)] rounded-xl border border-[var(--border-primary)]">
+              <div className="divide-y divide-theme-divider rounded-xl border border-theme-border">
                 <div className="p-4 flex items-center justify-between gap-4">
                   <div>
-                    <p className="text-sm font-medium text-[var(--text-primary)]">Order notes &amp; cooking instructions</p>
-                    <p className="text-xs text-[var(--text-muted)] mt-0.5">Guests can attach preparation notes to items at checkout.</p>
+                    <p className="text-sm font-medium text-theme-text-primary">Order notes &amp; cooking instructions</p>
+                    <p className="text-xs text-theme-text-muted mt-0.5">Guests can attach preparation notes to items at checkout.</p>
                   </div>
-                  <span className="shrink-0 rounded-md bg-[var(--success-bg)] border border-[var(--success-border)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--success-text)]">
+                  <span className="shrink-0 rounded-md bg-theme-success-bg border border-theme-success-border px-2.5 py-0.5 text-[11px] font-medium text-theme-success-text">
                     Enabled
                   </span>
                 </div>
 
                 <div className="p-4 flex items-center justify-between gap-4">
                   <div>
-                    <p className="text-sm font-medium text-[var(--text-primary)]">Call Waiter &amp; Request Bill actions</p>
-                    <p className="text-xs text-[var(--text-muted)] mt-0.5">Guests on active table sessions can alert staff from their phone.</p>
+                    <p className="text-sm font-medium text-theme-text-primary">Call Waiter &amp; Request Bill actions</p>
+                    <p className="text-xs text-theme-text-muted mt-0.5">Guests on active table sessions can alert staff from their phone.</p>
                   </div>
-                  <span className="shrink-0 rounded-md bg-[var(--success-bg)] border border-[var(--success-border)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--success-text)]">
+                  <span className="shrink-0 rounded-md bg-theme-success-bg border border-theme-success-border px-2.5 py-0.5 text-[11px] font-medium text-theme-success-text">
                     Enabled
                   </span>
                 </div>
 
                 <div className="p-4 flex items-center justify-between gap-4">
                   <div>
-                    <p className="text-sm font-medium text-[var(--text-primary)]">Signed QR table sessions</p>
-                    <p className="text-xs text-[var(--text-muted)] mt-0.5">Table QR codes are cryptographically signed to prevent tampering.</p>
+                    <p className="text-sm font-medium text-theme-text-primary">Signed QR table sessions</p>
+                    <p className="text-xs text-theme-text-muted mt-0.5">Table QR codes are cryptographically signed to prevent tampering.</p>
                   </div>
-                  <span className="shrink-0 rounded-md bg-[var(--success-bg)] border border-[var(--success-border)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--success-text)]">
+                  <span className="shrink-0 rounded-md bg-theme-success-bg border border-theme-success-border px-2.5 py-0.5 text-[11px] font-medium text-theme-success-text">
                     Enforced
                   </span>
                 </div>
@@ -997,21 +976,21 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
 
       {/* Sticky Bottom Save Bar with Dirty State & Ctrl+S indicator */}
       {activeTab !== 'qr' && (activeTab !== 'payments' || !payment.configured || editingCredentials) && (
-        <div className="fixed bottom-16 md:bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E5E7EB]/90 py-2.5 sm:py-3.5 px-3 sm:px-6 shadow-lg">
+        <div className="fixed bottom-16 md:bottom-0 left-0 right-0 z-40 bg-theme-surface/95 backdrop-blur-md border-t border-theme-border py-2.5 sm:py-3.5 px-3 sm:px-6 shadow-lg">
           <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
-            <div className="flex items-center gap-2 text-xs text-[#64748B]">
+            <div className="flex items-center gap-2 text-xs text-theme-text-secondary">
               {(activeTab === 'brand' ? brandDirty : isDirty) ? (
-                <span className="flex items-center gap-1.5 text-amber-700 font-semibold">
-                  <span className="h-2 w-2 rounded-full bg-amber-500 animate-pulse" />
+                <span className="flex items-center gap-1.5 text-theme-warning-text font-semibold">
+                  <span className="h-2 w-2 rounded-full bg-theme-warning animate-pulse" />
                   Unsaved changes
                 </span>
               ) : (
-                <span className="flex items-center gap-1.5 text-emerald-700 font-semibold">
+                <span className="flex items-center gap-1.5 text-theme-success-text font-semibold">
                   <CheckCircle2 size={14} />
                   All changes saved
                 </span>
               )}
-              <span className="hidden sm:inline text-[#94A3B8]">· Shortcut: Press Ctrl+S to save</span>
+              <span className="hidden sm:inline text-theme-text-muted">· Shortcut: Press Ctrl+S to save</span>
             </div>
 
             <div className="flex items-center gap-3">

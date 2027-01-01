@@ -1,6 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import {
   applyThemeToDocument,
+  clearCafeThemeFromDocument,
   broadcastBrandingUpdate,
   getAccessToken,
   readCachedBranding,
@@ -53,13 +55,22 @@ const fallback = {
     },
     tagline: '',
     primaryColor: '#075B43',
+    useCustomPrimary: false,
     theme: 'emerald',
     appearance: 'light',
   },
 };
 
+const syncTenantTheme = (branding) => {
+  if (typeof window !== 'undefined' && window.location.pathname.startsWith('/super-admin')) {
+    clearCafeThemeFromDocument();
+    return;
+  }
+  applyThemeToDocument(branding);
+};
+
 export const applyTenantThemeVariables = (primaryColor = '#075B43', accentColor = '#D6AE63', theme = 'emerald', appearance = 'light') => {
-  applyThemeToDocument({
+  syncTenantTheme({
     theme,
     appearance,
     primaryColor,
@@ -68,12 +79,17 @@ export const applyTenantThemeVariables = (primaryColor = '#075B43', accentColor 
 };
 
 export function TenantProvider({ children }) {
+  const location = useLocation();
   const { user, loading: authLoading, logout } = useAuth();
   const [tenant, setTenant] = useState(() => {
-    applyThemeToDocument(fallback.branding);
+    syncTenantTheme(fallback.branding);
     return fallback;
   });
   const [previewBranding, setPreviewBranding] = useState(null);
+
+  useEffect(() => {
+    syncTenantTheme(previewBranding || savedBrandingRef.current || fallback.branding);
+  }, [location.pathname, previewBranding]);
   const [tenantError, setTenantError] = useState(null);
   const [tenantLoading, setTenantLoading] = useState(false);
   const savedBrandingRef = useRef(fallback.branding);
@@ -96,6 +112,7 @@ export function TenantProvider({ children }) {
             ...(nextTenantOrBranding?.theme !== undefined ? { theme: nextTenantOrBranding.theme } : {}),
             ...(nextTenantOrBranding?.appearance !== undefined ? { appearance: nextTenantOrBranding.appearance } : {}),
             ...(nextTenantOrBranding?.primaryColor !== undefined ? { primaryColor: nextTenantOrBranding.primaryColor } : {}),
+            ...(nextTenantOrBranding?.useCustomPrimary !== undefined ? { useCustomPrimary: nextTenantOrBranding.useCustomPrimary } : {}),
           };
       const merged = {
         ...prev,
@@ -110,7 +127,7 @@ export function TenantProvider({ children }) {
       };
       savedBrandingRef.current = nextBranding;
       isPreviewingRef.current = false;
-      applyThemeToDocument(nextBranding);
+      syncTenantTheme(nextBranding);
       const id = merged.id || merged._id || user?.tenantId;
       if (id && user?.id) {
         writeCachedBranding(id, nextBranding, user.id);
@@ -129,7 +146,7 @@ export function TenantProvider({ children }) {
     setPreviewBranding((prev) => {
       const base = prev || savedBrandingRef.current || fallback.branding;
       const next = { ...base, ...patch };
-      applyThemeToDocument(next);
+      syncTenantTheme(next);
       return next;
     });
   }, []);
@@ -138,7 +155,7 @@ export function TenantProvider({ children }) {
     if (!isPreviewingRef.current) return;
     isPreviewingRef.current = false;
     setPreviewBranding(null);
-    applyThemeToDocument(savedBrandingRef.current || fallback.branding);
+    syncTenantTheme(savedBrandingRef.current || fallback.branding);
   }, []);
 
   const setBranding = useCallback((newBranding) => {
@@ -156,7 +173,7 @@ export function TenantProvider({ children }) {
       setPreviewBranding(null);
       setTenantError(null);
       setTenantLoading(false);
-      applyThemeToDocument(fallback.branding);
+      syncTenantTheme(fallback.branding);
       if (typeof document !== 'undefined') {
         document.title = 'Café Admin · Sign In';
       }
@@ -194,7 +211,7 @@ export function TenantProvider({ children }) {
       setTenantError(null);
     } else {
       setTenant(fallback);
-      applyThemeToDocument(fallback.branding);
+      syncTenantTheme(fallback.branding);
     }
   }, [authLoading, user, commitTenantBranding]);
 
@@ -271,7 +288,7 @@ export function TenantProvider({ children }) {
       .catch(() => {
         if (active) {
           setTenant(fallback);
-          applyThemeToDocument(fallback.branding);
+          syncTenantTheme(fallback.branding);
         }
       })
       .finally(() => {
@@ -309,17 +326,17 @@ export function TenantProvider({ children }) {
 
   if (tenantError) {
     return (
-      <main id="admin-tenant-error" role="main" className="flex min-h-screen flex-col items-center justify-center bg-[#091512] px-6 text-center text-stone-100">
-        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-500/20 text-2xl text-amber-400">
+      <main id="admin-tenant-error" role="main" className="flex min-h-screen flex-col items-center justify-center bg-[var(--theme-background,#F5F8F5)] px-6 text-center text-[var(--theme-text-primary,#17251F)]">
+        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-[var(--theme-warning-bg,#FEF3C7)] text-2xl text-[var(--theme-warning-text,#92400E)] border border-[var(--theme-warning-border,#FCD34D)]">
           ⚠️
         </div>
         <h1 className="font-display text-2xl font-bold">{tenantError.title}</h1>
-        <p className="mt-2 max-w-md text-sm text-stone-300">{tenantError.message}</p>
+        <p className="mt-2 max-w-md text-sm text-[var(--theme-text-secondary,#4B5E55)]">{tenantError.message}</p>
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           {tenantError.isNoCafe && (
             <a
               href="/signup"
-              className="rounded-full bg-[#075B43] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#064A37]"
+              className="rounded-full bg-[var(--theme-primary,#075B43)] px-5 py-2.5 text-xs font-semibold text-[var(--theme-primary-foreground,#FFFFFF)] transition hover:bg-[var(--theme-primary-hover,#064A37)]"
             >
               Register a Café
             </a>
@@ -327,7 +344,7 @@ export function TenantProvider({ children }) {
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="rounded-full bg-amber-500 px-5 py-2.5 text-xs font-semibold text-stone-900 transition hover:bg-amber-400 cursor-pointer"
+            className="rounded-full bg-[var(--theme-warning,#D97706)] px-5 py-2.5 text-xs font-semibold text-white transition hover:brightness-95 cursor-pointer"
           >
             Refresh
           </button>
@@ -335,7 +352,7 @@ export function TenantProvider({ children }) {
             <button
               type="button"
               onClick={() => logout()}
-              className="rounded-full border border-stone-600 px-5 py-2.5 text-xs font-semibold text-stone-200 transition hover:bg-stone-800 cursor-pointer"
+              className="rounded-full border border-[var(--theme-border,#D7E3DC)] bg-[var(--theme-surface,#FFFFFF)] px-5 py-2.5 text-xs font-semibold text-[var(--theme-text-primary,#17251F)] transition hover:bg-[var(--theme-hover-bg,#EEF4F0)] cursor-pointer"
             >
               Sign Out
             </button>

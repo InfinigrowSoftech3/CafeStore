@@ -32,4 +32,14 @@ export default [
       'valid-typeof': 'error',
     },
   },
+  {
+    files: ['server/tests/load/cafestore-k6.js'],
+    languageOptions: {
+      globals: {
+        __ENV: 'readonly',
+        __VU: 'readonly',
+        __ITER: 'readonly',
+      },
+    },
+  },
 ];

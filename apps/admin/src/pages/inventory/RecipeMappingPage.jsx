@@ -210,7 +210,7 @@ export default function RecipeMappingPage() {
   if (loading) {
     return (
       <div className="flex h-96 items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-espresso-600" />
+        <Loader2 className="h-8 w-8 animate-spin text-theme-primary" />
       </div>
     );
   }
@@ -220,14 +220,14 @@ export default function RecipeMappingPage() {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="font-display text-2xl font-bold text-espresso-900">Recipe / Bill of Materials (BOM)</h2>
-          <p className="mt-1 text-xs text-[#64748B]">
+          <h2 className="font-display text-2xl font-bold text-theme-text-primary">Recipe / Bill of Materials (BOM)</h2>
+          <p className="mt-1 text-xs text-theme-text-secondary">
             Map menu items to raw ingredients, cups, and packaging. Customer orders automatically deduct mapped quantities.
           </p>
         </div>
         <button
           onClick={fetchData}
-          className="flex items-center gap-2 rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2 text-xs font-semibold text-[#334155] shadow-sm hover:bg-[#F8FAF9]"
+          className="flex items-center gap-2 rounded-xl border border-theme-border bg-theme-surface px-3.5 py-2 text-xs font-semibold text-theme-text-secondary shadow-sm hover:bg-theme-surface-elevated"
         >
           <RefreshCw size={14} /> Refresh
         </button>
@@ -237,15 +237,15 @@ export default function RecipeMappingPage() {
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Left Column: Menu Items Picker (5 cols) */}
         <div className="lg:col-span-4 xl:col-span-4 space-y-4">
-          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-4 shadow-soft">
+          <div className="rounded-2xl border border-theme-border bg-theme-surface p-4 shadow-soft">
             <div className="relative group">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8] group-focus-within:text-[#047857] pointer-events-none transition-colors" size={16} />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-theme-text-muted group-focus-within:text-theme-primary-text pointer-events-none transition-colors" size={16} />
               <input
                 type="text"
                 placeholder="Search menu items..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAF9] hover:bg-white py-2 pl-10 pr-3 text-xs text-[#111827] placeholder:text-[#94A3B8] focus:border-[#047857] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#047857]/15 transition"
+                className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg py-2 pl-10 pr-3 text-xs text-theme-text-primary placeholder:text-theme-text-muted focus:border-theme-primary focus:outline-none focus:ring-2 focus:ring-theme-primary/20 transition"
               />
             </div>
 
@@ -261,8 +261,8 @@ export default function RecipeMappingPage() {
                   onClick={() => setFilterType(t.key)}
                   className={`flex-1 rounded-lg py-1 text-[11px] font-semibold transition ${
                     filterType === t.key
-                      ? 'bg-[#047857] text-white shadow-xs'
-                      : 'bg-[#F1F5F3] text-[#64748B] hover:bg-stone-200/80 hover:text-[#111827]'
+                      ? 'bg-theme-primary text-theme-primary-foreground shadow-xs'
+                      : 'bg-theme-surface-muted text-theme-text-secondary hover:bg-theme-surface-elevated hover:text-theme-text-primary'
                   }`}
                 >
                   {t.label}
@@ -274,7 +274,7 @@ export default function RecipeMappingPage() {
           {/* List of Products */}
           <div className="max-h-[600px] space-y-2 overflow-y-auto pr-1">
             {filteredProducts.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-[#E5E7EB] bg-white p-8 text-center text-xs text-[#94A3B8]">
+              <div className="rounded-2xl border border-dashed border-theme-border bg-theme-surface p-8 text-center text-xs text-theme-text-muted">
                 No menu items found.
               </div>
             ) : (
@@ -288,31 +288,31 @@ export default function RecipeMappingPage() {
                     onClick={() => setSelectedProductId(p._id)}
                     className={`w-full flex items-center justify-between rounded-xl border p-3 text-left transition-all ${
                       isSelected
-                        ? 'border-brew-600 bg-brew-50/50 shadow-sm ring-1 ring-brew-600'
-                        : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB] hover:bg-[#F8FAF9]'
+                        ? 'border-theme-primary bg-theme-primary-subtle shadow-sm ring-1 ring-theme-primary'
+                        : 'border-theme-border bg-theme-surface hover:border-theme-border-strong hover:bg-theme-surface-elevated'
                     }`}
                   >
                     <div className="flex items-center gap-3 overflow-hidden">
                       {p.image ? (
                         <img src={p.image} alt={p.name} className="h-10 w-10 shrink-0 rounded-lg object-cover" />
                       ) : (
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#F1F5F3] text-[#94A3B8]">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-theme-surface-muted text-theme-text-muted">
                           <UtensilsCrossed size={18} />
                         </div>
                       )}
                       <div className="truncate">
-                        <div className="truncate text-xs font-semibold text-[#111827]">{p.name}</div>
-                        <div className="text-[11px] text-[#64748B]">{formatMoney(p.price, tenant.currency)}</div>
+                        <div className="truncate text-xs font-semibold text-theme-text-primary">{p.name}</div>
+                        <div className="text-[11px] text-theme-text-secondary">{formatMoney(p.price, tenant.currency)}</div>
                       </div>
                     </div>
 
                     <div className="shrink-0 text-right">
                       {count > 0 ? (
-                        <span className="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 border border-emerald-200">
+                        <span className="inline-flex items-center rounded-full bg-theme-success-bg px-2 py-0.5 text-[10px] font-semibold text-theme-success-text border border-theme-success-border">
                           {count} item{count > 1 ? 's' : ''}
                         </span>
                       ) : (
-                        <span className="inline-flex items-center rounded-full bg-[#F1F5F3] px-2 py-0.5 text-[10px] font-medium text-[#94A3B8]">
+                        <span className="inline-flex items-center rounded-full bg-theme-surface-muted px-2 py-0.5 text-[10px] font-medium text-theme-text-muted">
                           No recipe
                         </span>
                       )}
@@ -327,35 +327,35 @@ export default function RecipeMappingPage() {
         {/* Right Column: Recipe Details for Selected Product (8 cols) */}
         <div className="lg:col-span-8 xl:col-span-8">
           {!currentProduct ? (
-            <div className="flex h-96 flex-col items-center justify-center rounded-2xl border border-dashed border-[#E5E7EB] bg-white p-8 text-center">
-              <UtensilsCrossed size={36} className="text-stone-300 mb-2" />
-              <p className="text-sm text-[#64748B]">Select a menu item to configure its recipe</p>
+            <div className="flex h-96 flex-col items-center justify-center rounded-2xl border border-dashed border-theme-border bg-theme-surface p-8 text-center">
+              <UtensilsCrossed size={36} className="text-theme-text-muted opacity-50 mb-2" />
+              <p className="text-sm text-theme-text-secondary">Select a menu item to configure its recipe</p>
             </div>
           ) : (
             <div className="space-y-4">
               {/* Product Info Banner */}
-              <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-soft">
+              <div className="rounded-2xl border border-theme-border bg-theme-surface p-5 shadow-soft">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div className="flex items-center gap-4">
                     {currentProduct.image ? (
                       <img
                         src={currentProduct.image}
                         alt={currentProduct.name}
-                        className="h-14 w-14 rounded-xl object-cover border border-[#E5E7EB] shadow-sm"
+                        className="h-14 w-14 rounded-xl object-cover border border-theme-border shadow-sm"
                       />
                     ) : (
-                      <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-brew-50 text-brew-700 border border-brew-200">
+                      <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-theme-primary-subtle text-theme-primary-text border border-theme-primary-border">
                         <UtensilsCrossed size={24} />
                       </div>
                     )}
                     <div>
-                      <h3 className="font-display text-lg font-bold text-espresso-900">{currentProduct.name}</h3>
-                      <div className="flex items-center gap-3 text-xs text-[#64748B] mt-0.5">
-                        <span>Price: <strong className="text-[#334155]">{formatMoney(currentProduct.price, tenant.currency)}</strong></span>
+                      <h3 className="font-display text-lg font-bold text-theme-text-primary">{currentProduct.name}</h3>
+                      <div className="flex items-center gap-3 text-xs text-theme-text-secondary mt-0.5">
+                        <span>Price: <strong className="text-theme-text-primary">{formatMoney(currentProduct.price, tenant.currency)}</strong></span>
                         <span>• Status: {currentProduct.available ? (
-                          <span className="font-medium text-emerald-600">Active</span>
+                          <span className="font-medium text-theme-success-text">Active</span>
                         ) : (
-                          <span className="font-medium text-[#94A3B8]">Disabled</span>
+                          <span className="font-medium text-theme-text-muted">Disabled</span>
                         )}</span>
                       </div>
                     </div>
@@ -368,7 +368,7 @@ export default function RecipeMappingPage() {
                       setShowAddModal(true);
                     }}
                     disabled={availableItemsForProduct.length === 0}
-                    className="flex items-center gap-1.5 rounded-xl bg-espresso-900 px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-espresso-800 transition disabled:opacity-50"
+                    className="flex items-center gap-1.5 rounded-xl bg-theme-primary px-4 py-2.5 text-xs font-semibold text-theme-primary-foreground shadow-sm hover:bg-theme-primary-hover transition disabled:opacity-50"
                   >
                     <Plus size={15} /> Add Ingredient / Packaging
                   </button>
@@ -376,49 +376,49 @@ export default function RecipeMappingPage() {
 
                 {/* Stock Servings Estimator */}
                 {currentProductMappings.length > 0 && (
-                  <div className="mt-4 border-t border-[#F1F5F9] pt-4">
-                    <div className="flex items-center justify-between rounded-xl bg-[#F8FAF9] p-3.5 border border-[#E5E7EB]">
+                  <div className="mt-4 border-t border-theme-divider pt-4">
+                    <div className="flex items-center justify-between rounded-xl bg-theme-surface-elevated p-3.5 border border-theme-border">
                       <div className="flex items-center gap-2.5">
                         {servingsAnalysis.maxServings === 0 ? (
-                          <XCircle className="text-red-500 shrink-0" size={18} />
+                          <XCircle className="text-theme-danger-text shrink-0" size={18} />
                         ) : servingsAnalysis.maxServings <= 5 ? (
-                          <AlertTriangle className="text-amber-500 shrink-0" size={18} />
+                          <AlertTriangle className="text-theme-warning-text shrink-0" size={18} />
                         ) : (
-                          <CheckCircle2 className="text-emerald-500 shrink-0" size={18} />
+                          <CheckCircle2 className="text-theme-success-text shrink-0" size={18} />
                         )}
                         <div>
-                          <div className="text-xs font-semibold text-[#111827]">
+                          <div className="text-xs font-semibold text-theme-text-primary">
                             Available Servings Estimate: {' '}
-                            <span className={servingsAnalysis.maxServings === 0 ? 'text-red-600 font-bold' : 'text-[#111827] font-bold'}>
+                            <span className={servingsAnalysis.maxServings === 0 ? 'text-theme-danger-text font-bold' : 'text-theme-text-primary font-bold'}>
                               {servingsAnalysis.maxServings} portion{servingsAnalysis.maxServings === 1 ? '' : 's'}
                             </span>
                           </div>
                           {servingsAnalysis.bottleneck && (
-                            <div className="text-[11px] text-[#64748B]">
-                              Bottleneck ingredient: <strong className="text-[#334155]">{servingsAnalysis.bottleneck.name}</strong>{' '}
+                            <div className="text-[11px] text-theme-text-secondary">
+                              Bottleneck ingredient: <strong className="text-theme-text-primary">{servingsAnalysis.bottleneck.name}</strong>{' '}
                               ({servingsAnalysis.bottleneck.available} {UNIT_LABELS[servingsAnalysis.bottleneck.unit] || servingsAnalysis.bottleneck.unit} in stock, needs {servingsAnalysis.bottleneck.required}/serving)
                             </div>
                           )}
                         </div>
                       </div>
-                      <span className="text-[11px] font-medium text-[#94A3B8] hidden sm:inline">Auto-calculated</span>
+                      <span className="text-[11px] font-medium text-theme-text-muted hidden sm:inline">Auto-calculated</span>
                     </div>
                   </div>
                 )}
               </div>
 
               {/* Mappings Table */}
-              <div className="rounded-2xl border border-[#E5E7EB] bg-white shadow-soft overflow-hidden">
-                <div className="border-b border-[#E5E7EB] px-5 py-3.5 flex items-center justify-between">
-                  <div className="text-xs font-bold uppercase tracking-wider text-[#64748B]">
+              <div className="rounded-2xl border border-theme-border bg-theme-surface shadow-soft overflow-hidden">
+                <div className="border-b border-theme-border px-5 py-3.5 flex items-center justify-between">
+                  <div className="text-xs font-bold uppercase tracking-wider text-theme-text-secondary">
                     Recipe Ingredients ({currentProductMappings.length})
                   </div>
-                  <span className="text-[11px] text-[#94A3B8]">Deducted per 1 unit ordered</span>
+                  <span className="text-[11px] text-theme-text-muted">Deducted per 1 unit ordered</span>
                 </div>
 
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-sm">
-                    <thead className="bg-[#F8FAF9] text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+                    <thead className="bg-theme-surface-elevated text-[11px] font-semibold uppercase tracking-wider text-theme-text-secondary">
                       <tr>
                         <th className="px-5 py-3">Ingredient / Item</th>
                         <th className="px-4 py-3 text-right">Required Qty</th>
@@ -427,10 +427,10 @@ export default function RecipeMappingPage() {
                         <th className="px-5 py-3 text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#F1F5F9] font-sans">
+                    <tbody className="divide-y divide-theme-divider font-sans">
                       {currentProductMappings.length === 0 ? (
                         <tr>
-                          <td colSpan={5} className="py-10 text-center text-xs text-[#94A3B8]">
+                          <td colSpan={5} className="py-10 text-center text-xs text-theme-text-muted">
                             No ingredients or packaging items linked yet.<br />
                             Click <strong>"Add Ingredient / Packaging"</strong> above to link inventory.
                           </td>
@@ -444,16 +444,16 @@ export default function RecipeMappingPage() {
                           const isLowOrOut = inStock <= (m.quantityRequired || 1);
 
                           return (
-                            <tr key={m._id} className="hover:bg-[#F8FAF9] transition-colors">
+                            <tr key={m._id} className="hover:bg-theme-surface-elevated transition-colors">
                               <td className="px-5 py-3.5">
-                                <div className="font-medium text-[#111827]">{inv?.name || 'Unknown Item'}</div>
-                                {m.notes && <div className="text-[11px] text-[#94A3B8]">{m.notes}</div>}
+                                <div className="font-medium text-theme-text-primary">{inv?.name || 'Unknown Item'}</div>
+                                {m.notes && <div className="text-[11px] text-theme-text-muted">{m.notes}</div>}
                               </td>
-                              <td className="whitespace-nowrap px-4 py-3.5 text-right font-mono font-semibold text-[#111827]">
-                                {m.quantityRequired} <span className="text-xs font-normal text-[#64748B]">{unitLabel}</span>
+                              <td className="whitespace-nowrap px-4 py-3.5 text-right font-mono font-semibold text-theme-text-primary">
+                                {m.quantityRequired} <span className="text-xs font-normal text-theme-text-secondary">{unitLabel}</span>
                               </td>
                               <td className="whitespace-nowrap px-4 py-3.5 text-right font-mono text-xs">
-                                <span className={inStock <= 0 ? 'text-red-600 font-bold' : isLowOrOut ? 'text-amber-600 font-semibold' : 'text-[#334155]'}>
+                                <span className={inStock <= 0 ? 'text-theme-danger-text font-bold' : isLowOrOut ? 'text-theme-warning-text font-semibold' : 'text-theme-text-secondary'}>
                                   {inStock} {unitLabel}
                                 </span>
                               </td>
@@ -463,8 +463,8 @@ export default function RecipeMappingPage() {
                                   onClick={() => handleToggleActive(m)}
                                   className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold border transition ${
                                     m.active
-                                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                                      : 'bg-[#F1F5F3] text-[#64748B] border-[#E5E7EB]'
+                                      ? 'bg-theme-success-bg text-theme-success-text border-theme-success-border'
+                                      : 'bg-theme-surface-muted text-theme-text-secondary border-theme-border'
                                   }`}
                                 >
                                   {m.active ? 'Active' : 'Disabled'}
@@ -482,14 +482,14 @@ export default function RecipeMappingPage() {
                                       });
                                       setShowAddModal(true);
                                     }}
-                                    className="rounded-lg p-1.5 text-[#64748B] hover:bg-[#F1F5F3] hover:text-[#334155]"
+                                    className="rounded-lg p-1.5 text-theme-text-secondary hover:bg-theme-surface-muted hover:text-theme-text-primary"
                                     title="Edit required quantity"
                                   >
                                     <Edit2 size={14} />
                                   </button>
                                   <button
                                     onClick={() => handleDeleteMapping(m._id)}
-                                    className="rounded-lg p-1.5 text-red-500 hover:bg-red-50 hover:text-red-700"
+                                    className="rounded-lg p-1.5 text-theme-danger-text hover:bg-theme-danger-bg"
                                     title="Remove ingredient"
                                   >
                                     <Trash2 size={14} />
@@ -512,23 +512,23 @@ export default function RecipeMappingPage() {
       {/* MODAL: ADD / EDIT RECIPE MAPPING */}
       {showAddModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl animate-in fade-in zoom-in-95">
-            <h3 className="font-display text-lg font-bold text-[#111827]">
+          <div className="w-full max-w-md rounded-2xl border border-theme-border bg-theme-surface p-6 shadow-xl animate-in fade-in zoom-in-95">
+            <h3 className="font-display text-lg font-bold text-theme-text-primary">
               {editingMapping ? 'Edit Recipe Ingredient' : 'Link Ingredient / Material'}
             </h3>
-            <p className="mt-1 text-xs text-[#64748B]">
+            <p className="mt-1 text-xs text-theme-text-secondary">
               For menu item: <strong>{currentProduct?.name}</strong>
             </p>
 
             <form onSubmit={handleSaveMapping} className="mt-4 space-y-4">
               {!editingMapping ? (
                 <div>
-                  <label className="block text-xs font-semibold text-[#64748B]">Select Inventory Item *</label>
+                  <label className="block text-xs font-semibold text-theme-text-secondary">Select Inventory Item *</label>
                   <select
                     required
                     value={mappingForm.inventoryItemId}
                     onChange={(e) => setMappingForm({ ...mappingForm, inventoryItemId: e.target.value })}
-                    className="mt-1 w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-sm focus:border-brew-500 focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-theme-input-border bg-theme-input-bg text-theme-text-primary px-3 py-2 text-sm focus:border-theme-primary focus:outline-none"
                   >
                     <option value="">-- Choose Item --</option>
                     {availableItemsForProduct.map((item) => (
@@ -539,13 +539,13 @@ export default function RecipeMappingPage() {
                   </select>
                 </div>
               ) : (
-                <div className="text-xs text-[#64748B]">
-                  Item: <strong className="text-[#111827]">{typeof editingMapping.inventoryItem === 'object' ? editingMapping.inventoryItem.name : ''}</strong>
+                <div className="text-xs text-theme-text-secondary">
+                  Item: <strong className="text-theme-text-primary">{typeof editingMapping.inventoryItem === 'object' ? editingMapping.inventoryItem.name : ''}</strong>
                 </div>
               )}
 
               <div>
-                <label className="block text-xs font-semibold text-[#64748B]">Required Quantity Per Portion *</label>
+                <label className="block text-xs font-semibold text-theme-text-secondary">Required Quantity Per Portion *</label>
                 <input
                   type="number"
                   step="any"
@@ -554,19 +554,19 @@ export default function RecipeMappingPage() {
                   placeholder="e.g. 1 (cup) or 50 (grams) or 1 (straw)"
                   value={mappingForm.quantityRequired}
                   onChange={(e) => setMappingForm({ ...mappingForm, quantityRequired: e.target.value })}
-                  className="mt-1 w-full rounded-xl border border-[#E5E7EB] px-3.5 py-2 text-sm focus:border-brew-500 focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-theme-input-border bg-theme-input-bg text-theme-text-primary px-3.5 py-2 text-sm focus:border-theme-primary focus:outline-none"
                 />
-                <p className="mt-1 text-[11px] text-[#94A3B8]">Amount automatically deducted each time 1 of this dish is ordered.</p>
+                <p className="mt-1 text-[11px] text-theme-text-muted">Amount automatically deducted each time 1 of this dish is ordered.</p>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#64748B]">Notes (Optional)</label>
+                <label className="block text-xs font-semibold text-theme-text-secondary">Notes (Optional)</label>
                 <input
                   type="text"
                   placeholder="e.g. Medium size cup or 1 scoop"
                   value={mappingForm.notes}
                   onChange={(e) => setMappingForm({ ...mappingForm, notes: e.target.value })}
-                  className="mt-1 w-full rounded-xl border border-[#E5E7EB] px-3.5 py-2 text-sm focus:border-brew-500 focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-theme-input-border bg-theme-input-bg text-theme-text-primary px-3.5 py-2 text-sm focus:border-theme-primary focus:outline-none"
                 />
               </div>
 
@@ -577,14 +577,14 @@ export default function RecipeMappingPage() {
                     setShowAddModal(false);
                     setEditingMapping(null);
                   }}
-                  className="rounded-xl border border-[#E5E7EB] px-4 py-2 text-xs font-semibold text-[#64748B] hover:bg-[#F8FAF9]"
+                  className="rounded-xl border border-theme-border px-4 py-2 text-xs font-semibold text-theme-text-secondary hover:bg-theme-surface-elevated"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="flex items-center gap-1.5 rounded-xl bg-espresso-900 px-4 py-2 text-xs font-semibold text-white hover:bg-espresso-800 disabled:opacity-50"
+                  className="flex items-center gap-1.5 rounded-xl bg-theme-primary px-4 py-2 text-xs font-semibold text-theme-primary-foreground hover:bg-theme-primary-hover disabled:opacity-50"
                 >
                   {saving && <Loader2 size={13} className="animate-spin" />}
                   {editingMapping ? 'Update Recipe' : 'Add to Recipe'}

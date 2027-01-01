@@ -17,9 +17,9 @@ export default function ErrorState({
 
   return (
     <div
-      className={`flex flex-col items-center justify-center p-8 text-center rounded-2xl border border-pos-danger/40 bg-pos-surface/80 ${className}`}
+      className={`flex flex-col items-center justify-center p-8 text-center rounded-2xl border border-theme-danger-border bg-theme-surface/80 ${className}`}
     >
-      <div className="flex items-center justify-center w-14 h-14 rounded-2xl bg-pos-danger/10 text-pos-danger mb-4 border border-pos-danger/30">
+      <div className="flex items-center justify-center w-14 h-14 rounded-2xl bg-theme-danger-bg text-theme-danger-text mb-4 border border-theme-danger-border">
         <Icon size={26} strokeWidth={1.75} />
       </div>
       <h4 className="font-display text-base md:text-lg font-bold text-pos-text tracking-tight">

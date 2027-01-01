@@ -19,13 +19,13 @@ export function ServiceModeButton({ mode, isActive, onClick, compact = false }) 
         compact ? 'px-2.5 py-1.5 text-xs min-h-[36px]' : 'px-3.5 py-1.5 text-xs min-h-[36px]'
       } ${
         isActive
-          ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-primary-foreground,#FFFFFF)] shadow-xs'
-          : 'border-[var(--color-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)] text-[var(--sidebar-icon,#334155)] hover:border-[var(--color-primary-border)] hover:bg-[var(--color-primary-soft)] hover:text-[var(--color-primary)]'
+          ? 'border-theme-primary bg-theme-primary text-theme-primary-foreground shadow-xs'
+          : 'border-theme-border bg-theme-surface text-theme-text-secondary hover:border-theme-primary-border hover:bg-theme-primary-subtle hover:text-theme-primary-text'
       }`}
     >
       <Icon
         size={14}
-        className={isActive ? 'text-[var(--color-primary-foreground,#FFFFFF)]' : 'text-[var(--sidebar-icon,#334155)]'}
+        className={isActive ? 'text-theme-primary-foreground' : 'text-theme-text-secondary'}
       />
       <span>{mode.label}</span>
     </button>
@@ -57,8 +57,8 @@ export default function ServiceModeSelector({
           onClick={onOpenTables}
           className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all duration-150 touch-press min-h-[36px] cursor-pointer ${
             tableNumber
-              ? 'border-[var(--color-primary-border)] bg-[var(--color-primary-soft)] text-[var(--color-primary)]'
-              : 'border-amber-300 bg-amber-50 text-amber-800'
+              ? 'border-theme-primary-border bg-theme-primary-subtle text-theme-primary-text'
+              : 'border-theme-warning-border bg-theme-warning-bg text-theme-warning-text'
           }`}
         >
           <UtensilsCrossed size={13} />

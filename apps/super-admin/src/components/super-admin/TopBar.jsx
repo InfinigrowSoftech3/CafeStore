@@ -57,11 +57,6 @@ export default function TopBar({
               <h1 className="text-sm sm:text-base font-bold text-[var(--header-text)] tracking-tight truncate">
                 {activeTabTitle}
               </h1>
-              {/* Environment badge */}
-              <span className="hidden sm:inline-flex items-center gap-1 rounded-full border border-white/20 bg-white/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white shrink-0">
-                <span className="h-1.5 w-1.5 rounded-full bg-[var(--sa-success)] animate-pulse" />
-                Live Production
-              </span>
             </div>
             <div className="hidden sm:block text-[11px] text-[var(--header-text-muted)] truncate">
               Infinidine Cloud Multi-Tenant SaaS Engine

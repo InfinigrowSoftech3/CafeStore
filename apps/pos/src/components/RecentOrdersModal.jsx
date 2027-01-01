@@ -66,18 +66,18 @@ export default function RecentOrdersModal({
     switch (status) {
       case 'served':
       case 'completed':
-        return <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-slate-100 text-slate-700 border border-slate-300">Served</span>;
+        return <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-theme-surface-muted text-theme-text-secondary border border-theme-border">Served</span>;
       case 'ready':
-        return <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-100 text-emerald-800 border border-emerald-300">Ready</span>;
+        return <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-theme-success-bg text-theme-success-text border border-theme-success-border">Ready</span>;
       case 'cooking':
       case 'preparing':
-        return <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-100 text-amber-800 border border-amber-300">Preparing</span>;
+        return <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-theme-warning-bg text-theme-warning-text border border-theme-warning-border">Preparing</span>;
       case 'confirmed':
-        return <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-sky-100 text-sky-800 border border-sky-300">In Kitchen</span>;
+        return <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-theme-info-bg text-theme-info-text border border-theme-info-border">In Kitchen</span>;
       case 'cancelled':
-        return <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-rose-100 text-rose-800 border border-rose-300">Cancelled</span>;
+        return <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-theme-danger-bg text-theme-danger-text border border-theme-danger-border">Cancelled</span>;
       default:
-        return <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-50 text-amber-800 border border-amber-200">{status || 'Pending'}</span>;
+        return <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-theme-warning-bg text-theme-warning-text border border-theme-warning-border">{status || 'Pending'}</span>;
     }
   };
 
@@ -112,7 +112,7 @@ export default function RecentOrdersModal({
             <span className="text-xs font-semibold text-pos-muted">Loading station orders...</span>
           </div>
         ) : error ? (
-          <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
+          <div className="p-4 rounded-xl bg-theme-danger-bg border border-theme-danger-border text-theme-danger-text text-xs flex items-center gap-2">
             <AlertCircle size={16} />
             <span>{error}</span>
           </div>
@@ -144,8 +144,8 @@ export default function RecentOrdersModal({
                       <span
                         className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase border ${
                           isPaid
-                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                            : 'bg-amber-50 text-amber-800 border-amber-200'
+                            ? 'bg-theme-success-bg text-theme-success-text border-theme-success-border'
+                            : 'bg-theme-warning-bg text-theme-warning-text border-theme-warning-border'
                         }`}
                       >
                         {isPaid && <CheckCircle2 size={10} />}
@@ -172,7 +172,7 @@ export default function RecentOrdersModal({
                           type="button"
                           disabled={settlingId === ord._id}
                           onClick={() => handleSettleCash(ord)}
-                          className="inline-flex items-center gap-1 rounded-lg bg-[var(--color-primary,#047857)] px-2 py-1 text-[10px] font-bold text-[var(--color-primary-foreground,#FFFFFF)] hover:bg-[var(--color-primary-hover,#065F46)] disabled:opacity-50 cursor-pointer"
+                          className="inline-flex items-center gap-1 rounded-lg bg-theme-primary px-2 py-1 text-[10px] font-bold text-theme-primary-foreground hover:bg-theme-primary-hover disabled:opacity-50 cursor-pointer"
                         >
                           <Banknote size={11} />
                           <span>{settlingId === ord._id ? 'Settling...' : 'Collect Cash'}</span>

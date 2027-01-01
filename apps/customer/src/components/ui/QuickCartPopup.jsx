@@ -108,27 +108,27 @@ export default function QuickCartPopup() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 25, scale: 0.94 }}
             transition={{ type: 'spring', damping: 25, stiffness: 350 }}
-            className="overflow-hidden rounded-2xl border border-[#EFE4D6] bg-[#FFFDF9] text-[#2B1810] shadow-xl"
+            className="overflow-hidden rounded-2xl border border-theme-border bg-theme-surface text-theme-text-primary shadow-xl"
           >
             {/* Auto-dismiss progress indicator line */}
-            <div className="h-1 w-full bg-[#F3E9DC]">
+            <div className="h-1 w-full bg-theme-surface-elevated">
               <div
-                className="h-full bg-[#7A3316] transition-all duration-75 ease-linear"
+                className="h-full bg-theme-primary transition-all duration-75 ease-linear"
                 style={{ width: `${progress}%` }}
               />
             </div>
 
             {/* Popup Header */}
-            <div className="flex items-center justify-between border-b border-[#EFE4D6] bg-white px-4 py-3">
+            <div className="flex items-center justify-between border-b border-theme-border bg-theme-surface px-4 py-3">
               <div className="flex items-center gap-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F3E9DC] border border-amber-300 text-[#7A3316] shadow-2xs">
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-theme-primary-subtle border border-theme-primary-border text-theme-primary-text shadow-2xs">
                   <CheckCircle2 size={15} />
                 </span>
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#2B1810]">
+                  <p className="text-xs font-bold uppercase tracking-[0.12em] text-theme-text-primary">
                     Added to Order
                   </p>
-                  <p className="text-[11px] text-stone-500">
+                  <p className="text-[11px] text-theme-text-secondary">
                     {itemCount} {itemCount === 1 ? 'item' : 'items'} in cart
                     {tableNumber ? ` • Table ${String(tableNumber).padStart(2, '0')}` : ''}
                   </p>
@@ -139,7 +139,7 @@ export default function QuickCartPopup() {
                 type="button"
                 onClick={closeQuickCart}
                 aria-label="Dismiss quick cart popup"
-                className="flex h-11 w-11 items-center justify-center rounded-full border border-[#EFE4D6] text-stone-400 transition hover:bg-[#F3E9DC] hover:text-[#2B1810] active:scale-90"
+                className="flex h-11 w-11 items-center justify-center rounded-full border border-theme-border text-theme-text-muted transition hover:bg-theme-surface-elevated hover:text-theme-text-primary active:scale-90"
               >
                 <X size={15} />
               </button>
@@ -149,7 +149,7 @@ export default function QuickCartPopup() {
             {recentItem && (
               <div className="p-4">
                 <div className="flex gap-3.5">
-                  <div className="relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-xl border border-[#EFE4D6] bg-[#F3E9DC]">
+                  <div className="relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-xl border border-theme-border bg-theme-surface-elevated">
                     <img
                       src={recentItem.image || PLACEHOLDER}
                       alt={recentItem.name}
@@ -163,22 +163,22 @@ export default function QuickCartPopup() {
                   <div className="flex flex-1 flex-col justify-between min-w-0">
                     <div>
                       <div className="flex items-start justify-between gap-1">
-                        <h4 className="font-display text-base font-bold leading-tight text-[#2B1810] line-clamp-1">
+                        <h4 className="font-display text-base font-bold leading-tight text-theme-text-primary line-clamp-1">
                           {recentItem.name}
                         </h4>
-                        <span className="price-tag text-sm font-bold text-[#7A3316] flex-shrink-0">
+                        <span className="price-tag text-sm font-bold text-theme-primary-text flex-shrink-0">
                           {formatMoney(recentItem.itemTotal, tenant.currency)}
                         </span>
                       </div>
 
                       {recentItem.variant && (
-                        <span className="mt-0.5 inline-block rounded-full border border-[#EFE4D6] bg-[#F3E9DC] px-2 py-0.5 text-[10px] font-semibold text-stone-700">
+                        <span className="mt-0.5 inline-block rounded-full border border-theme-border bg-theme-surface-elevated px-2 py-0.5 text-[10px] font-semibold text-theme-text-secondary">
                           {recentItem.variant.name}
                         </span>
                       )}
 
                       {recentItem.addons?.length > 0 && (
-                        <p className="text-[10px] text-stone-500 line-clamp-1">
+                        <p className="text-[10px] text-theme-text-secondary line-clamp-1">
                           + {recentItem.addons.map((a) => a.name).join(', ')}
                         </p>
                       )}
@@ -186,22 +186,22 @@ export default function QuickCartPopup() {
 
                     {/* Quantity controls inside popup */}
                     <div className="mt-2 flex items-center justify-between">
-                      <div className="flex items-center gap-2 rounded-full border border-[#EFE4D6] bg-[#FBF6EF] px-2 py-0.5 shadow-2xs">
+                      <div className="flex items-center gap-2 rounded-full border border-theme-border bg-theme-background px-2 py-0.5 shadow-2xs">
                         <button
                           type="button"
                           onClick={() => updateQuantity(recentItem.key, recentItem.quantity - 1)}
-                          className="flex h-5 w-5 items-center justify-center rounded-full text-stone-700 hover:bg-[#7A3316] hover:text-white transition active:scale-90"
+                          className="flex h-5 w-5 items-center justify-center rounded-full text-theme-text-primary hover:bg-theme-primary hover:text-theme-primary-foreground transition active:scale-90"
                           aria-label="Decrease quantity"
                         >
                           <Minus size={10} />
                         </button>
-                        <span className="w-4 text-center text-xs font-bold text-[#2B1810] font-mono">
+                        <span className="w-4 text-center text-xs font-bold text-theme-text-primary font-mono">
                           {recentItem.quantity}
                         </span>
                         <button
                           type="button"
                           onClick={() => updateQuantity(recentItem.key, recentItem.quantity + 1)}
-                          className="flex h-5 w-5 items-center justify-center rounded-full text-stone-700 hover:bg-[#7A3316] hover:text-white transition active:scale-90"
+                          className="flex h-5 w-5 items-center justify-center rounded-full text-theme-text-primary hover:bg-theme-primary hover:text-theme-primary-foreground transition active:scale-90"
                           aria-label="Increase quantity"
                         >
                           <Plus size={10} />
@@ -211,7 +211,7 @@ export default function QuickCartPopup() {
                       <button
                         type="button"
                         onClick={() => removeItem(recentItem.key)}
-                        className="text-stone-400 hover:text-rose-600 transition text-[11px] flex items-center gap-1"
+                        className="text-theme-text-muted hover:text-theme-danger-text transition text-[11px] flex items-center gap-1"
                         aria-label="Remove item"
                       >
                         <Trash2 size={12} />
@@ -223,11 +223,11 @@ export default function QuickCartPopup() {
 
                 {/* If multiple items exist in cart, allow expanding to view list */}
                 {items.length > 1 && (
-                  <div className="mt-3 border-t border-[#EFE4D6] pt-2">
+                  <div className="mt-3 border-t border-theme-border pt-2">
                     <button
                       type="button"
                       onClick={() => setShowAllItems((prev) => !prev)}
-                      className="flex w-full items-center justify-between text-[11px] font-semibold text-[#7A3316] hover:text-[#5E2610] transition py-0.5"
+                      className="flex w-full items-center justify-between text-[11px] font-semibold text-theme-primary-text hover:text-theme-primary-hover transition py-0.5"
                     >
                       <span>
                         {showAllItems ? 'Hide other items' : `View all ${items.length} items in cart`}
@@ -248,17 +248,17 @@ export default function QuickCartPopup() {
                             .map((item) => (
                               <div
                                 key={item.key}
-                                className="flex items-center justify-between rounded-xl bg-[#FBF6EF] p-2 text-xs border border-[#EFE4D6]"
+                                className="flex items-center justify-between rounded-xl bg-theme-background p-2 text-xs border border-theme-border"
                               >
                                 <div className="min-w-0 flex-1 pr-2">
-                                  <p className="font-medium text-[#2B1810] truncate">
+                                  <p className="font-medium text-theme-text-primary truncate">
                                     {item.name}
                                   </p>
-                                  <p className="text-[10px] text-stone-500">
+                                  <p className="text-[10px] text-theme-text-secondary">
                                     Qty: {item.quantity} {item.variant ? `• ${item.variant.name}` : ''}
                                   </p>
                                 </div>
-                                <span className="font-mono font-bold text-[#7A3316]">
+                                <span className="font-mono font-bold text-theme-primary-text">
                                   {formatMoney(item.itemTotal, tenant.currency)}
                                 </span>
                               </div>
@@ -272,10 +272,10 @@ export default function QuickCartPopup() {
             )}
 
             {/* Popup Actions & Total */}
-            <div className="border-t border-[#EFE4D6] bg-white p-4">
+            <div className="border-t border-theme-border bg-theme-surface p-4">
               <div className="flex items-center justify-between pb-3 text-xs">
-                <span className="text-stone-600 font-medium">Cart Total (incl. tax)</span>
-                <span className="price-tag text-lg font-bold text-[#7A3316]">{formatMoney(total, tenant.currency)}</span>
+                <span className="text-theme-text-secondary font-medium">Cart Total (incl. tax)</span>
+                <span className="price-tag text-lg font-bold text-theme-primary-text">{formatMoney(total, tenant.currency)}</span>
               </div>
 
               <div className="grid grid-cols-2 gap-2">
@@ -285,7 +285,7 @@ export default function QuickCartPopup() {
                     closeQuickCart();
                     navigate('/cart');
                   }}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-[#EFE4D6] bg-[#FFFDF9] py-2.5 text-xs font-bold uppercase tracking-[0.1em] text-[#2B1810] shadow-2xs transition hover:bg-[#FBF6EF] active:scale-95"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border border-theme-border bg-theme-surface py-2.5 text-xs font-bold uppercase tracking-[0.1em] text-theme-text-primary shadow-2xs transition hover:bg-theme-surface-elevated active:scale-95"
                 >
                   <ShoppingBag size={13} />
                   <span>View Cart</span>
@@ -297,7 +297,7 @@ export default function QuickCartPopup() {
                     closeQuickCart();
                     navigate('/checkout');
                   }}
-                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full bg-[#7A3316] py-2.5 text-xs font-bold uppercase tracking-[0.1em] text-white shadow-2xs transition hover:bg-[#5E2610] active:scale-95"
+                  className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full bg-theme-primary py-2.5 text-xs font-bold uppercase tracking-[0.1em] text-theme-primary-foreground shadow-2xs transition hover:bg-theme-primary-hover active:scale-95"
                 >
                   <span>Checkout</span>
                   <ArrowRight size={13} />

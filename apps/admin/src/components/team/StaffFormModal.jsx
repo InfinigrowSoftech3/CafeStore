@@ -193,22 +193,25 @@ export default function StaffFormModal({
   }, {});
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-      <div className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-[#E5E7EB] bg-white shadow-2xl">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-xs"
+      style={{ backgroundColor: 'var(--theme-modal-overlay)' }}
+    >
+      <div className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-theme-border bg-theme-surface shadow-2xl">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#F1F5F9] px-6 py-4">
+        <div className="flex items-center justify-between border-b border-theme-divider px-6 py-4">
           <div>
-            <h2 className="font-display text-lg font-bold text-espresso-950">
+            <h2 className="font-display text-lg font-bold text-theme-text-primary">
               {mode === 'create' ? 'Invite New Staff Member' : `Edit Employee · ${initialMember?.name}`}
             </h2>
-            <p className="text-xs text-[#64748B]">
+            <p className="text-xs text-theme-text-secondary">
               Configure personal info, role, branch assignments, terminal access, and granular permissions.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl p-1.5 text-[#94A3B8] hover:bg-[#F1F5F3] hover:text-[#334155]"
+            className="rounded-xl p-1.5 text-theme-text-muted hover:bg-theme-surface-elevated hover:text-theme-text-primary"
           >
             <X size={18} />
           </button>
@@ -218,79 +221,79 @@ export default function StaffFormModal({
         <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6">
           {/* Personal Information */}
           <section className="space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#64748B]">Personal Information</h3>
+            <h3 className="text-xs font-bold uppercase tracking-wider text-theme-text-secondary">Personal Information</h3>
             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#334155]">Full Name *</label>
+                <label className="mb-1 block text-xs font-semibold text-theme-text-primary">Full Name *</label>
                 <input
                   type="text"
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                   placeholder="e.g. Ananya Sharma"
-                  className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-[#047857] focus:outline-none focus:ring-1 focus:ring-[#047857]"
+                  className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-3 py-2 text-xs text-theme-text-primary placeholder:text-[var(--theme-input-placeholder)] focus:border-theme-primary focus:outline-none focus:ring-1 focus:ring-theme-primary"
                 />
-                {errors.name && <p className="mt-1 text-[11px] text-rose-600">{errors.name}</p>}
+                {errors.name && <p className="mt-1 text-[11px] text-theme-danger-text">{errors.name}</p>}
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#334155]">Email Address *</label>
+                <label className="mb-1 block text-xs font-semibold text-theme-text-primary">Email Address *</label>
                 <input
                   type="email"
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
                   placeholder="ananya@velvetrosie.com"
-                  className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-[#047857] focus:outline-none focus:ring-1 focus:ring-[#047857]"
+                  className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-3 py-2 text-xs text-theme-text-primary placeholder:text-[var(--theme-input-placeholder)] focus:border-theme-primary focus:outline-none focus:ring-1 focus:ring-theme-primary"
                 />
-                {errors.email && <p className="mt-1 text-[11px] text-rose-600">{errors.email}</p>}
+                {errors.email && <p className="mt-1 text-[11px] text-theme-danger-text">{errors.email}</p>}
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#334155]">Mobile Number</label>
+                <label className="mb-1 block text-xs font-semibold text-theme-text-primary">Mobile Number</label>
                 <input
                   type="tel"
                   value={form.phone}
                   onChange={(e) => setForm({ ...form, phone: e.target.value })}
                   placeholder="+91 98765 43210"
-                  className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-[#047857] focus:outline-none focus:ring-1 focus:ring-[#047857]"
+                  className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-3 py-2 text-xs text-theme-text-primary placeholder:text-[var(--theme-input-placeholder)] focus:border-theme-primary focus:outline-none focus:ring-1 focus:ring-theme-primary"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#334155]">Employee ID</label>
+                <label className="mb-1 block text-xs font-semibold text-theme-text-primary">Employee ID</label>
                 <input
                   type="text"
                   value={form.employeeId}
                   onChange={(e) => setForm({ ...form, employeeId: e.target.value })}
                   placeholder="e.g. EMP-104"
-                  className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-[#047857] focus:outline-none focus:ring-1 focus:ring-[#047857]"
+                  className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-3 py-2 text-xs text-theme-text-primary placeholder:text-[var(--theme-input-placeholder)] focus:border-theme-primary focus:outline-none focus:ring-1 focus:ring-theme-primary"
                 />
               </div>
 
               <div className="sm:col-span-2">
-                <label className="mb-1 block text-xs font-semibold text-[#334155]">Profile Image URL (Optional)</label>
+                <label className="mb-1 block text-xs font-semibold text-theme-text-primary">Profile Image URL (Optional)</label>
                 <input
                   type="url"
                   value={form.avatarUrl}
                   onChange={(e) => setForm({ ...form, avatarUrl: e.target.value })}
                   placeholder="https://..."
-                  className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-[#047857] focus:outline-none focus:ring-1 focus:ring-[#047857]"
+                  className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-3 py-2 text-xs text-theme-text-primary placeholder:text-[var(--theme-input-placeholder)] focus:border-theme-primary focus:outline-none focus:ring-1 focus:ring-theme-primary"
                 />
               </div>
             </div>
           </section>
 
           {/* Account Information */}
-          <section className="space-y-3 border-t border-[#F1F5F9] pt-4">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#64748B]">Account & Security</h3>
+          <section className="space-y-3 border-t border-theme-divider pt-4">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-theme-text-secondary">Account & Security</h3>
             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
               {mode === 'create' && (
                 <div>
                   <div className="mb-1 flex items-center justify-between">
-                    <label className="text-xs font-semibold text-[#334155]">Temporary Password *</label>
+                    <label className="text-xs font-semibold text-theme-text-primary">Temporary Password *</label>
                     <button
                       type="button"
                       onClick={() => setForm({ ...form, password: generateLocalTempPassword(), generateTempPassword: true })}
-                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#047857] hover:underline"
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-theme-primary-text hover:underline"
                     >
                       <RefreshCw size={11} />
                       <span>Generate</span>
@@ -301,36 +304,36 @@ export default function StaffFormModal({
                     value={form.password}
                     onChange={(e) => setForm({ ...form, password: e.target.value })}
                     placeholder="Minimum 8 characters"
-                    className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 font-mono text-xs focus:border-[#047857] focus:outline-none focus:ring-1 focus:ring-[#047857]"
+                    className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-3 py-2 font-mono text-xs text-theme-text-primary placeholder:text-[var(--theme-input-placeholder)] focus:border-theme-primary focus:outline-none focus:ring-1 focus:ring-theme-primary"
                   />
-                  {errors.password && <p className="mt-1 text-[11px] text-rose-600">{errors.password}</p>}
+                  {errors.password && <p className="mt-1 text-[11px] text-theme-danger-text">{errors.password}</p>}
                 </div>
               )}
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#334155]">Account Status</label>
+                <label className="mb-1 block text-xs font-semibold text-theme-text-primary">Account Status</label>
                 <CustomSelect
                   value={form.status}
                   onChange={(val) => setForm({ ...form, status: val })}
                   className="w-full"
                   options={[
-                    { value: 'active', label: 'Active', dot: 'bg-emerald-500' },
-                    { value: 'invited', label: 'Invited', dot: 'bg-amber-500' },
-                    { value: 'pending_verification', label: 'Pending Verification', dot: 'bg-sky-500' },
-                    { value: 'suspended', label: 'Suspended', dot: 'bg-rose-500' },
-                    { value: 'inactive', label: 'Inactive', dot: 'bg-stone-400' },
+                    { value: 'active', label: 'Active', dot: 'bg-theme-success' },
+                    { value: 'invited', label: 'Invited', dot: 'bg-theme-warning' },
+                    { value: 'pending_verification', label: 'Pending Verification', dot: 'bg-theme-info' },
+                    { value: 'suspended', label: 'Suspended', dot: 'bg-theme-danger' },
+                    { value: 'inactive', label: 'Inactive', dot: 'bg-theme-text-muted' },
                   ]}
                 />
               </div>
             </div>
 
             {mode === 'create' && (
-              <label className="flex items-center gap-2 text-xs text-[#334155] cursor-pointer">
+              <label className="flex items-center gap-2 text-xs text-theme-text-primary cursor-pointer">
                 <input
                   type="checkbox"
                   checked={form.mustChangePassword}
                   onChange={(e) => setForm({ ...form, mustChangePassword: e.target.checked })}
-                  className="rounded border-[#D1D5DB] text-[#047857] focus:ring-[#047857]"
+                  className="rounded border-theme-border-strong text-theme-primary accent-[var(--theme-primary)] focus:ring-theme-primary"
                 />
                 <span>Force password change on first login</span>
               </label>
@@ -338,21 +341,21 @@ export default function StaffFormModal({
           </section>
 
           {/* Role & Branch Assignment */}
-          <section className="space-y-3 border-t border-[#F1F5F9] pt-4">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#64748B]">Role & Branch Assignment</h3>
+          <section className="space-y-3 border-t border-theme-divider pt-4">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-theme-text-secondary">Role & Branch Assignment</h3>
             <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#334155]">Assigned Café</label>
+                <label className="mb-1 block text-xs font-semibold text-theme-text-primary">Assigned Café</label>
                 <input
                   type="text"
                   readOnly
                   value={cafeName}
-                  className="w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAF9] px-3 py-2 text-xs font-semibold text-[#64748B]"
+                  className="w-full rounded-xl border border-theme-border bg-theme-background px-3 py-2 text-xs font-semibold text-theme-text-secondary"
                 />
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#334155]">Primary Role *</label>
+                <label className="mb-1 block text-xs font-semibold text-theme-text-primary">Primary Role *</label>
                 <CustomSelect
                   value={form.role}
                   onChange={(val) => handleRoleChange(val)}
@@ -364,7 +367,7 @@ export default function StaffFormModal({
 
             {branches.length > 0 && (
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-[#334155]">
+                <label className="mb-1.5 block text-xs font-semibold text-theme-text-primary">
                   Branch Access ({form.accessibleBranches.length} selected)
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -378,13 +381,13 @@ export default function StaffFormModal({
                         onClick={() => toggleBranch(branch._id)}
                         className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
                           selected
-                            ? 'border-[#047857] bg-[#047857]/10 text-[#047857]'
-                            : 'border-[#E5E7EB] bg-white text-[#64748B] hover:bg-[#F8FAF9]'
+                            ? 'border-theme-primary bg-theme-primary-subtle text-theme-primary-text'
+                            : 'border-theme-border bg-theme-surface text-theme-text-secondary hover:bg-theme-background'
                         }`}
                       >
                         {selected && <Check size={12} />}
                         <span>{branch.name} ({branch.code})</span>
-                        {isPrimary && <span className="rounded bg-[#047857] px-1 text-[9px] text-white">Primary</span>}
+                        {isPrimary && <span className="rounded bg-theme-primary px-1 text-[9px] text-theme-primary-foreground">Primary</span>}
                       </button>
                     );
                   })}
@@ -394,8 +397,8 @@ export default function StaffFormModal({
           </section>
 
           {/* Terminal Assignment */}
-          <section className="space-y-2.5 border-t border-[#F1F5F9] pt-4">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-[#64748B]">Terminal Access</h3>
+          <section className="space-y-2.5 border-t border-theme-divider pt-4">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-theme-text-secondary">Terminal Access</h3>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {TERMINAL_OPTIONS.map((term) => {
                 const active = form.terminals.includes(term.key);
@@ -406,8 +409,8 @@ export default function StaffFormModal({
                     onClick={() => toggleTerminal(term.key)}
                     className={`flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
                       active
-                        ? 'border-[#047857] bg-[#047857] text-white'
-                        : 'border-[#E5E7EB] bg-[#F8FAF9] text-[#64748B] hover:bg-[#F1F5F3]'
+                        ? 'border-theme-primary bg-theme-primary text-theme-primary-foreground'
+                        : 'border-theme-border bg-theme-background text-theme-text-secondary hover:bg-theme-surface-elevated'
                     }`}
                   >
                     {active && <Check size={12} />}
@@ -419,36 +422,36 @@ export default function StaffFormModal({
           </section>
 
           {/* Granular Permissions */}
-          <section className="space-y-3 border-t border-[#F1F5F9] pt-4">
+          <section className="space-y-3 border-t border-theme-divider pt-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-[#64748B]">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-theme-text-secondary">
                 Granular Permissions ({form.permissions.length} enabled)
               </h3>
               <button
                 type="button"
                 onClick={() => handleRoleChange(form.role)}
-                className="text-[11px] font-semibold text-[#047857] hover:underline"
+                className="text-[11px] font-semibold text-theme-primary-text hover:underline"
               >
                 Reset to role defaults
               </button>
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {Object.entries(groupedPermissions).map(([moduleName, items]) => (
-                <div key={moduleName} className="rounded-2xl border border-[#E5E7EB] bg-[#F8FAF9] p-3 space-y-2">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-[#64748B]">{moduleName}</div>
+                <div key={moduleName} className="rounded-2xl border border-theme-border bg-theme-background p-3 space-y-2">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-theme-text-secondary">{moduleName}</div>
                   <div className="space-y-1.5">
                     {items.map((perm) => (
-                      <label key={perm.key} className="flex items-start gap-2 text-xs text-[#334155] cursor-pointer">
+                      <label key={perm.key} className="flex items-start gap-2 text-xs text-theme-text-primary cursor-pointer">
                         <input
                           type="checkbox"
                           checked={form.permissions.includes(perm.key)}
                           onChange={() => togglePermission(perm.key)}
-                          className="mt-0.5 rounded border-[#D1D5DB] text-[#047857] focus:ring-[#047857]"
+                          className="mt-0.5 rounded border-theme-border-strong text-theme-primary accent-[var(--theme-primary)] focus:ring-theme-primary"
                         />
                         <span>
-                          <span className="font-semibold text-[#111827]">{perm.label}</span>
+                          <span className="font-semibold text-theme-text-primary">{perm.label}</span>
                           {perm.sensitive && (
-                            <span className="ml-1.5 rounded bg-amber-100 px-1 py-0.5 text-[9px] font-bold text-amber-800">
+                            <span className="ml-1.5 rounded bg-theme-warning-bg border border-theme-warning-border px-1 py-0.5 text-[9px] font-bold text-theme-warning-text">
                               Sensitive
                             </span>
                           )}
@@ -462,11 +465,11 @@ export default function StaffFormModal({
           </section>
 
           {confirmSensitive && (
-            <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
-              <ShieldAlert size={18} className="shrink-0 text-amber-700" />
+            <div className="flex items-start gap-3 rounded-2xl border border-theme-warning-border bg-theme-warning-bg p-4 text-xs text-theme-warning-text">
+              <ShieldAlert size={18} className="shrink-0 text-theme-warning" />
               <div>
                 <p className="font-bold">Confirm Sensitive Role / Permission Change</p>
-                <p className="mt-0.5 text-amber-800">
+                <p className="mt-0.5 opacity-90">
                   You are changing this employee&apos;s role or granting sensitive permissions. Active sessions will be revoked. Click Save Changes again to confirm.
                 </p>
               </div>
@@ -475,12 +478,12 @@ export default function StaffFormModal({
         </div>
 
         {/* Footer */}
-        <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-[#F1F5F9] px-6 py-4 bg-[#F8FAF9]">
+        <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-theme-divider px-6 py-4 bg-theme-background">
           <button
             type="button"
             onClick={onClose}
             disabled={saving}
-            className="rounded-xl border border-[#E5E7EB] bg-white px-4 py-2 text-xs font-semibold text-[#64748B] hover:bg-[#F8FAF9]"
+            className="rounded-xl border border-theme-border bg-theme-surface px-4 py-2 text-xs font-semibold text-theme-text-secondary hover:bg-theme-surface-elevated"
           >
             Cancel
           </button>
@@ -490,7 +493,7 @@ export default function StaffFormModal({
                 type="button"
                 disabled={saving}
                 onClick={() => handleSubmit('create')}
-                className="rounded-xl border border-[#047857] bg-white px-4 py-2 text-xs font-semibold text-[#047857] hover:bg-emerald-50 disabled:opacity-60"
+                className="rounded-xl border border-theme-primary bg-theme-surface px-4 py-2 text-xs font-semibold text-theme-primary-text hover:bg-theme-primary-subtle disabled:opacity-60"
               >
                 {saving ? 'Creating...' : 'Create Employee'}
               </button>

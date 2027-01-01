@@ -190,42 +190,42 @@ export default function QrScannerModal({ onClose, onTableFound }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#7A3316]/60 p-4 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-md"
       onClick={handleClose}
     >
       <div
-        className="w-full max-w-md overflow-hidden rounded-3xl border border-[#EFE4D6] bg-[#FFFDF9] shadow-2xl text-[#2B1810]"
+        className="w-full max-w-md overflow-hidden rounded-3xl border border-theme-border bg-theme-surface shadow-2xl text-theme-text-primary"
         onClick={event => event.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-[#EFE4D6] bg-white px-5 py-4">
+        <div className="flex items-center justify-between border-b border-theme-border bg-theme-surface px-5 py-4">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-[#F3E9DC] text-[#2B1810] border border-[#EFE4D6] shadow-2xs">
+            <div className="flex h-9 w-9 items-center justify-center rounded-2xl bg-theme-surface-elevated text-theme-text-primary border border-theme-border shadow-2xs">
               <QrCode size={19} />
             </div>
             <div>
-              <h2 className="font-display text-xl font-bold text-[#2B1810]">Scan Table QR</h2>
-              <p className="text-[11px] text-stone-500">Required to add items & place orders</p>
+              <h2 className="font-display text-xl font-bold text-theme-text-primary">Scan Table QR</h2>
+              <p className="text-[11px] text-theme-text-secondary">Required to add items & place orders</p>
             </div>
           </div>
           <button
             type="button"
             onClick={handleClose}
             aria-label="Close QR scanner"
-            className="flex min-h-[38px] min-w-[38px] items-center justify-center rounded-full border border-[#EFE4D6] text-stone-500 hover:bg-[#FBF6EF] hover:text-[#2B1810] transition focus:outline-none focus:ring-1 focus:ring-[#7A3316]"
+            className="flex min-h-[38px] min-w-[38px] items-center justify-center rounded-full border border-theme-border text-theme-text-secondary hover:bg-theme-surface-elevated hover:text-theme-text-primary transition focus:outline-none focus:ring-1 focus:ring-theme-primary"
           >
             <X size={18} aria-hidden="true" />
           </button>
         </div>
 
-        <div className="p-5 bg-white">
+        <div className="p-5 bg-theme-surface">
           {/* Different-table confirmation dialog */}
           {pendingTable && (
-            <div className="mb-4 rounded-2xl border border-amber-300 bg-amber-50/60 p-4 shadow-2xs">
+            <div className="mb-4 rounded-2xl border border-theme-warning-border bg-theme-warning-bg p-4 shadow-2xs">
               <div className="flex items-start gap-3">
-                <AlertTriangle size={20} className="text-amber-700 flex-shrink-0 mt-0.5" aria-hidden="true" />
+                <AlertTriangle size={20} className="text-theme-warning flex-shrink-0 mt-0.5" aria-hidden="true" />
                 <div>
-                  <p className="font-semibold text-[#2B1810] text-sm">Switch to Table {String(pendingTable.number).padStart(2, '0')}?</p>
-                  <p className="text-xs text-stone-700 mt-1">
+                  <p className="font-semibold text-theme-text-primary text-sm">Switch to Table {String(pendingTable.number).padStart(2, '0')}?</p>
+                  <p className="text-xs text-theme-text-secondary mt-1">
                     You have {items.length} item{items.length !== 1 ? 's' : ''} in your cart for Table {String(tableNumber).padStart(2, '0')}.
                     Switching tables will <strong>clear your current cart</strong>.
                   </p>
@@ -233,7 +233,7 @@ export default function QrScannerModal({ onClose, onTableFound }) {
                     <button
                       type="button"
                       onClick={handleCancelNewTable}
-                      className="flex-1 min-h-[40px] rounded-full border border-[#EFE4D6] bg-white py-2 px-3 text-xs font-bold text-stone-700 hover:bg-[#FBF6EF] transition focus:outline-none focus:ring-1 focus:ring-[#7A3316]"
+                      className="flex-1 min-h-[40px] rounded-full border border-theme-border bg-theme-surface py-2 px-3 text-xs font-bold text-theme-text-primary hover:bg-theme-surface-elevated transition focus:outline-none focus:ring-1 focus:ring-theme-primary"
                     >
                       Cancel
                     </button>
@@ -241,7 +241,7 @@ export default function QrScannerModal({ onClose, onTableFound }) {
                       type="button"
                       onClick={handleConfirmNewTable}
                       disabled={checking}
-                      className="flex-1 min-h-[40px] rounded-full bg-[#7A3316] py-2 px-3 text-xs font-bold text-white hover:bg-[#5E2610] transition disabled:opacity-50 focus:outline-none focus:ring-1 focus:ring-[#7A3316]"
+                      className="flex-1 min-h-[40px] rounded-full bg-theme-primary py-2 px-3 text-xs font-bold text-theme-primary-foreground hover:bg-theme-primary-hover transition disabled:opacity-50 focus:outline-none focus:ring-1 focus:ring-theme-primary"
                     >
                       Switch to Table {String(pendingTable.number).padStart(2, '0')}
                     </button>
@@ -253,20 +253,20 @@ export default function QrScannerModal({ onClose, onTableFound }) {
 
           {!pendingTable && (
             <>
-              <div id="qr-reader" className="overflow-hidden rounded-2xl bg-[#7A3316] shadow-inner border border-[#EFE4D6]" />
-              <p className="mt-3.5 text-center text-xs text-stone-600">
+              <div id="qr-reader" className="overflow-hidden rounded-2xl bg-black/90 shadow-inner border border-theme-border" />
+              <p className="mt-3.5 text-center text-xs text-theme-text-secondary">
                 Point your camera at the QR code stand on your cafe table.
               </p>
             </>
           )}
 
           {error && (
-            <div className="mt-3 rounded-xl border border-red-200 bg-red-50 p-2.5 text-center text-xs font-medium text-red-700" role="alert" aria-live="polite">
+            <div className="mt-3 rounded-xl border border-theme-danger-border bg-theme-danger-bg p-2.5 text-center text-xs font-medium text-theme-danger-text" role="alert" aria-live="polite">
               {error}
             </div>
           )}
           {checking && (
-            <div className="mt-3 rounded-xl border border-amber-300 bg-amber-50 p-2.5 text-center text-xs font-medium text-[#2B1810]" role="status" aria-live="polite">
+            <div className="mt-3 rounded-xl border border-theme-warning-border bg-theme-warning-bg p-2.5 text-center text-xs font-medium text-theme-warning-text" role="status" aria-live="polite">
               Validating table & starting dining session...
             </div>
           )}

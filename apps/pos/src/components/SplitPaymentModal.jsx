@@ -117,7 +117,7 @@ export default function SplitPaymentModal({
 
         <div className="p-3.5 rounded-xl bg-pos-raised border border-pos-border text-xs flex justify-between font-semibold">
           <span className="tabular-nums">Entered: {formatMoney(enteredSum, currency)}</span>
-          <span className={isValid ? 'text-[#059669]' : 'text-pos-accent font-semibold tabular-nums'}>
+          <span className={isValid ? 'text-theme-success-text' : 'text-theme-primary-text font-semibold tabular-nums'}>
             {isValid ? 'Balanced' : `Remaining: ${formatMoney(remaining, currency)}`}
           </span>
         </div>

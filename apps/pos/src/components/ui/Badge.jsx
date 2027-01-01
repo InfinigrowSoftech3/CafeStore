@@ -9,13 +9,13 @@ export default function Badge({
   className = '',
 }) {
   const variantClasses = {
-    default: 'bg-pos-raised text-pos-muted border-pos-border',
-    accent: 'bg-pos-accent/15 text-pos-accent border-pos-accent/30',
-    success: 'bg-pos-success/15 text-pos-success border-pos-success/30',
-    warning: 'bg-pos-warning/15 text-pos-warning border-pos-warning/30',
-    danger: 'bg-pos-danger/15 text-pos-danger border-pos-danger/30',
-    espresso: 'bg-pos-surface text-pos-text border-pos-border',
-  }[variant] || 'bg-pos-raised text-pos-muted border-pos-border';
+    default: 'bg-theme-surface-elevated text-theme-text-secondary border-theme-border',
+    accent: 'bg-theme-primary-subtle text-theme-primary-text border-theme-primary-border',
+    success: 'bg-theme-success-bg text-theme-success-text border-theme-success-border',
+    warning: 'bg-theme-warning-bg text-theme-warning-text border-theme-warning-border',
+    danger: 'bg-theme-danger-bg text-theme-danger-text border-theme-danger-border',
+    espresso: 'bg-theme-surface text-theme-text-primary border-theme-border',
+  }[variant] || 'bg-theme-surface-elevated text-theme-text-secondary border-theme-border';
 
   const sizeClasses = {
     sm: 'text-[10px] px-2 py-0.5 gap-1',

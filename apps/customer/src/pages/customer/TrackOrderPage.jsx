@@ -75,21 +75,21 @@ export default function TrackOrderPage() {
 
   if (loading) {
     return (
-      <div className="min-h-[100dvh] bg-[#FBF6EF] flex flex-col items-center justify-center p-6 text-center">
-        <div className="w-12 h-12 border-2 border-[#7A3316] border-t-transparent animate-spin mb-3" />
-        <p className="font-display text-lg font-bold text-[#7A3316]">Connecting to kitchen stream...</p>
+      <div className="min-h-[100dvh] bg-theme-background flex flex-col items-center justify-center p-6 text-center">
+        <div className="w-12 h-12 rounded-full border-2 border-theme-primary border-t-transparent animate-spin mb-3" />
+        <p className="font-display text-lg font-bold text-theme-primary-text">Connecting to kitchen stream...</p>
       </div>
     );
   }
 
   if (!order) {
     return (
-      <div className="min-h-[100dvh] bg-[#FBF6EF] flex items-center justify-center flex-col gap-4 p-6 text-center max-w-md mx-auto">
-        <div className="w-20 h-20 rounded-2xl border border-[#EFE4D6] bg-[#FBF6EF] flex items-center justify-center text-4xl mb-2">
+      <div className="min-h-[100dvh] bg-theme-background flex items-center justify-center flex-col gap-4 p-6 text-center max-w-md mx-auto">
+        <div className="w-20 h-20 rounded-2xl border border-theme-border bg-theme-surface flex items-center justify-center text-4xl mb-2">
           ❓
         </div>
-        <h1 className="font-display text-2xl font-bold text-[#7A3316]">Order not found</h1>
-        <p className="text-sm text-stone-500">Please verify your order link or return to the menu.</p>
+        <h1 className="font-display text-2xl font-bold text-theme-primary-text">Order not found</h1>
+        <p className="text-sm text-theme-text-secondary">Please verify your order link or return to the menu.</p>
         <Link to="/menu" className="btn-primary min-h-[46px] px-8 text-xs font-bold uppercase tracking-wider mt-2 rounded-full">
           Back to Menu
         </Link>
@@ -100,33 +100,33 @@ export default function TrackOrderPage() {
   const currentIdx = STATUS_STEPS.indexOf(order.orderStatus);
 
   return (
-    <div className="min-h-[100dvh] bg-[#FBF6EF] flex flex-col pb-16">
+    <div className="min-h-[100dvh] bg-theme-background text-theme-text-primary flex flex-col pb-16">
       {/* Top Header */}
-      <header className="sticky top-0 z-30 flex items-center justify-between px-4 py-3 border-b border-[#EFE4D6] bg-[#FFFDF9] shadow-2xs">
+      <header className="sticky top-0 z-30 flex items-center justify-between px-4 py-3 border-b border-theme-border bg-theme-surface shadow-2xs">
         <div className="flex items-center gap-3">
           <Link
             to="/menu"
             aria-label="Back to Menu"
-            className="min-h-[40px] min-w-[40px] rounded-full border border-[#EFE4D6] flex items-center justify-center text-stone-700 hover:bg-[#F3E9DC] transition active:scale-95"
+            className="min-h-[40px] min-w-[40px] rounded-full border border-theme-border flex items-center justify-center text-theme-text-primary hover:bg-theme-surface-elevated transition active:scale-95"
           >
             <ArrowLeft size={18} />
           </Link>
           <div>
-            <h1 className="font-display text-lg font-bold text-[#7A3316] leading-none">
+            <h1 className="font-display text-lg font-bold text-theme-primary-text leading-none">
               Track Order
             </h1>
-            <p className="text-[11px] text-stone-400 mt-0.5 font-mono">#{order.orderNumber}</p>
+            <p className="text-[11px] text-theme-text-muted mt-0.5 font-mono">#{order.orderNumber}</p>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full border border-[#EFE4D6] bg-[#FFFDF9] shadow-2xs">
+        <div className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full border border-theme-border bg-theme-surface shadow-2xs">
           {sseConnected ? (
-            <span className="inline-flex items-center gap-1.5 text-emerald-700">
-              <span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse" />
+            <span className="inline-flex items-center gap-1.5 text-theme-success-text">
+              <span className="w-2 h-2 bg-theme-success rounded-full animate-pulse" />
               <span>Live Updates</span>
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 text-stone-500">
+            <span className="inline-flex items-center gap-1 text-theme-text-secondary">
               <Clock size={12} />
               <span>Polling Active</span>
             </span>
@@ -137,18 +137,18 @@ export default function TrackOrderPage() {
       {/* Main Content */}
       <main className="mx-auto max-w-xl w-full p-4 space-y-4">
         {/* Current State Hero Card */}
-        <div className="card p-6 text-center bg-[#FFFDF9] border border-[#EFE4D6] rounded-2xl shadow-2xs">
+        <div className="card p-6 text-center bg-theme-surface border border-theme-border rounded-2xl shadow-2xs">
           <span className="text-5xl" role="img" aria-label="Status icon">
             {STATUS_ICONS[order.orderStatus] || '📋'}
           </span>
-          <h2 className="font-display text-2xl font-bold text-[#7A3316] mt-3">
+          <h2 className="font-display text-2xl font-bold text-theme-primary-text mt-3">
             {STATUS_LABELS[order.orderStatus]}
           </h2>
-          <p className="text-stone-600 text-xs mt-1 max-w-sm mx-auto">
+          <p className="text-theme-text-secondary text-xs mt-1 max-w-sm mx-auto">
             {STATUS_DESCS[order.orderStatus] || 'Your order is progressing smoothly.'}
           </p>
 
-          <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-[var(--soft-bg)] px-4 py-1.5 text-xs font-bold text-[var(--primary)] border border-[var(--border)]">
+          <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-theme-primary-subtle px-4 py-1.5 text-xs font-bold text-theme-primary-text border border-theme-primary-border">
             <span>Table {String(order.tableNumber).padStart(2, '0')}</span>
             <span className="opacity-60">•</span>
             <span className="font-mono">Order #{order.orderNumber}</span>
@@ -156,8 +156,8 @@ export default function TrackOrderPage() {
         </div>
 
         {/* Timeline Stepper Card */}
-        <div className="card p-6 bg-[#FFFDF9] border border-[#EFE4D6] rounded-2xl shadow-2xs space-y-6">
-          <h3 className="font-display text-base font-bold text-[#7A3316] border-b border-[#EFE4D6] pb-3">
+        <div className="card p-6 bg-theme-surface border border-theme-border rounded-2xl shadow-2xs space-y-6">
+          <h3 className="font-display text-base font-bold text-theme-primary-text border-b border-theme-divider pb-3">
             Preparation Timeline
           </h3>
 
@@ -173,7 +173,7 @@ export default function TrackOrderPage() {
                   {!isLast && (
                     <div
                       className={`absolute left-4 top-8 -bottom-6 w-0.5 transition-colors duration-500 ${
-                        i < currentIdx ? 'bg-[#7A3316]' : 'bg-stone-200'
+                        i < currentIdx ? 'bg-theme-primary' : 'bg-theme-border'
                       }`}
                     />
                   )}
@@ -182,8 +182,8 @@ export default function TrackOrderPage() {
                   <div
                     className={`relative z-10 flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold transition-all duration-300 shadow-2xs ${
                       done
-                        ? 'bg-[#7A3316] text-white'
-                        : 'bg-[#F3E9DC] text-stone-400 border border-[#EFE4D6]'
+                        ? 'bg-theme-primary text-theme-primary-foreground'
+                        : 'bg-theme-surface-elevated text-theme-text-muted border border-theme-border'
                     }`}
                   >
                     {done ? '✓' : i + 1}
@@ -193,18 +193,18 @@ export default function TrackOrderPage() {
                   <div className="flex-1 pt-0.5">
                     <div className="flex items-center justify-between gap-2">
                       <p className={`font-display text-sm font-bold ${
-                        done ? 'text-[#7A3316]' : 'text-stone-400'
+                        done ? 'text-theme-primary-text' : 'text-theme-text-muted'
                       }`}>
                         {STATUS_LABELS[step]}
                       </p>
                       {active && (
-                        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[var(--primary)] bg-[var(--soft-bg)] px-2.5 py-0.5 rounded-full border border-[var(--border)]">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[var(--primary)] animate-pulse" />
+                        <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-theme-primary-text bg-theme-primary-subtle px-2.5 py-0.5 rounded-full border border-theme-primary-border">
+                          <span className="w-1.5 h-1.5 rounded-full bg-theme-primary animate-pulse" />
                           <span>Current</span>
                         </span>
                       )}
                     </div>
-                    <p className={`text-xs mt-0.5 ${done ? 'text-stone-600' : 'text-stone-400'}`}>
+                    <p className={`text-xs mt-0.5 ${done ? 'text-theme-text-secondary' : 'text-theme-text-muted'}`}>
                       {STATUS_DESCS[step]}
                     </p>
                   </div>

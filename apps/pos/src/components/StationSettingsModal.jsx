@@ -105,7 +105,7 @@ export default function StationSettingsModal({
           </div>
           <div className="flex justify-between">
             <span>Terminal Mode:</span>
-            <span className="font-bold text-[#059669]">High-Speed Counter POS</span>
+            <span className="font-bold text-theme-success-text">High-Speed Counter POS</span>
           </div>
         </div>
       </div>

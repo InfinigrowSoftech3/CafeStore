@@ -77,12 +77,12 @@ export default function PopularCard({ product, onSelect, isKitchenOpen = true })
   return (
     <div
       onClick={isAvailable ? () => onSelect(product) : undefined}
-      className={`group w-[185px] min-w-[185px] shrink-0 snap-start rounded-2xl bg-[#FFFDF9] border border-[#EFE4D6] overflow-hidden flex flex-col justify-between shadow-2xs hover:shadow-md transition-all select-none ${
+      className={`group w-[185px] min-w-[185px] shrink-0 snap-start rounded-2xl bg-theme-surface border border-theme-border overflow-hidden flex flex-col justify-between shadow-2xs hover:shadow-md transition-all select-none ${
         isAvailable ? 'cursor-pointer' : 'opacity-60 grayscale-[40%] cursor-default'
       }`}
     >
       {/* ─── Top Square Image Section ─── */}
-      <div className="relative w-full aspect-square bg-[#F3E9DC] border-b border-[#EFE4D6] overflow-hidden rounded-t-2xl">
+      <div className="relative w-full aspect-square bg-theme-surface-elevated border-b border-theme-border overflow-hidden rounded-t-2xl">
         {product.image && !imgError ? (
           <img
             src={product.image}
@@ -93,7 +93,7 @@ export default function PopularCard({ product, onSelect, isKitchenOpen = true })
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
         ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center bg-[#F3E9DC] text-stone-400">
+          <div className="w-full h-full flex flex-col items-center justify-center bg-theme-surface-elevated text-theme-text-muted">
             <Utensils size={28} strokeWidth={1.5} />
           </div>
         )}
@@ -114,34 +114,34 @@ export default function PopularCard({ product, onSelect, isKitchenOpen = true })
         {/* Sold Out Overlay */}
         {!isAvailable && (
           <div className="absolute inset-0 z-20 bg-black/60 backdrop-blur-[1px] flex items-center justify-center">
-            <span className="bg-[#7A3316] text-white text-[10px] font-sora font-extrabold px-2.5 py-1 uppercase tracking-wider rounded-full border border-white/20">
+            <span className="bg-theme-primary text-theme-primary-foreground text-[10px] font-sora font-extrabold px-2.5 py-1 uppercase tracking-wider rounded-full border border-white/20">
               Sold out
             </span>
           </div>
         )}
       </div>
 
-      {/* ─── Bottom Info on Pure White ─── */}
-      <div className="p-3 bg-white flex flex-col justify-between flex-1">
+      {/* ─── Bottom Info ─── */}
+      <div className="p-3 bg-theme-surface flex flex-col justify-between flex-1">
         <div>
-          <h4 className="font-sora font-bold text-xs text-[#2B1810] leading-snug line-clamp-1 group-hover:text-[#7A3316] transition-colors">
+          <h4 className="font-sora font-bold text-xs text-theme-text-primary leading-snug line-clamp-1 group-hover:text-theme-primary-text transition-colors">
             {product.name}
           </h4>
           {product.description && (
-            <p className="text-[11px] text-stone-500 font-jakarta line-clamp-1 mt-0.5 leading-tight">
+            <p className="text-[11px] text-theme-text-secondary font-jakarta line-clamp-1 mt-0.5 leading-tight">
               {product.description}
             </p>
           )}
         </div>
 
-        <div className="mt-2.5 flex items-center justify-between gap-2 pt-2 border-t border-[#EFE4D6]">
-          <span className="font-sora font-extrabold text-xs text-[#7A3316]">
+        <div className="mt-2.5 flex items-center justify-between gap-2 pt-2 border-t border-theme-border">
+          <span className="font-sora font-extrabold text-xs text-theme-primary-text">
             {formatMoney(product.price, tenant.currency)}
           </span>
 
           <div onClick={(e) => e.stopPropagation()}>
             {!isAvailable ? null : totalQtyInCart > 0 && !hasCustomizations ? (
-              <div className="inline-flex items-center bg-[#7A3316] text-white rounded-full border border-[#7A3316] px-1 shadow-2xs">
+              <div className="inline-flex items-center bg-theme-primary text-theme-primary-foreground rounded-full border border-theme-primary px-1 shadow-2xs">
                 <button
                   type="button"
                   onClick={handleDecrement}
@@ -167,7 +167,7 @@ export default function PopularCard({ product, onSelect, isKitchenOpen = true })
                 type="button"
                 onClick={() => onSelect(product)}
                 aria-label={`Customize ${product.name}`}
-                className="h-7 px-3 bg-[#7A3316] text-[#F3E9DC] font-sora font-extrabold text-[10px] uppercase rounded-full border border-[#7A3316] shadow-2xs hover:bg-[#5E2610] active:scale-95 transition"
+                className="h-7 px-3 bg-theme-primary text-theme-primary-foreground font-sora font-extrabold text-[10px] uppercase rounded-full border border-theme-primary shadow-2xs hover:bg-theme-primary-hover active:scale-95 transition"
               >
                 <span>{totalQtyInCart} IN</span>
               </button>
@@ -176,7 +176,7 @@ export default function PopularCard({ product, onSelect, isKitchenOpen = true })
                 type="button"
                 onClick={handleQuickAdd}
                 aria-label={`Add ${product.name}`}
-                className="h-7 px-3 bg-[#FFFDF9] text-[#7A3316] font-sora font-extrabold text-[10px] uppercase tracking-wider border border-[#7A3316] hover:bg-[#7A3316] hover:text-white rounded-full flex items-center gap-1 shadow-2xs active:scale-95 transition"
+                className="h-7 px-3 bg-theme-surface text-theme-primary-text font-sora font-extrabold text-[10px] uppercase tracking-wider border border-theme-primary hover:bg-theme-primary hover:text-theme-primary-foreground rounded-full flex items-center gap-1 shadow-2xs active:scale-95 transition"
               >
                 <span>ADD</span>
                 <Plus size={11} strokeWidth={3} />

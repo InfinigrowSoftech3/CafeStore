@@ -159,7 +159,7 @@ export default function MenuItemRow({
       }
       className={`group flex flex-row-reverse items-start justify-between gap-4 border-b border-[var(--border)] py-4 transition-colors select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] sm:flex-col sm:justify-start sm:gap-0 sm:overflow-hidden sm:rounded-xl sm:border sm:bg-[var(--surface)] sm:p-0 ${
         isAvailable
-          ? 'cursor-pointer sm:hover:border-[var(--primary)] sm:hover:shadow-[0_4px_16px_-4px_rgba(7,91,67,0.08)]'
+          ? 'cursor-pointer sm:hover:border-[var(--primary)] sm:hover:shadow-[0_4px_16px_-4px_rgb(var(--theme-primary-rgb)/0.10)]'
           : 'cursor-default opacity-65'
       }`}
     >
@@ -204,7 +204,7 @@ export default function MenuItemRow({
             aria-pressed={isFavorite}
             className={`absolute right-2.5 top-2.5 hidden h-9 w-9 items-center justify-center rounded-full border shadow-sm transition-colors active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)] sm:flex ${
               isFavorite
-                ? 'border-transparent bg-[var(--danger,#DC2626)] text-white'
+                ? 'border-transparent bg-theme-danger text-white'
                 : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >

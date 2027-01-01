@@ -25,6 +25,7 @@ import {
 } from '../utils/authTokens.js';
 import { setSessionCookies } from './auth.js';
 import { parsePagination, formatPagination } from '../utils/pagination.js';
+import { normalizeCafeBranding } from '../config/themes.js';
 
 const router = express.Router();
 
@@ -608,6 +609,7 @@ router.get('/tenants', superAdminProtect, async (req, res, next) => {
             Table.countDocuments({ tenantId: t._id }),
             Product.countDocuments({ tenantId: t._id }),
           ]);
+          const branding = normalizeCafeBranding(t);
 
           return {
             id: t._id,
@@ -621,6 +623,16 @@ router.get('/tenants', superAdminProtect, async (req, res, next) => {
             tableCount,
             productCount,
             createdAt: t.createdAt,
+            branding: {
+              theme: branding.theme,
+              appearance: branding.appearance,
+              cafeDisplayName: branding.cafeDisplayName,
+              logo: branding.logo,
+              logoConfig: branding.logoConfig,
+              logoSettings: branding.logoSettings,
+              primaryColor: branding.primaryColor,
+              useCustomPrimary: branding.useCustomPrimary,
+            },
             settings: {
               cafeName: t.settings?.cafeName || t.name,
               logoUrl: t.settings?.logoUrl || '',

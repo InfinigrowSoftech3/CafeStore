@@ -50,12 +50,12 @@ export default function ImageUploader({
 
   return (
     <div className="space-y-2">
-      <label className="block text-xs font-medium text-[var(--text-secondary)]">
+      <label className="block text-xs font-medium text-theme-text-secondary">
         {label}
       </label>
 
       {value ? (
-        <div className={`relative group overflow-hidden rounded-xl border border-[var(--border-primary)] bg-[var(--bg-elevated)] w-full ${aspectClass} flex items-center justify-center`}>
+        <div className={`relative group overflow-hidden rounded-xl border border-theme-border bg-theme-surface-elevated w-full ${aspectClass} flex items-center justify-center`}>
           <ImageWithFallback
             src={value}
             alt={fallbackText}
@@ -66,7 +66,7 @@ export default function ImageUploader({
             <button
               type="button"
               onClick={() => onChange('')}
-              className="rounded-lg bg-white/95 p-2 text-red-600 hover:bg-white shadow-sm transition"
+              className="rounded-lg bg-theme-surface/95 p-2 text-theme-danger-text hover:bg-theme-surface shadow-sm transition"
               title="Remove image"
               aria-label="Remove image"
             >
@@ -75,7 +75,7 @@ export default function ImageUploader({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="rounded-lg bg-white/95 px-3 py-1.5 text-slate-900 hover:bg-white shadow-sm transition text-xs font-medium"
+              className="rounded-lg bg-theme-surface/95 px-3 py-1.5 text-theme-text-primary hover:bg-theme-surface shadow-sm transition text-xs font-medium"
               title="Change image"
             >
               Replace
@@ -84,14 +84,14 @@ export default function ImageUploader({
         </div>
       ) : (
         <div className="space-y-2">
-          <div className="flex gap-1.5 border-b border-[var(--border-primary)] pb-2">
+          <div className="flex gap-1.5 border-b border-theme-border pb-2">
             <button
               type="button"
               onClick={() => setTab('upload')}
               className={`text-xs font-medium px-2.5 py-1 rounded-lg transition ${
                 tab === 'upload'
-                  ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
-                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                  ? 'bg-theme-surface-elevated text-theme-text-primary'
+                  : 'text-theme-text-muted hover:text-theme-text-primary'
               }`}
             >
               Upload file
@@ -101,8 +101,8 @@ export default function ImageUploader({
               onClick={() => setTab('url')}
               className={`text-xs font-medium px-2.5 py-1 rounded-lg transition ${
                 tab === 'url'
-                  ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
-                  : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+                  ? 'bg-theme-surface-elevated text-theme-text-primary'
+                  : 'text-theme-text-muted hover:text-theme-text-primary'
               }`}
             >
               Image URL
@@ -113,15 +113,15 @@ export default function ImageUploader({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="w-full flex flex-col items-center justify-center rounded-xl border border-dashed border-[var(--border-primary)] bg-[var(--bg-elevated)]/60 p-6 text-center cursor-pointer hover:border-[var(--brand-primary)] hover:bg-[var(--soft-bg)]/40 transition group"
+              className="w-full flex flex-col items-center justify-center rounded-xl border border-dashed border-theme-border bg-theme-surface-elevated/60 p-6 text-center cursor-pointer hover:border-theme-primary hover:bg-theme-primary-subtle/40 transition group"
             >
-              <div className="h-10 w-10 rounded-lg bg-[var(--soft-bg)] text-[var(--soft-text)] flex items-center justify-center mb-2">
+              <div className="h-10 w-10 rounded-lg bg-theme-primary-subtle text-theme-primary-text flex items-center justify-center mb-2">
                 <UploadCloud size={18} />
               </div>
-              <p className="text-xs font-medium text-[var(--text-primary)]">
+              <p className="text-xs font-medium text-theme-text-primary">
                 Click to upload an image
               </p>
-              <p className="mt-1 text-[11px] text-[var(--text-muted)]">
+              <p className="mt-1 text-[11px] text-theme-text-muted">
                 PNG, JPG, or WebP up to 2 MB
               </p>
             </button>
@@ -138,7 +138,7 @@ export default function ImageUploader({
                   }
                 }}
                 placeholder="https://..."
-                className="flex-1 rounded-xl border border-[var(--border-primary)] bg-[var(--input-bg)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--input-focus-border)] focus:outline-none"
+                className="flex-1 rounded-xl border border-theme-input-border bg-theme-input-bg px-3 py-2 text-sm text-theme-text-primary placeholder:text-[var(--theme-input-placeholder)] focus:border-theme-primary focus:outline-none focus:ring-2 focus:ring-[var(--theme-focus-ring)]"
               />
               <button
                 type="button"

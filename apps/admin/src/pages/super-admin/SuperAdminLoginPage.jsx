@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import {
   ShieldCheck, Lock, Mail, Eye, EyeOff, Loader2, AlertCircle,
-  CheckCircle2, ArrowRight, Sparkles, Smartphone, RotateCw
+  CheckCircle2, ArrowRight, Smartphone, RotateCw
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import api, { wakeServer } from '../../services/api';
@@ -116,9 +116,6 @@ export default function SuperAdminLoginPage() {
         {/* Center narrative & value props */}
         <div className="relative z-10 my-auto py-12 space-y-8 max-w-lg">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/15 px-3 py-1 text-xs font-semibold text-[#D4AF37] mb-4">
-              <Sparkles size={13} /> Multi-Tenant Dining Infrastructure
-            </span>
             <h1 className="font-display text-4xl xl:text-5xl font-bold tracking-tight text-white leading-tight">
               Centralized Command for <span className="text-[#D4AF37]">18+ Live Cafés</span>.
             </h1>
@@ -170,39 +167,39 @@ export default function SuperAdminLoginPage() {
         {/* Bottom security assurance */}
         <div className="relative z-10 flex items-center justify-between text-xs text-white/60 border-t border-white/10 pt-6">
           <span>Brewhaus Platform v2.4 (Enterprise Core)</span>
-          <span className="flex items-center gap-1.5 text-emerald-400 font-semibold">
-            <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+          <span className="flex items-center gap-1.5 text-[var(--sa-success)] font-semibold">
+            <span className="h-2 w-2 rounded-full bg-[var(--sa-success)] animate-pulse" />
             99.99% Systems Nominal
           </span>
         </div>
       </div>
 
       {/* ── Right Side: Admin Authentication Card ── */}
-      <div className="flex flex-1 items-center justify-center p-4 sm:p-6 lg:p-12 bg-slate-50 min-h-screen">
+      <div className="flex flex-1 items-center justify-center p-4 sm:p-6 lg:p-12 bg-[var(--sa-bg-page)] min-h-screen">
         <motion.div
           animate={shake ? { x: [-10, 10, -8, 8, -4, 4, 0] } : {}}
           transition={{ duration: 0.4 }}
-          className="w-full max-w-md space-y-6 bg-white p-6 sm:p-10 rounded-2xl sm:rounded-none border border-slate-200 shadow-xl"
+          className="w-full max-w-md space-y-6 bg-[var(--sa-card-bg)] p-6 sm:p-10 rounded-2xl sm:rounded-none border border-[var(--sa-card-border)] shadow-xl"
         >
           {/* Header */}
           <div>
-            <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-none bg-[#0B1B4D] border border-slate-800 text-[#D4AF37] shadow-sm">
+            <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-none bg-[#0B1B4D] border border-[var(--sa-navy-dark)] text-[#D4AF37] shadow-sm">
               <ShieldCheck size={26} />
             </div>
-            <div className="inline-block px-2.5 py-0.5 ml-3 rounded-full text-[10px] font-bold tracking-wider uppercase bg-blue-50 text-blue-700 border border-blue-200">
+            <div className="inline-block px-2.5 py-0.5 ml-3 rounded-full text-[10px] font-bold tracking-wider uppercase bg-[var(--sa-primary-subtle)] text-[var(--sa-primary)] border border-[var(--sa-primary-border)]">
               Elevated Access
             </div>
-            <h2 className="font-display text-2xl font-bold tracking-tight text-slate-900 mt-2">
+            <h2 className="font-display text-2xl font-bold tracking-tight text-[var(--sa-navy)] mt-2">
               Super Admin Sign In
             </h2>
-            <p className="mt-1.5 text-xs text-slate-500">
+            <p className="mt-1.5 text-xs text-[var(--sa-text-muted)]">
               Enter your elevated administrative credentials to access platform controls.
             </p>
           </div>
 
           {/* Slow connection / cold start waking notice */}
           {isWaking && loading && (
-            <div className="flex items-center gap-3 rounded-none border border-[#D4AF37]/50 bg-[#0B1B4D]/5 p-3.5 text-xs text-slate-800">
+            <div className="flex items-center gap-3 rounded-none border border-[#D4AF37]/50 bg-[#0B1B4D]/5 p-3.5 text-xs text-[var(--sa-text-body)]">
               <Loader2 size={18} className="animate-spin shrink-0 text-[#D4AF37]" />
               <span className="font-medium leading-relaxed">
                 Waking up the server, this can take up to a minute on first load…
@@ -212,7 +209,7 @@ export default function SuperAdminLoginPage() {
 
           {/* Error Message */}
           {error && (
-            <div className="flex flex-col gap-2.5 rounded-none border border-red-200 bg-red-50 p-3.5 text-xs text-red-700">
+            <div className="flex flex-col gap-2.5 rounded-none border border-[var(--sa-danger-border)] bg-[var(--sa-danger-bg)] p-3.5 text-xs text-[var(--sa-danger-text)]">
               <div className="flex items-start gap-2.5">
                 <AlertCircle size={16} className="mt-0.5 shrink-0" />
                 <span className="flex-1 font-medium">{error}</span>
@@ -233,25 +230,25 @@ export default function SuperAdminLoginPage() {
           {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-600">
+              <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[var(--sa-text-secondary)]">
                 Super Admin Email
               </label>
               <div className="relative">
-                <Mail size={16} className="absolute left-4 top-3.5 text-slate-400" />
+                <Mail size={16} className="absolute left-4 top-3.5 text-[var(--sa-text-muted)]" />
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="superadmin@cafestore.com"
-                  className="w-full rounded-none border border-slate-200 bg-white pl-11 pr-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:border-[#1E3FAE] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1E3FAE] shadow-none transition"
+                  className="w-full rounded-none border border-[var(--sa-card-border)] bg-[var(--sa-card-bg)] pl-11 pr-4 py-3 text-sm text-[var(--sa-text-body)] placeholder-[var(--sa-text-muted)] focus:border-[#1E3FAE] focus:outline-none focus:ring-1 focus:ring-[#1E3FAE] shadow-none transition"
                 />
               </div>
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--sa-text-secondary)]">
                   Password
                 </label>
                 <span className="text-[11px] text-[#1E3FAE] hover:underline font-semibold cursor-pointer" title="Contact systems security administrator">
@@ -259,19 +256,19 @@ export default function SuperAdminLoginPage() {
                 </span>
               </div>
               <div className="relative">
-                <Lock size={16} className="absolute left-4 top-3.5 text-slate-400" />
+                <Lock size={16} className="absolute left-4 top-3.5 text-[var(--sa-text-muted)]" />
                 <input
                   type={showPassword ? 'text' : 'password'}
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••••••"
-                  className="w-full rounded-none border border-slate-200 bg-white pl-11 pr-11 py-3 text-sm text-slate-900 placeholder-slate-400 focus:border-[#1E3FAE] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#1E3FAE] shadow-none transition"
+                  className="w-full rounded-none border border-[var(--sa-card-border)] bg-[var(--sa-card-bg)] pl-11 pr-11 py-3 text-sm text-[var(--sa-text-body)] placeholder-[var(--sa-text-muted)] focus:border-[#1E3FAE] focus:outline-none focus:ring-1 focus:ring-[#1E3FAE] shadow-none transition"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-3.5 text-slate-400 hover:text-slate-700 transition"
+                  className="absolute right-4 top-3.5 text-[var(--sa-text-muted)] hover:text-[var(--sa-navy)] transition"
                   tabIndex={-1}
                 >
                   {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -286,7 +283,7 @@ export default function SuperAdminLoginPage() {
                 animate={{ opacity: 1, height: 'auto' }}
                 className="space-y-1.5"
               >
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-900">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--sa-navy)]">
                   Two-Factor Authentication Code (TOTP)
                 </label>
                 <input
@@ -295,7 +292,7 @@ export default function SuperAdminLoginPage() {
                   value={twoFactorCode}
                   onChange={(e) => setTwoFactorCode(e.target.value)}
                   placeholder="6-digit code or backup code"
-                  className="w-full rounded-none border border-amber-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder-slate-400 focus:border-[#1E3FAE] focus:outline-none focus:ring-1 focus:ring-[#1E3FAE]"
+                  className="w-full rounded-none border border-[var(--sa-gold-border)] bg-[var(--sa-card-bg)] px-4 py-3 text-sm text-[var(--sa-text-body)] placeholder-[var(--sa-text-muted)] focus:border-[#1E3FAE] focus:outline-none focus:ring-1 focus:ring-[#1E3FAE]"
                 />
               </motion.div>
             )}
@@ -323,8 +320,8 @@ export default function SuperAdminLoginPage() {
           </form>
 
           {/* Security Notice */}
-          <div className="rounded-none border border-slate-200 bg-slate-50 p-4 text-[11px] text-slate-600 leading-relaxed">
-            <span className="font-semibold text-slate-900">Security Notice:</span> Access to this platform is strictly monitored and rate-limited. Unauthorized access attempts are flagged, IP-logged, and automatically blocked.
+          <div className="rounded-none border border-[var(--sa-card-border)] bg-[var(--sa-bg-page)] p-4 text-[11px] text-[var(--sa-text-secondary)] leading-relaxed">
+            <span className="font-semibold text-[var(--sa-navy)]">Security Notice:</span> Access to this platform is strictly monitored and rate-limited. Unauthorized access attempts are flagged, IP-logged, and automatically blocked.
           </div>
         </motion.div>
       </div>

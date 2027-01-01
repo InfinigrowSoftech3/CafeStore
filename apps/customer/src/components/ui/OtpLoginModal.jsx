@@ -105,7 +105,7 @@ export default function OtpLoginModal({ isOpen, onClose, onLogin }) {
                 animate={{ opacity: 1, y: 0 }}
                 role="alert"
                 aria-live="polite"
-                className="mb-4 flex items-start gap-2.5 rounded-2xl border border-red-200 bg-red-50 p-3.5 text-sm text-red-700"
+                className="mb-4 flex items-start gap-2.5 rounded-2xl border border-theme-danger-border bg-theme-danger-bg p-3.5 text-sm text-theme-danger-text"
               >
                 <AlertCircle size={18} className="mt-0.5 shrink-0" />
                 <span>{error}</span>

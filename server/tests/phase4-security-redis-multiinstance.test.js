@@ -370,10 +370,10 @@ describe('PHASE 4: Multi-Instance Cache Invalidation, Auth Security, Cross-Tenan
 
   after(async () => {
     for (const inst of [instanceA, instanceB]) {
-      try { inst?.child?.kill('SIGKILL'); } catch {}
+      try { inst?.child?.kill('SIGKILL'); } catch { /* best-effort cleanup */ }
     }
     closeAllLiveStreams();
-    try { await parentRedis?.quit(); } catch {}
+    try { await parentRedis?.quit(); } catch { /* best-effort cleanup */ }
     await closeRedis();
     await respBroker?.close();
     if (mongoose.connection.readyState === 1) {

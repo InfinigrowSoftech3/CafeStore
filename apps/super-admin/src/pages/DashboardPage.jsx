@@ -698,7 +698,7 @@ export default function DashboardPage() {
                     type="checkbox"
                     checked={Boolean(platformSettings?.maintenanceMode)}
                     onChange={(e) => setPlatformSettings({ ...platformSettings, maintenanceMode: e.target.checked })}
-                    className="h-4 w-4 rounded border-[var(--border-primary)] bg-white text-[var(--sa-primary)] focus:ring-[var(--sa-primary)]"
+                    className="h-4 w-4 rounded border-[var(--border-primary)] bg-[var(--sa-card-bg)] text-[var(--sa-primary)] focus:ring-[var(--sa-primary)]"
                   />
                 </div>
 
@@ -713,7 +713,7 @@ export default function DashboardPage() {
                     type="checkbox"
                     checked={Boolean(platformSettings?.registrationOpen !== false)}
                     onChange={(e) => setPlatformSettings({ ...platformSettings, registrationOpen: e.target.checked })}
-                    className="h-4 w-4 rounded border-[var(--border-primary)] bg-white text-[var(--sa-primary)] focus:ring-[var(--sa-primary)]"
+                    className="h-4 w-4 rounded border-[var(--border-primary)] bg-[var(--sa-card-bg)] text-[var(--sa-primary)] focus:ring-[var(--sa-primary)]"
                   />
                 </div>
 

@@ -57,16 +57,14 @@ export default function CustomSelect({
   const isFullWidth = /\bw-full\b/.test(className);
 
   const triggerThemeClasses = isDark
-    ? 'border-[#174B3C] bg-[#0B3B2E] text-[#F5FFF9] hover:border-[#20D99A]/40 hover:bg-[#104737] focus:ring-[#20D99A]/25'
-    : 'border-[var(--color-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)] text-[var(--color-text-primary,#111827)] hover:border-[var(--color-primary)] hover:bg-[var(--color-background)] focus:ring-[var(--color-focus-ring)]';
+    ? 'border-theme-border bg-theme-surface-elevated text-theme-text-primary hover:border-theme-primary/50 hover:bg-theme-card-hover focus:ring-[var(--theme-focus-ring)]'
+    : 'border-theme-border bg-theme-surface text-theme-text-primary hover:border-theme-primary hover:bg-theme-background focus:ring-[var(--theme-focus-ring)]';
 
   const triggerOpenClasses = isDark
-    ? (isOpen ? 'border-[#20D99A]/50 ring-2 ring-[#20D99A]/20' : '')
-    : (isOpen ? 'border-[var(--color-primary)] ring-2 ring-[var(--color-focus-ring)]' : '');
+    ? (isOpen ? 'border-theme-primary/60 ring-2 ring-[var(--theme-focus-ring)]' : '')
+    : (isOpen ? 'border-theme-primary ring-2 ring-[var(--theme-focus-ring)]' : '');
 
-  const dropdownThemeClasses = isDark
-    ? 'border-[#174B3C] bg-[#062F25] text-[#F5FFF9]'
-    : 'border-[var(--color-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)] text-[var(--color-text-primary,#111827)]';
+  const dropdownThemeClasses = 'border-theme-border bg-theme-surface text-theme-text-primary';
 
   return (
     <div
@@ -86,7 +84,7 @@ export default function CustomSelect({
           {Icon && (
             <Icon
               size={14}
-              className={`shrink-0 ${isDark ? 'text-[#20D99A]' : 'text-[var(--color-primary)]'}`}
+              className="shrink-0 text-theme-primary-text"
             />
           )}
           <span className="truncate">{displayLabel}</span>
@@ -95,8 +93,8 @@ export default function CustomSelect({
           size={14}
           className={`shrink-0 transition-transform duration-200 ${
             isOpen
-              ? `rotate-180 ${isDark ? 'text-[#20D99A]' : 'text-[var(--color-primary)]'}`
-              : isDark ? 'text-[#A9CFC0]' : 'text-[var(--color-text-secondary,#64748B)]'
+              ? 'rotate-180 text-theme-primary-text'
+              : 'text-theme-text-secondary'
           }`}
         />
       </button>
@@ -108,17 +106,13 @@ export default function CustomSelect({
           className={`absolute top-full mt-1.5 z-50 min-w-full ${isFullWidth ? 'w-full' : 'w-max max-w-[min(280px,calc(100vw-2rem))]'} max-h-64 overflow-y-auto rounded-2xl border p-1.5 shadow-xl custom-scrollbar touch-scroll animate-in fade-in-0 zoom-in-95 duration-100 ${
             align === 'right' ? 'right-0' : 'left-0'
           } ${dropdownThemeClasses} ${dropdownClassName}`}
-          style={{ boxShadow: isDark ? '0 14px 32px -4px rgba(0, 0, 0, 0.45)' : '0 12px 32px -4px var(--color-focus-ring), 0 4px 12px rgba(0, 0, 0, 0.06)' }}
+          style={{ boxShadow: isDark ? '0 14px 32px -4px rgba(0, 0, 0, 0.45)' : '0 12px 32px -4px var(--theme-focus-ring), 0 4px 12px rgba(0, 0, 0, 0.06)' }}
         >
           {options.map((opt) => {
             const isSelected = String(opt.value) === String(value);
-            const optionClasses = isDark
-              ? (isSelected
-                  ? 'bg-[#105B43] text-[#F5FFF9] font-bold'
-                  : 'text-[#A9C7B8] hover:bg-[#104737] hover:text-[#F5FFF9]')
-              : (isSelected
-                  ? 'bg-[var(--color-primary-soft)] text-[var(--color-primary)] font-semibold'
-                  : 'text-[var(--color-text-primary,#334155)] hover:bg-[var(--color-primary-soft)] hover:text-[var(--color-primary)]');
+            const optionClasses = isSelected
+              ? 'bg-theme-primary-subtle text-theme-primary-text font-semibold'
+              : 'text-theme-text-primary hover:bg-theme-primary-subtle hover:text-theme-primary-text';
 
             return (
               <div
@@ -137,7 +131,7 @@ export default function CustomSelect({
                 {isSelected && (
                   <Check
                     size={14}
-                    className={`shrink-0 ${isDark ? 'text-[#20D99A]' : 'text-[#047857]'}`}
+                    className="shrink-0 text-theme-primary-text"
                     strokeWidth={2.5}
                   />
                 )}

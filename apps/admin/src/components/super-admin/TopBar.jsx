@@ -57,11 +57,6 @@ export default function TopBar({
               <h1 className="text-sm sm:text-base font-bold text-[var(--header-text,#0B1B4D)] tracking-tight truncate">
                 {activeTabTitle}
               </h1>
-              {/* Environment badge */}
-              <span className="hidden sm:inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-600 shrink-0">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                Live Production
-              </span>
             </div>
             <div className="hidden sm:block text-[11px] text-[var(--header-text-muted,#5B6585)] truncate">
               CafeStore Multi-Tenant SaaS Engine
@@ -201,7 +196,7 @@ export default function TopBar({
                     setProfileDropdownOpen(false);
                     onLogout();
                   }}
-                  className="w-full flex items-center gap-2 rounded-xl px-3 py-2 font-semibold text-[#DC2626] hover:bg-red-50 transition text-left"
+                  className="w-full flex items-center gap-2 rounded-xl px-3 py-2 font-semibold text-[var(--danger-text,#DC2626)] hover:bg-[var(--danger-bg)] transition text-left"
                 >
                   <LogOut size={13} className="shrink-0" /> Exit Platform Admin
                 </button>

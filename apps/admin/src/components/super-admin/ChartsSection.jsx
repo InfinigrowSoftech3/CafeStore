@@ -297,7 +297,7 @@ export default function ChartsSection({
                 ? `${failedPayments} security or audit warning event(s) detected in the last cycle.`
                 : 'Zero security lockouts or anomaly alerts recorded in active trail.'}
             </p>
-            <div className="mt-3 flex items-center gap-2 text-[11px] text-[#0E7D5D] bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-lg">
+            <div className="mt-3 flex items-center gap-2 text-[11px] text-[var(--sa-success,#12A37A)] bg-[var(--sa-success-bg,rgba(18,163,122,0.1))] border border-[var(--sa-success-border,rgba(18,163,122,0.25))] px-2.5 py-1.5 rounded-lg">
               <CheckCircle2 size={13} className="shrink-0" />
               <span>Multi-tenant database isolation: 100% verified</span>
             </div>

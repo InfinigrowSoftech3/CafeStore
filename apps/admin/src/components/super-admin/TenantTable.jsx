@@ -6,6 +6,7 @@ import {
   Layers, UtensilsCrossed, Calendar, Mail, User, Sparkles
 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { CafeLogo } from '@cafe/shared';
 import { env } from '../../config/env';
 
 // Plan Quota Caps for visual usage progress calculation
@@ -280,7 +281,7 @@ export default function TenantTable({
           <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => handleBulkStatusChange('active')}
-              className="rounded-lg border border-emerald-500/30 bg-[var(--success-bg,rgba(18,163,122,0.1))] px-3 py-1 font-semibold text-[var(--success-text,#0E7D5D)] hover:bg-emerald-100 transition"
+              className="rounded-lg border border-[var(--sa-success-border,rgba(18,163,122,0.25))] bg-[var(--sa-success-bg,rgba(18,163,122,0.1))] px-3 py-1 font-semibold text-[var(--sa-success,#12A37A)] hover:brightness-95 transition"
             >
               Reactivate Selected
             </button>
@@ -351,11 +352,7 @@ export default function TenantTable({
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
                         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#1E3FAE]/15 to-[#D4AF37]/20 border border-[#E6CF7A]/60 text-[#0B1B4D] font-bold text-xs shadow-inner">
-                          {t.settings?.logoUrl ? (
-                            <img src={t.settings.logoUrl} alt="" className="h-full w-full rounded-xl object-cover" />
-                          ) : (
-                            getAvatarInitials(t.name)
-                          )}
+                          <CafeLogo tenant={t} logoUrl={t.settings?.logoUrl || ''} name={t.name} size={40} roundedClass="rounded-xl" />
                         </div>
 
                         <div className="min-w-0 truncate">
@@ -369,7 +366,7 @@ export default function TenantTable({
                               className="p-1 text-[var(--text-muted,#8E9BBF)] hover:text-[#1E3FAE] transition"
                               title="Copy live link"
                             >
-                              {copiedSlug === t.slug ? <Check size={12} className="text-emerald-500" /> : <Copy size={12} />}
+                              {copiedSlug === t.slug ? <Check size={12} className="text-[var(--sa-success,#12A37A)]" /> : <Copy size={12} />}
                             </button>
                           </div>
                         </div>
@@ -520,11 +517,7 @@ export default function TenantTable({
                         <td className={`${density === 'compact' ? 'py-2.5' : 'py-3.5'} px-4`}>
                           <div className="flex items-center gap-3">
                             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#1E3FAE]/15 to-[#D4AF37]/20 border border-[#E6CF7A]/60 text-[#0B1B4D] font-bold text-xs shadow-inner">
-                              {t.settings?.logoUrl ? (
-                                <img src={t.settings.logoUrl} alt="" className="h-full w-full rounded-xl object-cover" />
-                              ) : (
-                                getAvatarInitials(t.name)
-                              )}
+                              <CafeLogo tenant={t} logoUrl={t.settings?.logoUrl || ''} name={t.name} size={36} roundedClass="rounded-xl" />
                             </div>
 
                             <div>
@@ -541,7 +534,7 @@ export default function TenantTable({
                                   className="p-0.5 text-[var(--text-muted,#8E9BBF)] hover:text-[#1E3FAE] transition"
                                   title="Copy live storefront link"
                                 >
-                                  {copiedSlug === t.slug ? <Check size={11} className="text-emerald-500" /> : <Copy size={11} />}
+                                  {copiedSlug === t.slug ? <Check size={11} className="text-[var(--sa-success,#12A37A)]" /> : <Copy size={11} />}
                                 </button>
                               </div>
                             </div>
@@ -753,8 +746,8 @@ export default function TenantTable({
                                     }}
                                     className={`w-full flex items-center gap-2 rounded-xl px-3 py-2 font-semibold transition text-left ${
                                       isSuspended
-                                        ? 'text-emerald-600 hover:bg-emerald-50'
-                                        : 'text-red-600 hover:bg-red-50'
+                                        ? 'text-[var(--sa-success,#12A37A)] hover:bg-[var(--sa-success-bg,rgba(18,163,122,0.1))]'
+                                        : 'text-[var(--danger-text,#DC2626)] hover:bg-[var(--danger-bg)]'
                                     }`}
                                   >
                                     <ShieldAlert size={13} />

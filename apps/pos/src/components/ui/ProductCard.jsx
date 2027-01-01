@@ -30,16 +30,16 @@ export default function ProductCard({
       aria-label={`${product?.name || 'Product'}, ${formatMoney(price, currency)}${
         !isAvailable ? ' - Out of stock' : ''
       }${quantity > 0 ? `, ${quantity} in order` : ''}`}
-      className={`touch-press group relative flex w-full flex-col justify-between overflow-hidden rounded-[16px] border bg-[var(--color-surface,#FFFFFF)] text-left transition-all duration-150 select-none shadow-[0_1px_3px_rgba(17,24,39,0.05)] ${
+      className={`touch-press group relative flex w-full flex-col justify-between overflow-hidden rounded-[16px] border bg-theme-surface text-left transition-all duration-150 select-none shadow-[0_1px_3px_rgba(0,0,0,0.05)] ${
         isAvailable
           ? quantity > 0
-            ? 'border-[var(--color-primary)] ring-1 ring-[var(--color-focus-ring)] shadow-[0_6px_18px_var(--color-focus-ring)]'
-            : 'border-[var(--color-border,#E5E7EB)] hover:-translate-y-0.5 hover:border-[var(--color-primary)] hover:shadow-[0_8px_20px_var(--color-focus-ring)] cursor-pointer'
-          : 'border-[var(--color-border,#E5E7EB)] bg-[var(--color-surface-secondary,#F1F5F9)] opacity-65 cursor-not-allowed'
+            ? 'border-theme-primary ring-1 ring-[var(--theme-focus-ring)] shadow-[0_6px_18px_var(--theme-focus-ring)]'
+            : 'border-theme-border hover:-translate-y-0.5 hover:border-theme-primary hover:shadow-[0_8px_20px_var(--theme-focus-ring)] cursor-pointer'
+          : 'border-theme-border bg-theme-surface-muted opacity-65 cursor-not-allowed'
       } ${className}`}
     >
       {/* 4:3 Product Image Container */}
-      <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden bg-[var(--color-background,#F8FAF9)]">
+      <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden bg-theme-background">
         <ImageWithFallback
           src={product?.image}
           alt={product?.name || 'Dish'}
@@ -49,35 +49,35 @@ export default function ProductCard({
 
         {/* Semantic Product Availability Indicator */}
         <span
-          className="absolute left-2.5 top-2.5 flex h-5 w-5 items-center justify-center rounded-md border border-[var(--color-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)]/95 backdrop-blur-xs shadow-2xs"
+          className="absolute left-2.5 top-2.5 flex h-5 w-5 items-center justify-center rounded-md border border-theme-border bg-theme-surface/95 backdrop-blur-xs shadow-2xs"
           title={isAvailable ? 'Available' : 'Unavailable'}
         >
           <span
             className={`h-2 w-2 rounded-full ${
-              isAvailable ? 'bg-[#16A34A]' : 'bg-[#EF4444]'
+              isAvailable ? 'bg-theme-success' : 'bg-theme-danger'
             }`}
           />
         </span>
 
         {/* Size / Variant Badge */}
         {hasVariants && (
-          <span className="absolute right-2.5 top-2.5 rounded-full border border-[var(--color-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)]/95 px-2 py-0.5 text-[10px] font-semibold text-[var(--color-primary)] shadow-2xs backdrop-blur-xs">
+          <span className="absolute right-2.5 top-2.5 rounded-full border border-theme-border bg-theme-surface/95 px-2 py-0.5 text-[10px] font-semibold text-theme-primary-text shadow-2xs backdrop-blur-xs">
             {product.variants.length} Sizes
           </span>
         )}
 
         {/* In-Cart Quantity Badge */}
         {quantity > 0 && (
-          <div className="absolute bottom-2.5 right-2.5 flex items-center gap-1 rounded-full bg-[var(--color-primary)] px-2.5 py-0.5 text-xs font-bold text-[var(--color-primary-foreground,#FFFFFF)] shadow-sm">
-            <Check size={12} strokeWidth={3} className="text-white" />
+          <div className="absolute bottom-2.5 right-2.5 flex items-center gap-1 rounded-full bg-theme-primary px-2.5 py-0.5 text-xs font-bold text-theme-primary-foreground shadow-sm">
+            <Check size={12} strokeWidth={3} className="text-theme-primary-foreground" />
             <span className="font-mono tabular-nums">{quantity}</span>
           </div>
         )}
 
         {/* Out-of-stock Overlay */}
         {!isAvailable && (
-          <div className="absolute inset-0 flex items-center justify-center bg-white/80 backdrop-blur-xs">
-            <span className="rounded-full border border-red-200 bg-red-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#EF4444]">
+          <div className="absolute inset-0 flex items-center justify-center bg-theme-surface/80 backdrop-blur-xs">
+            <span className="rounded-full border border-theme-danger-border bg-theme-danger-bg px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-theme-danger-text">
               Out of stock
             </span>
           </div>
@@ -87,28 +87,28 @@ export default function ProductCard({
       {/* Product Information */}
       <div className="flex flex-1 flex-col justify-between gap-2.5 p-3.5">
         <div>
-          <h4 className="font-display text-sm font-bold leading-snug text-[var(--color-text-primary,#111827)] line-clamp-1">
+          <h4 className="font-display text-sm font-bold leading-snug text-theme-text-primary line-clamp-1">
             {product?.name || 'Menu Item'}
           </h4>
           {product?.description && (
-            <p className="mt-0.5 text-[11px] font-normal text-[var(--color-text-secondary,#64748B)] line-clamp-1">
+            <p className="mt-0.5 text-[11px] font-normal text-theme-text-secondary line-clamp-1">
               {product.description}
             </p>
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t border-[var(--color-border,#F1F5F9)] pt-2.5">
-          <span className="font-display text-base font-bold text-[var(--color-primary)] tabular-nums">
+        <div className="flex items-center justify-between border-t border-theme-divider pt-2.5">
+          <span className="font-display text-base font-bold text-theme-primary-text tabular-nums">
             {formatMoney(price, currency)}
           </span>
 
           <span
             className={`inline-flex h-8 w-8 items-center justify-center rounded-xl transition-colors duration-150 ${
               !isAvailable
-                ? 'bg-[var(--color-surface-secondary,#F1F5F9)] text-[var(--color-text-secondary,#64748B)]'
+                ? 'bg-theme-surface-muted text-theme-text-muted'
                 : quantity > 0
-                ? 'bg-[var(--color-primary)] text-[var(--color-primary-foreground,#FFFFFF)] shadow-xs'
-                : 'bg-[var(--color-primary-soft)] text-[var(--color-primary)] group-hover:bg-[var(--color-primary)] group-hover:text-[var(--color-primary-foreground,#FFFFFF)]'
+                ? 'bg-theme-primary text-theme-primary-foreground shadow-xs'
+                : 'bg-theme-primary-subtle text-theme-primary-text group-hover:bg-theme-primary group-hover:text-theme-primary-foreground'
             }`}
           >
             <Plus size={16} strokeWidth={2.5} />

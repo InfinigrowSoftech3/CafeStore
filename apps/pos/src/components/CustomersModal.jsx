@@ -134,7 +134,7 @@ export default function CustomersModal({
                 placeholder="Search by 10-digit mobile or name..."
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                className="w-full bg-white border border-pos-border rounded-xl pl-10 pr-3.5 py-2.5 text-xs sm:text-sm text-pos-text placeholder:text-pos-muted/60 focus:outline-none focus:border-pos-accent"
+                className="w-full bg-theme-input-bg border border-theme-input-border rounded-xl pl-10 pr-3.5 py-2.5 text-xs sm:text-sm text-theme-text-primary placeholder:text-theme-text-muted focus:outline-none focus:border-theme-primary"
               />
             </div>
             <Button type="submit" variant="secondary" size="md" loading={loading}>
@@ -154,7 +154,7 @@ export default function CustomersModal({
                   <div className="text-xs text-pos-muted flex items-center gap-2 mt-0.5">
                     <span>{c.phone}</span>
                     {c.loyaltyPoints > 0 && (
-                      <span className="flex items-center gap-0.5 text-amber-600 font-bold">
+                      <span className="flex items-center gap-0.5 text-theme-warning-text font-bold">
                         <Award size={12} /> {c.loyaltyPoints} pts
                       </span>
                     )}

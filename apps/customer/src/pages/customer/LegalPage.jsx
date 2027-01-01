@@ -50,24 +50,24 @@ export default function LegalPage() {
   });
 
   return (
-    <main className="min-h-[70dvh] bg-[var(--bg-cream)] px-4 py-10 text-[#2B1810]">
-      <article className="mx-auto max-w-3xl rounded-2xl border border-[#EFE4D6] bg-[#FFFDF9] p-6 shadow-xs">
+    <main className="min-h-[70dvh] bg-theme-background px-4 py-10 text-theme-text-primary">
+      <article className="mx-auto max-w-3xl rounded-2xl border border-theme-border bg-theme-surface p-6 shadow-xs">
         <Link
           to="/menu"
-          className="inline-flex min-h-[44px] items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#7A3316] hover:text-[#5E2610]"
+          className="inline-flex min-h-[44px] items-center gap-2 text-xs font-semibold uppercase tracking-wider text-theme-primary-text hover:opacity-80 transition-opacity"
         >
           <ArrowLeft size={16} />
           <span>Back to Menu</span>
         </Link>
-        <h1 className="mt-4 font-display text-2xl sm:text-3xl font-bold text-[#7A3316]">
+        <h1 className="mt-4 font-display text-2xl sm:text-3xl font-bold text-theme-primary-text">
           {page.heading}
         </h1>
-        <p className="mt-2 text-xs text-stone-500">Policy terms for {tenant.name || 'this café'}</p>
+        <p className="mt-2 text-xs text-theme-text-secondary">Policy terms for {tenant.name || 'this café'}</p>
         <div className="mt-8 space-y-6">
           {page.sections.map(([heading, body]) => (
             <section key={heading}>
-              <h2 className="font-display text-xl font-bold text-[#2B1810]">{heading}</h2>
-              <p className="mt-2 text-sm leading-7 text-stone-600">{body}</p>
+              <h2 className="font-display text-xl font-bold text-theme-text-primary">{heading}</h2>
+              <p className="mt-2 text-sm leading-7 text-theme-text-secondary">{body}</p>
             </section>
           ))}
         </div>

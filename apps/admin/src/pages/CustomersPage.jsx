@@ -211,12 +211,12 @@ export default function CustomersPage() {
     const orders = customer.totalOrders || 0;
     const spent = customer.totalSpent || 0;
     if (orders >= 5 || spent >= 2500) {
-      return { label: 'VIP Guest', bg: 'bg-amber-100 text-amber-900 border-amber-200' };
+      return { label: 'VIP Guest', bg: 'bg-theme-warning-bg text-theme-warning-text border-theme-warning-border' };
     }
     if (orders >= 2) {
-      return { label: 'Repeat Regular', bg: 'bg-purple-100 text-purple-900 border-purple-200' };
+      return { label: 'Repeat Regular', bg: 'bg-theme-primary-subtle text-theme-primary-text border-theme-primary-border' };
     }
-    return { label: 'New Guest', bg: 'bg-[#F1F5F3] text-[#334155] border-[#E5E7EB]' };
+    return { label: 'New Guest', bg: 'bg-theme-surface-muted text-theme-text-secondary border-theme-border' };
   };
 
   return (
@@ -235,7 +235,7 @@ export default function CustomersPage() {
               type="button"
               onClick={handleSyncOrders}
               disabled={syncingOrders}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2 text-xs font-semibold text-[#334155] hover:bg-[#F8FAF9] shadow-xs transition"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-theme-border bg-theme-surface px-3.5 py-2 text-xs font-semibold text-theme-text-primary hover:bg-theme-surface-elevated shadow-xs transition"
               title="Sync historical table orders into customer CRM"
             >
               <RefreshCw size={13} className={syncingOrders ? 'animate-spin' : ''} />
@@ -255,41 +255,41 @@ export default function CustomersPage() {
 
       {/* CRM Stats Row */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-        <div className="rounded-2xl border border-[#E5E7EB]/80 bg-white p-4 shadow-xs">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-[#94A3B8]">Total Guests</span>
-          <div className="mt-1 text-2xl font-bold font-display text-espresso-950">
+        <div className="rounded-2xl border border-theme-border bg-theme-surface p-4 shadow-xs">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-theme-text-muted">Total Guests</span>
+          <div className="mt-1 text-2xl font-bold font-display text-theme-text-primary">
             {stats.totalCustomers || totalCount}
           </div>
-          <p className="text-[10px] text-[#94A3B8] mt-0.5">Identified via QR ordering</p>
+          <p className="text-[10px] text-theme-text-muted mt-0.5">Identified via QR ordering</p>
         </div>
 
-        <div className="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4 shadow-xs">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">Opted-in for Promo</span>
-          <div className="mt-1 text-2xl font-bold font-display text-emerald-900">
+        <div className="rounded-2xl border border-theme-success-border bg-theme-success-bg p-4 shadow-xs">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-theme-success-text">Opted-in for Promo</span>
+          <div className="mt-1 text-2xl font-bold font-display text-theme-success-text">
             {stats.marketingOptedIn || 0}
           </div>
-          <p className="text-[10px] text-emerald-700 mt-0.5">Consented for WhatsApp & SMS</p>
+          <p className="text-[10px] text-theme-success-text opacity-85 mt-0.5">Consented for WhatsApp & SMS</p>
         </div>
 
-        <div className="rounded-2xl border border-[#E5E7EB] bg-white p-4 shadow-xs">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-[#94A3B8]">Opted-out</span>
-          <div className="mt-1 text-2xl font-bold font-display text-[#334155]">
+        <div className="rounded-2xl border border-theme-border bg-theme-surface p-4 shadow-xs">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-theme-text-muted">Opted-out</span>
+          <div className="mt-1 text-2xl font-bold font-display text-theme-text-primary">
             {stats.marketingOptedOut || 0}
           </div>
-          <p className="text-[10px] text-[#94A3B8] mt-0.5">Transactional orders only</p>
+          <p className="text-[10px] text-theme-text-muted mt-0.5">Transactional orders only</p>
         </div>
 
-        <div className="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4 shadow-xs">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">New This Month</span>
-          <div className="mt-1 text-2xl font-bold font-display text-emerald-950">
+        <div className="rounded-2xl border border-theme-primary-border bg-theme-primary-subtle p-4 shadow-xs">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-theme-primary-text">New This Month</span>
+          <div className="mt-1 text-2xl font-bold font-display text-theme-primary-text">
             {stats.newThisMonth || 0}
           </div>
-          <p className="text-[10px] text-emerald-700 mt-0.5">First visit in last 30 days</p>
+          <p className="text-[10px] text-theme-primary-text opacity-85 mt-0.5">First visit in last 30 days</p>
         </div>
       </div>
 
       {/* Search & Filter Bar */}
-      <div className="rounded-2xl border border-[#E5E7EB]/80 bg-white p-3.5 shadow-xs space-y-3">
+      <div className="rounded-2xl border border-theme-border bg-theme-surface p-3.5 shadow-xs space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           {/* Search Input */}
           <div className="flex-1 max-w-md">
@@ -339,10 +339,10 @@ export default function CustomersPage() {
 
       {/* Error state with Retry button (Fixes Bug #7) */}
       {errorMessage ? (
-        <div className="rounded-3xl border border-rose-200 bg-rose-50/60 p-8 text-center space-y-3">
-          <AlertCircle size={32} className="mx-auto text-rose-500" />
-          <h3 className="font-display text-base font-bold text-rose-950">Failed to Load Customers</h3>
-          <p className="text-xs text-rose-700 max-w-md mx-auto">{errorMessage}</p>
+        <div className="rounded-3xl border border-theme-danger-border bg-theme-danger-bg p-8 text-center space-y-3">
+          <AlertCircle size={32} className="mx-auto text-theme-danger" />
+          <h3 className="font-display text-base font-bold text-theme-danger-text">Failed to Load Customers</h3>
+          <p className="text-xs text-theme-danger-text opacity-90 max-w-md mx-auto">{errorMessage}</p>
           <button
             type="button"
             onClick={fetchCustomers}
@@ -353,9 +353,9 @@ export default function CustomersPage() {
         </div>
       ) : loading ? (
         /* Skeletons instead of stuck text */
-        <div className="rounded-3xl border border-[#E5E7EB]/90 bg-white p-4 space-y-3">
+        <div className="rounded-3xl border border-theme-border bg-theme-surface p-4 space-y-3">
           {[1, 2, 3, 4, 5].map((i) => (
-            <div key={i} className="h-14 w-full animate-pulse rounded-2xl bg-[#F1F5F3] border border-[#E5E7EB]/50" />
+            <div key={i} className="h-14 w-full animate-pulse rounded-2xl bg-theme-surface-muted border border-theme-border" />
           ))}
         </div>
       ) : customers.length === 0 ? (
@@ -368,10 +368,10 @@ export default function CustomersPage() {
         />
       ) : (
         /* Table with Avatar Rows, Loyalty Tags, and Consent Badges */
-        <div className="overflow-hidden rounded-3xl border border-[#E5E7EB]/90 bg-white shadow-xs">
+        <div className="overflow-hidden rounded-3xl border border-theme-border bg-theme-surface shadow-xs">
           <div className="overflow-x-auto touch-scroll">
             <table className="w-full text-left text-xs min-w-[650px]">
-              <thead className="border-b border-[#E5E7EB] bg-[#F8FAF9] font-bold uppercase tracking-wider text-[#94A3B8]">
+              <thead className="border-b border-theme-border bg-theme-surface-elevated font-bold uppercase tracking-wider text-theme-text-muted">
                 <tr>
                   <th className="py-3 px-4">Guest</th>
                   <th className="py-3 px-4">Contact</th>
@@ -382,7 +382,7 @@ export default function CustomersPage() {
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F1F5F9]">
+              <tbody className="divide-y divide-theme-divider">
                 {customers.map((customer) => {
                   const tag = getCustomerTag(customer);
                   const initialLetter = (customer.name || customer.phone || 'G').charAt(0).toUpperCase();
@@ -391,19 +391,19 @@ export default function CustomersPage() {
                     <tr
                       key={customer._id}
                       onClick={() => openProfile(customer)}
-                      className="cursor-pointer hover:bg-[#F8FAF9] transition"
+                      className="cursor-pointer hover:bg-theme-surface-elevated transition"
                     >
                       {/* Name & Avatar */}
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-3">
-                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-espresso-950 font-display text-xs font-bold text-white shadow-2xs">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-theme-primary font-display text-xs font-bold text-theme-primary-foreground shadow-2xs">
                             {initialLetter}
                           </div>
                           <div className="min-w-0">
-                            <span className="font-bold text-[#111827] block truncate">
+                            <span className="font-bold text-theme-text-primary block truncate">
                               {customer.name || 'Guest'}
                             </span>
-                            <span className="text-[10px] text-[#94A3B8]">
+                            <span className="text-[10px] text-theme-text-muted">
                               Joined {new Date(customer.createdAt).toLocaleDateString([], { month: 'short', year: 'numeric' })}
                             </span>
                           </div>
@@ -411,7 +411,7 @@ export default function CustomersPage() {
                       </td>
 
                       {/* Phone / Email */}
-                      <td className="py-3 px-4 font-mono text-[#334155]">
+                      <td className="py-3 px-4 font-mono text-theme-text-secondary">
                         {customer.phone || customer.email || '—'}
                       </td>
 
@@ -423,23 +423,23 @@ export default function CustomersPage() {
                       </td>
 
                       {/* Visits */}
-                      <td className="py-3 px-4 text-center font-bold text-[#111827]">
+                      <td className="py-3 px-4 text-center font-bold text-theme-text-primary">
                         {customer.totalOrders || 1}
                       </td>
 
                       {/* Lifetime Spend */}
-                      <td className="py-3 px-4 text-right font-bold text-espresso-950 font-mono tabular-nums">
+                      <td className="py-3 px-4 text-right font-bold text-theme-text-primary font-mono tabular-nums">
                         {formatMoney(customer.totalSpent || 0, currency)}
                       </td>
 
                       {/* Marketing Consent */}
                       <td className="py-3 px-4">
                         {customer.marketingConsent ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-800 border border-emerald-200">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-theme-success-bg px-2 py-0.5 text-[10px] font-semibold text-theme-success-text border border-theme-success-border">
                             <CheckCircle2 size={10} /> Opted-in
                           </span>
                         ) : (
-                          <span className="inline-flex items-center rounded-full bg-[#F1F5F3] px-2 py-0.5 text-[10px] font-semibold text-[#64748B]">
+                          <span className="inline-flex items-center rounded-full bg-theme-surface-muted px-2 py-0.5 text-[10px] font-semibold text-theme-text-secondary">
                             Opted-out
                           </span>
                         )}
@@ -450,7 +450,7 @@ export default function CustomersPage() {
                         <button
                           type="button"
                           onClick={() => openProfile(customer)}
-                          className="rounded-lg p-1.5 text-[#94A3B8] hover:text-[#111827] hover:bg-[#F1F5F3] transition"
+                          className="rounded-lg p-1.5 text-theme-text-muted hover:text-theme-text-primary hover:bg-theme-surface-muted transition"
                           title="View Profile Drawer"
                         >
                           <Eye size={14} />
@@ -465,23 +465,23 @@ export default function CustomersPage() {
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="flex items-center justify-between border-t border-[#E5E7EB] bg-[#F8FAF9] p-3 text-xs text-[#64748B]">
+            <div className="flex items-center justify-between border-t border-theme-border bg-theme-surface-elevated p-3 text-xs text-theme-text-secondary">
               <span>Showing {customers.length} of {totalCount} profiles</span>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   disabled={page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="rounded-lg border border-[#E5E7EB] bg-white px-3 py-1 text-xs font-semibold disabled:opacity-40"
+                  className="rounded-lg border border-theme-border bg-theme-surface px-3 py-1 text-xs font-semibold text-theme-text-primary disabled:opacity-40"
                 >
                   Previous
                 </button>
-                <span className="font-bold text-[#111827]">Page {page} of {totalPages}</span>
+                <span className="font-bold text-theme-text-primary">Page {page} of {totalPages}</span>
                 <button
                   type="button"
                   disabled={page >= totalPages}
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  className="rounded-lg border border-[#E5E7EB] bg-white px-3 py-1 text-xs font-semibold disabled:opacity-40"
+                  className="rounded-lg border border-theme-border bg-theme-surface px-3 py-1 text-xs font-semibold text-theme-text-primary disabled:opacity-40"
                 >
                   Next
                 </button>
@@ -504,7 +504,7 @@ export default function CustomersPage() {
               <button
                 type="button"
                 onClick={() => handleToggleConsent(selectedCustomer)}
-                className="rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs font-semibold text-[#334155] hover:bg-[#F8FAF9] transition"
+                className="rounded-xl border border-theme-border px-3 py-2 text-xs font-semibold text-theme-text-primary hover:bg-theme-surface-elevated transition"
               >
                 {selectedCustomer.marketingConsent ? 'Revoke Consent' : 'Opt-in Customer'}
               </button>
@@ -513,8 +513,8 @@ export default function CustomersPage() {
                 onClick={() => handleToggleBlock(selectedCustomer)}
                 className={`rounded-xl px-3 py-2 text-xs font-semibold transition ${
                   selectedCustomer.status === 'blocked'
-                    ? 'border border-emerald-200 bg-emerald-50 text-emerald-800'
-                    : 'border border-rose-200 bg-rose-50 text-rose-700'
+                    ? 'border border-theme-success-border bg-theme-success-bg text-theme-success-text'
+                    : 'border border-theme-danger-border bg-theme-danger-bg text-theme-danger-text'
                 }`}
               >
                 {selectedCustomer.status === 'blocked' ? 'Unblock' : 'Block Guest'}
@@ -527,15 +527,15 @@ export default function CustomersPage() {
           <div className="space-y-5">
             {/* Summary cards */}
             <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-2xl border border-[#E5E7EB] bg-[#F8FAF9] p-3.5">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#94A3B8]">Lifetime Spend</span>
-                <div className="mt-1 font-mono text-base font-bold text-espresso-950">
+              <div className="rounded-2xl border border-theme-border bg-theme-surface-elevated p-3.5">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-theme-text-muted">Lifetime Spend</span>
+                <div className="mt-1 font-mono text-base font-bold text-theme-text-primary">
                   {formatMoney(selectedCustomer.totalSpent || 0, currency)}
                 </div>
               </div>
-              <div className="rounded-2xl border border-[#E5E7EB] bg-[#F8FAF9] p-3.5">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#94A3B8]">Total Visits</span>
-                <div className="mt-1 font-mono text-base font-bold text-espresso-950">
+              <div className="rounded-2xl border border-theme-border bg-theme-surface-elevated p-3.5">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-theme-text-muted">Total Visits</span>
+                <div className="mt-1 font-mono text-base font-bold text-theme-text-primary">
                   {selectedCustomer.totalOrders || 1} Orders
                 </div>
               </div>
@@ -543,7 +543,7 @@ export default function CustomersPage() {
 
             {/* Internal Barista Notes */}
             <div className="space-y-2">
-              <label className="block text-xs font-semibold text-[#334155]">
+              <label className="block text-xs font-semibold text-theme-text-primary">
                 Staff & Barista Preferences Note
               </label>
               <textarea
@@ -551,7 +551,7 @@ export default function CustomersPage() {
                 value={editingNotes}
                 onChange={(e) => setEditingNotes(e.target.value)}
                 placeholder="e.g. Likes extra hot oat flat white, allergic to walnuts, preferred Table 4..."
-                className="w-full rounded-xl border border-[#E5E7EB] p-2.5 text-xs focus:border-[#047857] focus:outline-none focus:ring-1 focus:ring-[#047857]"
+                className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg p-2.5 text-xs text-theme-text-primary focus:border-theme-primary focus:outline-none focus:ring-1 focus:ring-theme-primary"
               />
               <button
                 type="button"
@@ -564,24 +564,24 @@ export default function CustomersPage() {
             </div>
 
             {/* Recent Orders List in Profile */}
-            <div className="space-y-2.5 pt-2 border-t border-[#F1F5F9]">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-[#64748B]">
+            <div className="space-y-2.5 pt-2 border-t border-theme-divider">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-theme-text-secondary">
                 Order History
               </h4>
               {profileLoading ? (
-                <div className="py-6 text-center text-xs text-[#94A3B8]">
-                  <Loader2 size={18} className="animate-spin mx-auto text-[#047857] mb-1" />
+                <div className="py-6 text-center text-xs text-theme-text-muted">
+                  <Loader2 size={18} className="animate-spin mx-auto text-theme-primary mb-1" />
                   Loading order history...
                 </div>
               ) : profileData?.orders?.length > 0 ? (
                 <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
                   {profileData.orders.map((ord) => (
-                    <div key={ord._id} className="rounded-xl border border-[#E5E7EB] p-3 bg-[#F8FAF9] text-xs space-y-1">
+                    <div key={ord._id} className="rounded-xl border border-theme-border p-3 bg-theme-surface-elevated text-xs space-y-1">
                       <div className="flex items-center justify-between">
-                        <span className="font-bold text-[#111827]">{ord.orderNumber}</span>
-                        <span className="font-mono font-bold text-[#111827]">{formatMoney(ord.total, currency)}</span>
+                        <span className="font-bold text-theme-text-primary">{ord.orderNumber}</span>
+                        <span className="font-mono font-bold text-theme-text-primary">{formatMoney(ord.total, currency)}</span>
                       </div>
-                      <div className="flex items-center justify-between text-[11px] text-[#94A3B8]">
+                      <div className="flex items-center justify-between text-[11px] text-theme-text-muted">
                         <span>Table {ord.tableNumber}</span>
                         <span>{new Date(ord.createdAt).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}</span>
                       </div>
@@ -589,7 +589,7 @@ export default function CustomersPage() {
                   ))}
                 </div>
               ) : (
-                <p className="text-xs text-[#94A3B8] italic">No past detailed orders recorded.</p>
+                <p className="text-xs text-theme-text-muted italic">No past detailed orders recorded.</p>
               )}
             </div>
           </div>

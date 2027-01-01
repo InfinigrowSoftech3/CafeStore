@@ -17,14 +17,14 @@ function Stars({ rating, interactive = false, onChange }) {
             key={value}
             type="button"
             onClick={() => onChange(value)}
-            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-md p-1 transition hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7A3316]"
+            className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-md p-1 transition hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-theme-primary"
             aria-label={`${value} star${value === 1 ? '' : 's'}`}
           >
-            <Star size={22} fill={value <= rating ? 'currentColor' : 'none'} className={value <= rating ? 'text-amber-500' : 'text-stone-200'} />
+            <Star size={22} fill={value <= rating ? 'currentColor' : 'none'} className={value <= rating ? 'text-theme-warning' : 'text-theme-border-strong'} />
           </button>
         ) : (
           <span key={value} className="p-0.5" aria-hidden="true">
-            <Star size={15} fill={value <= rating ? 'currentColor' : 'none'} className={value <= rating ? 'text-amber-500' : 'text-stone-200'} />
+            <Star size={15} fill={value <= rating ? 'currentColor' : 'none'} className={value <= rating ? 'text-theme-warning' : 'text-theme-border-strong'} />
           </span>
         )
       ))}
@@ -104,17 +104,17 @@ export default function GalleryPage() {
   };
 
   return (
-    <div className="min-h-[100dvh] bg-[#FBF6EF] text-[#2B1810]">
-      <div className="border-b border-[#EFE4D6] bg-[#FFFDF9]/95 backdrop-blur-md px-4 py-3">
+    <div className="min-h-[100dvh] bg-theme-background text-theme-text-primary">
+      <div className="border-b border-theme-border bg-theme-surface/95 backdrop-blur-md px-4 py-3">
         <div className="mx-auto flex max-w-6xl items-center justify-between">
           <Link
             to="/menu"
-            className="inline-flex min-h-[38px] items-center gap-2 text-sm font-semibold text-stone-700 transition hover:text-[#2B1810]"
+            className="inline-flex min-h-[38px] items-center gap-2 text-sm font-semibold text-theme-text-secondary transition hover:text-theme-text-primary"
           >
             <ArrowLeft size={16} />
             <span>Back to menu</span>
           </Link>
-          <span className="text-xs uppercase tracking-widest text-[#2B1810] font-bold">
+          <span className="text-xs uppercase tracking-widest text-theme-text-primary font-bold">
             Guest Wall
           </span>
         </div>
@@ -123,22 +123,22 @@ export default function GalleryPage() {
       <main className="mx-auto max-w-6xl px-4 py-10">
         <section className="grid items-end gap-8">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.24em] text-[#7A3316]">{tenant.name} community</p>
-            <h1 className="mt-3 max-w-2xl font-display text-4xl font-bold leading-[1.05] text-[#2B1810]">
+            <p className="text-xs font-bold uppercase tracking-[0.24em] text-theme-primary-text">{tenant.name} community</p>
+            <h1 className="mt-3 max-w-2xl font-display text-4xl font-bold leading-[1.05] text-theme-text-primary">
               Good food looks better together.
             </h1>
-            <p className="mt-5 max-w-xl text-base leading-7 text-stone-600">
+            <p className="mt-5 max-w-xl text-base leading-7 text-theme-text-secondary">
               See the dishes, beverages, and warm moments our guests have shared. Add yours to the wall.
             </p>
           </div>
-          <div className="rounded-3xl bg-[#7A3316] p-6 text-white shadow-2xs">
+          <div className="rounded-3xl bg-theme-primary p-6 text-theme-primary-foreground shadow-2xs">
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#F3E9DC] text-[#7A3316]">
+              <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-theme-primary-subtle text-theme-primary-text">
                 <Camera size={21} />
               </div>
               <div>
                 <div className="font-display text-xl font-bold">Your table, your story</div>
-                <div className="mt-1 text-sm text-stone-200">Share a photo and tell us how it felt.</div>
+                <div className="mt-1 text-sm opacity-85">Share a photo and tell us how it felt.</div>
               </div>
             </div>
           </div>
@@ -146,19 +146,19 @@ export default function GalleryPage() {
 
         <section className="mt-12 grid gap-6">
           {loading ? (
-            <div className="col-span-full flex min-h-56 items-center justify-center text-stone-400">
-              <Loader2 size={28} className="animate-spin text-[#2B1810]" />
+            <div className="col-span-full flex min-h-56 items-center justify-center text-theme-text-muted">
+              <Loader2 size={28} className="animate-spin text-theme-primary-text" />
             </div>
           ) : items.length === 0 ? (
-            <div className="col-span-full rounded-2xl border border-dashed border-[#EFE4D6] bg-[#FFFDF9] px-6 py-16 text-center shadow-2xs">
-              <ImagePlus className="mx-auto text-[#2B1810]" size={32} />
-              <h2 className="mt-4 font-display text-2xl font-bold text-[#2B1810]">Be the first on the wall</h2>
-              <p className="mt-2 text-sm text-stone-500">Share your {tenant.name} moment below.</p>
+            <div className="col-span-full rounded-2xl border border-dashed border-theme-border bg-theme-surface px-6 py-16 text-center shadow-2xs">
+              <ImagePlus className="mx-auto text-theme-primary-text" size={32} />
+              <h2 className="mt-4 font-display text-2xl font-bold text-theme-text-primary">Be the first on the wall</h2>
+              <p className="mt-2 text-sm text-theme-text-secondary">Share your {tenant.name} moment below.</p>
             </div>
           ) : (
             items.map((item) => (
-              <article key={item._id} className="group overflow-hidden rounded-2xl border border-[#EFE4D6] bg-[#FFFDF9] shadow-2xs transition hover:border-stone-400">
-                <div className="aspect-[4/3] overflow-hidden bg-[#F3E9DC]">
+              <article key={item._id} className="group overflow-hidden rounded-2xl border border-theme-border bg-theme-surface shadow-2xs transition hover:border-theme-border-strong">
+                <div className="aspect-[4/3] overflow-hidden bg-theme-surface-elevated">
                   <img
                     src={item.imageUrl}
                     alt={`${tenant.name} moment shared by ${item.customerName}`}
@@ -171,29 +171,29 @@ export default function GalleryPage() {
                 <div className="p-5">
                   <div className="flex items-center justify-between gap-3">
                     <Stars rating={item.rating} />
-                    <span className="text-xs font-bold uppercase tracking-[0.12em] text-stone-400">
+                    <span className="text-xs font-bold uppercase tracking-[0.12em] text-theme-text-muted">
                       {item.customerName}
                     </span>
                   </div>
-                  <p className="mt-4 text-sm leading-6 text-stone-700">“{item.review}”</p>
+                  <p className="mt-4 text-sm leading-6 text-theme-text-secondary">“{item.review}”</p>
                 </div>
               </article>
             ))
           )}
         </section>
 
-        <section className="mt-14 grid gap-8 rounded-3xl border border-[#EFE4D6] bg-[#FFFDF9] p-6 shadow-2xs">
+        <section className="mt-14 grid gap-8 rounded-3xl border border-theme-border bg-theme-surface p-6 shadow-2xs">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#7A3316]">Leave a little love</p>
-            <h2 className="mt-3 font-display text-4xl font-bold text-[#2B1810]">Add your moment</h2>
-            <p className="mt-4 text-sm leading-7 text-stone-600">
+            <p className="text-xs font-bold uppercase tracking-[0.2em] text-theme-primary-text">Leave a little love</p>
+            <h2 className="mt-3 font-display text-4xl font-bold text-theme-text-primary">Add your moment</h2>
+            <p className="mt-4 text-sm leading-7 text-theme-text-secondary">
               Tell the next guest what you ordered, who you came with, or what made you stay a little longer.
             </p>
           </div>
 
           <form onSubmit={submitReview} className="space-y-5">
             <div className="grid gap-5">
-              <label className="text-sm font-semibold text-[#2B1810]">
+              <label className="text-sm font-semibold text-theme-text-primary">
                 Your name *
                 <input
                   required
@@ -206,14 +206,14 @@ export default function GalleryPage() {
                 />
               </label>
               <div>
-                <div className="text-sm font-semibold text-[#2B1810]">Your rating</div>
+                <div className="text-sm font-semibold text-theme-text-primary">Your rating</div>
                 <div className="mt-2">
                   <Stars rating={form.rating} interactive onChange={(rating) => setForm({ ...form, rating })} />
                 </div>
               </div>
             </div>
 
-            <label className="block text-sm font-semibold text-[#2B1810]">
+            <label className="block text-sm font-semibold text-theme-text-primary">
               Your review *
               <textarea
                 required
@@ -227,24 +227,24 @@ export default function GalleryPage() {
             </label>
 
             <div>
-              <div className="text-sm font-semibold text-[#2B1810]">Your photo (optional)</div>
+              <div className="text-sm font-semibold text-theme-text-primary">Your photo (optional)</div>
               {preview ? (
-                <div className="relative mt-2 overflow-hidden rounded-2xl border border-[#EFE4D6] bg-[#FBF6EF]">
+                <div className="relative mt-2 overflow-hidden rounded-2xl border border-theme-border bg-theme-background">
                   <img src={preview} alt="Selected preview" width={400} height={200} className="h-48 w-full object-cover" />
                   <button
                     type="button"
                     onClick={() => { setPhoto(null); setPreview(''); }}
-                    className="absolute right-3 top-3 inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-full bg-[#7A3316]/90 text-white hover:bg-[#7A3316] transition"
+                    className="absolute right-3 top-3 inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-full bg-theme-primary/90 text-theme-primary-foreground hover:bg-theme-primary transition"
                     aria-label="Remove selected photo"
                   >
                     <X size={18} />
                   </button>
                 </div>
               ) : (
-                <label className="mt-2 flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-[#EFE4D6] bg-[#FBF6EF] px-4 py-8 text-center transition hover:border-stone-900 hover:bg-[#F3E9DC]">
-                  <ImagePlus className="text-[#2B1810]" size={26} />
-                  <span className="mt-2 text-sm font-semibold text-[#2B1810]">Choose a photo</span>
-                  <span className="mt-1 text-xs text-stone-400">JPG, PNG, or WEBP up to 5MB</span>
+                <label className="mt-2 flex cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-theme-border bg-theme-background px-4 py-8 text-center transition hover:border-theme-primary hover:bg-theme-surface-elevated">
+                  <ImagePlus className="text-theme-primary-text" size={26} />
+                  <span className="mt-2 text-sm font-semibold text-theme-text-primary">Choose a photo</span>
+                  <span className="mt-1 text-xs text-theme-text-muted">JPG, PNG, or WEBP up to 5MB</span>
                   <input type="file" accept="image/jpeg,image/png,image/webp" onChange={choosePhoto} className="sr-only" />
                 </label>
               )}

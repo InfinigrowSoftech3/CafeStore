@@ -11,7 +11,7 @@ export default function ProfileSection({
   const initial = user?.name?.charAt(0)?.toUpperCase() || 'A';
 
   return (
-    <div className="bg-[var(--sidebar-background,#FFFFFF)] border-t border-[var(--color-border,#E5E7EB)] p-3.5 shrink-0 space-y-2.5">
+    <div className="bg-[var(--theme-sidebar-background)] border-t border-[var(--theme-sidebar-border)] p-3.5 shrink-0 space-y-2.5">
       <NavLink
         to="/profile"
         onClick={onNavigate}
@@ -19,26 +19,26 @@ export default function ProfileSection({
         className={({ isActive }) =>
           `flex items-center gap-3 rounded-xl p-2 transition-colors duration-150 group border ${
             isActive
-              ? 'bg-[var(--color-primary-soft)] border-[var(--color-primary-border)] text-[var(--color-text-primary,#111827)]'
-              : 'bg-[var(--sidebar-background,#FFFFFF)] border-transparent hover:bg-[var(--sidebar-hover-background)] hover:border-[var(--color-primary-border)]'
+              ? 'bg-theme-primary-subtle border-theme-primary-border text-theme-text-primary'
+              : 'bg-[var(--theme-sidebar-background)] border-transparent hover:bg-[var(--theme-sidebar-hover)] hover:border-theme-primary-border'
           } ${isCollapsed ? 'justify-center p-1.5' : ''}`
         }
       >
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)] text-[var(--color-primary-foreground,#FFFFFF)] font-bold text-sm shadow-xs">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-theme-primary text-theme-primary-foreground font-bold text-sm shadow-xs">
           {initial}
         </div>
 
         {!isCollapsed && (
           <div className="min-w-0 flex-1 truncate">
             <div className="flex items-center justify-between gap-1.5 truncate">
-              <span className="truncate text-[13.5px] font-semibold text-[var(--color-text-primary,#111827)]">
+              <span className="truncate text-[13.5px] font-semibold text-theme-text-primary">
                 {user?.name || 'Staff'}
               </span>
-              <span className="shrink-0 rounded-md bg-[var(--color-primary-soft)] border border-[var(--color-primary-border)] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[var(--color-primary)] leading-none">
+              <span className="shrink-0 rounded-md bg-theme-primary-subtle border border-theme-primary-border px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-theme-primary-text leading-none">
                 {roleLabel}
               </span>
             </div>
-            <div className="truncate text-[11px] text-[var(--color-text-secondary,#64748B)] mt-0.5">
+            <div className="truncate text-[11px] text-theme-text-secondary mt-0.5">
               {user?.email || ''}
             </div>
           </div>
@@ -47,7 +47,7 @@ export default function ProfileSection({
         {!isCollapsed && (
           <ChevronDown
             size={15}
-            className="text-[var(--color-text-secondary,#64748B)] group-hover:text-[var(--color-primary)] transition-colors duration-150 shrink-0"
+            className="text-theme-text-secondary group-hover:text-theme-primary-text transition-colors duration-150 shrink-0"
           />
         )}
       </NavLink>
@@ -56,11 +56,11 @@ export default function ProfileSection({
         type="button"
         onClick={onLogout}
         title={isCollapsed ? 'Sign Out' : undefined}
-        className={`w-full flex items-center justify-center gap-2 rounded-xl py-2.5 px-3 border border-[var(--color-primary)] bg-[var(--sidebar-background,#FFFFFF)] hover:bg-[var(--sidebar-hover-background)] text-[var(--color-primary)] text-xs font-semibold transition-colors duration-150 cursor-pointer ${
+        className={`w-full flex items-center justify-center gap-2 rounded-xl py-2.5 px-3 border border-theme-primary bg-[var(--theme-sidebar-background)] hover:bg-[var(--theme-sidebar-hover)] text-theme-primary-text text-xs font-semibold transition-colors duration-150 cursor-pointer ${
           isCollapsed ? 'px-0' : ''
         }`}
       >
-        <LogOut size={15} className="shrink-0 text-[var(--color-primary)]" />
+        <LogOut size={15} className="shrink-0 text-theme-primary-text" />
         {!isCollapsed && <span>Sign Out</span>}
       </button>
     </div>

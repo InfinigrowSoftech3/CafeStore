@@ -647,10 +647,10 @@ export default function KitchenDisplayPage({ user, onLogout }) {
         {(loadError || !isOnline) && (
           <div
             role="status"
-            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-900"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-theme-warning-border bg-theme-warning-bg px-4 py-3 text-xs font-semibold text-theme-warning-text"
           >
             <div className="flex items-center gap-2">
-              <AlertCircle size={16} className="shrink-0 text-[#F59E0B]" />
+              <AlertCircle size={16} className="shrink-0 text-theme-warning" />
               <span>
                 {!isOnline
                   ? 'Offline mode active — displaying cached kitchen tickets until network resumes.'
@@ -660,7 +660,7 @@ export default function KitchenDisplayPage({ user, onLogout }) {
             <button
               type="button"
               onClick={resyncAll}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 bg-white px-3 py-1 text-xs font-bold text-amber-900 transition hover:bg-amber-100 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-theme-warning-border bg-theme-surface px-3 py-1 text-xs font-bold text-theme-warning-text transition hover:bg-theme-surface-elevated cursor-pointer"
             >
               <RefreshCw size={12} />
               Retry

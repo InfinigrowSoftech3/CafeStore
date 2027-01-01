@@ -52,8 +52,8 @@ export default function Drawer({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.15 }}
             onClick={onClose}
-            className="fixed inset-0"
-            style={{ backgroundColor: 'var(--drawer-backdrop)', backdropFilter: 'blur(4px)' }}
+            className="fixed inset-0 backdrop-blur-xs"
+            style={{ backgroundColor: 'var(--drawer-backdrop, var(--theme-modal-overlay))' }}
           />
 
           {/* Drawer content */}
@@ -62,24 +62,19 @@ export default function Drawer({
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 25, stiffness: 240 }}
-            className={`relative z-10 flex h-full w-full ${responsiveWidthClass} max-w-full flex-col custom-scrollbar touch-scroll border-l`}
+            className={`relative z-10 flex h-full w-full ${responsiveWidthClass} max-w-full flex-col custom-scrollbar touch-scroll border-l border-theme-border bg-theme-card text-theme-text-primary`}
             style={{
-              backgroundColor: 'var(--bg-card)',
-              borderColor: 'var(--border-primary)',
-              boxShadow: 'var(--popover-shadow)',
-              color: 'var(--text-primary)',
+              boxShadow: 'var(--theme-shadow)',
             }}
           >
             {/* Header */}
-            <div className="flex items-center justify-between border-b px-4 sm:px-6 py-4 sm:py-5 pt-[max(1rem,env(safe-area-inset-top))] shrink-0"
-              style={{ borderColor: 'var(--border-primary)', backgroundColor: 'var(--hover-bg)/50' }}
-            >
+            <div className="flex items-center justify-between border-b border-theme-border bg-theme-surface-elevated/60 px-4 sm:px-6 py-4 sm:py-5 pt-[max(1rem,env(safe-area-inset-top))] shrink-0">
               <div className="min-w-0 pr-2">
-                <h2 className="font-display text-base sm:text-lg font-bold text-[var(--text-primary)] tracking-tight truncate">
+                <h2 className="font-display text-base sm:text-lg font-bold text-theme-text-primary tracking-tight truncate">
                   {title}
                 </h2>
                 {subtitle && (
-                  <p className="mt-0.5 text-xs text-[var(--text-muted)] font-medium leading-relaxed truncate">
+                  <p className="mt-0.5 text-xs text-theme-text-muted font-medium leading-relaxed truncate">
                     {subtitle}
                   </p>
                 )}
@@ -87,7 +82,7 @@ export default function Drawer({
               <button
                 type="button"
                 onClick={onClose}
-                className="flex h-9 w-9 items-center justify-center rounded-xl border border-transparent text-[var(--text-muted)] hover:border-[var(--border-primary)] hover:bg-[var(--hover-bg)] hover:text-[var(--text-primary)] transition active:scale-95 shrink-0"
+                className="flex h-9 w-9 items-center justify-center rounded-xl border border-transparent text-theme-text-muted hover:border-theme-border hover:bg-theme-hover hover:text-theme-text-primary transition active:scale-95 shrink-0"
                 aria-label="Close panel"
               >
                 <X size={18} />
@@ -101,9 +96,7 @@ export default function Drawer({
 
             {/* Footer */}
             {footer && (
-              <div className="border-t px-4 sm:px-6 py-3.5 sm:py-4 pb-[max(1rem,env(safe-area-inset-bottom))] shrink-0"
-                style={{ borderColor: 'var(--border-primary)/80', backgroundColor: 'var(--hover-bg)/80' }}
-              >
+              <div className="border-t border-theme-border bg-theme-surface-elevated/80 px-4 sm:px-6 py-3.5 sm:py-4 pb-[max(1rem,env(safe-area-inset-bottom))] shrink-0">
                 {footer}
               </div>
             )}

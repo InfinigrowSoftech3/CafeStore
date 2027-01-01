@@ -31,29 +31,29 @@ export default function KdsSettingsView({
   return (
     <div className="space-y-6 max-w-4xl">
       <div>
-        <h2 className="font-display text-2xl font-extrabold tracking-tight text-[#111827]">
+        <h2 className="font-display text-2xl font-extrabold tracking-tight text-theme-text-primary">
           KDS Settings
         </h2>
-        <p className="mt-1 text-xs font-medium text-[#64748B] sm:text-sm">
+        <p className="mt-1 text-xs font-medium text-theme-text-secondary sm:text-sm">
           Configure kitchen audio cues, fullscreen display mode, timer alerts, and inspect terminal connectivity.
         </p>
       </div>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         {/* Audio & Display Controls */}
-        <section className="rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-xs space-y-4">
-          <h3 className="font-display text-base font-extrabold text-[#111827]">
+        <section className="rounded-2xl border border-theme-border bg-theme-card p-5 shadow-xs space-y-4">
+          <h3 className="font-display text-base font-extrabold text-theme-text-primary">
             Sound & Screen Mode
           </h3>
 
-          <div className="flex items-center justify-between gap-4 rounded-xl border border-[var(--color-border,#E5E7EB)] bg-[var(--color-background,#F8FAF9)] p-3.5">
+          <div className="flex items-center justify-between gap-4 rounded-xl border border-theme-border bg-theme-background p-3.5">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-primary-soft,#DCFCE7)] text-[var(--color-primary,#047857)]">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-theme-primary-subtle text-theme-primary-text">
                 {settings.audioEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}
               </div>
               <div>
-                <div className="text-xs font-bold text-[var(--color-text-primary,#111827)]">Sound Notifications</div>
-                <div className="text-[11px] text-[var(--color-text-secondary,#64748B)]">
+                <div className="text-xs font-bold text-theme-text-primary">Sound Notifications</div>
+                <div className="text-[11px] text-theme-text-secondary">
                   Chime on new orders, delays, and ready handoffs
                 </div>
               </div>
@@ -65,8 +65,8 @@ export default function KdsSettingsView({
               }
               className={`rounded-xl px-4 py-2 text-xs font-extrabold transition cursor-pointer ${
                 settings.audioEnabled
-                  ? 'bg-[var(--color-primary,#047857)] text-[var(--color-primary-foreground,#FFFFFF)]'
-                  : 'border border-[var(--color-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)] text-[var(--color-text-secondary,#64748B)]'
+                  ? 'bg-theme-primary text-theme-primary-foreground'
+                  : 'border border-theme-border bg-theme-surface text-theme-text-secondary'
               }`}
             >
               {settings.audioEnabled ? 'ON' : 'OFF'}
@@ -77,34 +77,34 @@ export default function KdsSettingsView({
             <button
               type="button"
               onClick={() => playKdsSound('new-order')}
-              className="rounded-xl border border-[var(--color-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)] px-3 py-1.5 text-xs font-semibold text-[var(--color-primary,#047857)] hover:bg-[var(--color-primary-soft,#ECFDF5)] cursor-pointer"
+              className="rounded-xl border border-theme-border bg-theme-surface px-3 py-1.5 text-xs font-semibold text-theme-primary-text hover:bg-theme-primary-subtle cursor-pointer"
             >
               Test New Order Chime
             </button>
             <button
               type="button"
               onClick={() => playKdsSound('delayed')}
-              className="rounded-xl border border-[var(--color-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)] px-3 py-1.5 text-xs font-semibold text-amber-800 hover:bg-amber-50 cursor-pointer"
+              className="rounded-xl border border-theme-border bg-theme-surface px-3 py-1.5 text-xs font-semibold text-theme-warning-text hover:bg-theme-warning-bg cursor-pointer"
             >
               Test Delay Tone
             </button>
             <button
               type="button"
               onClick={() => playKdsSound('ready')}
-              className="rounded-xl border border-[var(--color-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)] px-3 py-1.5 text-xs font-semibold text-[#16A34A] hover:bg-[#DCFCE7]/50 cursor-pointer"
+              className="rounded-xl border border-theme-border bg-theme-surface px-3 py-1.5 text-xs font-semibold text-theme-success-text hover:bg-theme-success-bg cursor-pointer"
             >
               Test Ready Tone
             </button>
           </div>
 
-          <div className="flex items-center justify-between gap-4 rounded-xl border border-[var(--color-border,#E5E7EB)] bg-[var(--color-background,#F8FAF9)] p-3.5">
+          <div className="flex items-center justify-between gap-4 rounded-xl border border-theme-border bg-theme-background p-3.5">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-primary-soft,#DCFCE7)] text-[var(--color-primary,#047857)]">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-theme-primary-subtle text-theme-primary-text">
                 {isFullscreen ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
               </div>
               <div>
-                <div className="text-xs font-bold text-[var(--color-text-primary,#111827)]">Fullscreen Kitchen Mode</div>
-                <div className="text-[11px] text-[var(--color-text-secondary,#64748B)]">
+                <div className="text-xs font-bold text-theme-text-primary">Fullscreen Kitchen Mode</div>
+                <div className="text-[11px] text-theme-text-secondary">
                   Maximize screen real estate on kitchen monitors
                 </div>
               </div>
@@ -114,8 +114,8 @@ export default function KdsSettingsView({
               onClick={onToggleFullscreen}
               className={`rounded-xl px-4 py-2 text-xs font-extrabold transition cursor-pointer ${
                 isFullscreen
-                  ? 'bg-[var(--color-primary,#047857)] text-[var(--color-primary-foreground,#FFFFFF)]'
-                  : 'border border-[var(--color-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)] text-[var(--color-primary,#047857)]'
+                  ? 'bg-theme-primary text-theme-primary-foreground'
+                  : 'border border-theme-border bg-theme-surface text-theme-primary-text'
               }`}
             >
               {isFullscreen ? 'Exit' : 'Enter'}
@@ -124,41 +124,41 @@ export default function KdsSettingsView({
         </section>
 
         {/* Display Preferences & Timer Thresholds */}
-        <section className="rounded-2xl border border-[var(--color-border,#E5E7EB)] bg-[var(--color-card,#FFFFFF)] p-5 shadow-xs space-y-4">
-          <h3 className="font-display text-base font-extrabold text-[var(--color-text-primary,#111827)]">
+        <section className="rounded-2xl border border-theme-border bg-theme-card p-5 shadow-xs space-y-4">
+          <h3 className="font-display text-base font-extrabold text-theme-text-primary">
             Display & Preparation Timers
           </h3>
 
-          <label className="flex items-center justify-between gap-3 rounded-xl border border-[var(--color-border,#E5E7EB)] p-3 cursor-pointer">
+          <label className="flex items-center justify-between gap-3 rounded-xl border border-theme-border p-3 cursor-pointer">
             <div>
-              <div className="text-xs font-bold text-[var(--color-text-primary,#111827)]">Compact Ticket Layout</div>
-              <div className="text-[11px] text-[var(--color-text-secondary,#64748B)]">Fit more tickets per screen row</div>
+              <div className="text-xs font-bold text-theme-text-primary">Compact Ticket Layout</div>
+              <div className="text-[11px] text-theme-text-secondary">Fit more tickets per screen row</div>
             </div>
             <input
               type="checkbox"
               checked={Boolean(settings.compactCards)}
               onChange={(e) => onUpdateSettings({ compactCards: e.target.checked })}
-              className="h-4 w-4 accent-[var(--color-primary,#047857)]"
+              className="h-4 w-4 accent-[var(--theme-primary)]"
             />
           </label>
 
-          <label className="flex items-center justify-between gap-3 rounded-xl border border-[var(--color-border,#E5E7EB)] p-3 cursor-pointer">
+          <label className="flex items-center justify-between gap-3 rounded-xl border border-theme-border p-3 cursor-pointer">
             <div>
-              <div className="text-xs font-bold text-[var(--color-text-primary,#111827)]">Show Checked Items on Tickets</div>
-              <div className="text-[11px] text-[var(--color-text-secondary,#64748B)]">Keep completed items struck-through instead of hiding</div>
+              <div className="text-xs font-bold text-theme-text-primary">Show Checked Items on Tickets</div>
+              <div className="text-[11px] text-theme-text-secondary">Keep completed items struck-through instead of hiding</div>
             </div>
             <input
               type="checkbox"
               checked={Boolean(settings.showCompletedItems)}
               onChange={(e) => onUpdateSettings({ showCompletedItems: e.target.checked })}
-              className="h-4 w-4 accent-[var(--color-primary,#047857)]"
+              className="h-4 w-4 accent-[var(--theme-primary)]"
             />
           </label>
 
           <div className="grid grid-cols-2 gap-3 pt-1">
-            <div className="rounded-xl border border-[var(--color-border,#E5E7EB)] bg-[var(--color-background,#F8FAF9)] p-3">
-              <label className="flex items-center gap-1.5 text-[11px] font-bold text-[var(--color-text-primary,#111827)]">
-                <Clock size={12} className="text-amber-600" />
+            <div className="rounded-xl border border-theme-border bg-theme-background p-3">
+              <label className="flex items-center gap-1.5 text-[11px] font-bold text-theme-text-primary">
+                <Clock size={12} className="text-theme-warning" />
                 Warning Alert (min)
               </label>
               <input
@@ -172,13 +172,13 @@ export default function KdsSettingsView({
                     warningMinutes: Math.max(3, Math.min(45, Number(e.target.value) || 10)),
                   })
                 }
-                className="mt-1.5 h-9 w-full rounded-lg border border-[var(--color-input-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)] px-2.5 text-xs font-bold text-[var(--color-text-primary,#111827)]"
+                className="mt-1.5 h-9 w-full rounded-lg border border-theme-input-border bg-theme-input-bg px-2.5 text-xs font-bold text-theme-text-primary"
               />
             </div>
 
-            <div className="rounded-xl border border-[var(--color-border,#E5E7EB)] bg-[var(--color-background,#F8FAF9)] p-3">
-              <label className="flex items-center gap-1.5 text-[11px] font-bold text-[var(--color-text-primary,#111827)]">
-                <Clock size={12} className="text-red-600" />
+            <div className="rounded-xl border border-theme-border bg-theme-background p-3">
+              <label className="flex items-center gap-1.5 text-[11px] font-bold text-theme-text-primary">
+                <Clock size={12} className="text-theme-danger" />
                 Delayed Alert (min)
               </label>
               <input
@@ -192,67 +192,67 @@ export default function KdsSettingsView({
                     delayedMinutes: Math.max(5, Math.min(90, Number(e.target.value) || 20)),
                   })
                 }
-                className="mt-1.5 h-9 w-full rounded-lg border border-[var(--color-input-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)] px-2.5 text-xs font-bold text-[var(--color-text-primary,#111827)]"
+                className="mt-1.5 h-9 w-full rounded-lg border border-theme-input-border bg-theme-input-bg px-2.5 text-xs font-bold text-theme-text-primary"
               />
             </div>
           </div>
         </section>
 
         {/* Assigned Terminal Information */}
-        <section className="rounded-2xl border border-[var(--color-border,#E5E7EB)] bg-[var(--color-card,#FFFFFF)] p-5 shadow-xs space-y-3">
+        <section className="rounded-2xl border border-theme-border bg-theme-card p-5 shadow-xs space-y-3">
           <div className="flex items-center gap-2">
-            <Monitor size={17} className="text-[var(--color-primary,#047857)]" />
-            <h3 className="font-display text-base font-extrabold text-[var(--color-text-primary,#111827)]">
+            <Monitor size={17} className="text-theme-primary-text" />
+            <h3 className="font-display text-base font-extrabold text-theme-text-primary">
               Assigned Terminal Information
             </h3>
           </div>
-          <dl className="divide-y divide-[var(--color-border,#E5E7EB)] text-xs">
+          <dl className="divide-y divide-theme-divider text-xs">
             <div className="flex justify-between py-2">
-              <dt className="font-medium text-[var(--color-text-secondary,#64748B)]">Terminal Type</dt>
-              <dd className="font-bold text-[var(--color-text-primary,#111827)]">Kitchen Display System (KDS)</dd>
+              <dt className="font-medium text-theme-text-secondary">Terminal Type</dt>
+              <dd className="font-bold text-theme-text-primary">Kitchen Display System (KDS)</dd>
             </div>
             <div className="flex justify-between py-2">
-              <dt className="font-medium text-[var(--color-text-secondary,#64748B)]">Assigned Branch</dt>
-              <dd className="font-bold text-[var(--color-primary,#047857)]">{branchName || 'Main Branch'}</dd>
+              <dt className="font-medium text-theme-text-secondary">Assigned Branch</dt>
+              <dd className="font-bold text-theme-primary-text">{branchName || 'Main Branch'}</dd>
             </div>
             <div className="flex justify-between py-2">
-              <dt className="font-medium text-[var(--color-text-secondary,#64748B)]">Assigned Kitchen Station</dt>
-              <dd className="font-bold text-[var(--color-primary,#047857)]">{stationLabel}</dd>
+              <dt className="font-medium text-theme-text-secondary">Assigned Kitchen Station</dt>
+              <dd className="font-bold text-theme-primary-text">{stationLabel}</dd>
             </div>
             <div className="flex justify-between py-2">
-              <dt className="font-medium text-[var(--color-text-secondary,#64748B)]">Operator</dt>
-              <dd className="font-bold text-[var(--color-text-primary,#111827)]">{user?.name || 'Staff'}</dd>
+              <dt className="font-medium text-theme-text-secondary">Operator</dt>
+              <dd className="font-bold text-theme-text-primary">{user?.name || 'Staff'}</dd>
             </div>
             <div className="flex justify-between py-2">
-              <dt className="font-medium text-[var(--color-text-secondary,#64748B)]">Role & Access</dt>
-              <dd className="font-bold text-[var(--color-text-primary,#111827)]">{roleLabel}</dd>
+              <dt className="font-medium text-theme-text-secondary">Role & Access</dt>
+              <dd className="font-bold text-theme-text-primary">{roleLabel}</dd>
             </div>
           </dl>
         </section>
 
         {/* Connection Diagnostics */}
-        <section className="rounded-2xl border border-[var(--color-border,#E5E7EB)] bg-[var(--color-card,#FFFFFF)] p-5 shadow-xs space-y-4">
+        <section className="rounded-2xl border border-theme-border bg-theme-card p-5 shadow-xs space-y-4">
           <div className="flex items-center gap-2">
             {isOnline ? (
-              <Wifi size={17} className="text-[#16A34A]" />
+              <Wifi size={17} className="text-theme-success" />
             ) : (
-              <WifiOff size={17} className="text-red-600" />
+              <WifiOff size={17} className="text-theme-danger" />
             )}
-            <h3 className="font-display text-base font-extrabold text-[var(--color-text-primary,#111827)]">
+            <h3 className="font-display text-base font-extrabold text-theme-text-primary">
               Connection & Sync Status
             </h3>
           </div>
 
           <div className="space-y-2 text-xs">
-            <div className="flex items-center justify-between rounded-xl bg-[var(--color-background,#F8FAF9)] px-3.5 py-2.5">
-              <span className="font-medium text-[var(--color-text-secondary,#64748B)]">Network Connection</span>
-              <span className={`font-bold ${isOnline ? 'text-[#16A34A]' : 'text-red-600'}`}>
+            <div className="flex items-center justify-between rounded-xl bg-theme-background px-3.5 py-2.5">
+              <span className="font-medium text-theme-text-secondary">Network Connection</span>
+              <span className={`font-bold ${isOnline ? 'text-theme-success-text' : 'text-theme-danger-text'}`}>
                 {isOnline ? 'Online' : 'Offline'}
               </span>
             </div>
-            <div className="flex items-center justify-between rounded-xl bg-[var(--color-background,#F8FAF9)] px-3.5 py-2.5">
-              <span className="font-medium text-[var(--color-text-secondary,#64748B)]">Live Order Stream (Socket.IO)</span>
-              <span className={`font-bold ${sseConnected ? 'text-[#16A34A]' : 'text-amber-700'}`}>
+            <div className="flex items-center justify-between rounded-xl bg-theme-background px-3.5 py-2.5">
+              <span className="font-medium text-theme-text-secondary">Live Order Stream (Socket.IO)</span>
+              <span className={`font-bold ${sseConnected ? 'text-theme-success-text' : 'text-theme-warning-text'}`}>
                 {sseConnected ? 'Connected · Real-Time' : 'Reconnecting / Polling'}
               </span>
             </div>
@@ -262,7 +262,7 @@ export default function KdsSettingsView({
             type="button"
             disabled={loading}
             onClick={onResync}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--color-primary,#047857)] px-4 py-2.5 text-xs font-bold text-[var(--color-primary-foreground,#FFFFFF)] transition hover:bg-[var(--color-primary-hover,#065F46)] disabled:opacity-60 cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-theme-primary px-4 py-2.5 text-xs font-bold text-theme-primary-foreground transition hover:bg-theme-primary-hover disabled:opacity-60 cursor-pointer"
           >
             <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
             Force Resync Orders & Menu

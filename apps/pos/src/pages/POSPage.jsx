@@ -946,7 +946,7 @@ export default function POSPage({ onLogout, user: propUser }) {
       }
     >
       {/* Mobile/Tablet Service Mode Bar (< lg) */}
-      <div className="border-b border-[#E5E7EB] bg-white px-3.5 py-2 lg:hidden shrink-0">
+      <div className="border-b border-theme-border bg-theme-surface px-3.5 py-2 lg:hidden shrink-0">
         <ServiceModeSelector
           compact
           orderType={orderType}
@@ -957,7 +957,7 @@ export default function POSPage({ onLogout, user: propUser }) {
       </div>
 
       {/* 5. Menu Search & Station Filters */}
-      <div className="flex shrink-0 flex-col gap-3 border-b border-[#E5E7EB] bg-white p-3.5 sm:flex-row sm:items-center">
+      <div className="flex shrink-0 flex-col gap-3 border-b border-theme-border bg-theme-surface p-3.5 sm:flex-row sm:items-center">
         <div className="flex-1">
           <SearchInput
             ref={searchInputRef}
@@ -1001,12 +1001,12 @@ export default function POSPage({ onLogout, user: propUser }) {
       />
 
       {/* Mobile Bottom Ticket Bar (< lg) */}
-      <div className="flex shrink-0 items-center justify-between gap-3 border-t border-[var(--color-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)] p-3 shadow-[0_-4px_16px_rgba(17,24,39,0.06)] lg:hidden">
+      <div className="flex shrink-0 items-center justify-between gap-3 border-t border-theme-border bg-theme-surface p-3 shadow-[0_-4px_16px_rgba(0,0,0,0.08)] lg:hidden">
         <div>
-          <span className="block text-[11px] font-bold uppercase text-[var(--color-text-secondary,#64748B)]">
+          <span className="block text-[11px] font-bold uppercase text-theme-text-secondary">
             {cart.length} Item{cart.length === 1 ? '' : 's'} in Ticket
           </span>
-          <span className="font-display text-xl font-bold text-[var(--color-primary,#047857)] tabular-nums">
+          <span className="font-display text-xl font-bold text-theme-primary-text tabular-nums">
             {formatMoney(totalAmount, currency)}
           </span>
         </div>

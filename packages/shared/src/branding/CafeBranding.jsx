@@ -1,6 +1,11 @@
 import { useState, useEffect } from 'react';
 import { BuiltInLogoSvg, LOGO_TYPOGRAPHY_OPTIONS, deriveCafeInitials } from './LogoTemplates.jsx';
-import { getThemeTokens } from '../themes.js';
+import {
+  generateThemeScaleFromHex,
+  getThemeTokens,
+  isValidHex,
+  normalizeHex,
+} from '../themes.js';
 
 const SHAPE_ROUNDED = {
   original: 'rounded-xl',
@@ -44,7 +49,16 @@ export function CafeLogo({
 
   const themeId = tenant?.branding?.theme || tenant?.theme || 'emerald';
   const themeVariant = variantOverride || effectiveSettings?.variant || tenant?.branding?.appearance || tenant?.appearance || 'light';
-  const { palette } = getThemeTokens(themeId, themeVariant);
+  const basePalette = getThemeTokens(themeId, themeVariant).palette;
+  const savedPrimary = tenant?.branding?.primaryColor;
+  const usesCustomBrandPrimary =
+    tenant?.branding?.useCustomPrimary === true || themeId === 'custom';
+  const customScale = usesCustomBrandPrimary && isValidHex(savedPrimary)
+    ? generateThemeScaleFromHex(normalizeHex(savedPrimary, basePalette.primary), themeVariant)
+    : null;
+  const palette = customScale
+    ? { ...basePalette, primary: customScale.primary, primaryForeground: customScale.primaryForeground }
+    : basePalette;
 
   const shape = shapeOverride || effectiveSettings?.shape || 'square';
   const hasCustomImage =

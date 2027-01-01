@@ -43,13 +43,13 @@ export default function DesktopOrderSidebar({ onOpenScanner, isKitchenOpen = tru
           aria-label={tableNumber ? `Connected to Table ${tableNumber}, click to switch` : 'Scan table QR code'}
           className={`inline-flex min-h-[32px] items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-semibold transition-colors ${
             tableNumber
-              ? 'border-[var(--success-border,#86EFAC)] bg-[var(--success-bg,rgba(22,163,74,0.1))] text-[var(--success-text,#166534)]'
+              ? 'border-theme-success-border bg-theme-success-bg text-theme-success-text'
               : 'border-[var(--border)] bg-[var(--surface-elevated)] text-[var(--primary)] hover:border-[var(--primary)]'
           }`}
         >
           {tableNumber ? (
             <>
-              <span className="h-1.5 w-1.5 rounded-full bg-[var(--success,#16A34A)]" aria-hidden="true" />
+              <span className="h-1.5 w-1.5 rounded-full bg-theme-success" aria-hidden="true" />
               <span>Table {String(tableNumber).padStart(2, '0')}</span>
             </>
           ) : (
@@ -118,7 +118,7 @@ export default function DesktopOrderSidebar({ onOpenScanner, isKitchenOpen = tru
                       type="button"
                       onClick={() => removeItem(item.key)}
                       aria-label={`Remove ${item.name}`}
-                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[var(--text-secondary)] transition-colors hover:bg-[var(--danger-bg,rgba(220,38,38,0.1))] hover:text-[var(--danger,#DC2626)]"
+                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[var(--text-secondary)] transition-colors hover:bg-theme-danger-bg hover:text-theme-danger-text"
                     >
                       <Trash2 size={14} strokeWidth={1.75} aria-hidden="true" />
                     </button>
@@ -215,7 +215,7 @@ export default function DesktopOrderSidebar({ onOpenScanner, isKitchenOpen = tru
                       clearCart();
                       setConfirmClear(false);
                     }}
-                    className="rounded-full bg-[var(--danger-bg,rgba(220,38,38,0.1))] px-2.5 py-1 font-semibold text-[var(--danger,#DC2626)] hover:opacity-90"
+                    className="rounded-full bg-theme-danger-bg px-2.5 py-1 font-semibold text-theme-danger-text hover:opacity-90"
                   >
                     Clear
                   </button>
@@ -225,7 +225,7 @@ export default function DesktopOrderSidebar({ onOpenScanner, isKitchenOpen = tru
               <button
                 type="button"
                 onClick={() => setConfirmClear(true)}
-                className="w-full py-1 text-center text-xs font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--danger,#DC2626)]"
+                className="w-full py-1 text-center text-xs font-medium text-[var(--text-secondary)] transition-colors hover:text-theme-danger-text"
               >
                 Clear order
               </button>

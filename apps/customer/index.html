@@ -10,6 +10,36 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#193C32" />
+    <script>
+      (function () {
+        try {
+          var p = location.pathname || '/';
+          var s = location.search || '';
+          var isStorefront = /^\/(menu|about|cart|checkout|bill|offers|gallery|receipt|orders|order-confirm|track|unsubscribe)(\/|$)/.test(p)
+            || /[?&](cafe|cafeSlug|cafeId|tenant|slug|token|tableToken|table)=/.test(s);
+          if (!isStorefront) return;
+          var raw = localStorage.getItem('cafe_theme_boot_v1');
+          if (!raw) return;
+          var snap = JSON.parse(raw);
+          var root = document.documentElement;
+          var appearance = snap.appearance === 'dark' ? 'dark' : 'light';
+          if (snap.theme) root.setAttribute('data-cafe-theme', snap.theme);
+          root.setAttribute('data-theme', appearance);
+          root.classList.toggle('dark', appearance === 'dark');
+          root.classList.toggle('light', appearance !== 'dark');
+          root.style.colorScheme = appearance;
+          if (snap.vars && typeof snap.vars === 'object') {
+            Object.keys(snap.vars).forEach(function (k) {
+              root.style.setProperty(k, snap.vars[k]);
+            });
+          }
+          if (snap.primaryColor) {
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', snap.primaryColor);
+          }
+        } catch (e) {}
+      })();
+    </script>
     
     <!-- Primary Metadata -->
     <title>INFINIDINE — The Operating System for Modern Cafés</title>

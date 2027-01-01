@@ -17,7 +17,7 @@ export default function Button({
 }) {
   const busy = loading || isLoading;
   const baseClasses =
-    'relative inline-flex items-center justify-center font-semibold tracking-tight rounded-xl select-none transition-colors duration-150 touch-press disabled:bg-[var(--button-disabled-background,#F1F5F9)] disabled:text-[var(--color-text-secondary,#64748B)] disabled:border-[var(--color-border,#E5E7EB)] disabled:pointer-events-none disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary,#047857)] focus-visible:ring-offset-2';
+    'relative inline-flex items-center justify-center font-semibold tracking-tight rounded-xl select-none transition-colors duration-150 touch-press disabled:bg-theme-surface-muted disabled:text-theme-text-muted disabled:border-theme-border disabled:pointer-events-none disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-theme-primary focus-visible:ring-offset-2';
 
   const sizeClasses = {
     sm: 'min-h-[38px] px-3 py-1.5 text-xs gap-1.5',
@@ -27,16 +27,16 @@ export default function Button({
 
   const variantClasses = {
     primary:
-      'bg-[var(--button-primary-background,var(--color-primary,#047857))] text-[var(--button-primary-text,#FFFFFF)] hover:bg-[var(--color-primary-hover,#065F46)] shadow-xs border border-[var(--color-primary,#047857)]',
+      'bg-theme-primary text-theme-primary-foreground hover:bg-theme-primary-hover shadow-xs border border-theme-primary',
     secondary:
-      'bg-[var(--button-secondary-background,var(--color-surface,#FFFFFF))] text-[var(--button-secondary-text,var(--color-text-primary,#111827))] hover:bg-[var(--button-hover-background,var(--color-primary-soft,#ECFDF5))] hover:text-[var(--color-primary,#047857)] border border-[var(--color-border,#E5E7EB)] hover:border-[var(--color-primary-border,#A7F3D0)] shadow-2xs',
+      'bg-theme-surface text-theme-text-primary hover:bg-theme-primary-subtle hover:text-theme-primary-text border border-theme-border hover:border-theme-primary-border shadow-2xs',
     ghost:
-      'bg-transparent text-[var(--color-text-secondary,#64748B)] hover:text-[var(--color-primary,#047857)] hover:bg-[var(--color-primary-soft,#ECFDF5)]',
+      'bg-transparent text-theme-text-secondary hover:text-theme-primary-text hover:bg-theme-primary-subtle',
     danger:
-      'bg-red-50 text-[#EF4444] hover:bg-red-100 border border-red-200',
+      'bg-theme-danger-bg text-theme-danger-text hover:opacity-90 border border-theme-danger-border',
     outline:
-      'bg-[var(--color-surface,#FFFFFF)] text-[var(--color-primary,#047857)] border border-[var(--color-primary,#047857)] hover:bg-[var(--color-primary-soft,#ECFDF5)]',
-  }[variant] || 'bg-[var(--color-primary,#047857)] text-[var(--color-primary-foreground,#FFFFFF)] hover:bg-[var(--color-primary-hover,#065F46)]';
+      'bg-theme-surface text-theme-primary-text border border-theme-primary hover:bg-theme-primary-subtle',
+  }[variant] || 'bg-theme-primary text-theme-primary-foreground hover:bg-theme-primary-hover';
 
   return (
     <button

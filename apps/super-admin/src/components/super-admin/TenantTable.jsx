@@ -6,6 +6,7 @@ import {
   Layers, UtensilsCrossed, Calendar, Mail, User, Sparkles, Pencil
 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { CafeLogo } from '@cafe/shared';
 import { env } from '../../config/env';
 
 // Plan Quota Caps for visual usage progress calculation
@@ -351,11 +352,7 @@ export default function TenantTable({
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
                         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[var(--sa-primary-subtle)] to-[var(--sa-primary-tint)] border border-[var(--sa-primary-border)] text-[var(--sa-primary)] font-bold text-xs shadow-inner">
-                          {t.settings?.logoUrl ? (
-                            <img src={t.settings.logoUrl} alt="" className="h-full w-full rounded-xl object-cover" />
-                          ) : (
-                            getAvatarInitials(t.name)
-                          )}
+                          <CafeLogo tenant={t} logoUrl={t.settings?.logoUrl || ''} name={t.name} size={40} roundedClass="rounded-xl" />
                         </div>
 
                         <div className="min-w-0 truncate">
@@ -520,11 +517,7 @@ export default function TenantTable({
                         <td className={`${density === 'compact' ? 'py-2.5' : 'py-3.5'} px-4`}>
                           <div className="flex items-center gap-3">
                             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[var(--sa-primary-subtle)] to-[var(--sa-primary-tint)] border border-[var(--sa-primary-border)] text-[var(--sa-primary)] font-bold text-xs shadow-inner">
-                              {t.settings?.logoUrl ? (
-                                <img src={t.settings.logoUrl} alt="" className="h-full w-full rounded-xl object-cover" />
-                              ) : (
-                                getAvatarInitials(t.name)
-                              )}
+                              <CafeLogo tenant={t} logoUrl={t.settings?.logoUrl || ''} name={t.name} size={36} roundedClass="rounded-xl" />
                             </div>
 
                             <div>

@@ -56,15 +56,15 @@ export default function CheckoutPanel({
     customerPhone.length > 0 && customerPhone.length < 10;
 
   return (
-    <div className="flex h-full flex-col overflow-hidden bg-[var(--color-surface,#FFFFFF)] text-[var(--color-text-primary,#111827)] select-none">
+    <div className="flex h-full flex-col overflow-hidden bg-theme-surface text-theme-text-primary select-none">
       {/* 8. Ticket Header & Customer Info */}
-      <div className="shrink-0 space-y-3 border-b border-[var(--color-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)] p-4">
+      <div className="shrink-0 space-y-3 border-b border-theme-border bg-theme-surface p-4">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <h2 className="font-display text-base font-bold tracking-tight text-[var(--color-text-primary,#111827)]">
+            <h2 className="font-display text-base font-bold tracking-tight text-theme-text-primary">
               Current Ticket
             </h2>
-            <span className="rounded-full border border-[var(--color-primary-border,#A7F3D0)] bg-[var(--color-primary-soft,#DCFCE7)] px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[var(--color-primary,#047857)]">
+            <span className="rounded-full border border-theme-primary-border bg-theme-primary-subtle px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-theme-primary-text">
               {orderType.replace('_', ' ')}
             </span>
           </div>
@@ -73,7 +73,7 @@ export default function CheckoutPanel({
             <button
               type="button"
               onClick={onClearCart}
-              className="inline-flex min-h-[30px] items-center gap-1 rounded-lg px-2 text-xs font-semibold text-[#EF4444] transition hover:bg-red-50 cursor-pointer"
+              className="inline-flex min-h-[30px] items-center gap-1 rounded-lg px-2 text-xs font-semibold text-theme-danger-text transition hover:bg-theme-danger-bg cursor-pointer"
             >
               <Trash2 size={13} />
               <span>Clear</span>
@@ -85,8 +85,8 @@ export default function CheckoutPanel({
         <div className="grid grid-cols-2 gap-2">
           {orderType === 'dine_in' ? (
             <div>
-              <label className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-[#64748B]">
-                Table <span className="text-[#EF4444]">*</span>
+              <label className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-theme-text-secondary">
+                Table <span className="text-theme-danger">*</span>
               </label>
               <Select
                 value={tableNumber}
@@ -108,7 +108,7 @@ export default function CheckoutPanel({
             </div>
           ) : (
             <div>
-              <label className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-[#64748B]">
+              <label className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-theme-text-secondary">
                 Service Mode
               </label>
               <Select
@@ -126,13 +126,13 @@ export default function CheckoutPanel({
           )}
 
           <div>
-            <label className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-[#64748B]">
+            <label className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-theme-text-secondary">
               Customer Mobile
             </label>
             <div className="relative flex items-center">
               <Phone
                 size={13}
-                className="pointer-events-none absolute left-2.5 text-[#64748B]"
+                className="pointer-events-none absolute left-2.5 text-theme-text-secondary"
               />
               <input
                 type="tel"
@@ -144,10 +144,10 @@ export default function CheckoutPanel({
                   onChangeCustomerPhone(e.target.value.replace(/\D/g, ''))
                 }
                 aria-invalid={isPhonePartial}
-                className={`min-h-[42px] w-full rounded-xl border bg-[var(--color-surface,#FFFFFF)] py-2 pl-8 pr-2 text-xs font-semibold text-[var(--color-text-primary,#111827)] placeholder-[var(--color-text-secondary,#64748B)] outline-none transition ${
+                className={`min-h-[42px] w-full rounded-xl border bg-theme-input-bg py-2 pl-8 pr-2 text-xs font-semibold text-theme-text-primary placeholder-[var(--theme-input-placeholder)] outline-none transition ${
                   isPhonePartial
-                    ? 'border-amber-400 focus:border-amber-500 focus:ring-2 focus:ring-amber-200'
-                    : 'border-[var(--color-input-border,#E5E7EB)] focus:border-[var(--color-primary,#047857)] focus:ring-2 focus:ring-[var(--color-focus-ring,rgba(4,120,87,0.16))]'
+                    ? 'border-theme-warning-border focus:border-theme-warning focus:ring-2 focus:ring-[var(--theme-warning-bg)]'
+                    : 'border-theme-input-border focus:border-theme-primary focus:ring-2 focus:ring-[var(--theme-focus-ring)]'
                 }`}
               />
             </div>
@@ -155,14 +155,14 @@ export default function CheckoutPanel({
         </div>
 
         {isPhonePartial && (
-          <p className="text-[11px] font-medium text-amber-700">
+          <p className="text-[11px] font-medium text-theme-warning-text">
             Enter a valid 10-digit mobile number ({10 - customerPhone.length} digits left)
           </p>
         )}
 
         {customerName && (
-          <div className="flex items-center gap-1.5 rounded-xl border border-[var(--color-primary-border,#A7F3D0)] bg-[var(--color-primary-soft,#DCFCE7)] px-3 py-1.5 text-xs font-semibold text-[var(--color-primary,#047857)]">
-            <Check size={14} className="shrink-0 text-[var(--color-primary,#047857)]" />
+          <div className="flex items-center gap-1.5 rounded-xl border border-theme-primary-border bg-theme-primary-subtle px-3 py-1.5 text-xs font-semibold text-theme-primary-text">
+            <Check size={14} className="shrink-0 text-theme-primary-text" />
             <span className="truncate">Guest: {customerName}</span>
           </div>
         )}
@@ -174,26 +174,26 @@ export default function CheckoutPanel({
             placeholder="Customer name (optional)"
             value={customerName}
             onChange={(e) => onChangeCustomerName?.(e.target.value)}
-            className="min-h-[38px] w-full rounded-xl border border-[var(--color-input-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)] px-3 py-1.5 text-xs font-medium text-[var(--color-text-primary,#111827)] placeholder-[var(--color-text-secondary,#64748B)] outline-none transition focus:border-[var(--color-primary,#047857)] focus:ring-2 focus:ring-[var(--color-focus-ring,rgba(4,120,87,0.16))]"
+            className="min-h-[38px] w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-3 py-1.5 text-xs font-medium text-theme-text-primary placeholder-[var(--theme-input-placeholder)] outline-none transition focus:border-theme-primary focus:ring-2 focus:ring-[var(--theme-focus-ring)]"
           />
         )}
 
         {orderType === 'delivery' && (
           <div>
-            <label className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-secondary,#64748B)]">
+            <label className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-theme-text-secondary">
               Delivery Address
             </label>
             <div className="relative flex items-center">
               <MapPin
                 size={13}
-                className="pointer-events-none absolute left-2.5 text-[var(--color-text-secondary,#64748B)]"
+                className="pointer-events-none absolute left-2.5 text-theme-text-secondary"
               />
               <input
                 type="text"
                 placeholder="Flat / Building, Street, Landmark..."
                 value={deliveryAddress}
                 onChange={(e) => onChangeDeliveryAddress(e.target.value)}
-                className="min-h-[40px] w-full rounded-xl border border-[var(--color-input-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)] py-2 pl-8 pr-2.5 text-xs font-semibold text-[var(--color-text-primary,#111827)] placeholder-[var(--color-text-secondary,#64748B)] outline-none transition focus:border-[var(--color-primary,#047857)] focus:ring-2 focus:ring-[var(--color-focus-ring,rgba(4,120,87,0.16))]"
+                className="min-h-[40px] w-full rounded-xl border border-theme-input-border bg-theme-input-bg py-2 pl-8 pr-2.5 text-xs font-semibold text-theme-text-primary placeholder-[var(--theme-input-placeholder)] outline-none transition focus:border-theme-primary focus:ring-2 focus:ring-[var(--theme-focus-ring)]"
               />
             </div>
           </div>
@@ -205,22 +205,22 @@ export default function CheckoutPanel({
             placeholder="Kitchen / order note (optional)"
             value={orderNotes}
             onChange={(e) => onChangeOrderNotes?.(e.target.value)}
-            className="min-h-[36px] w-full rounded-xl border border-[var(--color-input-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)] px-3 py-1.5 text-xs text-[var(--color-text-primary,#111827)] placeholder-[var(--color-text-secondary,#64748B)] outline-none transition focus:border-[var(--color-primary,#047857)] focus:ring-2 focus:ring-[var(--color-focus-ring,rgba(4,120,87,0.16))]"
+            className="min-h-[36px] w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-3 py-1.5 text-xs text-theme-text-primary placeholder-[var(--theme-input-placeholder)] outline-none transition focus:border-theme-primary focus:ring-2 focus:ring-[var(--theme-focus-ring)]"
           />
         )}
       </div>
 
       {/* 9. Empty Cart State & 10. Ticket Items List */}
-      <div className="flex-1 space-y-2.5 overflow-y-auto p-3.5 pos-scrollbar bg-[var(--color-surface,#FFFFFF)]">
+      <div className="flex-1 space-y-2.5 overflow-y-auto p-3.5 pos-scrollbar bg-theme-surface">
         {cart.length === 0 ? (
-          <div className="flex h-full min-h-[190px] flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--color-border,#E5E7EB)] bg-[var(--color-background,#F8FAF9)] p-6 text-center">
-            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--color-primary-border,#A7F3D0)] bg-[var(--color-primary-soft,#DCFCE7)] text-[var(--color-primary,#047857)]">
+          <div className="flex h-full min-h-[190px] flex-col items-center justify-center rounded-2xl border border-dashed border-theme-border bg-theme-background p-6 text-center">
+            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-theme-primary-border bg-theme-primary-subtle text-theme-primary-text">
               <ShoppingCart size={22} />
             </div>
-            <h3 className="font-display text-sm font-bold text-[var(--color-text-primary,#111827)]">
+            <h3 className="font-display text-sm font-bold text-theme-text-primary">
               No items in ticket
             </h3>
-            <p className="mt-1 max-w-[210px] text-xs text-[var(--color-text-secondary,#64748B)]">
+            <p className="mt-1 max-w-[210px] text-xs text-theme-text-secondary">
               Add items from the menu to get started.
             </p>
           </div>
@@ -238,7 +238,7 @@ export default function CheckoutPanel({
       </div>
 
       {/* 11, 12, 13. Discount, Billing Summary & Payment Actions */}
-      <div className="shrink-0 space-y-3 border-t border-[var(--color-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)] p-4 shadow-[0_-4px_16px_rgba(17,24,39,0.03)]">
+      <div className="shrink-0 space-y-3 border-t border-theme-border bg-theme-surface p-4 shadow-[0_-4px_16px_rgba(0,0,0,0.04)]">
         <DiscountSelector
           subtotal={subtotal}
           currency={currency}
@@ -259,9 +259,9 @@ export default function CheckoutPanel({
         {checkoutError && (
           <div
             role="alert"
-            className="flex items-start gap-2 rounded-2xl border border-red-200 bg-red-50 p-3 text-xs text-red-900"
+            className="flex items-start gap-2 rounded-2xl border border-theme-danger-border bg-theme-danger-bg p-3 text-xs text-theme-danger-text"
           >
-            <AlertCircle size={15} className="mt-0.5 shrink-0 text-[#EF4444]" />
+            <AlertCircle size={15} className="mt-0.5 shrink-0 text-theme-danger" />
             <div className="min-w-0 flex-1">
               <div className="font-bold">Checkout Interrupted (Cart Safe)</div>
               <div className="mt-0.5 truncate text-[11px] opacity-90">
@@ -273,7 +273,7 @@ export default function CheckoutPanel({
                 type="button"
                 onClick={onRetryCheckout}
                 disabled={processing}
-                className="shrink-0 rounded-lg bg-[var(--color-primary,#047857)] px-2.5 py-1 text-[11px] font-semibold text-[var(--color-primary-foreground,#FFFFFF)] transition hover:bg-[var(--color-primary-hover,#065F46)] disabled:opacity-50 cursor-pointer"
+                className="shrink-0 rounded-lg bg-theme-primary px-2.5 py-1 text-[11px] font-semibold text-theme-primary-foreground transition hover:bg-theme-primary-hover disabled:opacity-50 cursor-pointer"
               >
                 {processing ? '...' : 'Retry'}
               </button>

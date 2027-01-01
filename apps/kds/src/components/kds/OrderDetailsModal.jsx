@@ -37,17 +37,17 @@ export default function OrderDetailsModal({
       role="dialog"
       aria-modal="true"
       aria-label={`Order ${formatOrderCode(order)} details`}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--theme-modal-overlay)] p-4 backdrop-blur-xs"
       onClick={onClose}
     >
       <div
-        className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-[var(--color-border,#E5E7EB)] bg-[var(--color-card,#FFFFFF)] shadow-2xl"
+        className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-theme-border bg-[var(--theme-modal-background)] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div
-          className="flex items-start justify-between gap-4 px-6 py-4 text-[var(--color-primary-foreground,#FFFFFF)]"
-          style={{ background: 'var(--sidebar-active-background, #047857)' }}
+          className="flex items-start justify-between gap-4 px-6 py-4 text-[var(--theme-sidebar-active-foreground)]"
+          style={{ background: 'var(--theme-sidebar-active)' }}
         >
           <div>
             <div className="flex flex-wrap items-center gap-2.5">
@@ -85,12 +85,12 @@ export default function OrderDetailsModal({
         {/* Scrollable Content */}
         <div className="flex-1 overflow-y-auto p-6 space-y-5 kds-scrollbar">
           {/* Customer & Order Info */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 rounded-2xl border border-[var(--color-border,#E5E7EB)] bg-[var(--color-background,#F8FAF9)] p-4 text-xs">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 rounded-2xl border border-theme-border bg-theme-background p-4 text-xs">
             <div className="flex items-center gap-2.5">
-              <User size={15} className="text-[var(--color-primary,#047857)]" />
+              <User size={15} className="text-theme-primary-text" />
               <div>
-                <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-secondary,#64748B)]">Guest</div>
-                <div className="font-bold text-[var(--color-text-primary,#111827)]">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-theme-text-secondary">Guest</div>
+                <div className="font-bold text-theme-text-primary">
                   {order.customer?.name || 'Walk-in Guest'}
                   {order.customer?.phone ? ` (${order.customer.phone})` : ''}
                 </div>
@@ -98,15 +98,15 @@ export default function OrderDetailsModal({
             </div>
 
             <div>
-              <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-secondary,#64748B)]">Order Type</div>
-              <div className="font-bold text-[var(--color-text-primary,#111827)]">{orderTypeMeta.label}</div>
+              <div className="text-[10px] font-bold uppercase tracking-wider text-theme-text-secondary">Order Type</div>
+              <div className="font-bold text-theme-text-primary">{orderTypeMeta.label}</div>
             </div>
 
             <div>
-              <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-secondary,#64748B)]">Payment</div>
-              <div className="font-bold text-[var(--color-text-primary,#111827)]">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-theme-text-secondary">Payment</div>
+              <div className="font-bold text-theme-text-primary">
                 {order.paymentMethod === 'razorpay' ? 'Online' : String(order.paymentMethod || 'Cash').toUpperCase()} ·{' '}
-                <span className={order.paymentStatus === 'paid' ? 'text-emerald-700' : 'text-amber-700'}>
+                <span className={order.paymentStatus === 'paid' ? 'text-theme-success-text' : 'text-theme-warning-text'}>
                   {String(order.paymentStatus || 'pending').toUpperCase()}
                 </span>
               </div>
@@ -114,10 +114,10 @@ export default function OrderDetailsModal({
           </div>
 
           {order.notes && (
-            <div className="flex items-start gap-2 rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-xs font-semibold text-amber-950">
-              <MessageSquareText size={16} className="mt-0.5 shrink-0 text-amber-700" />
+            <div className="flex items-start gap-2 rounded-2xl border border-theme-warning-border bg-theme-warning-bg p-3.5 text-xs font-semibold text-theme-warning-text">
+              <MessageSquareText size={16} className="mt-0.5 shrink-0 text-theme-warning" />
               <div>
-                <div className="text-[10px] font-bold uppercase tracking-wider text-amber-700">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-theme-warning-text">
                   Kitchen Note
                 </div>
                 <p className="mt-0.5">{order.notes}</p>
@@ -127,7 +127,7 @@ export default function OrderDetailsModal({
 
           {/* Items Across All Stations */}
           <div className="space-y-2.5">
-            <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#64748B]">
+            <h3 className="text-xs font-extrabold uppercase tracking-wider text-theme-text-secondary">
               Ordered Items ({order.items?.length || 0})
             </h3>
             <div className="space-y-2">
@@ -157,16 +157,16 @@ export default function OrderDetailsModal({
           {/* Kitchen Timeline / Status History */}
           {Array.isArray(order.statusHistory) && order.statusHistory.length > 0 && (
             <div className="space-y-2">
-              <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#64748B]">
+              <h3 className="text-xs font-extrabold uppercase tracking-wider text-theme-text-secondary">
                 Preparation Timeline
               </h3>
-              <div className="rounded-2xl border border-[#E5E7EB] bg-[#F8FAFC] p-3.5 space-y-2">
+              <div className="rounded-2xl border border-theme-border bg-theme-surface-muted p-3.5 space-y-2">
                 {order.statusHistory.map((entry, i) => (
                   <div key={i} className="flex items-center justify-between gap-2 text-xs">
-                    <span className="font-semibold text-[#111827] capitalize">
+                    <span className="font-semibold text-theme-text-primary capitalize">
                       {entry.status} {entry.reason ? `— ${entry.reason}` : ''}
                     </span>
-                    <span className="text-[11px] font-mono text-[#64748B] shrink-0">
+                    <span className="text-[11px] font-mono text-theme-text-secondary shrink-0">
                       {formatOrderTime(entry.changedAt)}
                     </span>
                   </div>
@@ -178,7 +178,7 @@ export default function OrderDetailsModal({
 
         {/* Footer Actions */}
         {['pending', 'confirmed', 'preparing', 'ready'].includes(order.orderStatus) && (
-          <div className="border-t border-[var(--color-border,#E5E7EB)] bg-[var(--color-background,#F8FAF9)] px-6 py-4">
+          <div className="border-t border-theme-border bg-theme-background px-6 py-4">
             <TicketActions
               orderStatus={order.orderStatus}
               isUpdating={isUpdating}

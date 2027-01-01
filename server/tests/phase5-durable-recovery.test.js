@@ -345,9 +345,9 @@ describe('PHASE 5: Durable Payment & Fulfilment Recovery (Crash, Restart, Redis 
       assert.equal(deducted?.currentQuantity, 8, 'Atomic retryWrites deduction must succeed after RS primary failover');
     } finally {
       if (rsConn) await rsConn.close().catch(() => {});
-      for (const p of procs) { try { p.kill('SIGKILL'); } catch {} }
+      for (const p of procs) { try { p.kill('SIGKILL'); } catch { /* best-effort cleanup */ } }
       await sleep(300);
-      try { fs.rmSync(rsDir, { recursive: true, force: true }); } catch {}
+      try { fs.rmSync(rsDir, { recursive: true, force: true }); } catch { /* best-effort cleanup */ }
     }
   });
 });

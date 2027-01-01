@@ -11,14 +11,14 @@ export function EmptyOrdersState({ viewFilter, selectedStation, onResetStation, 
   };
 
   return (
-    <div className="col-span-full flex flex-col items-center justify-center rounded-[20px] border border-[var(--color-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)] px-6 py-14 text-center shadow-[0_1px_3px_rgba(17,24,39,0.04)]">
-      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--color-primary-soft)] text-[var(--color-primary)] border border-[var(--color-primary-border)]">
+    <div className="col-span-full flex flex-col items-center justify-center rounded-[20px] border border-theme-border bg-theme-surface px-6 py-14 text-center shadow-[0_1px_3px_rgba(17,24,39,0.04)]">
+      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-theme-primary-subtle text-theme-primary-text border border-theme-primary-border">
         <CheckCircle2 size={26} />
       </div>
-      <h2 className="font-display text-lg font-bold text-[var(--color-text-primary,#111827)]">
+      <h2 className="font-display text-lg font-bold text-theme-text-primary">
         No tickets in {selectedStation === 'ALL' ? 'this view' : getStationLabel(selectedStation)}
       </h2>
-      <p className="mt-1 max-w-sm text-xs font-medium text-[var(--color-text-secondary,#64748B)]">
+      <p className="mt-1 max-w-sm text-xs font-medium text-theme-text-secondary">
         {messages[viewFilter] || messages['all-active']}
       </p>
       <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
@@ -26,7 +26,7 @@ export function EmptyOrdersState({ viewFilter, selectedStation, onResetStation, 
           <button
             type="button"
             onClick={onResetStation}
-            className="rounded-xl border border-[var(--color-primary-border)] bg-[var(--color-primary-soft)] px-4 py-2 text-xs font-semibold text-[var(--color-primary)] transition hover:brightness-95 cursor-pointer"
+            className="rounded-xl border border-theme-primary-border bg-theme-primary-subtle px-4 py-2 text-xs font-semibold text-theme-primary-text transition hover:brightness-95 cursor-pointer"
           >
             Show All Stations
           </button>
@@ -35,7 +35,7 @@ export function EmptyOrdersState({ viewFilter, selectedStation, onResetStation, 
           <button
             type="button"
             onClick={onResetView}
-            className="rounded-xl border border-[var(--color-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)] px-4 py-2 text-xs font-semibold text-[var(--color-text-primary,#111827)] transition hover:bg-[var(--color-primary-soft)] hover:text-[var(--color-primary)] cursor-pointer"
+            className="rounded-xl border border-theme-border bg-theme-surface px-4 py-2 text-xs font-semibold text-theme-text-primary transition hover:bg-theme-primary-subtle hover:text-theme-primary-text cursor-pointer"
           >
             View All Active Orders
           </button>

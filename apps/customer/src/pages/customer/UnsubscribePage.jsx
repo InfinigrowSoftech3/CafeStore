@@ -47,12 +47,12 @@ export default function UnsubscribePage() {
   };
 
   return (
-    <div className="min-h-[100dvh] bg-[#FBF6EF] text-[#2B1810]">
+    <div className="min-h-[100dvh] bg-theme-background text-theme-text-primary">
       <main className="mx-auto max-w-xl px-4 py-12">
         <div className="mb-6 flex items-center justify-between">
           <Link
             to="/menu"
-            className="btn-secondary min-h-[44px] text-xs font-bold uppercase tracking-wider py-2 px-4 inline-flex items-center gap-1.5 rounded-full border border-[#EFE4D6] shadow-2xs"
+            className="btn-secondary min-h-[44px] text-xs font-bold uppercase tracking-wider py-2 px-4 inline-flex items-center gap-1.5 rounded-full border border-theme-border shadow-2xs"
           >
             <ArrowLeft size={16} />
             <span>Back to Menu</span>
@@ -60,23 +60,23 @@ export default function UnsubscribePage() {
           <Link
             to="/"
             aria-label={`${tenant.name} - Home`}
-            className="font-display font-bold text-lg text-[#7A3316] hover:text-[#5E2610] transition-colors"
+            className="font-display font-bold text-lg text-theme-primary-text hover:opacity-80 transition-opacity"
           >
             {tenant.name}
           </Link>
         </div>
 
-        <div className="rounded-3xl border border-[#EFE4D6] bg-[#FFFDF9] p-6 shadow-xs">
+        <div className="rounded-3xl border border-theme-border bg-theme-surface p-6 shadow-xs">
           {unsubscribed ? (
             <div role="status" aria-live="polite" className="text-center py-6 space-y-4">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-emerald-300 bg-emerald-50 text-emerald-600">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-theme-success-border bg-theme-success-bg text-theme-success">
                 <CheckCircle2 size={32} />
               </div>
-              <h1 className="font-display text-2xl font-bold text-[#7A3316]">Unsubscribe Confirmed</h1>
-              <p className="text-sm leading-relaxed text-stone-600 max-w-md mx-auto">
+              <h1 className="font-display text-2xl font-bold text-theme-primary-text">Unsubscribe Confirmed</h1>
+              <p className="text-sm leading-relaxed text-theme-text-secondary max-w-md mx-auto">
                 You will no longer receive promotional offers, discounts, or marketing updates from {tenant.name}.
               </p>
-              <div className="rounded-2xl bg-[#FBF6EF] border border-[#EFE4D6] p-3.5 text-xs text-stone-500">
+              <div className="rounded-2xl bg-theme-surface-elevated border border-theme-border p-3.5 text-xs text-theme-text-secondary">
                 ℹ️ Note: If you place future orders at {tenant.name}, you will still receive transactional receipts and order status updates.
               </div>
               <div className="pt-4">
@@ -88,16 +88,16 @@ export default function UnsubscribePage() {
           ) : (
             <form onSubmit={handleUnsubscribe} className="space-y-5">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-amber-300 bg-[#F3E9DC] text-[#7A3316]">
+                <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-theme-primary-border bg-theme-primary-subtle text-theme-primary-text">
                   <ShieldOff size={20} />
                 </div>
                 <div>
-                  <h1 className="font-display text-xl font-bold text-[#7A3316]">Marketing Preferences</h1>
-                  <p className="text-xs text-stone-500">Opt-out of promotional communications</p>
+                  <h1 className="font-display text-xl font-bold text-theme-primary-text">Marketing Preferences</h1>
+                  <p className="text-xs text-theme-text-secondary">Opt-out of promotional communications</p>
                 </div>
               </div>
 
-              <p className="text-sm leading-relaxed text-stone-600">
+              <p className="text-sm leading-relaxed text-theme-text-secondary">
                 Enter your mobile number to opt out of promotional SMS, WhatsApp, and email marketing from {tenant.name}.
               </p>
 
@@ -105,7 +105,7 @@ export default function UnsubscribePage() {
                 <div
                   role="alert"
                   aria-live="polite"
-                  className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3.5 text-xs text-red-700"
+                  className="flex items-start gap-2 rounded-xl border border-theme-danger-border bg-theme-danger-bg p-3.5 text-xs text-theme-danger-text"
                 >
                   <AlertCircle size={16} className="mt-0.5 shrink-0" />
                   <span>{error}</span>
@@ -113,11 +113,11 @@ export default function UnsubscribePage() {
               )}
 
               <div>
-                <label htmlFor="unsubscribe-phone" className="block text-xs font-bold text-stone-700 mb-1.5 uppercase tracking-wider">
+                <label htmlFor="unsubscribe-phone" className="block text-xs font-bold text-theme-text-primary mb-1.5 uppercase tracking-wider">
                   10-Digit Mobile Number *
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-stone-400">
+                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-theme-text-muted">
                     +91
                   </span>
                   <input
@@ -131,7 +131,7 @@ export default function UnsubscribePage() {
                       setError('');
                     }}
                     placeholder="9876543210"
-                    className="input-field pl-12 text-base rounded-full border-[#EFE4D6] focus:border-[#7A3316] focus:ring-[#7A3316]"
+                    className="input-field pl-12 text-base rounded-full border-theme-border focus:border-theme-primary focus:ring-theme-primary/30"
                     required
                   />
                 </div>

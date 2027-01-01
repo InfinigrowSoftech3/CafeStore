@@ -60,7 +60,7 @@ function getEventBadge(category) {
     case 'billing':
       return { label: 'Subscription', color: 'border-[var(--info-border)] bg-[var(--info-bg)] text-[var(--info-text)]', icon: Key };
     case 'settings':
-      return { label: 'Config', color: 'border-purple-200 dark:border-purple-500/30 bg-purple-50 dark:bg-purple-500/10 text-purple-700 dark:text-purple-400', icon: Settings };
+      return { label: 'Config', color: 'border-[var(--sa-primary-border)] bg-[var(--sa-primary-subtle)] text-[var(--sa-primary)]', icon: Settings };
     default:
       return { label: 'Security', color: 'border-[var(--border-primary)] bg-[var(--hover-bg)] text-[var(--text-secondary)]', icon: Store };
   }

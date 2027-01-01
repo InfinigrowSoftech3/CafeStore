@@ -20,21 +20,24 @@ export function ChangeRoleModal({ isOpen, member, roles = [], saving, onClose, o
   const isCustomRole = selectedRole && !selectedRole.isSystem;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-md rounded-3xl border border-[#E5E7EB] bg-white p-6 shadow-2xl space-y-4">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-xs"
+      style={{ backgroundColor: 'var(--theme-modal-overlay)' }}
+    >
+      <div className="w-full max-w-md rounded-3xl border border-theme-border bg-theme-surface p-6 shadow-2xl space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="font-display text-base font-bold text-espresso-950">Change Employee Role</h3>
-            <p className="text-xs text-[#64748B]">{member.name} ({member.email})</p>
+            <h3 className="font-display text-base font-bold text-theme-text-primary">Change Employee Role</h3>
+            <p className="text-xs text-theme-text-secondary">{member.name} ({member.email})</p>
           </div>
-          <button type="button" onClick={onClose} className="rounded-lg p-1 text-[#94A3B8] hover:bg-[#F1F5F3]">
+          <button type="button" onClick={onClose} className="rounded-lg p-1 text-theme-text-muted hover:bg-theme-surface-elevated">
             <X size={18} />
           </button>
         </div>
 
         <div className="space-y-3">
           <div>
-            <label className="mb-1 block text-xs font-semibold text-[#334155]">New Role</label>
+            <label className="mb-1 block text-xs font-semibold text-theme-text-secondary">New Role</label>
             <CustomSelect
               value={roleKey}
               onChange={(val) => setRoleKey(val)}
@@ -44,20 +47,20 @@ export function ChangeRoleModal({ isOpen, member, roles = [], saving, onClose, o
           </div>
 
           {member.customPermissions && (
-            <label className="flex items-center gap-2 text-xs text-[#334155] cursor-pointer">
+            <label className="flex items-center gap-2 text-xs text-theme-text-primary cursor-pointer">
               <input
                 type="checkbox"
                 checked={preserveCustom}
                 onChange={(e) => setPreserveCustom(e.target.checked)}
-                className="rounded border-[#D1D5DB] text-[#047857]"
+                className="rounded border-theme-border-strong text-theme-primary accent-[var(--theme-primary)]"
               />
               <span>Preserve explicitly customized permissions</span>
             </label>
           )}
         </div>
 
-        <div className="flex justify-end gap-2 pt-3 border-t border-[#F1F5F9]">
-          <button type="button" onClick={onClose} className="rounded-xl border border-[#E5E7EB] px-4 py-2 text-xs font-semibold text-[#64748B]">
+        <div className="flex justify-end gap-2 pt-3 border-t border-theme-divider">
+          <button type="button" onClick={onClose} className="rounded-xl border border-theme-border px-4 py-2 text-xs font-semibold text-theme-text-secondary hover:bg-theme-surface-elevated">
             Cancel
           </button>
           <button
@@ -112,21 +115,24 @@ export function ManagePermissionsModal({ isOpen, member, permissionCatalog = [],
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-      <div className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-[#E5E7EB] bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-[#F1F5F9] px-6 py-4">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-xs"
+      style={{ backgroundColor: 'var(--theme-modal-overlay)' }}
+    >
+      <div className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-theme-border bg-theme-surface shadow-2xl">
+        <div className="flex items-center justify-between border-b border-theme-divider px-6 py-4">
           <div>
-            <h3 className="font-display text-base font-bold text-espresso-950">Manage Permissions · {member.name}</h3>
-            <p className="text-xs text-[#64748B]">Changes enforce immediately and refresh active employee sessions.</p>
+            <h3 className="font-display text-base font-bold text-theme-text-primary">Manage Permissions · {member.name}</h3>
+            <p className="text-xs text-theme-text-secondary">Changes enforce immediately and refresh active employee sessions.</p>
           </div>
-          <button type="button" onClick={onClose} className="rounded-lg p-1 text-[#94A3B8] hover:bg-[#F1F5F3]">
+          <button type="button" onClick={onClose} className="rounded-lg p-1 text-theme-text-muted hover:bg-theme-surface-elevated">
             <X size={18} />
           </button>
         </div>
 
         <div className="flex-1 overflow-y-auto p-6 space-y-5">
           <div>
-            <h4 className="mb-2 text-xs font-bold uppercase tracking-wider text-[#64748B]">Terminal Access</h4>
+            <h4 className="mb-2 text-xs font-bold uppercase tracking-wider text-theme-text-secondary">Terminal Access</h4>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {TERMINAL_OPTIONS.map((term) => {
                 const active = terminals.includes(term.key);
@@ -136,7 +142,7 @@ export function ManagePermissionsModal({ isOpen, member, permissionCatalog = [],
                     type="button"
                     onClick={() => toggleTerm(term.key)}
                     className={`flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold ${
-                      active ? 'border-[#047857] bg-[#047857] text-white' : 'border-[#E5E7EB] bg-[#F8FAF9] text-[#64748B]'
+                      active ? 'border-theme-primary bg-theme-primary text-theme-primary-foreground' : 'border-theme-border bg-theme-background text-theme-text-secondary'
                     }`}
                   >
                     {active && <Check size={12} />}
@@ -148,22 +154,22 @@ export function ManagePermissionsModal({ isOpen, member, permissionCatalog = [],
           </div>
 
           <div>
-            <h4 className="mb-2 text-xs font-bold uppercase tracking-wider text-[#64748B]">Granular Permissions</h4>
+            <h4 className="mb-2 text-xs font-bold uppercase tracking-wider text-theme-text-secondary">Granular Permissions</h4>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {permissionCatalog.map((perm) => (
-                <label key={perm.key} className="flex items-start gap-2 rounded-xl border border-[#E5E7EB] bg-[#F8FAF9] p-2.5 text-xs cursor-pointer">
+                <label key={perm.key} className="flex items-start gap-2 rounded-xl border border-theme-border bg-theme-background p-2.5 text-xs cursor-pointer">
                   <input
                     type="checkbox"
                     checked={permissions.includes(perm.key)}
                     onChange={() => togglePerm(perm.key)}
-                    className="mt-0.5 rounded border-[#D1D5DB] text-[#047857]"
+                    className="mt-0.5 rounded border-theme-border-strong text-theme-primary accent-[var(--theme-primary)]"
                   />
                   <div>
-                    <span className="font-semibold text-[#111827]">{perm.label}</span>
+                    <span className="font-semibold text-theme-text-primary">{perm.label}</span>
                     {perm.sensitive && (
-                      <span className="ml-1.5 rounded bg-amber-100 px-1 py-0.5 text-[9px] font-bold text-amber-800">Sensitive</span>
+                      <span className="ml-1.5 rounded bg-theme-warning-bg border border-theme-warning-border px-1 py-0.5 text-[9px] font-bold text-theme-warning-text">Sensitive</span>
                     )}
-                    <p className="text-[11px] text-[#64748B]">{perm.description}</p>
+                    <p className="text-[11px] text-theme-text-secondary">{perm.description}</p>
                   </div>
                 </label>
               ))}
@@ -171,15 +177,15 @@ export function ManagePermissionsModal({ isOpen, member, permissionCatalog = [],
           </div>
 
           {confirmSensitive && (
-            <div className="flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900">
-              <ShieldAlert size={16} className="shrink-0 text-amber-700" />
+            <div className="flex items-start gap-2.5 rounded-2xl border border-theme-warning-border bg-theme-warning-bg p-3.5 text-xs text-theme-warning-text">
+              <ShieldAlert size={16} className="shrink-0 text-theme-warning" />
               <span>You are granting sensitive permissions. Click Confirm & Save to apply.</span>
             </div>
           )}
         </div>
 
-        <div className="flex justify-end gap-2 border-t border-[#F1F5F9] bg-[#F8FAF9] px-6 py-4">
-          <button type="button" onClick={onClose} className="rounded-xl border border-[#E5E7EB] bg-white px-4 py-2 text-xs font-semibold text-[#64748B]">
+        <div className="flex justify-end gap-2 border-t border-theme-divider bg-theme-background px-6 py-4">
+          <button type="button" onClick={onClose} className="rounded-xl border border-theme-border bg-theme-surface px-4 py-2 text-xs font-semibold text-theme-text-secondary">
             Cancel
           </button>
           <button type="button" disabled={saving} onClick={handleSave} className="btn-primary rounded-xl px-5 py-2 text-xs font-semibold">
@@ -216,34 +222,37 @@ export function ResetPasswordModal({ isOpen, member, saving, generatedPassword, 
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-md rounded-3xl border border-[#E5E7EB] bg-white p-6 shadow-2xl space-y-4">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-xs"
+      style={{ backgroundColor: 'var(--theme-modal-overlay)' }}
+    >
+      <div className="w-full max-w-md rounded-3xl border border-theme-border bg-theme-surface p-6 shadow-2xl space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-[#047857]">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-theme-primary-subtle text-theme-primary-text">
               <KeyRound size={18} />
             </div>
             <div>
-              <h3 className="font-display text-base font-bold text-espresso-950">Reset Staff Password</h3>
-              <p className="text-xs text-[#64748B]">{member.name}</p>
+              <h3 className="font-display text-base font-bold text-theme-text-primary">Reset Staff Password</h3>
+              <p className="text-xs text-theme-text-secondary">{member.name}</p>
             </div>
           </div>
-          <button type="button" onClick={onClose} className="rounded-lg p-1 text-[#94A3B8] hover:bg-[#F1F5F3]">
+          <button type="button" onClick={onClose} className="rounded-lg p-1 text-theme-text-muted hover:bg-theme-surface-elevated">
             <X size={18} />
           </button>
         </div>
 
         {generatedPassword ? (
           <div className="space-y-3">
-            <p className="text-xs text-[#64748B]">
+            <p className="text-xs text-theme-text-secondary">
               Temporary password generated and active sessions revoked. Share this securely with {member.name}:
             </p>
-            <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5">
-              <span className="font-mono text-sm font-bold text-emerald-950">{generatedPassword}</span>
+            <div className="flex items-center justify-between rounded-xl border border-theme-primary-border bg-theme-primary-subtle px-3.5 py-2.5">
+              <span className="font-mono text-sm font-bold text-theme-primary-text">{generatedPassword}</span>
               <button
                 type="button"
                 onClick={handleCopy}
-                className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-xs font-semibold text-[#047857] border border-emerald-200"
+                className="inline-flex items-center gap-1 rounded-lg bg-theme-surface px-2.5 py-1 text-xs font-semibold text-theme-primary-text border border-theme-primary-border"
               >
                 {copied ? <Check size={12} /> : <Copy size={12} />}
                 <span>{copied ? 'Copied' : 'Copy'}</span>
@@ -257,42 +266,42 @@ export function ResetPasswordModal({ isOpen, member, saving, generatedPassword, 
           </div>
         ) : (
           <div className="space-y-3">
-            <label className="flex items-center gap-2 text-xs text-[#334155] cursor-pointer">
+            <label className="flex items-center gap-2 text-xs text-theme-text-primary cursor-pointer">
               <input
                 type="checkbox"
                 checked={useGenerated}
                 onChange={(e) => setUseGenerated(e.target.checked)}
-                className="rounded border-[#D1D5DB] text-[#047857]"
+                className="rounded border-theme-border-strong text-theme-primary accent-[var(--theme-primary)]"
               />
               <span>Auto-generate secure temporary password</span>
             </label>
 
             {!useGenerated && (
               <div>
-                <label className="mb-1 block text-xs font-semibold text-[#334155]">New Password *</label>
+                <label className="mb-1 block text-xs font-semibold text-theme-text-secondary">New Password *</label>
                 <input
                   type="password"
                   minLength={8}
                   value={customPassword}
                   onChange={(e) => setCustomPassword(e.target.value)}
                   placeholder="Minimum 8 characters"
-                  className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-[#047857] focus:outline-none"
+                  className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-3 py-2 text-xs text-theme-text-primary focus:border-theme-primary focus:outline-none"
                 />
               </div>
             )}
 
-            <label className="flex items-center gap-2 text-xs text-[#334155] cursor-pointer">
+            <label className="flex items-center gap-2 text-xs text-theme-text-primary cursor-pointer">
               <input
                 type="checkbox"
                 checked={mustChange}
                 onChange={(e) => setMustChange(e.target.checked)}
-                className="rounded border-[#D1D5DB] text-[#047857]"
+                className="rounded border-theme-border-strong text-theme-primary accent-[var(--theme-primary)]"
               />
               <span>Require password change on next login</span>
             </label>
 
-            <div className="flex justify-end gap-2 pt-3 border-t border-[#F1F5F9]">
-              <button type="button" onClick={onClose} className="rounded-xl border border-[#E5E7EB] px-4 py-2 text-xs font-semibold text-[#64748B]">
+            <div className="flex justify-end gap-2 pt-3 border-t border-theme-divider">
+              <button type="button" onClick={onClose} className="rounded-xl border border-theme-border px-4 py-2 text-xs font-semibold text-theme-text-secondary">
                 Cancel
               </button>
               <button
@@ -319,29 +328,32 @@ export function DeleteStaffModal({ isOpen, member, roleLabel, saving, onClose, o
   if (!isOpen || !member) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-      <div className="w-full max-w-md rounded-3xl border border-[#E5E7EB] bg-white p-6 shadow-2xl space-y-4">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-xs"
+      style={{ backgroundColor: 'var(--theme-modal-overlay)' }}
+    >
+      <div className="w-full max-w-md rounded-3xl border border-theme-border bg-theme-surface p-6 shadow-2xl space-y-4">
         <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-rose-100 text-rose-600">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-theme-danger-bg text-theme-danger-text border border-theme-danger-border">
             <AlertTriangle size={20} />
           </div>
           <div className="flex-1">
-            <h3 className="font-display text-base font-bold text-[#111827]">
+            <h3 className="font-display text-base font-bold text-theme-text-primary">
               Are you sure you want to remove this employee?
             </h3>
-            <p className="mt-1 text-xs text-[#64748B]">
+            <p className="mt-1 text-xs text-theme-text-secondary">
               Active sessions and terminal access will be revoked immediately. Historical orders, payments, and audit trails are preserved.
             </p>
           </div>
-          <button type="button" onClick={onClose} className="rounded-lg p-1 text-[#94A3B8] hover:bg-[#F1F5F3]">
+          <button type="button" onClick={onClose} className="rounded-lg p-1 text-theme-text-muted hover:bg-theme-surface-elevated">
             <X size={18} />
           </button>
         </div>
 
-        <div className="rounded-2xl border border-[#E5E7EB] bg-[#F8FAF9] p-3.5 text-xs space-y-1">
-          <div><span className="text-[#94A3B8]">Employee Name:</span> <strong className="text-[#111827]">{member.name}</strong></div>
-          <div><span className="text-[#94A3B8]">Email:</span> <span className="font-mono text-[#334155]">{member.email}</span></div>
-          <div><span className="text-[#94A3B8]">Current Role:</span> <strong className="text-[#111827]">{roleLabel}</strong></div>
+        <div className="rounded-2xl border border-theme-border bg-theme-background p-3.5 text-xs space-y-1">
+          <div><span className="text-theme-text-muted">Employee Name:</span> <strong className="text-theme-text-primary">{member.name}</strong></div>
+          <div><span className="text-theme-text-muted">Email:</span> <span className="font-mono text-theme-text-secondary">{member.email}</span></div>
+          <div><span className="text-theme-text-muted">Current Role:</span> <strong className="text-theme-text-primary">{roleLabel}</strong></div>
         </div>
 
         <div className="flex justify-end gap-2.5 pt-2">
@@ -349,7 +361,7 @@ export function DeleteStaffModal({ isOpen, member, roleLabel, saving, onClose, o
             type="button"
             disabled={saving}
             onClick={onClose}
-            className="rounded-xl border border-[#E5E7EB] px-4 py-2 text-xs font-semibold text-[#64748B] hover:bg-[#F8FAF9]"
+            className="rounded-xl border border-theme-border px-4 py-2 text-xs font-semibold text-theme-text-secondary hover:bg-theme-surface-elevated"
           >
             Cancel
           </button>
@@ -357,7 +369,7 @@ export function DeleteStaffModal({ isOpen, member, roleLabel, saving, onClose, o
             type="button"
             disabled={saving}
             onClick={onConfirm}
-            className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-60"
+            className="rounded-xl bg-theme-danger px-4 py-2 text-xs font-semibold text-white hover:brightness-95 disabled:opacity-60"
           >
             {saving ? 'Removing...' : 'Confirm Removal'}
           </button>

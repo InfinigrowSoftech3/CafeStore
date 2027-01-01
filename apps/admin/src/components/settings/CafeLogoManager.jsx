@@ -23,10 +23,14 @@ import {
   BUILTIN_LOGO_TEMPLATES,
   BuiltInLogoSvg,
   CafeLogo,
+  CUSTOM_THEME_ID,
   LOGO_SHAPE_OPTIONS,
   LOGO_TYPOGRAPHY_OPTIONS,
   deriveCafeInitials,
+  generateThemeScaleFromHex,
   getThemeTokens,
+  isValidHex,
+  normalizeHex,
 } from '@cafe/shared';
 import api from '../../services/api';
 
@@ -47,10 +51,32 @@ const CHECKERBOARD_STYLE = {
   backgroundPosition: '0 0, 0 8px, 8px -8px, -8px 0',
 };
 
+const getEffectivePalette = (themeId = 'emerald', appearance = 'light', primaryColor = '', useCustomPrimary = false) => {
+  const base = getThemeTokens(themeId, appearance).palette;
+  if ((themeId === CUSTOM_THEME_ID || useCustomPrimary) && isValidHex(primaryColor)) {
+    const scale = generateThemeScaleFromHex(normalizeHex(primaryColor, base.primary), appearance);
+    return {
+      ...base,
+      primary: scale.primary,
+      secondary: scale.secondary,
+      accent: scale.accent,
+      primaryForeground: scale.primaryForeground,
+      softBg: scale.softBg,
+      softText: scale.softText,
+    };
+  }
+  return base;
+};
+
 const normalizeDraftFromTenant = (branding = {}, fallbackName = 'Café') => {
   const themeId = branding.theme || 'emerald';
   const appearance = branding.appearance || 'light';
-  const palette = getThemeTokens(themeId, appearance).palette;
+  const palette = getEffectivePalette(
+    themeId,
+    appearance,
+    branding.primaryColor,
+    branding.useCustomPrimary
+  );
   const displayName = branding.cafeDisplayName || fallbackName || 'Café';
 
   const rawCfg = branding.logoConfig || {};
@@ -107,6 +133,8 @@ export default function CafeLogoManager({
   cafeDisplayName,
   themeId = 'emerald',
   appearance = 'light',
+  primaryColor = '',
+  useCustomPrimary = false,
   onDraftChange,
   onCommitted,
 }) {
@@ -144,18 +172,23 @@ export default function CafeLogoManager({
   useEffect(() => {
     if (logoConfig.type === 'custom') return;
     if (logoConfig.customization?.customColors) return;
-    const palette = getThemeTokens(themeId, logoSettings.variant || appearance).palette;
+    const palette = getEffectivePalette(
+      themeId,
+      logoSettings.variant || appearance,
+      primaryColor,
+      useCustomPrimary
+    );
     setLogoConfig((prev) => ({
       ...prev,
       customization: {
         ...prev.customization,
         cafeName: prev.customization?.cafeName || cafeDisplayName || 'Café',
         backgroundColor: palette.primary,
-        symbolColor: '#FFFFFF',
-        textColor: '#FFFFFF',
+        symbolColor: palette.primaryForeground || '#FFFFFF',
+        textColor: palette.primaryForeground || '#FFFFFF',
       },
     }));
-  }, [themeId, appearance, logoSettings.variant, logoConfig.type, logoConfig.customization?.customColors, cafeDisplayName]);
+  }, [themeId, appearance, primaryColor, useCustomPrimary, logoSettings.variant, logoConfig.type, logoConfig.customization?.customColors, cafeDisplayName]);
 
   const emitDraftPreview = (nextConfig, nextSettings) => {
     setDirty(true);
@@ -168,19 +201,15 @@ export default function CafeLogoManager({
   };
 
   const updateConfig = (updater) => {
-    setLogoConfig((prev) => {
-      const next = typeof updater === 'function' ? updater(prev) : { ...prev, ...updater };
-      emitDraftPreview(next, logoSettings);
-      return next;
-    });
+    const next = typeof updater === 'function' ? updater(logoConfig) : { ...logoConfig, ...updater };
+    setLogoConfig(next);
+    emitDraftPreview(next, logoSettings);
   };
 
   const updateSettings = (patch) => {
-    setLogoSettings((prev) => {
-      const next = { ...prev, ...patch };
-      emitDraftPreview(logoConfig, next);
-      return next;
-    });
+    const next = { ...logoSettings, ...patch };
+    setLogoSettings(next);
+    emitDraftPreview(logoConfig, next);
   };
 
   const validateImageDimensionsClient = (file) =>
@@ -307,10 +336,12 @@ export default function CafeLogoManager({
         logoConfig,
         logoSettings,
       });
-      if (data?.tenant) {
-        tenant?.commitTenantBranding?.(data.tenant);
-        onCommitted?.(data);
+      const savedBranding = data?.branding || data?.tenant?.branding;
+      if (!data?.success || !savedBranding?.logoConfig) {
+        throw new Error('The server did not confirm the saved logo configuration. Please retry.');
       }
+      tenant?.commitTenantBranding?.(data.tenant || { branding: savedBranding });
+      onCommitted?.(data);
       setDirty(false);
       setUploadProgress(0);
       toast.success('Café logo saved & synchronized across all connected panels.');
@@ -357,7 +388,7 @@ export default function CafeLogoManager({
   };
 
   const handleRestoreDefault = () => {
-    const palette = getThemeTokens(themeId, appearance).palette;
+    const palette = getEffectivePalette(themeId, appearance, primaryColor, useCustomPrimary);
     const nextConfig = {
       ...logoConfig,
       type: 'builtin',
@@ -368,8 +399,8 @@ export default function CafeLogoManager({
         cafeName: cafeDisplayName || 'Café',
         initials: deriveCafeInitials(cafeDisplayName || 'Café'),
         backgroundColor: palette.primary,
-        symbolColor: '#FFFFFF',
-        textColor: '#FFFFFF',
+        symbolColor: palette.primaryForeground || '#FFFFFF',
+        textColor: palette.primaryForeground || '#FFFFFF',
         typography: 'display',
         customColors: false,
       },
@@ -413,14 +444,19 @@ export default function CafeLogoManager({
   };
 
   const handleApplyThemeColors = () => {
-    const palette = getThemeTokens(themeId, logoSettings.variant || appearance).palette;
+    const palette = getEffectivePalette(
+      themeId,
+      logoSettings.variant || appearance,
+      primaryColor,
+      useCustomPrimary
+    );
     updateConfig((prev) => ({
       ...prev,
       customization: {
         ...prev.customization,
         backgroundColor: palette.primary,
-        symbolColor: '#FFFFFF',
-        textColor: '#FFFFFF',
+        symbolColor: palette.primaryForeground || '#FFFFFF',
+        textColor: palette.primaryForeground || '#FFFFFF',
         customColors: false,
       },
     }));
@@ -437,6 +473,8 @@ export default function CafeLogoManager({
     branding: {
       theme: themeId,
       appearance: previewMode,
+      primaryColor,
+      useCustomPrimary,
       cafeDisplayName: logoConfig.customization?.cafeName || cafeDisplayName || 'Café',
       logo: logoConfig.type === 'custom' ? logoConfig.imageUrl : '',
       logoConfig,
@@ -444,8 +482,7 @@ export default function CafeLogoManager({
     },
   };
 
-  const previewPalette = getThemeTokens(themeId, previewMode).palette;
-  const isDarkPreview = previewMode === 'dark';
+  const previewPalette = getEffectivePalette(themeId, previewMode, primaryColor, useCustomPrimary);
 
   const onDragStart = (e) => {
     if (logoConfig.type !== 'custom' || !logoConfig.imageUrl) return;
@@ -475,23 +512,23 @@ export default function CafeLogoManager({
   return (
     <section
       id="cafe-logo-management"
-      className="rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-xs space-y-6"
+      className="rounded-3xl border border-theme-border bg-theme-surface p-6 shadow-xs space-y-6"
     >
       {/* Header + Quick Action Toolbar */}
-      <div className="flex flex-col gap-4 border-b border-[var(--border)] pb-5 lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-4 border-b border-theme-divider pb-5 lg:flex-row lg:items-center lg:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <h3 className="font-display text-base font-extrabold text-[var(--text-primary)]">
+            <h3 className="font-display text-base font-extrabold text-theme-text-primary">
               Café Logo &amp; Built-in Library
             </h3>
             {dirty && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold text-amber-800">
+              <span className="inline-flex items-center gap-1 rounded-full border border-theme-warning-border bg-theme-warning-bg px-2.5 py-0.5 text-[10px] font-bold text-theme-warning-text">
                 <Sparkles size={11} />
                 Unsaved Draft
               </span>
             )}
           </div>
-          <p className="mt-1 text-xs text-[var(--text-secondary)]">
+          <p className="mt-1 text-xs text-theme-text-secondary">
             Upload a high-resolution custom logo or customize a vector template. Changes sync instantly across Admin, POS, KDS, Customer, Staff &amp; Receipts.
           </p>
         </div>
@@ -502,7 +539,7 @@ export default function CafeLogoManager({
               type="button"
               onClick={handleRestorePreviousLogo}
               disabled={savingLogo}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2 text-xs font-bold text-[var(--text-primary)] hover:border-[var(--primary)] transition cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-theme-border bg-theme-background px-3 py-2 text-xs font-bold text-theme-text-primary hover:border-theme-primary transition cursor-pointer disabled:opacity-50"
             >
               <RefreshCw size={13} />
               Restore Previous Logo
@@ -512,7 +549,7 @@ export default function CafeLogoManager({
             <button
               type="button"
               onClick={handleCancelDraft}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-theme-border bg-theme-surface px-3.5 py-2 text-xs font-bold text-theme-text-secondary hover:text-theme-text-primary transition cursor-pointer"
             >
               <X size={13} />
               Cancel
@@ -522,8 +559,7 @@ export default function CafeLogoManager({
             type="button"
             onClick={handleSaveLogo}
             disabled={savingLogo || uploading}
-            style={{ backgroundColor: 'var(--primary)', color: 'var(--primary-foreground)' }}
-            className="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold shadow-sm hover:opacity-95 transition cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl bg-theme-primary px-4 py-2 text-xs font-bold text-theme-primary-foreground shadow-sm hover:bg-theme-primary-hover transition cursor-pointer disabled:opacity-50"
           >
             {savingLogo ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
             <span>{savingLogo ? 'Saving...' : 'Save Logo'}</span>
@@ -532,11 +568,11 @@ export default function CafeLogoManager({
       </div>
 
       {/* Currently Active Large Logo Spotlight */}
-      <div className="flex flex-col gap-5 rounded-2xl border border-[var(--border)] bg-[var(--background)] p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-5 rounded-2xl border border-theme-border bg-theme-background p-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-5 min-w-0">
           <div
             style={logoConfig.type === 'custom' ? CHECKERBOARD_STYLE : undefined}
-            className="relative flex h-28 w-28 shrink-0 items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-2 shadow-sm"
+            className="relative flex h-28 w-28 shrink-0 items-center justify-center rounded-2xl border border-theme-border bg-theme-surface p-2 shadow-sm"
           >
             <CafeLogo
               tenant={previewTenantObj}
@@ -549,23 +585,20 @@ export default function CafeLogoManager({
 
           <div className="min-w-0 space-y-1.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span
-                style={{ backgroundColor: 'var(--soft-bg)', color: 'var(--soft-text)' }}
-                className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider"
-              >
+              <span className="inline-flex items-center gap-1 rounded-full bg-theme-primary-subtle px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-theme-primary-text">
                 <Check size={11} />
                 {dirty ? 'Previewing Selection' : 'Currently Active Logo'}
               </span>
-              <span className="rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-0.5 text-[10px] font-bold uppercase text-[var(--text-secondary)]">
+              <span className="rounded-full border border-theme-border bg-theme-surface px-2.5 py-0.5 text-[10px] font-bold uppercase text-theme-text-secondary">
                 {logoConfig.type === 'custom'
                   ? `Custom ${String(logoConfig.format || 'Image').toUpperCase()}`
                   : selectedTemplateMeta.name}
               </span>
             </div>
-            <h4 className="font-display text-base font-extrabold text-[var(--text-primary)] truncate">
+            <h4 className="font-display text-base font-extrabold text-theme-text-primary truncate">
               {logoConfig.customization?.cafeName || cafeDisplayName || 'Your Café'}
             </h4>
-            <p className="text-xs text-[var(--text-secondary)]">
+            <p className="text-xs text-theme-text-secondary">
               Shape: <span className="font-semibold capitalize">{logoSettings.shape}</span> · Variant:{' '}
               <span className="font-semibold capitalize">{logoSettings.variant}</span>
               {uploadedDimensions && logoConfig.type === 'custom'
@@ -582,7 +615,7 @@ export default function CafeLogoManager({
               uploadSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
               if (activeTab === 'upload') fileInputRef.current?.click();
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs font-bold text-[var(--text-primary)] hover:border-[var(--primary)] transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-theme-border bg-theme-surface px-3 py-2 text-xs font-bold text-theme-text-primary hover:border-theme-primary transition cursor-pointer"
           >
             <UploadCloud size={13} />
             Change Logo
@@ -590,7 +623,7 @@ export default function CafeLogoManager({
           <button
             type="button"
             onClick={() => livePreviewRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs font-bold text-[var(--text-primary)] hover:border-[var(--primary)] transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-theme-border bg-theme-surface px-3 py-2 text-xs font-bold text-theme-text-primary hover:border-theme-primary transition cursor-pointer"
           >
             <Eye size={13} />
             Preview Logo
@@ -600,7 +633,7 @@ export default function CafeLogoManager({
               type="button"
               onClick={handleRemoveLogo}
               disabled={savingLogo}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700 hover:bg-red-100 transition cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-theme-danger-border bg-theme-danger-bg px-3 py-2 text-xs font-bold text-theme-danger-text hover:opacity-90 transition cursor-pointer disabled:opacity-50"
             >
               <Trash2 size={13} />
               Remove Logo
@@ -609,7 +642,7 @@ export default function CafeLogoManager({
           <button
             type="button"
             onClick={handleRestoreDefault}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-xs font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-theme-border bg-theme-surface px-3 py-2 text-xs font-bold text-theme-text-secondary hover:text-theme-text-primary transition cursor-pointer"
           >
             <RotateCcw size={13} />
             Restore Default
@@ -619,19 +652,14 @@ export default function CafeLogoManager({
 
       {/* Main Selection Tabs: Upload vs Built-in Library */}
       <div ref={uploadSectionRef} className="space-y-5">
-        <div className="flex flex-wrap gap-2 border-b border-[var(--border)] pb-3">
+        <div className="flex flex-wrap gap-2 border-b border-theme-divider pb-3">
           <button
             type="button"
             onClick={() => setActiveTab('upload')}
-            style={
-              activeTab === 'upload'
-                ? { backgroundColor: 'var(--primary)', color: 'var(--primary-foreground)' }
-                : undefined
-            }
             className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer ${
               activeTab === 'upload'
-                ? 'shadow-xs'
-                : 'border border-[var(--border)] bg-[var(--background)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                ? 'bg-theme-primary text-theme-primary-foreground shadow-xs'
+                : 'border border-theme-border bg-theme-background text-theme-text-secondary hover:text-theme-text-primary'
             }`}
           >
             <UploadCloud size={14} />
@@ -644,15 +672,10 @@ export default function CafeLogoManager({
           <button
             type="button"
             onClick={() => setActiveTab('builtin')}
-            style={
-              activeTab === 'builtin'
-                ? { backgroundColor: 'var(--primary)', color: 'var(--primary-foreground)' }
-                : undefined
-            }
             className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition cursor-pointer ${
               activeTab === 'builtin'
-                ? 'shadow-xs'
-                : 'border border-[var(--border)] bg-[var(--background)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                ? 'bg-theme-primary text-theme-primary-foreground shadow-xs'
+                : 'border border-theme-border bg-theme-background text-theme-text-secondary hover:text-theme-text-primary'
             }`}
           >
             <Layers size={14} />
@@ -682,20 +705,17 @@ export default function CafeLogoManager({
                 }}
                 className={`flex flex-col items-center justify-center rounded-2xl border-2 border-dashed p-7 text-center transition ${
                   dragOver
-                    ? 'border-[var(--primary)] bg-[var(--soft-bg)]'
-                    : 'border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]'
+                    ? 'border-theme-primary bg-theme-primary-subtle'
+                    : 'border-theme-border bg-theme-background hover:border-theme-primary'
                 }`}
               >
-                <div
-                  style={{ backgroundColor: 'var(--soft-bg)', color: 'var(--soft-text)' }}
-                  className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl shadow-2xs"
-                >
+                <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-theme-primary-subtle text-theme-primary-text shadow-2xs">
                   {uploading ? <Loader2 size={22} className="animate-spin" /> : <UploadCloud size={22} />}
                 </div>
-                <p className="text-sm font-bold text-[var(--text-primary)]">
+                <p className="text-sm font-bold text-theme-text-primary">
                   Drag &amp; drop your café logo here
                 </p>
-                <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                <p className="mt-1 text-xs text-theme-text-secondary">
                   PNG (transparent supported), JPG/JPEG, sanitized SVG, or WEBP up to 5 MB
                 </p>
 
@@ -703,8 +723,7 @@ export default function CafeLogoManager({
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={uploading}
-                  style={{ backgroundColor: 'var(--primary)', color: 'var(--primary-foreground)' }}
-                  className="mt-4 inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold shadow-xs hover:opacity-95 transition cursor-pointer disabled:opacity-60"
+                  className="mt-4 inline-flex items-center gap-2 rounded-xl bg-theme-primary px-4 py-2 text-xs font-bold text-theme-primary-foreground shadow-xs hover:bg-theme-primary-hover transition cursor-pointer disabled:opacity-60"
                 >
                   <ImageIcon size={14} />
                   <span>{uploading ? 'Uploading...' : 'Browse Files'}</span>
@@ -720,15 +739,15 @@ export default function CafeLogoManager({
               </div>
 
               {uploading && (
-                <div className="space-y-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] p-3">
-                  <div className="flex items-center justify-between text-xs font-bold text-[var(--text-primary)]">
+                <div className="space-y-1.5 rounded-xl border border-theme-border bg-theme-background p-3">
+                  <div className="flex items-center justify-between text-xs font-bold text-theme-text-primary">
                     <span>Validating &amp; storing asset securely...</span>
                     <span>{uploadProgress}%</span>
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--surface-elevated)]">
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-theme-surface-elevated">
                     <div
-                      style={{ width: `${uploadProgress}%`, backgroundColor: 'var(--primary)' }}
-                      className="h-full rounded-full transition-all duration-150"
+                      style={{ width: `${uploadProgress}%` }}
+                      className="h-full rounded-full bg-theme-primary transition-all duration-150"
                     />
                   </div>
                 </div>
@@ -737,7 +756,7 @@ export default function CafeLogoManager({
               {uploadError && (
                 <div
                   role="alert"
-                  className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-semibold text-red-700"
+                  className="rounded-xl border border-theme-danger-border bg-theme-danger-bg px-3.5 py-2.5 text-xs font-semibold text-theme-danger-text"
                 >
                   {uploadError}
                 </div>
@@ -745,7 +764,7 @@ export default function CafeLogoManager({
 
               {/* Shape Selector */}
               <div className="space-y-2">
-                <label className="block text-xs font-bold text-[var(--text-primary)]">
+                <label className="block text-xs font-bold text-theme-text-primary">
                   Logo Framing Style
                 </label>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -756,15 +775,10 @@ export default function CafeLogoManager({
                         key={option.id}
                         type="button"
                         onClick={() => updateSettings({ shape: option.id })}
-                        style={
-                          selected
-                            ? { borderColor: 'var(--primary)', backgroundColor: 'var(--soft-bg)', color: 'var(--soft-text)' }
-                            : undefined
-                        }
                         className={`rounded-xl border px-3 py-2 text-xs font-bold transition cursor-pointer ${
                           selected
-                            ? 'ring-1 ring-[var(--focus-ring)]'
-                            : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                            ? 'border-theme-primary bg-theme-primary-subtle text-theme-primary-text ring-1 ring-[var(--theme-focus-ring)]'
+                            : 'border-theme-border bg-theme-surface text-theme-text-secondary hover:text-theme-text-primary'
                         }`}
                       >
                         {option.label}
@@ -776,16 +790,16 @@ export default function CafeLogoManager({
             </div>
 
             {/* Interactive Crop, Reposition, Zoom & Aspect Previews */}
-            <div className="space-y-4 rounded-2xl border border-[var(--border)] bg-[var(--background)] p-4">
+            <div className="space-y-4 rounded-2xl border border-theme-border bg-theme-background p-4">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[var(--text-primary)] flex items-center gap-1.5">
-                  <Move size={13} className="text-[var(--primary)]" />
+                <span className="text-xs font-bold text-theme-text-primary flex items-center gap-1.5">
+                  <Move size={13} className="text-theme-primary-text" />
                   Crop, Reposition &amp; Zoom (Aspect Ratio Preserved)
                 </span>
                 <button
                   type="button"
                   onClick={() => updateSettings({ zoom: 1, offsetX: 0, offsetY: 0 })}
-                  className="text-[11px] font-bold text-[var(--primary)] hover:underline cursor-pointer"
+                  className="text-[11px] font-bold text-theme-primary-text hover:underline cursor-pointer"
                 >
                   Reset Framing
                 </button>
@@ -799,7 +813,7 @@ export default function CafeLogoManager({
                     onMouseMove={onDragMove}
                     onMouseUp={onDragEnd}
                     onMouseLeave={onDragEnd}
-                    className={`relative mx-auto flex h-44 w-full items-center justify-center overflow-hidden rounded-2xl border border-[var(--border)] select-none ${
+                    className={`relative mx-auto flex h-44 w-full items-center justify-center overflow-hidden rounded-2xl border border-theme-border select-none ${
                       isDraggingPosition ? 'cursor-grabbing' : 'cursor-grab'
                     }`}
                   >
@@ -820,7 +834,7 @@ export default function CafeLogoManager({
                   {/* Zoom + X/Y Fine Controls */}
                   <div className="space-y-2.5 text-xs">
                     <div className="flex items-center gap-3">
-                      <span className="flex w-24 items-center gap-1 font-semibold text-[var(--text-secondary)]">
+                      <span className="flex w-24 items-center gap-1 font-semibold text-theme-text-secondary">
                         <ZoomIn size={13} /> Zoom ({Number(logoSettings.zoom || 1).toFixed(2)}×)
                       </span>
                       <input
@@ -830,12 +844,12 @@ export default function CafeLogoManager({
                         step="0.05"
                         value={logoSettings.zoom || 1}
                         onChange={(e) => updateSettings({ zoom: Number(e.target.value) })}
-                        className="flex-1 accent-[var(--primary)]"
+                        className="flex-1 accent-[var(--theme-primary)]"
                       />
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <label className="block space-y-1">
-                        <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
+                        <span className="text-[11px] font-semibold text-theme-text-secondary">
                           Horizontal ({logoSettings.offsetX || 0}%)
                         </span>
                         <input
@@ -845,11 +859,11 @@ export default function CafeLogoManager({
                           step="1"
                           value={logoSettings.offsetX || 0}
                           onChange={(e) => updateSettings({ offsetX: Number(e.target.value) })}
-                          className="w-full accent-[var(--primary)]"
+                          className="w-full accent-[var(--theme-primary)]"
                         />
                       </label>
                       <label className="block space-y-1">
-                        <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
+                        <span className="text-[11px] font-semibold text-theme-text-secondary">
                           Vertical ({logoSettings.offsetY || 0}%)
                         </span>
                         <input
@@ -859,7 +873,7 @@ export default function CafeLogoManager({
                           step="1"
                           value={logoSettings.offsetY || 0}
                           onChange={(e) => updateSettings({ offsetY: Number(e.target.value) })}
-                          className="w-full accent-[var(--primary)]"
+                          className="w-full accent-[var(--theme-primary)]"
                         />
                       </label>
                     </div>
@@ -867,8 +881,8 @@ export default function CafeLogoManager({
 
                   {/* Square & Horizontal Previews */}
                   <div className="grid grid-cols-2 gap-3 pt-1">
-                    <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-2.5 text-center">
-                      <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                    <div className="rounded-xl border border-theme-border bg-theme-surface p-2.5 text-center">
+                      <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-theme-text-secondary">
                         Square Badge
                       </p>
                       <div className="flex justify-center">
@@ -881,8 +895,8 @@ export default function CafeLogoManager({
                         />
                       </div>
                     </div>
-                    <div className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-2.5 text-center">
-                      <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+                    <div className="rounded-xl border border-theme-border bg-theme-surface p-2.5 text-center">
+                      <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-theme-text-secondary">
                         Horizontal Lockup
                       </p>
                       <div className="flex justify-center">
@@ -893,19 +907,19 @@ export default function CafeLogoManager({
                           shape="horizontal"
                           showWordmark
                           size={40}
-                          wordmarkClassName="text-xs text-[var(--text-primary)]"
+                          wordmarkClassName="text-xs text-theme-text-primary"
                         />
                       </div>
                     </div>
                   </div>
                 </>
               ) : (
-                <div className="flex h-52 flex-col items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 text-center">
-                  <ImageIcon size={28} className="mb-2 text-[var(--text-secondary)] opacity-60" />
-                  <p className="text-xs font-bold text-[var(--text-primary)]">
+                <div className="flex h-52 flex-col items-center justify-center rounded-xl border border-theme-border bg-theme-surface p-5 text-center">
+                  <ImageIcon size={28} className="mb-2 text-theme-text-secondary opacity-60" />
+                  <p className="text-xs font-bold text-theme-text-primary">
                     No custom logo uploaded yet
                   </p>
-                  <p className="mt-1 text-[11px] text-[var(--text-secondary)]">
+                  <p className="mt-1 text-[11px] text-theme-text-secondary">
                     Upload a PNG, JPG, SVG, or WEBP file on the left to adjust crop, zoom, and framing.
                   </p>
                 </div>
@@ -935,8 +949,8 @@ export default function CafeLogoManager({
                     }}
                     className={`group flex flex-col justify-between rounded-2xl border p-4 text-left transition cursor-pointer ${
                       isSelected
-                        ? 'border-[var(--primary)] bg-[var(--soft-bg)] ring-2 ring-[var(--focus-ring)] shadow-sm'
-                        : 'border-[var(--border)] bg-[var(--surface)] hover:border-[var(--primary)]/60 hover:shadow-xs'
+                        ? 'border-theme-primary bg-theme-primary-subtle ring-2 ring-[var(--theme-focus-ring)] shadow-sm'
+                        : 'border-theme-border bg-theme-surface hover:border-theme-primary/60 hover:shadow-xs'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
@@ -953,10 +967,7 @@ export default function CafeLogoManager({
                         />
                       </div>
                       {isSelected && (
-                        <span
-                          style={{ backgroundColor: 'var(--primary)', color: 'var(--primary-foreground)' }}
-                          className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold"
-                        >
+                        <span className="inline-flex items-center gap-1 rounded-full bg-theme-primary px-2 py-0.5 text-[10px] font-bold text-theme-primary-foreground">
                           <Check size={10} />
                           Selected
                         </span>
@@ -964,13 +975,13 @@ export default function CafeLogoManager({
                     </div>
 
                     <div className="mt-3 space-y-1">
-                      <div className="font-display text-xs font-extrabold text-[var(--text-primary)]">
+                      <div className="font-display text-xs font-extrabold text-theme-text-primary">
                         {tpl.name}
                       </div>
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--primary)]">
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-theme-primary-text">
                         {tpl.styleTag}
                       </div>
-                      <p className="text-[11px] leading-snug text-[var(--text-secondary)]">
+                      <p className="text-[11px] leading-snug text-theme-text-secondary">
                         {tpl.description}
                       </p>
                     </div>
@@ -980,14 +991,14 @@ export default function CafeLogoManager({
             </div>
 
             {/* Dynamic Customization Controls */}
-            <div className="rounded-2xl border border-[var(--border)] bg-[var(--background)] p-5 space-y-4">
+            <div className="rounded-2xl border border-theme-border bg-theme-background p-5 space-y-4">
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <h4 className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[var(--text-primary)]">
-                    <Palette size={14} className="text-[var(--primary)]" />
+                  <h4 className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-theme-text-primary">
+                    <Palette size={14} className="text-theme-primary-text" />
                     Built-in Logo Customization
                   </h4>
-                  <p className="text-[11px] text-[var(--text-secondary)]">
+                  <p className="text-[11px] text-theme-text-secondary">
                     Customize typography, initials, badge shape, and palette overrides for your selected template.
                   </p>
                 </div>
@@ -995,16 +1006,16 @@ export default function CafeLogoManager({
                 <button
                   type="button"
                   onClick={handleApplyThemeColors}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-xs font-bold text-[var(--text-primary)] hover:border-[var(--primary)] transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-theme-border bg-theme-surface px-3 py-1.5 text-xs font-bold text-theme-text-primary hover:border-theme-primary transition cursor-pointer"
                 >
-                  <Sparkles size={12} className="text-[var(--primary)]" />
+                  <Sparkles size={12} className="text-theme-primary-text" />
                   Use Active Theme Palette
                 </button>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <div>
-                  <label className="mb-1 block text-xs font-bold text-[var(--text-primary)]">
+                  <label className="mb-1 block text-xs font-bold text-theme-text-primary">
                     Logo Café Name
                   </label>
                   <input
@@ -1022,12 +1033,12 @@ export default function CafeLogoManager({
                       }))
                     }
                     placeholder="Your Café Name"
-                    className="h-9 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--text-primary)] focus:border-[var(--primary)] focus:outline-none"
+                    className="h-9 w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-3 text-xs font-semibold text-theme-input-text focus:border-theme-primary focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-bold text-[var(--text-primary)]">
+                  <label className="mb-1 block text-xs font-bold text-theme-text-primary">
                     Monogram Initials (max 4)
                   </label>
                   <input
@@ -1045,18 +1056,18 @@ export default function CafeLogoManager({
                       }))
                     }
                     placeholder="VR"
-                    className="h-9 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-mono font-bold uppercase text-[var(--text-primary)] focus:border-[var(--primary)] focus:outline-none"
+                    className="h-9 w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-3 text-xs font-mono font-bold uppercase text-theme-input-text focus:border-theme-primary focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-bold text-[var(--text-primary)]">
+                  <label className="mb-1 block text-xs font-bold text-theme-text-primary">
                     Logo Shape
                   </label>
                   <select
                     value={logoSettings.shape}
                     onChange={(e) => updateSettings({ shape: e.target.value })}
-                    className="h-9 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--text-primary)] focus:border-[var(--primary)] focus:outline-none"
+                    className="h-9 w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-3 text-xs font-semibold text-theme-input-text focus:border-theme-primary focus:outline-none"
                   >
                     {LOGO_SHAPE_OPTIONS.map((opt) => (
                       <option key={opt.id} value={opt.id}>
@@ -1067,7 +1078,7 @@ export default function CafeLogoManager({
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-bold text-[var(--text-primary)]">
+                  <label className="mb-1 block text-xs font-bold text-theme-text-primary">
                     Typography
                   </label>
                   <select
@@ -1082,7 +1093,7 @@ export default function CafeLogoManager({
                         },
                       }))
                     }
-                    className="h-9 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-semibold text-[var(--text-primary)] focus:border-[var(--primary)] focus:outline-none"
+                    className="h-9 w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-3 text-xs font-semibold text-theme-input-text focus:border-theme-primary focus:outline-none"
                   >
                     {LOGO_TYPOGRAPHY_OPTIONS.map((opt) => (
                       <option key={opt.id} value={opt.id}>
@@ -1095,17 +1106,17 @@ export default function CafeLogoManager({
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 {[
-                  { key: 'backgroundColor', label: 'Background Color' },
-                  { key: 'symbolColor', label: 'Symbol Color' },
-                  { key: 'textColor', label: 'Text Color' },
-                ].map(({ key, label }) => {
-                  const val = logoConfig.customization?.[key] || '#075B43';
+                  { key: 'backgroundColor', label: 'Background Color', fallback: previewPalette.primary },
+                  { key: 'symbolColor', label: 'Symbol Color', fallback: '#FFFFFF' },
+                  { key: 'textColor', label: 'Text Color', fallback: '#FFFFFF' },
+                ].map(({ key, label, fallback }) => {
+                  const val = logoConfig.customization?.[key] || fallback;
                   return (
                     <div key={key}>
-                      <label className="mb-1 block text-xs font-bold text-[var(--text-primary)]">
+                      <label className="mb-1 block text-xs font-bold text-theme-text-primary">
                         {label}
                       </label>
-                      <div className="flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1.5">
+                      <div className="flex items-center gap-2 rounded-xl border border-theme-input-border bg-theme-input-bg px-2.5 py-1.5">
                         <input
                           type="color"
                           value={val}
@@ -1136,9 +1147,9 @@ export default function CafeLogoManager({
                                 [key]: nextHex,
                                 customColors: true,
                               },
-                            }));
+                            }))
                           }}
-                          className="w-full bg-transparent font-mono text-xs font-semibold text-[var(--text-primary)] focus:outline-none"
+                          className="w-full bg-transparent font-mono text-xs font-semibold text-theme-input-text focus:outline-none"
                         />
                       </div>
                     </div>
@@ -1146,7 +1157,7 @@ export default function CafeLogoManager({
                 })}
 
                 <div>
-                  <label className="mb-1 block text-xs font-bold text-[var(--text-primary)]">
+                  <label className="mb-1 block text-xs font-bold text-theme-text-primary">
                     Light / Dark Variation
                   </label>
                   <div className="grid grid-cols-2 gap-2">
@@ -1160,15 +1171,10 @@ export default function CafeLogoManager({
                           key={id}
                           type="button"
                           onClick={() => updateSettings({ variant: id })}
-                          style={
-                            activeVar
-                              ? { backgroundColor: 'var(--primary)', color: 'var(--primary-foreground)' }
-                              : undefined
-                          }
                           className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border text-xs font-bold transition cursor-pointer ${
                             activeVar
-                              ? 'border-transparent'
-                              : 'border-[var(--border)] bg-[var(--surface)] text-[var(--text-secondary)]'
+                              ? 'border-transparent bg-theme-primary text-theme-primary-foreground'
+                              : 'border-theme-border bg-theme-surface text-theme-text-secondary'
                           }`}
                         >
                           <Icon size={13} />
@@ -1185,19 +1191,19 @@ export default function CafeLogoManager({
       </div>
 
       {/* Live Multi-Panel Logo Preview Section */}
-      <div ref={livePreviewRef} className="space-y-4 border-t border-[var(--border)] pt-6">
+      <div ref={livePreviewRef} className="space-y-4 border-t border-theme-divider pt-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h4 className="flex items-center gap-2 font-display text-sm font-extrabold text-[var(--text-primary)]">
-              <Eye size={15} className="text-[var(--primary)]" />
+            <h4 className="flex items-center gap-2 font-display text-sm font-extrabold text-theme-text-primary">
+              <Eye size={15} className="text-theme-primary-text" />
               Live Logo Preview Across All Panels
             </h4>
-            <p className="text-xs text-[var(--text-secondary)]">
+            <p className="text-xs text-theme-text-secondary">
               Inspect how your logo renders across Admin, POS, KDS, Customer, Staff, Login, Loading &amp; Receipt screens.
             </p>
           </div>
 
-          <div className="inline-flex rounded-xl border border-[var(--border)] bg-[var(--background)] p-1 self-start sm:self-auto">
+          <div className="inline-flex rounded-xl border border-theme-border bg-theme-background p-1 self-start sm:self-auto">
             {[
               { id: 'light', label: 'Light Backdrop', Icon: Sun },
               { id: 'dark', label: 'Dark Backdrop', Icon: Moon },
@@ -1206,13 +1212,10 @@ export default function CafeLogoManager({
                 key={id}
                 type="button"
                 onClick={() => setPreviewMode(id)}
-                style={
-                  previewMode === id
-                    ? { backgroundColor: 'var(--primary)', color: 'var(--primary-foreground)' }
-                    : undefined
-                }
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
-                  previewMode === id ? 'shadow-2xs' : 'text-[var(--text-secondary)]'
+                  previewMode === id
+                    ? 'bg-theme-primary text-theme-primary-foreground shadow-2xs'
+                    : 'text-theme-text-secondary hover:text-theme-text-primary'
                 }`}
               >
                 <Icon size={12} />
@@ -1320,11 +1323,19 @@ export default function CafeLogoManager({
 
           {/* 7. Loading Screen */}
           <div
-            className={`rounded-2xl border p-3.5 text-center space-y-1.5 ${
-              isDarkPreview ? 'bg-[#041E17] border-[#154234] text-white' : 'bg-[#073B2E] border-[#0E5B45] text-white'
-            }`}
+            style={{
+              backgroundColor: previewPalette.sidebarBg,
+              borderColor: previewPalette.sidebarBorder,
+              color: previewPalette.sidebarText,
+            }}
+            className="rounded-2xl border p-3.5 text-center space-y-1.5"
           >
-            <div className="text-[10px] font-bold uppercase tracking-wider text-[#D6AE63]">Loading Screen</div>
+            <div
+              style={{ color: previewPalette.accent }}
+              className="text-[10px] font-bold uppercase tracking-wider"
+            >
+              Loading Screen
+            </div>
             <div className="flex justify-center">
               <CafeLogo tenant={previewTenantObj} logoConfig={logoConfig} logoSettings={logoSettings} size={38} />
             </div>
@@ -1333,9 +1344,12 @@ export default function CafeLogoManager({
 
           {/* 8. Receipt Header */}
           <div
-            className={`rounded-2xl border p-3.5 text-center space-y-1.5 ${
-              isDarkPreview ? 'bg-stone-900 border-stone-700 text-stone-100' : 'bg-[#FFFDF9] border-[#EFE4D6] text-[#2B1810]'
-            }`}
+            style={{
+              backgroundColor: previewPalette.surface,
+              borderColor: previewPalette.border,
+              color: previewPalette.textPrimary,
+            }}
+            className="rounded-2xl border p-3.5 text-center space-y-1.5"
           >
             <div className="text-[10px] font-bold uppercase tracking-wider opacity-65">Receipt Header</div>
             <div className="flex justify-center">

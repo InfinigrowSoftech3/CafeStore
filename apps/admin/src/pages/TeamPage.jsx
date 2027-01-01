@@ -440,9 +440,9 @@ export default function TeamPage() {
             <button
               type="button"
               onClick={() => setShowMatrixModal(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2 text-xs font-semibold text-[#334155] hover:bg-[#F8FAF9] shadow-xs transition"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-theme-border bg-theme-surface px-3.5 py-2 text-xs font-semibold text-theme-text-secondary hover:bg-theme-surface-elevated shadow-xs transition"
             >
-              <Key size={14} className="text-[#64748B]" />
+              <Key size={14} className="text-theme-text-secondary" />
               <span>View Permissions Matrix</span>
             </button>
             <button
@@ -458,14 +458,14 @@ export default function TeamPage() {
       />
 
       {/* Staff Accounts Table */}
-      <div className="rounded-3xl border border-[#E5E7EB]/90 bg-white shadow-xs overflow-visible">
-        <div className="p-5 border-b border-[#F1F5F9] space-y-4">
+      <div className="rounded-3xl border border-theme-border bg-theme-surface shadow-xs overflow-visible">
+        <div className="p-5 border-b border-theme-divider space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 className="font-display text-base font-bold text-espresso-950">
+              <h3 className="font-display text-base font-bold text-theme-text-primary">
                 Active Team Members ({staffPagination.total ?? staffList.length})
               </h3>
-              <p className="text-xs text-[#64748B]">
+              <p className="text-xs text-theme-text-secondary">
                 Manage employee profiles, branch assignments, terminal access, and security permissions.
               </p>
             </div>
@@ -473,13 +473,13 @@ export default function TeamPage() {
             {/* Search & Sort Controls */}
             <div className="flex flex-wrap items-center gap-2">
               <div className="relative min-w-[220px]">
-                <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
+                <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-theme-text-muted" />
                 <input
                   type="text"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   placeholder="Search name, email, ID, phone..."
-                  className="w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAF9] pl-9 pr-3 py-1.5 text-xs text-[#111827] placeholder:text-[#94A3B8] focus:border-[#047857] focus:bg-white focus:outline-none"
+                  className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg pl-9 pr-3 py-1.5 text-xs text-theme-text-primary placeholder:text-theme-text-muted focus:border-theme-primary focus:outline-none"
                 />
               </div>
 
@@ -492,7 +492,7 @@ export default function TeamPage() {
                   }}
                   icon={ArrowUpDown}
                   title="Sort staff by"
-                  className="bg-white border-[#E5E7EB] text-[#334155] min-w-[165px]"
+                  className="bg-theme-surface border-theme-border text-theme-text-secondary min-w-[165px]"
                   options={[
                     { value: 'createdAt', label: 'Default Order' },
                     { value: 'name', label: 'Sort: Name' },
@@ -504,7 +504,7 @@ export default function TeamPage() {
                 <button
                   type="button"
                   onClick={() => setSortOrder((prev) => (prev === 'asc' ? 'desc' : 'asc'))}
-                  className="inline-flex h-[38px] items-center justify-center rounded-xl border border-[#E5E7EB] bg-white px-2.5 text-[11px] font-bold uppercase tracking-wider text-[#047857] shadow-2xs transition hover:border-[#047857]/30 hover:bg-[#047857]/5"
+                  className="inline-flex h-[38px] items-center justify-center rounded-xl border border-theme-border bg-theme-surface px-2.5 text-[11px] font-bold uppercase tracking-wider text-theme-primary-text shadow-2xs transition hover:border-theme-primary-border hover:bg-theme-primary-subtle"
                   title="Toggle sort direction"
                 >
                   {sortOrder}
@@ -522,8 +522,8 @@ export default function TeamPage() {
                 onClick={() => { setActivePill(pill.id); setStaffPage(1); }}
                 className={`whitespace-nowrap rounded-lg px-3 py-1 text-xs font-semibold transition ${
                   activePill === pill.id
-                    ? 'bg-[#047857] text-white shadow-xs'
-                    : 'bg-[#F1F5F3] text-[#64748B] hover:bg-stone-200/80 hover:text-[#111827]'
+                    ? 'bg-theme-primary text-theme-primary-foreground shadow-xs'
+                    : 'bg-theme-surface-muted text-theme-text-secondary hover:bg-theme-surface-elevated hover:text-theme-text-primary'
                 }`}
               >
                 {pill.label}
@@ -535,19 +535,19 @@ export default function TeamPage() {
         {loading ? (
           <div className="p-5 space-y-3" aria-label="Loading team members">
             {[1, 2, 3, 4].map((i) => (
-              <div key={i} className="h-14 animate-pulse rounded-2xl bg-[#F1F5F3]" />
+              <div key={i} className="h-14 animate-pulse rounded-2xl bg-theme-surface-muted" />
             ))}
           </div>
         ) : staffError ? (
           <div className="p-8 text-center space-y-3">
-            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
+            <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-theme-danger-bg text-theme-danger-text">
               <AlertTriangle size={20} />
             </div>
-            <p className="text-sm font-semibold text-[#111827]">{staffError}</p>
+            <p className="text-sm font-semibold text-theme-text-primary">{staffError}</p>
             <button
               type="button"
               onClick={() => loadStaff()}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#047857] px-4 py-2 text-xs font-semibold text-white"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-theme-primary hover:bg-theme-primary-hover px-4 py-2 text-xs font-semibold text-theme-primary-foreground"
             >
               <RefreshCw size={13} />
               <span>Retry</span>
@@ -564,7 +564,7 @@ export default function TeamPage() {
         ) : (
           <div className="overflow-x-auto touch-scroll">
             <table className="w-full text-left text-xs min-w-[820px]">
-              <thead className="border-b border-[#E5E7EB] bg-[#F8FAF9] font-bold uppercase tracking-wider text-[#94A3B8]">
+              <thead className="border-b border-theme-border bg-theme-surface-elevated font-bold uppercase tracking-wider text-theme-text-muted">
                 <tr>
                   <th className="py-3 px-4">Member</th>
                   <th className="py-3 px-4">Email</th>
@@ -575,7 +575,7 @@ export default function TeamPage() {
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F1F5F9]">
+              <tbody className="divide-y divide-theme-divider">
                 {staffList.map((member) => {
                   const roleInfo = getRoleDisplay(member, roles);
                   const statusKey = member.status || (member.active === false ? 'inactive' : 'active');
@@ -592,7 +592,7 @@ export default function TeamPage() {
                   const terminals = member.terminals || [];
 
                   return (
-                    <tr key={member._id} className="hover:bg-[#F8FAF9] transition">
+                    <tr key={member._id} className="hover:bg-theme-surface-elevated transition">
                       {/* 1. Member */}
                       <td className="py-3.5 px-4">
                         <div className="flex items-center gap-3">
@@ -600,10 +600,10 @@ export default function TeamPage() {
                             <img
                               src={member.avatarUrl}
                               alt={member.name}
-                              className="h-9 w-9 shrink-0 rounded-xl object-cover border border-[#E5E7EB]"
+                              className="h-9 w-9 shrink-0 rounded-xl object-cover border border-theme-border"
                             />
                           ) : (
-                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#047857] font-display text-xs font-bold text-white shadow-2xs">
+                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-theme-primary font-display text-xs font-bold text-theme-primary-foreground shadow-2xs">
                               {member.name?.charAt(0)?.toUpperCase() || 'S'}
                             </div>
                           )}
@@ -611,11 +611,11 @@ export default function TeamPage() {
                             <button
                               type="button"
                               onClick={() => openStaffDetails(member)}
-                              className="font-bold text-[#111827] hover:text-[#047857] text-left block truncate"
+                              className="font-bold text-theme-text-primary hover:text-theme-primary-text text-left block truncate"
                             >
                               {member.name}
                             </button>
-                            <div className="flex items-center gap-1.5 text-[10px] text-[#94A3B8]">
+                            <div className="flex items-center gap-1.5 text-[10px] text-theme-text-muted">
                               {member.employeeId && <span className="font-mono">{member.employeeId}</span>}
                               {member.phone && <span>{member.phone}</span>}
                             </div>
@@ -624,7 +624,7 @@ export default function TeamPage() {
                       </td>
 
                       {/* 2. Email */}
-                      <td className="py-3.5 px-4 font-mono text-[#64748B]">
+                      <td className="py-3.5 px-4 font-mono text-theme-text-secondary">
                         {member.email}
                       </td>
 
@@ -636,10 +636,10 @@ export default function TeamPage() {
                       </td>
 
                       {/* 4. Assigned Branch */}
-                      <td className="py-3.5 px-4 text-[#334155] font-medium whitespace-nowrap">
+                      <td className="py-3.5 px-4 text-theme-text-secondary font-medium whitespace-nowrap">
                         {primaryBranch}
                         {extraBranchCount && (
-                          <span className="ml-1 rounded bg-[#F1F5F3] px-1.5 py-0.5 text-[10px] font-bold text-[#64748B]">
+                          <span className="ml-1 rounded bg-theme-surface-muted px-1.5 py-0.5 text-[10px] font-bold text-theme-text-secondary">
                             {extraBranchCount}
                           </span>
                         )}
@@ -652,13 +652,13 @@ export default function TeamPage() {
                             terminals.map((term) => (
                               <span
                                 key={term}
-                                className="whitespace-nowrap rounded-md border border-emerald-200 bg-emerald-50/70 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-900"
+                                className="whitespace-nowrap rounded-md border border-theme-primary-border bg-theme-primary-subtle px-1.5 py-0.5 text-[10px] font-semibold text-theme-primary-text"
                               >
                                 {TERMINAL_LABELS[term] || term}
                               </span>
                             ))
                           ) : (
-                            <span className="text-[#94A3B8]">—</span>
+                            <span className="text-theme-text-muted">—</span>
                           )}
                         </div>
                       </td>
@@ -681,8 +681,8 @@ export default function TeamPage() {
                           onClick={(e) => handleToggleRowMenu(e, member)}
                           className={`inline-flex items-center justify-center rounded-xl border p-1.5 transition ${
                             openMenuId === member._id
-                              ? 'border-[#047857] bg-[#047857]/10 text-[#047857]'
-                              : 'border-[#E5E7EB] bg-white text-[#64748B] hover:bg-[#F1F5F3] hover:text-[#111827]'
+                              ? 'border-theme-primary bg-theme-primary/10 text-theme-primary-text'
+                              : 'border-theme-border bg-theme-surface text-theme-text-secondary hover:bg-theme-surface-muted hover:text-theme-text-primary'
                           }`}
                         >
                           <MoreVertical size={15} />
@@ -698,17 +698,17 @@ export default function TeamPage() {
 
         {/* Staff Table Pagination */}
         {(staffPagination.totalPages || 1) > 1 && (
-          <div className="flex items-center justify-between border-t border-[#F1F5F9] px-5 py-3 text-xs text-[#64748B]">
+          <div className="flex items-center justify-between border-t border-theme-divider px-5 py-3 text-xs text-theme-text-secondary">
             <span>
-              Page <strong className="text-[#111827]">{staffPagination.page}</strong> of{' '}
-              <strong className="text-[#111827]">{staffPagination.totalPages}</strong> · {staffPagination.total} employees
+              Page <strong className="text-theme-text-primary">{staffPagination.page}</strong> of{' '}
+              <strong className="text-theme-text-primary">{staffPagination.totalPages}</strong> · {staffPagination.total} employees
             </span>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 disabled={staffPagination.page <= 1}
                 onClick={() => setStaffPage((p) => Math.max(1, p - 1))}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] px-3 py-1 font-semibold disabled:opacity-40"
+                className="inline-flex items-center gap-1 rounded-lg border border-theme-border px-3 py-1 font-semibold disabled:opacity-40"
               >
                 <ChevronLeft size={13} />
                 <span>Prev</span>
@@ -717,7 +717,7 @@ export default function TeamPage() {
                 type="button"
                 disabled={staffPagination.page >= staffPagination.totalPages}
                 onClick={() => setStaffPage((p) => Math.min(staffPagination.totalPages, p + 1))}
-                className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] px-3 py-1 font-semibold disabled:opacity-40"
+                className="inline-flex items-center gap-1 rounded-lg border border-theme-border px-3 py-1 font-semibold disabled:opacity-40"
               >
                 <span>Next</span>
                 <ChevronRight size={13} />
@@ -728,26 +728,26 @@ export default function TeamPage() {
       </div>
 
       {/* Security Audit Log */}
-      <div className="rounded-3xl border border-[#E5E7EB]/90 bg-white shadow-xs p-6 space-y-4">
+      <div className="rounded-3xl border border-theme-border bg-theme-surface shadow-xs p-6 space-y-4">
         <div>
-          <h3 className="font-display text-base font-bold text-espresso-950">
+          <h3 className="font-display text-base font-bold text-theme-text-primary">
             Security Audit Trail & Timeline
           </h3>
-          <p className="text-xs text-[#64748B]">
+          <p className="text-xs text-theme-text-secondary">
             Tamper-evident logs of logins, role & permission updates, suspensions, password resets, and operational changes.
           </p>
         </div>
 
         {/* Filter bar */}
-        <div className="flex flex-wrap gap-2.5 pb-2 border-b border-[#F1F5F9]">
+        <div className="flex flex-wrap gap-2.5 pb-2 border-b border-theme-divider">
           <div className="relative flex-1 min-w-[200px] group">
-            <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8] group-focus-within:text-[#047857] pointer-events-none transition-colors" />
+            <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-theme-text-muted group-focus-within:text-theme-primary-text pointer-events-none transition-colors" />
             <input
               type="text"
               placeholder="Search action or keyword..."
               value={auditFilters.action}
               onChange={(e) => handleAuditFilterChange('action', e.target.value)}
-              className="w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAF9] pl-10 pr-3 py-2 text-xs text-[#111827] placeholder:text-[#94A3B8] focus:border-[#047857] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#047857]/15 transition"
+              className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg pl-10 pr-3 py-2 text-xs text-theme-text-primary placeholder:text-theme-text-muted focus:border-theme-primary focus:outline-none focus:ring-2 focus:ring-theme-primary/20 transition"
             />
           </div>
           <div className="relative flex-1 min-w-[200px]">
@@ -756,14 +756,14 @@ export default function TeamPage() {
               placeholder="Filter by staff email..."
               value={auditFilters.actorEmail}
               onChange={(e) => handleAuditFilterChange('actorEmail', e.target.value)}
-              className="w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAF9] px-3 py-2 text-xs text-[#111827] placeholder:text-[#94A3B8] focus:border-[#047857] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#047857]/15 transition"
+              className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-3 py-2 text-xs text-theme-text-primary placeholder:text-theme-text-muted focus:border-theme-primary focus:outline-none focus:ring-2 focus:ring-theme-primary/20 transition"
             />
           </div>
           {(auditFilters.action || auditFilters.actorEmail) && (
             <button
               type="button"
               onClick={() => { setAuditFilters({ action: '', actorEmail: '', startDate: '', endDate: '' }); setAuditPage(1); }}
-              className="rounded-xl border border-[#E5E7EB] bg-white px-3 py-1.5 text-xs font-semibold text-[#64748B] hover:bg-[#F8FAF9]"
+              className="rounded-xl border border-theme-border bg-theme-surface px-3 py-1.5 text-xs font-semibold text-theme-text-secondary hover:bg-theme-surface-elevated"
             >
               Clear Filters
             </button>
@@ -773,7 +773,7 @@ export default function TeamPage() {
         {/* Human-readable timeline */}
         <div className="space-y-2.5">
           {events.length === 0 ? (
-            <div className="py-8 text-center text-xs text-[#94A3B8] italic">
+            <div className="py-8 text-center text-xs text-theme-text-muted italic">
               No audit events found matching filters.
             </div>
           ) : (
@@ -784,25 +784,25 @@ export default function TeamPage() {
               return (
                 <div
                   key={event._id}
-                  className="rounded-2xl border border-[#E5E7EB]/70 bg-[#F8FAF9] p-3.5 transition hover:bg-[#F8FAF9] hover:border-[#D1D5DB]"
+                  className="rounded-2xl border border-theme-border bg-theme-surface-elevated p-3.5 transition hover:border-theme-border-strong"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5">
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-white text-[#64748B] border border-[#E5E7EB] shadow-2xs">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-theme-surface text-theme-text-secondary border border-theme-border shadow-2xs">
                         <Clock size={13} />
                       </span>
-                      <p className="text-xs font-semibold text-[#111827] leading-snug">
+                      <p className="text-xs font-semibold text-theme-text-primary leading-snug">
                         {sentence}
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-3 text-[11px] text-[#94A3B8] self-end sm:self-auto shrink-0">
+                    <div className="flex items-center gap-3 text-[11px] text-theme-text-muted self-end sm:self-auto shrink-0">
                       <span>{new Date(event.createdAt).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
                       {(event.details || event.previousValue || event.newValue) && (
                         <button
                           type="button"
                           onClick={() => setExpandedEventId(isExpanded ? null : event._id)}
-                          className="flex items-center gap-0.5 text-[#64748B] hover:text-[#111827]"
+                          className="flex items-center gap-0.5 text-theme-text-secondary hover:text-theme-text-primary"
                           title="Inspect event details"
                         >
                           <span>{isExpanded ? 'Hide' : 'Details'}</span>
@@ -813,8 +813,8 @@ export default function TeamPage() {
                   </div>
 
                   {isExpanded && (
-                    <div className="mt-2.5 pt-2 border-t border-[#E5E7EB]/60">
-                      <pre className="rounded-xl bg-white p-2.5 text-[10px] text-[#64748B] font-mono overflow-x-auto border border-[#E5E7EB]">
+                    <div className="mt-2.5 pt-2 border-t border-theme-divider">
+                      <pre className="rounded-xl bg-theme-surface p-2.5 text-[10px] text-theme-text-secondary font-mono overflow-x-auto border border-theme-border">
                         {JSON.stringify(
                           {
                             action: event.action,
@@ -836,14 +836,14 @@ export default function TeamPage() {
 
         {/* Audit Pagination */}
         {auditPages > 1 && (
-          <div className="flex items-center justify-between pt-3 border-t border-[#F1F5F9] text-xs text-[#64748B]">
+          <div className="flex items-center justify-between pt-3 border-t border-theme-divider text-xs text-theme-text-secondary">
             <span>Showing Page {auditPage} of {auditPages} · {auditTotal} total logged events</span>
             <div className="flex items-center gap-2">
               <button
                 type="button"
                 disabled={auditPage <= 1}
                 onClick={() => setAuditPage((p) => Math.max(1, p - 1))}
-                className="rounded-lg border border-[#E5E7EB] bg-white px-3 py-1 font-semibold disabled:opacity-40"
+                className="rounded-lg border border-theme-border bg-theme-surface px-3 py-1 font-semibold disabled:opacity-40"
               >
                 Previous
               </button>
@@ -851,7 +851,7 @@ export default function TeamPage() {
                 type="button"
                 disabled={auditPage >= auditPages}
                 onClick={() => setAuditPage((p) => Math.min(auditPages, p + 1))}
-                className="rounded-lg border border-[#E5E7EB] bg-white px-3 py-1 font-semibold disabled:opacity-40"
+                className="rounded-lg border border-theme-border bg-theme-surface px-3 py-1 font-semibold disabled:opacity-40"
               >
                 Next
               </button>
@@ -954,13 +954,13 @@ export default function TeamPage() {
                 bottom: menuState.bottom,
                 right: menuState.right,
               }}
-              className="z-[60] max-h-[calc(100vh-24px)] w-52 overflow-y-auto rounded-2xl border border-[#E5E7EB] bg-white p-1.5 text-left shadow-2xl"
+              className="z-[60] max-h-[calc(100vh-24px)] w-52 overflow-y-auto rounded-2xl border border-theme-border bg-theme-surface p-1.5 text-left shadow-2xl"
             >
               <button
                 type="button"
                 role="menuitem"
                 onClick={() => openStaffDetails(member)}
-                className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-[#334155] hover:bg-[#F8FAF9]"
+                className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-theme-text-secondary hover:bg-theme-surface-elevated hover:text-theme-text-primary"
               >
                 <Eye size={13} />
                 <span>View Details</span>
@@ -972,7 +972,7 @@ export default function TeamPage() {
                   setOpenMenuId(null);
                   setFormModal({ open: true, mode: 'edit', member });
                 }}
-                className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-[#334155] hover:bg-[#F8FAF9]"
+                className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-theme-text-secondary hover:bg-theme-surface-elevated hover:text-theme-text-primary"
               >
                 <Edit3 size={13} />
                 <span>Edit Staff</span>
@@ -984,7 +984,7 @@ export default function TeamPage() {
                   setOpenMenuId(null);
                   setRoleModalMember(member);
                 }}
-                className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-[#334155] hover:bg-[#F8FAF9]"
+                className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-theme-text-secondary hover:bg-theme-surface-elevated hover:text-theme-text-primary"
               >
                 <Users size={13} />
                 <span>Change Role</span>
@@ -996,7 +996,7 @@ export default function TeamPage() {
                   setOpenMenuId(null);
                   setPermModalMember(member);
                 }}
-                className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-[#334155] hover:bg-[#F8FAF9]"
+                className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-theme-text-secondary hover:bg-theme-surface-elevated hover:text-theme-text-primary"
               >
                 <Shield size={13} />
                 <span>Manage Permissions</span>
@@ -1008,7 +1008,7 @@ export default function TeamPage() {
                   setOpenMenuId(null);
                   setResetPwdState({ member, generatedPassword: '' });
                 }}
-                className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-[#334155] hover:bg-[#F8FAF9]"
+                className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-theme-text-secondary hover:bg-theme-surface-elevated hover:text-theme-text-primary"
               >
                 <KeyRound size={13} />
                 <span>Reset Password</span>
@@ -1019,7 +1019,7 @@ export default function TeamPage() {
                   type="button"
                   role="menuitem"
                   onClick={() => handleResendInvitation(member)}
-                  className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-[#334155] hover:bg-[#F8FAF9]"
+                  className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-theme-text-secondary hover:bg-theme-surface-elevated hover:text-theme-text-primary"
                 >
                   <Send size={13} />
                   <span>Resend Invitation</span>
@@ -1030,7 +1030,7 @@ export default function TeamPage() {
                 type="button"
                 role="menuitem"
                 onClick={() => handleRevokeSessions(member)}
-                className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-[#334155] hover:bg-[#F8FAF9]"
+                className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-theme-text-secondary hover:bg-theme-surface-elevated hover:text-theme-text-primary"
               >
                 <LogOut size={13} />
                 <span>Revoke Sessions</span>
@@ -1038,13 +1038,13 @@ export default function TeamPage() {
 
               {!isSelf && (
                 <>
-                  <div className="my-1 border-t border-[#F1F5F9]" />
+                  <div className="my-1 border-t border-theme-divider" />
                   {isSuspended ? (
                     <button
                       type="button"
                       role="menuitem"
                       onClick={() => handleStatusChange(member, 'active')}
-                      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-50"
+                      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-theme-success-text hover:bg-theme-success-bg"
                     >
                       <UserCheck size={13} />
                       <span>Activate Account</span>
@@ -1054,7 +1054,7 @@ export default function TeamPage() {
                       type="button"
                       role="menuitem"
                       onClick={() => handleStatusChange(member, 'suspended')}
-                      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-amber-700 hover:bg-amber-50"
+                      className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-theme-warning-text hover:bg-theme-warning-bg"
                     >
                       <UserX size={13} />
                       <span>Suspend Account</span>
@@ -1068,7 +1068,7 @@ export default function TeamPage() {
                       setOpenMenuId(null);
                       setDeleteMember(member);
                     }}
-                    className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50"
+                    className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-theme-danger-text hover:bg-theme-danger-bg"
                   >
                     <Trash2 size={13} />
                     <span>Delete Staff</span>

@@ -89,8 +89,8 @@ export default function ShiftReportsModal({
       <div className="space-y-4">
         {/* Gross Sales Banner */}
         <div
-          className="p-4 rounded-2xl text-[var(--color-primary-foreground,#FFFFFF)] shadow-md"
-          style={{ background: 'var(--sidebar-active-background, linear-gradient(135deg, #047857, #065F46))' }}
+          className="p-4 rounded-2xl text-theme-primary-foreground shadow-md"
+          style={{ background: 'linear-gradient(135deg, var(--theme-primary), var(--theme-primary-hover))' }}
         >
           <span className="text-[11px] font-bold uppercase tracking-wider opacity-85 block">
             Today's Gross Sales
@@ -98,7 +98,10 @@ export default function ShiftReportsModal({
           <div className="font-display font-extrabold text-3xl mt-1 font-mono tabular-nums">
             {formatMoney(stats.totalSales, currency)}
           </div>
-          <div className="flex items-center justify-between text-xs opacity-90 mt-2 pt-2 border-t border-white/20">
+          <div
+            className="flex items-center justify-between text-xs opacity-90 mt-2 pt-2 border-t"
+            style={{ borderTopColor: 'color-mix(in srgb, var(--theme-primary-foreground) 20%, transparent)' }}
+          >
             <span>{stats.totalOrders} Completed Orders</span>
             <span>Avg {currency}{avgOrderValue} / order</span>
           </div>
@@ -112,7 +115,7 @@ export default function ShiftReportsModal({
 
           <div className="grid grid-cols-2 gap-2">
             <div className="p-3 rounded-xl bg-pos-raised border border-pos-border">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-700">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-theme-success-text">
                 <Banknote size={15} /> <span>Cash Sales</span>
               </div>
               <div className="text-base font-extrabold text-pos-text font-mono tabular-nums mt-1">
@@ -121,7 +124,7 @@ export default function ShiftReportsModal({
             </div>
 
             <div className="p-3 rounded-xl bg-pos-raised border border-pos-border">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-purple-700">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-theme-primary-text">
                 <QrCode size={15} /> <span>UPI Sales</span>
               </div>
               <div className="text-base font-extrabold text-pos-text font-mono tabular-nums mt-1">
@@ -130,7 +133,7 @@ export default function ShiftReportsModal({
             </div>
 
             <div className="p-3 rounded-xl bg-pos-raised border border-pos-border">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-blue-700">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-theme-info-text">
                 <CreditCard size={15} /> <span>Card Sales</span>
               </div>
               <div className="text-base font-extrabold text-pos-text font-mono tabular-nums mt-1">
@@ -139,7 +142,7 @@ export default function ShiftReportsModal({
             </div>
 
             <div className="p-3 rounded-xl bg-pos-raised border border-pos-border">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-amber-700">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-theme-warning-text">
                 <Receipt size={15} /> <span>Split / Other</span>
               </div>
               <div className="text-base font-extrabold text-pos-text font-mono tabular-nums mt-1">

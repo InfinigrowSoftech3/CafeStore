@@ -17,11 +17,6 @@ export default function CtaBanner() {
       </div>
 
       <div className="max-w-site mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center space-y-8">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#2A5C4D] text-[#F5F2E9] text-xs font-semibold uppercase tracking-wider">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#C47B51]" />
-          <span>Launch Your Modern Café Today</span>
-        </div>
-
         <div className="max-w-3xl mx-auto space-y-4">
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-sora font-extrabold text-[#F5F2E9] tracking-tight leading-tight">
             Make every café operation work together.

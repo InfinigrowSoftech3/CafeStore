@@ -16,22 +16,25 @@ import PageHeader from '../components/common/PageHeader';
 import KpiCard from '../components/common/KpiCard';
 
 const COLORS = {
-  amber: 'var(--color-primary, #047857)',
-  espresso: 'var(--color-primary-hover, #065F46)',
-  emerald: '#10b981',
-  blue: '#3b82f6',
-  purple: '#8b5cf6',
-  rose: '#f43f5e',
-  stone: '#78716c'
+  primary: 'var(--theme-chart-1)',
+  secondary: 'var(--theme-chart-2)',
+  chart3: 'var(--theme-chart-3)',
+  chart4: 'var(--theme-chart-4)',
+  chart5: 'var(--theme-chart-5)',
+  success: 'var(--theme-success)',
+  info: 'var(--theme-info)',
+  warning: 'var(--theme-warning)',
+  danger: 'var(--theme-danger)',
+  muted: 'var(--theme-text-muted)'
 };
 
 const STATUS_COLOR = {
-  pending: '#d97706',
-  confirmed: '#3b82f6',
-  preparing: '#f97316',
-  ready: '#10b981',
-  completed: '#059669',
-  cancelled: '#f43f5e',
+  pending: 'var(--theme-warning)',
+  confirmed: 'var(--theme-info)',
+  preparing: 'var(--theme-chart-4)',
+  ready: 'var(--theme-success)',
+  completed: 'var(--theme-chart-2)',
+  cancelled: 'var(--theme-danger)',
 };
 
 export default function AnalyticsPage() {
@@ -85,8 +88,8 @@ export default function AnalyticsPage() {
   if (loading) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3">
-        <div className="h-9 w-9 animate-spin rounded-full border-3 border-[#E5E7EB] border-t-[#047857]" />
-        <p className="text-xs font-semibold text-[#64748B]">Compiling financial & sales metrics...</p>
+        <div className="h-9 w-9 animate-spin rounded-full border-3 border-theme-border border-t-theme-primary" />
+        <p className="text-xs font-semibold text-theme-text-secondary">Compiling financial & sales metrics...</p>
       </div>
     );
   }
@@ -94,8 +97,8 @@ export default function AnalyticsPage() {
   if (error) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 text-center">
-        <BarChart2 size={42} className="text-stone-300" />
-        <p className="text-sm font-semibold text-[#334155]">{error}</p>
+        <BarChart2 size={42} className="text-theme-text-muted opacity-50" />
+        <p className="text-sm font-semibold text-theme-text-secondary">{error}</p>
         <button
           type="button"
           onClick={loadData}
@@ -112,13 +115,13 @@ export default function AnalyticsPage() {
   const statusPie = (statusBreakdown || []).map(({ status, count }) => ({
     name: status ? status.charAt(0).toUpperCase() + status.slice(1) : 'Unknown',
     value: count,
-    color: STATUS_COLOR[status] || COLORS.stone,
+    color: STATUS_COLOR[status] || COLORS.muted,
   }));
 
   const payPie = (paymentSplit || []).map(({ method, count }) => ({
     name: method === 'razorpay' ? 'Razorpay (Online/UPI)' : 'Cash / Counter',
     value: count,
-    color: method === 'razorpay' ? COLORS.purple : COLORS.emerald,
+    color: method === 'razorpay' ? COLORS.chart5 : COLORS.chart2,
   }));
 
   const hourlySlice = (hourlyTraffic || []).filter(h => h.hour >= 6 && h.hour <= 23);
@@ -148,42 +151,42 @@ export default function AnalyticsPage() {
               <button
                 type="button"
                 onClick={() => setShowExportMenu(!showExportMenu)}
-                className="inline-flex items-center gap-2 rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2 text-xs font-semibold text-[#334155] hover:bg-[#F8FAF9] shadow-xs transition"
+                className="inline-flex items-center gap-2 rounded-xl border border-theme-border bg-theme-surface px-3.5 py-2 text-xs font-semibold text-theme-text-secondary hover:bg-theme-surface-elevated shadow-xs transition"
               >
-                <Download size={14} className="text-[#64748B]" />
+                <Download size={14} className="text-theme-text-secondary" />
                 <span>Export Data</span>
-                <ChevronDown size={14} className="text-[#94A3B8]" />
+                <ChevronDown size={14} className="text-theme-text-muted" />
               </button>
 
               {showExportMenu && (
-                <div className="absolute right-0 mt-1.5 w-56 rounded-2xl border border-[#E5E7EB] bg-white p-1.5 shadow-xl z-20 space-y-1">
-                  <div className="px-3 py-1 text-[10px] font-bold text-[#94A3B8] uppercase tracking-wider">
+                <div className="absolute right-0 mt-1.5 w-56 rounded-2xl border border-theme-border bg-theme-surface p-1.5 shadow-xl z-20 space-y-1">
+                  <div className="px-3 py-1 text-[10px] font-bold text-theme-text-muted uppercase tracking-wider">
                     Sales Reports
                   </div>
                   <button
                     type="button"
                     onClick={() => downloadReport('/analytics/exports/sales.csv', `${tenant?.slug || 'cafe'}-sales-${new Date().toISOString().slice(0, 10)}.csv`)}
-                    className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-[#334155] hover:bg-[#F8FAF9] text-left transition"
+                    className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-theme-text-secondary hover:bg-theme-surface-elevated text-left transition"
                   >
-                    <Download size={14} className="text-[#047857]" /> Sales Report (.CSV)
+                    <Download size={14} className="text-theme-primary-text" /> Sales Report (.CSV)
                   </button>
                   <button
                     type="button"
                     onClick={() => downloadReport('/analytics/reports/sales.xlsx', `${tenant?.slug || 'cafe'}-sales-${new Date().toISOString().slice(0, 10)}.xlsx`)}
-                    className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-[#334155] hover:bg-[#F8FAF9] text-left transition"
+                    className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-theme-text-secondary hover:bg-theme-surface-elevated text-left transition"
                   >
-                    <FileSpreadsheet size={14} className="text-emerald-600" /> Sales Workbook (.XLSX)
+                    <FileSpreadsheet size={14} className="text-theme-success-text" /> Sales Workbook (.XLSX)
                   </button>
 
-                  <div className="border-t border-[#F1F5F9] my-1 px-3 pt-1 text-[10px] font-bold text-[#94A3B8] uppercase tracking-wider">
+                  <div className="border-t border-theme-divider my-1 px-3 pt-1 text-[10px] font-bold text-theme-text-muted uppercase tracking-wider">
                     Tax & Compliance
                   </div>
                   <button
                     type="button"
                     onClick={() => downloadReport('/analytics/reports/gst.csv', `gst-summary-${new Date().toISOString().slice(0, 10)}.csv`)}
-                    className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-[#334155] hover:bg-[#F8FAF9] text-left transition"
+                    className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-theme-text-secondary hover:bg-theme-surface-elevated text-left transition"
                   >
-                    <FileText size={14} className="text-[var(--brand-primary)]" /> GST Summary (.CSV)
+                    <FileText size={14} className="text-theme-primary-text" /> GST Summary (.CSV)
                   </button>
                 </div>
               )}
@@ -193,7 +196,7 @@ export default function AnalyticsPage() {
             <button
               type="button"
               onClick={refresh}
-              className="inline-flex items-center justify-center rounded-xl border border-[#E5E7EB] bg-white p-2 text-[#64748B] hover:bg-[#F8FAF9] shadow-xs transition"
+              className="inline-flex items-center justify-center rounded-xl border border-theme-border bg-theme-surface p-2 text-theme-text-secondary hover:bg-theme-surface-elevated shadow-xs transition"
               title="Refresh Analytics"
             >
               <RefreshCw size={15} className={refreshing ? 'animate-spin' : ''} />
@@ -257,7 +260,7 @@ export default function AnalyticsPage() {
       </div>
 
       {/* Tabs navigation */}
-      <div className="border-b border-[#E5E7EB]">
+      <div className="border-b border-theme-border">
         <nav className="flex space-x-6 overflow-x-auto no-scrollbar touch-scroll pb-1 text-xs font-semibold">
           {[
             { id: 'sales', label: 'Sales & Trends' },
@@ -272,8 +275,8 @@ export default function AnalyticsPage() {
               onClick={() => setActiveTab(tab.id)}
               className={`pb-3 border-b-2 font-bold transition whitespace-nowrap ${
                 activeTab === tab.id
-                  ? 'border-[var(--color-primary,#047857)] text-[var(--color-primary,#047857)]'
-                  : 'border-transparent text-[var(--color-text-secondary,#64748B)] hover:text-[var(--color-text-primary,#111827)]'
+                  ? 'border-theme-primary text-theme-primary-text'
+                  : 'border-transparent text-theme-text-secondary hover:text-theme-text-primary'
               }`}
             >
               {tab.label}
@@ -286,13 +289,13 @@ export default function AnalyticsPage() {
       {activeTab === 'sales' && (
         <div className="space-y-6">
           {/* Monthly Revenue & Orders chart */}
-          <div className="rounded-3xl border border-[#E5E7EB]/90 bg-white p-6 shadow-xs space-y-4">
+          <div className="rounded-3xl border border-theme-border bg-theme-surface p-6 shadow-xs space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="font-display text-lg font-bold text-espresso-950">
+                <h3 className="font-display text-lg font-bold text-theme-text-primary">
                   Monthly Revenue & Order Volume
                 </h3>
-                <p className="text-xs text-[#64748B]">
+                <p className="text-xs text-theme-text-secondary">
                   Past 12 months trajectory with single, labeled currency axes.
                 </p>
               </div>
@@ -303,19 +306,19 @@ export default function AnalyticsPage() {
                 <AreaChart data={monthly || []} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
                   <defs>
                     <linearGradient id="salesGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor={COLORS.amber} stopOpacity={0.25} />
-                      <stop offset="95%" stopColor={COLORS.amber} stopOpacity={0} />
+                      <stop offset="5%" stopColor={COLORS.primary} stopOpacity={0.25} />
+                      <stop offset="95%" stopColor={COLORS.primary} stopOpacity={0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#f5f2eb" vertical={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--theme-chart-grid)" vertical={false} />
                   <XAxis
                     dataKey="label"
-                    tick={{ fontSize: 11, fill: '#78716c' }}
+                    tick={{ fontSize: 11, fill: 'var(--theme-chart-axis)' }}
                     tickLine={false}
-                    axisLine={{ stroke: '#e7e5e4' }}
+                    axisLine={{ stroke: 'var(--theme-chart-grid)' }}
                   />
                   <YAxis
-                    tick={{ fontSize: 11, fill: '#78716c' }}
+                    tick={{ fontSize: 11, fill: 'var(--theme-chart-axis)' }}
                     tickLine={false}
                     axisLine={false}
                     tickFormatter={(v) => `${currency} ${v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v}`}
@@ -323,9 +326,10 @@ export default function AnalyticsPage() {
                   <Tooltip
                     formatter={(val) => [formatMoney(val, currency), `Revenue (${currency})`]}
                     contentStyle={{
-                      backgroundColor: '#ffffff',
+                      backgroundColor: 'var(--theme-surface)',
                       borderRadius: '16px',
-                      border: '1px solid #e7e5e4',
+                      border: '1px solid var(--theme-border)',
+                      color: 'var(--theme-text-primary)',
                       boxShadow: '0 10px 15px -3px rgba(0, 0, 0, 0.1)',
                       fontSize: '12px'
                     }}
@@ -334,7 +338,7 @@ export default function AnalyticsPage() {
                     type="monotone"
                     dataKey="revenue"
                     name={`Revenue (${currency})`}
-                    stroke={COLORS.amber}
+                    stroke={COLORS.primary}
                     strokeWidth={2.5}
                     fill="url(#salesGrad)"
                   />
@@ -344,23 +348,23 @@ export default function AnalyticsPage() {
           </div>
 
           {/* Daily Orders Breakdown */}
-          <div className="rounded-3xl border border-[#E5E7EB]/90 bg-white p-6 shadow-xs space-y-4">
-            <h3 className="font-display text-lg font-bold text-espresso-950">
+          <div className="rounded-3xl border border-theme-border bg-theme-surface p-6 shadow-xs space-y-4">
+            <h3 className="font-display text-lg font-bold text-theme-text-primary">
               Daily Orders (This Month)
             </h3>
             <div className="h-60 w-full pt-2">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={dailyOrders || []} margin={{ top: 5, right: 10, left: -10, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#f5f2eb" vertical={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--theme-chart-grid)" vertical={false} />
                   <XAxis
                     dataKey="label"
-                    tick={{ fontSize: 10, fill: '#78716c' }}
+                    tick={{ fontSize: 10, fill: 'var(--theme-chart-axis)' }}
                     tickLine={false}
-                    axisLine={{ stroke: '#e7e5e4' }}
+                    axisLine={{ stroke: 'var(--theme-chart-grid)' }}
                     interval={3}
                   />
                   <YAxis
-                    tick={{ fontSize: 10, fill: '#78716c' }}
+                    tick={{ fontSize: 10, fill: 'var(--theme-chart-axis)' }}
                     tickLine={false}
                     axisLine={false}
                     allowDecimals={false}
@@ -368,13 +372,14 @@ export default function AnalyticsPage() {
                   <Tooltip
                     formatter={(val) => [val, 'Orders']}
                     contentStyle={{
-                      backgroundColor: '#ffffff',
+                      backgroundColor: 'var(--theme-surface)',
                       borderRadius: '12px',
-                      border: '1px solid #e7e5e4',
+                      border: '1px solid var(--theme-border)',
+                      color: 'var(--theme-text-primary)',
                       fontSize: '12px'
                     }}
                   />
-                  <Bar dataKey="orders" name="Orders" fill={COLORS.espresso} radius={[6, 6, 0, 0]} maxBarSize={28} />
+                  <Bar dataKey="orders" name="Orders" fill={COLORS.secondary} radius={[6, 6, 0, 0]} maxBarSize={28} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -384,16 +389,16 @@ export default function AnalyticsPage() {
 
       {/* TAB CONTENT: TOP ITEMS */}
       {activeTab === 'items' && (
-        <div className="overflow-hidden rounded-3xl border border-[#E5E7EB]/90 bg-white shadow-xs">
-          <div className="p-5 border-b border-[#F1F5F9] flex items-center justify-between">
-            <h3 className="font-display text-base font-bold text-espresso-950">
+        <div className="overflow-hidden rounded-3xl border border-theme-border bg-theme-surface shadow-xs">
+          <div className="p-5 border-b border-theme-divider flex items-center justify-between">
+            <h3 className="font-display text-base font-bold text-theme-text-primary">
               Top Selling Dishes & Beverages
             </h3>
-            <span className="text-xs text-[#64748B] font-medium">Ranked by units ordered</span>
+            <span className="text-xs text-theme-text-secondary font-medium">Ranked by units ordered</span>
           </div>
           <div className="overflow-x-auto touch-scroll">
             <table className="w-full text-left text-xs min-w-[500px]">
-              <thead className="border-b border-[#E5E7EB] bg-[#F8FAF9] font-bold uppercase tracking-wider text-[#94A3B8]">
+              <thead className="border-b border-theme-border bg-theme-surface-elevated font-bold uppercase tracking-wider text-theme-text-muted">
                 <tr>
                   <th className="py-3 px-4">Rank</th>
                   <th className="py-3 px-4">Menu Item</th>
@@ -401,19 +406,19 @@ export default function AnalyticsPage() {
                   <th className="py-3 px-4 text-right">Total Revenue</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F1F5F9]">
+              <tbody className="divide-y divide-theme-divider">
                 {(topProducts || []).map((product, idx) => (
-                  <tr key={idx} className="hover:bg-[#F8FAF9] transition">
-                    <td className="py-3.5 px-4 font-bold text-[#64748B] font-mono">
+                  <tr key={idx} className="hover:bg-theme-surface-elevated transition">
+                    <td className="py-3.5 px-4 font-bold text-theme-text-secondary font-mono">
                       #{idx + 1}
                     </td>
                     <td className="py-3.5 px-4">
-                      <span className="font-bold text-[#111827]">{product.name}</span>
+                      <span className="font-bold text-theme-text-primary">{product.name}</span>
                     </td>
-                    <td className="py-3.5 px-4 text-center font-medium text-[var(--text-primary)] tabular-nums">
+                    <td className="py-3.5 px-4 text-center font-medium text-theme-text-primary tabular-nums">
                       {product.quantity ?? product.soldCount ?? 0}
                     </td>
-                    <td className="py-3.5 px-4 text-right font-bold text-espresso-950 tabular-nums font-mono">
+                    <td className="py-3.5 px-4 text-right font-bold text-theme-text-primary tabular-nums font-mono">
                       {formatMoney(product.revenue, currency)}
                     </td>
                   </tr>
@@ -426,27 +431,27 @@ export default function AnalyticsPage() {
 
       {/* TAB CONTENT: PEAK HOURS */}
       {activeTab === 'hours' && (
-        <div className="rounded-3xl border border-[#E5E7EB]/90 bg-white p-6 shadow-xs space-y-4">
+        <div className="rounded-3xl border border-theme-border bg-theme-surface p-6 shadow-xs space-y-4">
           <div>
-            <h3 className="font-display text-lg font-bold text-espresso-950">
+            <h3 className="font-display text-lg font-bold text-theme-text-primary">
               Hourly Customer Traffic & Rush Periods
             </h3>
-            <p className="text-xs text-[#64748B]">
+            <p className="text-xs text-theme-text-secondary">
               Helps schedule barista and kitchen prep staff efficiently.
             </p>
           </div>
           <div className="h-72 w-full pt-2">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={hourlySlice || []} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#f5f2eb" vertical={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--theme-chart-grid)" vertical={false} />
                 <XAxis
                   dataKey="label"
-                  tick={{ fontSize: 10, fill: '#78716c' }}
+                  tick={{ fontSize: 10, fill: 'var(--theme-chart-axis)' }}
                   tickLine={false}
-                  axisLine={{ stroke: '#e7e5e4' }}
+                  axisLine={{ stroke: 'var(--theme-chart-grid)' }}
                 />
                 <YAxis
-                  tick={{ fontSize: 10, fill: '#78716c' }}
+                  tick={{ fontSize: 10, fill: 'var(--theme-chart-axis)' }}
                   tickLine={false}
                   axisLine={false}
                   allowDecimals={false}
@@ -454,16 +459,17 @@ export default function AnalyticsPage() {
                 <Tooltip
                   formatter={(val) => [val, 'Orders']}
                   contentStyle={{
-                    backgroundColor: '#ffffff',
+                    backgroundColor: 'var(--theme-surface)',
                     borderRadius: '12px',
-                    border: '1px solid #e7e5e4',
+                    border: '1px solid var(--theme-border)',
+                    color: 'var(--theme-text-primary)',
                     fontSize: '12px'
                   }}
                 />
                 <Bar
                   dataKey="orders"
                   name="Orders"
-                  fill={COLORS.amber}
+                  fill={COLORS.primary}
                   radius={[6, 6, 0, 0]}
                   maxBarSize={32}
                 />
@@ -476,8 +482,8 @@ export default function AnalyticsPage() {
       {/* TAB CONTENT: PAYMENTS */}
       {activeTab === 'payments' && (
         <div className="grid gap-6 md:grid-cols-2">
-          <div className="rounded-3xl border border-[#E5E7EB]/90 bg-white p-6 shadow-xs space-y-4">
-            <h3 className="font-display text-lg font-bold text-espresso-950">
+          <div className="rounded-3xl border border-theme-border bg-theme-surface p-6 shadow-xs space-y-4">
+            <h3 className="font-display text-lg font-bold text-theme-text-primary">
               Payment Method Split
             </h3>
             <div className="h-64 w-full flex items-center justify-center">
@@ -496,15 +502,23 @@ export default function AnalyticsPage() {
                       <Cell key={`cell-${index}`} fill={entry.color} />
                     ))}
                   </Pie>
-                  <Tooltip />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: 'var(--theme-surface)',
+                      borderRadius: '12px',
+                      border: '1px solid var(--theme-border)',
+                      color: 'var(--theme-text-primary)',
+                      fontSize: '12px'
+                    }}
+                  />
                   <Legend verticalAlign="bottom" height={36} />
                 </PieChart>
               </ResponsiveContainer>
             </div>
           </div>
 
-          <div className="rounded-3xl border border-[#E5E7EB]/90 bg-white p-6 shadow-xs space-y-4">
-            <h3 className="font-display text-lg font-bold text-espresso-950">
+          <div className="rounded-3xl border border-theme-border bg-theme-surface p-6 shadow-xs space-y-4">
+            <h3 className="font-display text-lg font-bold text-theme-text-primary">
               Order Completion Status
             </h3>
             <div className="h-64 w-full flex items-center justify-center">
@@ -523,7 +537,15 @@ export default function AnalyticsPage() {
                       <Cell key={`cell-${index}`} fill={entry.color} />
                     ))}
                   </Pie>
-                  <Tooltip />
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: 'var(--theme-surface)',
+                      borderRadius: '12px',
+                      border: '1px solid var(--theme-border)',
+                      color: 'var(--theme-text-primary)',
+                      fontSize: '12px'
+                    }}
+                  />
                   <Legend verticalAlign="bottom" height={36} />
                 </PieChart>
               </ResponsiveContainer>
@@ -535,55 +557,55 @@ export default function AnalyticsPage() {
       {/* TAB CONTENT: GST COMPLIANCE */}
       {activeTab === 'gst' && (
         <div className="space-y-6">
-          <div className="rounded-3xl border border-[#E5E7EB]/90 bg-white p-6 shadow-xs space-y-4">
+          <div className="rounded-3xl border border-theme-border bg-theme-surface p-6 shadow-xs space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="font-display text-lg font-bold text-espresso-950">
+                <h3 className="font-display text-lg font-bold text-theme-text-primary">
                   Goods & Services Tax (GST) Summary
                 </h3>
-                <p className="text-xs text-[#64748B]">
+                <p className="text-xs text-theme-text-secondary">
                   Calculated based on standard Indian restaurant food & beverage GST slab (5%).
                 </p>
               </div>
-              <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800 border border-emerald-200">
+              <span className="rounded-full bg-theme-success-bg px-3 py-1 text-xs font-bold text-theme-success-text border border-theme-success-border">
                 GSTIN Ready
               </span>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-3 pt-2">
-              <div className="rounded-2xl border border-[#E5E7EB] bg-[#F8FAF9] p-4">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#94A3B8]">
+              <div className="rounded-2xl border border-theme-border bg-theme-surface-elevated p-4">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-theme-text-muted">
                   Taxable Turnover (Net)
                 </span>
-                <div className="mt-1 text-xl font-bold font-display text-[#111827] tabular-nums">
+                <div className="mt-1 text-xl font-bold font-display text-theme-text-primary tabular-nums">
                   {formatMoney(thisMonthNet, currency)}
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-blue-200 bg-blue-50/40 p-4">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-blue-800">
+              <div className="rounded-2xl border border-theme-info-border bg-theme-info-bg p-4">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-theme-info-text">
                   CGST (2.5%)
                 </span>
-                <div className="mt-1 text-xl font-bold font-display text-blue-900 tabular-nums">
+                <div className="mt-1 text-xl font-bold font-display text-theme-info-text tabular-nums">
                   {formatMoney(cgstAmount, currency)}
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-blue-200 bg-blue-50/40 p-4">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-blue-800">
+              <div className="rounded-2xl border border-theme-info-border bg-theme-info-bg p-4">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-theme-info-text">
                   SGST (2.5%)
                 </span>
-                <div className="mt-1 text-xl font-bold font-display text-blue-900 tabular-nums">
+                <div className="mt-1 text-xl font-bold font-display text-theme-info-text tabular-nums">
                   {formatMoney(sgstAmount, currency)}
                 </div>
               </div>
             </div>
 
-            <div className="rounded-2xl border border-[#E5E7EB] bg-[#F8FAF9] p-4 flex items-center justify-between">
-              <span className="text-xs font-semibold text-[#334155]">
+            <div className="rounded-2xl border border-theme-border bg-theme-surface-elevated p-4 flex items-center justify-between">
+              <span className="text-xs font-semibold text-theme-text-secondary">
                 Total Tax Payable to Government this Month:
               </span>
-              <span className="font-display text-lg font-bold text-espresso-950 tabular-nums">
+              <span className="font-display text-lg font-bold text-theme-text-primary tabular-nums">
                 {formatMoney(thisMonthGstTotal, currency)}
               </span>
             </div>

@@ -27,15 +27,15 @@ export default function TablesFloorModal({
         {/* Status Legend */}
         <div className="flex items-center gap-4 text-xs font-semibold text-pos-muted pb-2 border-b border-pos-border">
           <div className="flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
+            <span className="h-2.5 w-2.5 rounded-full bg-theme-success" />
             <span>Available</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-amber-500" />
+            <span className="h-2.5 w-2.5 rounded-full bg-theme-warning" />
             <span>Occupied</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-blue-500" />
+            <span className="h-2.5 w-2.5 rounded-full bg-theme-info" />
             <span>Reserved</span>
           </div>
         </div>
@@ -59,25 +59,25 @@ export default function TablesFloorModal({
                 }}
                 className={`p-4 rounded-2xl border text-center transition-all touch-press flex flex-col items-center justify-between min-h-[110px] ${
                   isSelected
-                    ? 'bg-[var(--color-primary-soft,#DCFCE7)] border-[var(--color-primary,#047857)] shadow-md ring-2 ring-[var(--color-primary,#047857)]'
+                    ? 'bg-theme-primary-subtle border-theme-primary shadow-md ring-2 ring-theme-primary'
                     : isOccupied
-                    ? 'bg-amber-50 border-amber-200 text-amber-900'
+                    ? 'bg-theme-warning-bg border-theme-warning-border text-theme-warning-text'
                     : isReserved
-                    ? 'bg-blue-50 border-blue-200 text-blue-900'
-                    : 'bg-[var(--color-card,#FFFFFF)] border-pos-border hover:border-[var(--color-primary,#047857)] hover:bg-pos-raised'
+                    ? 'bg-theme-info-bg border-theme-info-border text-theme-info-text'
+                    : 'bg-theme-card border-theme-border hover:border-theme-primary hover:bg-theme-surface-elevated'
                 }`}
               >
                 <div className="flex items-center justify-between w-full">
                   <span
                     className={`h-2 w-2 rounded-full ${
                       isOccupied
-                        ? 'bg-amber-500'
+                        ? 'bg-theme-warning'
                         : isReserved
-                        ? 'bg-blue-500'
-                        : 'bg-emerald-500'
+                        ? 'bg-theme-info'
+                        : 'bg-theme-success'
                     }`}
                   />
-                  {isSelected && <Check size={14} className="text-[var(--color-primary,#047857)]" />}
+                  {isSelected && <Check size={14} className="text-theme-primary-text" />}
                 </div>
 
                 <div className="my-1">
@@ -93,12 +93,12 @@ export default function TablesFloorModal({
                 <span
                   className={`text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full ${
                     isSelected
-                      ? 'bg-[var(--color-primary,#047857)] text-[var(--color-primary-foreground,#FFFFFF)]'
+                      ? 'bg-theme-primary text-theme-primary-foreground'
                       : isOccupied
-                      ? 'bg-amber-200 text-amber-900'
+                      ? 'bg-theme-warning-bg border border-theme-warning-border text-theme-warning-text'
                       : isReserved
-                      ? 'bg-blue-200 text-blue-900'
-                      : 'bg-emerald-100 text-emerald-800'
+                      ? 'bg-theme-info-bg border border-theme-info-border text-theme-info-text'
+                      : 'bg-theme-success-bg border border-theme-success-border text-theme-success-text'
                   }`}
                 >
                   {isSelected ? 'Selected' : status}

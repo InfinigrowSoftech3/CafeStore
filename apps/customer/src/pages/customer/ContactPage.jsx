@@ -113,7 +113,7 @@ function SectionEyebrow({ children, light = false }) {
   return (
     <p
       className={`text-[11px] font-semibold uppercase tracking-[0.28em] ${
-        light ? 'text-[#F3E9DC]' : 'text-[#7A3316]'
+        light ? 'text-white/85' : 'text-theme-primary-text'
       }`}
     >
       {children}
@@ -299,7 +299,7 @@ export default function ContactPage() {
   };
 
   return (
-    <main className="contact-page min-h-[100dvh] bg-[#FBF6EF] text-[#2B1810]">
+    <main className="contact-page min-h-[100dvh] bg-theme-background text-theme-text-primary">
       {/* ========================================================================= */}
       {/* 1. HERO SECTION WITH CINEMATIC VIDEO & 3D FLOATING CUP */}
       {/* ========================================================================= */}
@@ -309,7 +309,7 @@ export default function ContactPage() {
           event.currentTarget.style.setProperty('--contact-x', 0);
           event.currentTarget.style.setProperty('--contact-y', 0);
         }}
-        className="contact-hero relative isolate min-h-[720px] overflow-hidden bg-[#7A3316] text-white"
+        className="contact-hero relative isolate min-h-[720px] overflow-hidden bg-theme-primary-active text-white"
       >
         {/* Background Backdrop */}
         {tenant.slug === 'brewhaus' ? (
@@ -342,12 +342,33 @@ export default function ContactPage() {
             className="absolute inset-0 z-0 h-full w-full object-cover"
           />
         ) : (
-          <div className="absolute inset-0 z-0 bg-gradient-to-br from-[#7A3316] via-[#5E2610] to-[#0A261D]" />
+          <div
+            className="absolute inset-0 z-0"
+            style={{
+              background: 'linear-gradient(135deg, var(--theme-primary-active) 0%, var(--theme-primary) 55%, var(--theme-primary-hover) 100%)',
+            }}
+          />
         )}
 
-        {/* Ambient Gradient Overlays for Luxury Contrast */}
-        <div className="absolute inset-0 z-10 bg-[linear-gradient(90deg,rgba(15,61,46,0.96)_0%,rgba(15,61,46,0.80)_48%,rgba(15,61,46,0.40)_100%)]" />
-        <div className="absolute inset-0 z-10 bg-[linear-gradient(0deg,rgba(15,61,46,0.88)_0%,transparent_50%)]" />
+        {/* Ambient Gradient Overlays for WCAG Contrast across all themes */}
+        <div
+          className="absolute inset-0 z-10"
+          style={{
+            background: 'linear-gradient(90deg, rgba(10,12,11,0.82) 0%, rgba(10,12,11,0.62) 48%, rgba(10,12,11,0.28) 100%)',
+          }}
+        />
+        <div
+          className="absolute inset-0 z-10"
+          style={{
+            background: 'linear-gradient(90deg, rgb(var(--theme-primary-rgb) / 0.55) 0%, rgb(var(--theme-primary-rgb) / 0.25) 50%, transparent 100%)',
+          }}
+        />
+        <div
+          className="absolute inset-0 z-10"
+          style={{
+            background: 'linear-gradient(0deg, rgba(10,12,11,0.72) 0%, transparent 50%)',
+          }}
+        />
 
         {/* Hero Content */}
         <div className="relative z-20 mx-auto flex min-h-[720px] max-w-7xl items-center px-4 pb-20 pt-28">
@@ -357,7 +378,7 @@ export default function ContactPage() {
             transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
             className="w-full min-w-0 max-w-2xl"
           >
-            <p className="text-xs font-semibold uppercase tracking-[0.34em] text-[#F3E9DC]">
+            <p className="text-xs font-semibold uppercase tracking-[0.34em] text-white/85">
               Get in touch
             </p>
             <p className="mt-4 font-display text-3xl font-bold tracking-[0.16em] text-white">
@@ -366,7 +387,7 @@ export default function ContactPage() {
             <h1 className="mt-4 max-w-xl font-display text-5xl font-semibold leading-[0.94] text-white">
               We’d love to hear from you.
             </h1>
-            <p className="mt-6 max-w-lg text-base leading-7 text-white/80">
+            <p className="mt-6 max-w-lg text-base leading-7 text-white/85">
               Whether you’re planning a casual meetup, asking about catering, or just want to say
               hello, our team is ready to welcome and assist you.
             </p>
@@ -374,7 +395,7 @@ export default function ContactPage() {
               <button
                 type="button"
                 onClick={scrollToContact}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#FFFDF9] px-6 py-3 text-xs font-bold uppercase tracking-[0.16em] text-[#2B1810] shadow-sm transition-all duration-300 hover:bg-[#F3E9DC] active:scale-95 focus:outline-none focus:ring-1 focus:ring-white"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-theme-surface px-6 py-3 text-xs font-bold uppercase tracking-[0.16em] text-theme-text-primary shadow-sm transition-all duration-300 hover:bg-theme-surface-elevated active:scale-95 focus:outline-none focus:ring-1 focus:ring-white"
               >
                 Reach out to us <ArrowDown size={15} />
               </button>
@@ -384,7 +405,7 @@ export default function ContactPage() {
                 rel="noreferrer"
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/40 bg-white/10 px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-white backdrop-blur-md transition-all hover:bg-white/20 focus:outline-none focus:ring-1 focus:ring-white"
               >
-                <MapPin size={14} className="text-[#F3E9DC]" />
+                <MapPin size={14} className="text-white/90" />
                 <span>{tenant.address ? 'Visit Our Café' : 'View Location'}</span>
               </a>
             </div>
@@ -398,20 +419,20 @@ export default function ContactPage() {
         >
           {/* Subtle Ambient Steam Particles */}
           <div className="relative mb-[-12px] flex justify-center gap-3">
-            <span className="steam-particle-1 inline-block h-6 w-2 rounded-full bg-cream/35 blur-[2px]" />
-            <span className="steam-particle-2 inline-block h-8 w-2.5 rounded-full bg-cream/45 blur-[2.5px]" />
-            <span className="steam-particle-3 inline-block h-5 w-2 rounded-full bg-cream/30 blur-[2px]" />
+            <span className="steam-particle-1 inline-block h-6 w-2 rounded-full bg-white/35 blur-[2px]" />
+            <span className="steam-particle-2 inline-block h-8 w-2.5 rounded-full bg-white/45 blur-[2.5px]" />
+            <span className="steam-particle-3 inline-block h-5 w-2 rounded-full bg-white/30 blur-[2px]" />
           </div>
 
-          <div className="rounded-t-[9rem] border border-white/25 bg-cream/10 p-2.5 shadow-[0_30px_60px_rgba(0,0,0,0.35)] backdrop-blur-md">
+          <div className="rounded-t-[9rem] border border-white/25 bg-white/10 p-2.5 shadow-[0_30px_60px_rgba(0,0,0,0.35)] backdrop-blur-md">
             <img
               src={tenant.heroImageUrl || (tenant.slug === 'brewhaus' ? '/images/about/brewhaus-story-cup.webp' : '/images/coffee-placeholder.svg')}
               alt={`Handcrafted coffee at ${tenant.name}`}
               className="h-[22rem] w-full rounded-t-[8.3rem] object-cover object-bottom"
             />
           </div>
-          <div className="mt-3 flex items-center justify-center gap-2 text-center text-[10px] font-semibold uppercase tracking-[0.24em] text-cream/70">
-            <Sparkles size={12} className="text-brew-300" />
+          <div className="mt-3 flex items-center justify-center gap-2 text-center text-[10px] font-semibold uppercase tracking-[0.24em] text-white/75">
+            <Sparkles size={12} className="text-theme-accent" />
             <span>Crafted with precision</span>
           </div>
         </div>
@@ -420,14 +441,14 @@ export default function ContactPage() {
       {/* ========================================================================= */}
       {/* 2. CONTACT INFORMATION EDITORIAL CARDS */}
       {/* ========================================================================= */}
-      <section ref={contactSectionRef} className="scroll-mt-8 px-4 py-20 bg-[#FBF6EF]">
+      <section ref={contactSectionRef} className="scroll-mt-8 px-4 py-20 bg-theme-background">
         <div className="mx-auto max-w-7xl">
           <div className="mx-auto max-w-3xl text-center">
             <SectionEyebrow>Direct channels</SectionEyebrow>
-            <h2 className="mt-4 font-display text-4xl font-semibold leading-[1] text-[#2B1810]">
+            <h2 className="mt-4 font-display text-4xl font-semibold leading-[1] text-theme-text-primary">
               Every way to connect.
             </h2>
-            <p className="mt-5 text-base leading-7 text-stone-600">
+            <p className="mt-5 text-base leading-7 text-theme-text-secondary">
               Have a question about our specialty brews, dietary options, or private table
               reservations? Reach out directly through any of our channels.
             </p>
@@ -442,38 +463,38 @@ export default function ContactPage() {
                   key={item.id}
                   {...reveal}
                   transition={{ ...reveal.transition, delay: index * 0.08 }}
-                  className="group relative flex flex-col justify-between rounded-2xl border border-[#EFE4D6] bg-[#FFFDF9] p-7 shadow-2xs transition-all duration-300 hover:border-stone-400"
+                  className="group relative flex flex-col justify-between rounded-2xl border border-theme-border bg-theme-surface p-7 shadow-2xs transition-all duration-300 hover:border-theme-border-strong"
                 >
                   <div>
                     <div className="flex items-center justify-between">
-                      <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-[#F3E9DC] text-[#2B1810] border border-[#EFE4D6] transition-colors duration-300 group-hover:bg-[#7A3316] group-hover:text-white">
+                      <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-theme-surface-elevated text-theme-primary-text border border-theme-border transition-colors duration-300 group-hover:bg-theme-primary group-hover:text-[var(--theme-primary-foreground)]">
                         <Icon size={20} />
                       </span>
-                      <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-stone-400">
+                      <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-theme-text-muted">
                         0{index + 1}
                       </span>
                     </div>
 
-                    <h3 className="mt-6 font-display text-2xl font-bold text-[#2B1810]">
+                    <h3 className="mt-6 font-display text-2xl font-bold text-theme-text-primary">
                       {item.label}
                     </h3>
-                    <p className="mt-2 text-sm font-medium leading-relaxed text-[#2B1810]">
+                    <p className="mt-2 text-sm font-medium leading-relaxed text-theme-text-primary">
                       {item.value}
                     </p>
-                    <p className="mt-1 text-xs text-stone-500">{item.subvalue}</p>
+                    <p className="mt-1 text-xs text-theme-text-secondary">{item.subvalue}</p>
                   </div>
 
-                  <div className="mt-8 border-t border-[#EFE4D6] pt-5">
+                  <div className="mt-8 border-t border-theme-divider pt-5">
                     {item.action.type === 'copy' ? (
                       <button
                         type="button"
                         onClick={() => handleCopy(item.action.copyText, item.id)}
-                        className="inline-flex min-h-[44px] items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-[#7A3316] transition hover:text-[#5E2610] focus:outline-none focus:ring-2 focus:ring-[#7A3316]/20 rounded-lg"
+                        className="inline-flex min-h-[44px] items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-theme-primary-text transition hover:opacity-80 focus:outline-none focus:ring-2 focus:ring-theme-primary/25 rounded-lg"
                       >
                         {copiedId === item.id ? (
                           <>
-                            <Check size={14} className="text-emerald-600" />
-                            <span className="text-emerald-600">Copied</span>
+                            <Check size={14} className="text-theme-success" />
+                            <span className="text-theme-success-text">Copied</span>
                           </>
                         ) : (
                           <>
@@ -487,7 +508,7 @@ export default function ContactPage() {
                         href={item.action.href}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex min-h-[44px] items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-[#7A3316] transition hover:text-[#5E2610] focus:outline-none focus:ring-2 focus:ring-[#7A3316]/20 rounded-lg"
+                        className="inline-flex min-h-[44px] items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-theme-primary-text transition hover:opacity-80 focus:outline-none focus:ring-2 focus:ring-theme-primary/25 rounded-lg"
                       >
                         <span>{item.action.text}</span>
                         <ExternalLink size={14} />
@@ -495,7 +516,7 @@ export default function ContactPage() {
                     ) : (
                       <a
                         href={item.action.href}
-                        className="inline-flex min-h-[44px] items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-[#7A3316] transition hover:text-[#5E2610] focus:outline-none focus:ring-2 focus:ring-[#7A3316]/20 rounded-lg"
+                        className="inline-flex min-h-[44px] items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-theme-primary-text transition hover:opacity-80 focus:outline-none focus:ring-2 focus:ring-theme-primary/25 rounded-lg"
                       >
                         <span>{item.action.text}</span>
                         <ArrowRight size={14} />
@@ -512,42 +533,42 @@ export default function ContactPage() {
       {/* ========================================================================= */}
       {/* 3. CONTACT FORM & EDITORIAL DETAILS */}
       {/* ========================================================================= */}
-      <section className="border-t border-[#EFE4D6] bg-[#FBF6EF] px-4 py-20">
+      <section className="border-t border-theme-border bg-theme-background px-4 py-20">
         <div className="mx-auto max-w-7xl">
           <div className="grid gap-12">
             {/* Left Context Column */}
             <motion.div {...reveal} className="flex flex-col justify-between">
               <div>
                 <SectionEyebrow>Write to {tenant.name}</SectionEyebrow>
-                <h2 className="mt-4 font-display text-4xl font-semibold leading-[1] text-[#2B1810]">
+                <h2 className="mt-4 font-display text-4xl font-semibold leading-[1] text-theme-text-primary">
                   Send us a direct message.
                 </h2>
-                <p className="mt-6 text-base leading-8 text-stone-600">
+                <p className="mt-6 text-base leading-8 text-theme-text-secondary">
                   Whether you have feedback about your visit, want to partner with us, or are
                   inquiring about catering for special events, we will respond promptly.
                 </p>
 
                 <div className="mt-10 space-y-5">
-                  <div className="rounded-2xl border border-[#EFE4D6] bg-[#FBF6EF] p-5 shadow-2xs">
-                    <div className="flex items-center gap-3 text-[#2B1810]">
-                      <Clock size={18} className="text-[#7A3316]" />
+                  <div className="rounded-2xl border border-theme-border bg-theme-surface p-5 shadow-2xs">
+                    <div className="flex items-center gap-3 text-theme-text-primary">
+                      <Clock size={18} className="text-theme-primary-text" />
                       <span className="text-xs font-bold uppercase tracking-[0.16em]">
                         Response Time
                       </span>
                     </div>
-                    <p className="mt-2 text-sm leading-relaxed text-stone-600">
+                    <p className="mt-2 text-sm leading-relaxed text-theme-text-secondary">
                       We usually respond within 24 hours during standard café operating days.
                     </p>
                   </div>
 
-                  <div className="rounded-2xl border border-[#EFE4D6] bg-[#FBF6EF] p-5 shadow-2xs">
-                    <div className="flex items-center gap-3 text-[#2B1810]">
-                      <Coffee size={18} className="text-[#7A3316]" />
+                  <div className="rounded-2xl border border-theme-border bg-theme-surface p-5 shadow-2xs">
+                    <div className="flex items-center gap-3 text-theme-text-primary">
+                      <Coffee size={18} className="text-theme-primary-text" />
                       <span className="text-xs font-bold uppercase tracking-[0.16em]">
                         Large Gatherings & Events
                       </span>
                     </div>
-                    <p className="mt-2 text-sm leading-relaxed text-stone-600">
+                    <p className="mt-2 text-sm leading-relaxed text-theme-text-secondary">
                       Looking to book tables for groups or private celebrations? Mention the date and
                       estimated party size in the subject or message.
                     </p>
@@ -556,11 +577,11 @@ export default function ContactPage() {
               </div>
 
               {/* Direct Quote */}
-              <div className="mt-10 border-l-2 border-[#7A3316] pl-5">
-                <p className="font-display text-2xl font-medium italic text-[#2B1810]">
+              <div className="mt-10 border-l-2 border-theme-primary pl-5">
+                <p className="font-display text-2xl font-medium italic text-theme-text-primary">
                   “A thoughtful cup, an easy meal, and conversations that need a little more room.”
                 </p>
-                <p className="mt-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#7A3316]">
+                <p className="mt-2 text-xs font-semibold uppercase tracking-[0.2em] text-theme-primary-text">
                   {tenant.name} Hospitality
                 </p>
               </div>
@@ -569,7 +590,7 @@ export default function ContactPage() {
             {/* Right Contact Form / Success Container */}
             <motion.div
               {...reveal}
-              className="relative overflow-hidden rounded-3xl border border-[#EFE4D6] bg-[#FFFDF9] p-7 shadow-2xs"
+              className="relative overflow-hidden rounded-3xl border border-theme-border bg-theme-surface p-7 shadow-2xs"
             >
               <AnimatePresence mode="wait">
                 {!isSuccess ? (
@@ -584,11 +605,11 @@ export default function ContactPage() {
                     className="space-y-6"
                   >
                     <div>
-                      <h3 className="font-display text-3xl font-semibold text-[#2B1810]">
+                      <h3 className="font-display text-3xl font-semibold text-theme-text-primary">
                         Leave a message
                       </h3>
-                      <p className="mt-1 text-xs text-stone-500">
-                        Fields marked with <span className="text-red-500">*</span> are required.
+                      <p className="mt-1 text-xs text-theme-text-secondary">
+                        Fields marked with <span className="text-theme-danger">*</span> are required.
                       </p>
                     </div>
 
@@ -596,7 +617,7 @@ export default function ContactPage() {
                       <div
                         role="alert"
                         aria-live="assertive"
-                        className="rounded-xl border border-red-200 bg-red-50 p-4 text-xs font-medium text-red-800"
+                        className="rounded-xl border border-theme-danger-border bg-theme-danger-bg p-4 text-xs font-medium text-theme-danger-text"
                       >
                         {serverError}
                       </div>
@@ -620,9 +641,9 @@ export default function ContactPage() {
                     <div>
                       <label
                         htmlFor="field-name"
-                        className="block text-xs font-bold uppercase tracking-[0.16em] text-stone-700"
+                        className="block text-xs font-bold uppercase tracking-[0.16em] text-theme-text-primary"
                       >
-                        Your Name <span className="text-red-500">*</span>
+                        Your Name <span className="text-theme-danger">*</span>
                       </label>
                       <div className="mt-2">
                         <input
@@ -635,15 +656,15 @@ export default function ContactPage() {
                           value={formData.name}
                           onChange={handleInputChange}
                           onBlur={handleBlur}
-                          className={`w-full rounded-full border bg-[#FFFDF9] px-5 py-3 text-sm font-medium text-[#2B1810] placeholder:text-stone-400 focus:outline-none focus:ring-1 transition-all duration-200 ${
+                          className={`w-full rounded-full border bg-theme-input-bg px-5 py-3 text-sm font-medium text-theme-text-primary placeholder:text-theme-text-muted focus:outline-none focus:ring-1 transition-all duration-200 ${
                             formErrors.name
-                              ? 'border-red-400 focus:border-red-500 focus:ring-red-200'
-                              : 'border-[#EFE4D6] focus:border-stone-900 focus:ring-[#7A3316]'
+                              ? 'border-theme-danger-border focus:border-theme-danger focus:ring-theme-danger-border'
+                              : 'border-theme-border focus:border-theme-primary focus:ring-theme-primary'
                           }`}
                         />
                       </div>
                       {formErrors.name && (
-                        <p className="mt-1.5 text-xs font-medium text-red-600" role="alert" aria-live="polite">
+                        <p className="mt-1.5 text-xs font-medium text-theme-danger-text" role="alert" aria-live="polite">
                           {formErrors.name}
                         </p>
                       )}
@@ -653,9 +674,9 @@ export default function ContactPage() {
                     <div>
                       <label
                         htmlFor="field-contact"
-                        className="block text-xs font-bold uppercase tracking-[0.16em] text-stone-700"
+                        className="block text-xs font-bold uppercase tracking-[0.16em] text-theme-text-primary"
                       >
-                        Email or Phone Number <span className="text-red-500">*</span>
+                        Email or Phone Number <span className="text-theme-danger">*</span>
                       </label>
                       <div className="mt-2">
                         <input
@@ -668,15 +689,15 @@ export default function ContactPage() {
                           value={formData.contact}
                           onChange={handleInputChange}
                           onBlur={handleBlur}
-                          className={`w-full rounded-full border bg-[#FFFDF9] px-5 py-3 text-sm font-medium text-[#2B1810] placeholder:text-stone-400 focus:outline-none focus:ring-1 transition-all duration-200 ${
+                          className={`w-full rounded-full border bg-theme-input-bg px-5 py-3 text-sm font-medium text-theme-text-primary placeholder:text-theme-text-muted focus:outline-none focus:ring-1 transition-all duration-200 ${
                             formErrors.contact
-                              ? 'border-red-400 focus:border-red-500 focus:ring-red-200'
-                              : 'border-[#EFE4D6] focus:border-stone-900 focus:ring-[#7A3316]'
+                              ? 'border-theme-danger-border focus:border-theme-danger focus:ring-theme-danger-border'
+                              : 'border-theme-border focus:border-theme-primary focus:ring-theme-primary'
                           }`}
                         />
                       </div>
                       {formErrors.contact && (
-                        <p className="mt-1.5 text-xs font-medium text-red-600" role="alert" aria-live="polite">
+                        <p className="mt-1.5 text-xs font-medium text-theme-danger-text" role="alert" aria-live="polite">
                           {formErrors.contact}
                         </p>
                       )}
@@ -686,9 +707,9 @@ export default function ContactPage() {
                     <div>
                       <label
                         htmlFor="field-subject"
-                        className="block text-xs font-bold uppercase tracking-[0.16em] text-stone-700"
+                        className="block text-xs font-bold uppercase tracking-[0.16em] text-theme-text-primary"
                       >
-                        Subject <span className="text-xs font-normal text-stone-400">(Optional)</span>
+                        Subject <span className="text-xs font-normal text-theme-text-muted">(Optional)</span>
                       </label>
                       <div className="mt-2">
                         <input
@@ -700,15 +721,15 @@ export default function ContactPage() {
                           value={formData.subject}
                           onChange={handleInputChange}
                           onBlur={handleBlur}
-                          className={`w-full rounded-full border bg-[#FFFDF9] px-5 py-3 text-sm font-medium text-[#2B1810] placeholder:text-stone-400 focus:outline-none focus:ring-1 transition-all duration-200 ${
+                          className={`w-full rounded-full border bg-theme-input-bg px-5 py-3 text-sm font-medium text-theme-text-primary placeholder:text-theme-text-muted focus:outline-none focus:ring-1 transition-all duration-200 ${
                             formErrors.subject
-                              ? 'border-red-400 focus:border-red-500 focus:ring-red-200'
-                              : 'border-[#EFE4D6] focus:border-stone-900 focus:ring-[#7A3316]'
+                              ? 'border-theme-danger-border focus:border-theme-danger focus:ring-theme-danger-border'
+                              : 'border-theme-border focus:border-theme-primary focus:ring-theme-primary'
                           }`}
                         />
                       </div>
                       {formErrors.subject && (
-                        <p className="mt-1.5 text-xs font-medium text-red-600" role="alert" aria-live="polite">
+                        <p className="mt-1.5 text-xs font-medium text-theme-danger-text" role="alert" aria-live="polite">
                           {formErrors.subject}
                         </p>
                       )}
@@ -719,11 +740,11 @@ export default function ContactPage() {
                       <div className="flex items-center justify-between">
                         <label
                           htmlFor="field-message"
-                          className="block text-xs font-bold uppercase tracking-[0.16em] text-stone-700"
+                          className="block text-xs font-bold uppercase tracking-[0.16em] text-theme-text-primary"
                         >
-                          Message <span className="text-red-500">*</span>
+                          Message <span className="text-theme-danger">*</span>
                         </label>
-                        <span className="text-[11px] text-stone-400">
+                        <span className="text-[11px] text-theme-text-muted">
                           {formData.message.length} / 2000
                         </span>
                       </div>
@@ -738,15 +759,15 @@ export default function ContactPage() {
                           value={formData.message}
                           onChange={handleInputChange}
                           onBlur={handleBlur}
-                          className={`w-full resize-y rounded-2xl border bg-[#FFFDF9] px-5 py-3.5 text-sm font-medium text-[#2B1810] placeholder:text-stone-400 focus:outline-none focus:ring-1 transition-all duration-200 ${
+                          className={`w-full resize-y rounded-2xl border bg-theme-input-bg px-5 py-3.5 text-sm font-medium text-theme-text-primary placeholder:text-theme-text-muted focus:outline-none focus:ring-1 transition-all duration-200 ${
                             formErrors.message
-                              ? 'border-red-400 focus:border-red-500 focus:ring-red-200'
-                              : 'border-[#EFE4D6] focus:border-stone-900 focus:ring-[#7A3316]'
+                              ? 'border-theme-danger-border focus:border-theme-danger focus:ring-theme-danger-border'
+                              : 'border-theme-border focus:border-theme-primary focus:ring-theme-primary'
                           }`}
                         />
                       </div>
                       {formErrors.message && (
-                        <p className="mt-1.5 text-xs font-medium text-red-600" role="alert" aria-live="polite">
+                        <p className="mt-1.5 text-xs font-medium text-theme-danger-text" role="alert" aria-live="polite">
                           {formErrors.message}
                         </p>
                       )}
@@ -756,11 +777,11 @@ export default function ContactPage() {
                     <button
                       type="submit"
                       disabled={isSubmitting}
-                      className="inline-flex min-h-[46px] w-full items-center justify-center gap-3 rounded-full bg-[#7A3316] py-3 px-6 text-xs font-bold uppercase tracking-[0.2em] text-white shadow-2xs transition-all duration-300 hover:bg-[#5E2610] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-[#7A3316]"
+                      className="inline-flex min-h-[46px] w-full items-center justify-center gap-3 rounded-full bg-theme-primary py-3 px-6 text-xs font-bold uppercase tracking-[0.2em] text-theme-primary-foreground shadow-2xs transition-all duration-300 hover:bg-theme-primary-hover active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-theme-primary"
                     >
                       {isSubmitting ? (
                         <>
-                          <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                          <div className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
                           <span>Sending message...</span>
                         </>
                       ) : (
@@ -782,17 +803,17 @@ export default function ContactPage() {
                     transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
                     className="flex flex-col items-center py-8 text-center"
                   >
-                    <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#F3E9DC] text-[#2B1810] border border-[#EFE4D6] shadow-2xs">
+                    <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-theme-primary-subtle text-theme-primary-text border border-theme-primary-border shadow-2xs">
                       <CheckCircle2 size={36} className="stroke-[1.6]" />
                     </div>
 
-                    <p className="mt-6 text-xs font-bold uppercase tracking-[0.24em] text-[#2B1810]">
+                    <p className="mt-6 text-xs font-bold uppercase tracking-[0.24em] text-theme-primary-text">
                       Message Sent
                     </p>
-                    <h3 className="mt-2 font-display text-4xl font-semibold text-[#2B1810]">
+                    <h3 className="mt-2 font-display text-4xl font-semibold text-theme-text-primary">
                       Thank you for contacting {tenant.name}.
                     </h3>
-                    <p className="mt-4 max-w-md text-sm leading-relaxed text-stone-600">
+                    <p className="mt-4 max-w-md text-sm leading-relaxed text-theme-text-secondary">
                       We have received your note and will get back to you shortly. Feel free to stop
                       by anytime for your favorite brew!
                     </p>
@@ -801,13 +822,13 @@ export default function ContactPage() {
                       <button
                         type="button"
                         onClick={handleResetForm}
-                        className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#EFE4D6] bg-[#FFFDF9] px-6 py-3 text-xs font-bold uppercase tracking-[0.16em] text-stone-700 transition hover:bg-[#FBF6EF] active:scale-95 focus:outline-none focus:ring-2 focus:ring-[#7A3316]/20"
+                        className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-theme-border bg-theme-surface px-6 py-3 text-xs font-bold uppercase tracking-[0.16em] text-theme-text-primary transition hover:bg-theme-surface-elevated active:scale-95 focus:outline-none focus:ring-2 focus:ring-theme-primary/25"
                       >
                         Send another message
                       </button>
                       <Link
                         to="/menu"
-                        className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#7A3316] px-6 py-3 text-xs font-bold uppercase tracking-[0.16em] text-white transition hover:bg-[#5E2610] active:scale-95 focus:outline-none focus:ring-2 focus:ring-[#7A3316]/20"
+                        className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-theme-primary px-6 py-3 text-xs font-bold uppercase tracking-[0.16em] text-theme-primary-foreground transition hover:bg-theme-primary-hover active:scale-95 focus:outline-none focus:ring-2 focus:ring-theme-primary/25"
                       >
                         Explore Menu <ArrowRight size={14} />
                       </Link>
@@ -823,7 +844,7 @@ export default function ContactPage() {
       {/* ========================================================================= */}
       {/* 4. CINEMATIC CAFÉ ATMOSPHERE SECTION */}
       {/* ========================================================================= */}
-      <section className="relative isolate overflow-hidden bg-[#7A3316] px-4 py-24 text-white">
+      <section className="relative isolate overflow-hidden bg-theme-primary-active px-4 py-24 text-white">
         {tenant.slug === 'brewhaus' ? (
           <>
             <img
@@ -856,18 +877,29 @@ export default function ContactPage() {
             loading="lazy"
           />
         ) : null}
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#7A3316] via-[#7A3316]/70 to-[#7A3316]/85" />
+        <div
+          className="absolute inset-0 -z-10"
+          style={{
+            background: 'linear-gradient(to top, rgba(10,12,11,0.88) 0%, rgba(10,12,11,0.62) 55%, rgba(10,12,11,0.72) 100%)',
+          }}
+        />
+        <div
+          className="absolute inset-0 -z-10"
+          style={{
+            background: 'linear-gradient(to top, rgb(var(--theme-primary-rgb) / 0.52) 0%, rgb(var(--theme-primary-rgb) / 0.25) 100%)',
+          }}
+        />
 
         <motion.div {...reveal} className="mx-auto max-w-3xl text-center">
           <SectionEyebrow light>Come Say Hello</SectionEyebrow>
           <h2 className="mt-4 font-display text-4xl font-semibold leading-[0.98] text-white">
             The ritual, from the first pour.
           </h2>
-          <p className="mx-auto mt-6 max-w-xl text-base leading-8 text-white/80">
+          <p className="mx-auto mt-6 max-w-xl text-base leading-8 text-white/85">
             A calm, warm sanctuary designed for slow mornings, afternoon reading, and evening
             conversations over freshly prepared artisanal food and specialty drinks.
           </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-center text-xs uppercase tracking-[0.2em] text-white/70">
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-center text-xs uppercase tracking-[0.2em] text-white/75">
             <span>Fresh Kitchen</span>
             <span aria-hidden="true">•</span>
             <span>Warm Comfort Food</span>
@@ -880,21 +912,21 @@ export default function ContactPage() {
       {/* ========================================================================= */}
       {/* 5. LOCATION & MAP SECTION */}
       {/* ========================================================================= */}
-      <section className="bg-[#FAFAF8] px-4 py-20">
+      <section className="bg-theme-background px-4 py-20">
         <div className="mx-auto max-w-7xl">
           <div className="mx-auto max-w-2xl text-center">
             <SectionEyebrow>Our Location</SectionEyebrow>
-            <h2 className="mt-4 font-display text-4xl font-semibold text-[#2B1810]">
+            <h2 className="mt-4 font-display text-4xl font-semibold text-theme-text-primary">
               Finding {tenant.name}.
             </h2>
-            <p className="mt-4 text-sm leading-relaxed text-stone-600">
+            <p className="mt-4 text-sm leading-relaxed text-theme-text-secondary">
               {tenant.address || 'Find our café at the address shown below.'}
             </p>
           </div>
 
           <motion.div
             {...reveal}
-            className="relative mt-12 overflow-hidden rounded-[2.5rem] border border-[#EFE4D6] bg-[#F3E9DC] shadow-xs"
+            className="relative mt-12 overflow-hidden rounded-[2.5rem] border border-theme-border bg-theme-surface-elevated shadow-xs"
           >
             {/* Map Frame */}
             <div className="relative h-[380px] w-full">
@@ -910,20 +942,20 @@ export default function ContactPage() {
 
             {/* Floating Location Overlay Card */}
             <div className="pointer-events-auto absolute bottom-6 left-6 right-6">
-              <div className="rounded-3xl border border-[#EFE4D6] bg-[#FFFDF9]/95 p-6 text-[#2B1810] shadow-xl backdrop-blur-md">
-                <div className="flex items-center gap-2 text-[#7A3316]">
+              <div className="rounded-3xl border border-theme-border bg-theme-surface/95 p-6 text-theme-text-primary shadow-xl backdrop-blur-md">
+                <div className="flex items-center gap-2 text-theme-primary-text">
                   <Compass size={16} />
                   <span className="text-[11px] font-bold uppercase tracking-[0.2em]">
                     {tenant.name} Landmark
                   </span>
                 </div>
-                <h3 className="mt-2 font-display text-2xl font-bold text-[#2B1810]">
+                <h3 className="mt-2 font-display text-2xl font-bold text-theme-text-primary">
                   {tenant.address || 'Address not provided'}
                 </h3>
                 {tenant.contactPhone && (
                   <a
                     href={`tel:${formatInternationalTel(tenant.contactPhone)}`}
-                    className="mt-1 inline-flex min-h-[44px] items-center text-xs text-stone-600 hover:text-[#7A3316] underline focus:outline-none focus:ring-2 focus:ring-[#7A3316]/20"
+                    className="mt-1 inline-flex min-h-[44px] items-center text-xs text-theme-text-secondary hover:text-theme-primary-text underline focus:outline-none focus:ring-2 focus:ring-theme-primary/25"
                   >
                     {tenant.contactPhone}
                   </a>
@@ -934,12 +966,12 @@ export default function ContactPage() {
                     href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(tenant.address || 'Cafe')}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#7A3316] px-5 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-white transition hover:bg-[#5E2610] active:scale-95 focus:outline-none focus:ring-2 focus:ring-[#7A3316]/20"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-theme-primary px-5 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-theme-primary-foreground transition hover:bg-theme-primary-hover active:scale-95 focus:outline-none focus:ring-2 focus:ring-theme-primary/25"
                   >
                     <span>Get Directions</span>
                     <ExternalLink size={14} />
                   </a>
-                  <span className="text-xs text-stone-500">Open today until 11:00 PM</span>
+                  <span className="text-xs text-theme-text-secondary">Open today until 11:00 PM</span>
                 </div>
               </div>
             </div>
@@ -950,7 +982,7 @@ export default function ContactPage() {
       {/* ========================================================================= */}
       {/* 6. CALL TO ACTION SECTION */}
       {/* ========================================================================= */}
-      <section className="relative isolate overflow-hidden bg-[#7A3316] px-4 py-24 text-center text-white">
+      <section className="relative isolate overflow-hidden bg-theme-primary-active px-4 py-24 text-center text-white">
         {tenant.slug === 'brewhaus' ? (
           <img
             src="/images/about/brewhaus-story-cup.webp"
@@ -966,20 +998,31 @@ export default function ContactPage() {
             loading="lazy"
           />
         ) : null}
-        <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_center,rgba(22,80,61,0.5),rgba(15,61,46,0.96)_75%)]" />
+        <div
+          className="absolute inset-0 -z-10"
+          style={{
+            background: 'radial-gradient(circle at center, rgba(10,12,11,0.52), rgba(10,12,11,0.88) 75%)',
+          }}
+        />
+        <div
+          className="absolute inset-0 -z-10"
+          style={{
+            background: 'radial-gradient(circle at center, rgb(var(--theme-primary-rgb) / 0.45), rgb(var(--theme-primary-rgb) / 0.15) 75%)',
+          }}
+        />
 
         <motion.div {...reveal} className="mx-auto max-w-3xl">
           <SectionEyebrow light>Artisanal Food & Dining</SectionEyebrow>
           <h2 className="mt-4 font-display text-4xl font-semibold leading-[0.96] text-white">
             Visit {tenant.name}.
           </h2>
-          <p className="mx-auto mt-6 max-w-xl text-base leading-8 text-white/80">
+          <p className="mx-auto mt-6 max-w-xl text-base leading-8 text-white/85">
             Enjoy handcrafted coffee, comforting food, and good moments made to last.
           </p>
           <div className="mt-10 flex flex-wrap justify-center gap-4">
             <Link
               to="/menu"
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#F3E9DC] px-7 py-3 text-xs font-bold uppercase tracking-[0.16em] text-[#7A3316] transition hover:bg-[#FEE6A3] active:scale-95 focus:outline-none focus:ring-2 focus:ring-white/40"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-theme-surface px-7 py-3 text-xs font-bold uppercase tracking-[0.16em] text-theme-primary-text transition hover:bg-theme-surface-elevated active:scale-95 focus:outline-none focus:ring-2 focus:ring-white/40"
             >
               View Menu <ArrowRight size={15} />
             </Link>

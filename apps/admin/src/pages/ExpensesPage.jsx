@@ -17,24 +17,24 @@ import KpiCard from '../components/common/KpiCard';
 import SearchInput from '../components/common/SearchInput';
 
 const CATEGORY_META = {
-  raw_material: { label: 'Raw Ingredients / Groceries', color: '#0F766E' },
-  rent: { label: 'Rent & Lease', color: '#D97706' },
-  electricity: { label: 'Electricity & Power', color: '#EA580C' },
-  water: { label: 'Water & Utility', color: '#0284C7' },
-  salary: { label: 'Staff Salaries', color: '#4F46E5' },
-  marketing: { label: 'Marketing & Ads', color: '#DB2777' },
-  maintenance: { label: 'Equipment Maintenance', color: '#7C3AED' },
-  internet: { label: 'Internet & Software', color: '#2563EB' },
-  transport: { label: 'Transport & Logistics', color: '#059669' },
-  other: { label: 'Miscellaneous', color: '#64748B' },
+  raw_material: { label: 'Raw Ingredients / Groceries', color: 'var(--theme-chart-1)' },
+  rent: { label: 'Rent & Lease', color: 'var(--theme-chart-4)' },
+  electricity: { label: 'Electricity & Power', color: 'var(--theme-warning)' },
+  water: { label: 'Water & Utility', color: 'var(--theme-chart-3)' },
+  salary: { label: 'Staff Salaries', color: 'var(--theme-chart-5)' },
+  marketing: { label: 'Marketing & Ads', color: 'var(--theme-danger)' },
+  maintenance: { label: 'Equipment Maintenance', color: 'var(--theme-info)' },
+  internet: { label: 'Internet & Software', color: 'var(--theme-chart-2)' },
+  transport: { label: 'Transport & Logistics', color: 'var(--theme-success)' },
+  other: { label: 'Miscellaneous', color: 'var(--theme-text-muted)' },
 };
 
 const PAYMENT_METHOD_LABELS = {
-  cash: { label: 'Cash', color: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-  upi: { label: 'UPI / QR', color: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
-  bank_transfer: { label: 'Bank Transfer', color: 'bg-blue-50 text-blue-700 border-blue-200' },
-  card: { label: 'Card', color: 'bg-purple-50 text-purple-700 border-purple-200' },
-  other: { label: 'Other', color: 'bg-[#F1F5F3] text-[#334155] border-[#E5E7EB]' },
+  cash: { label: 'Cash', color: 'bg-theme-success-bg text-theme-success-text border-theme-success-border' },
+  upi: { label: 'UPI / QR', color: 'bg-theme-info-bg text-theme-info-text border-theme-info-border' },
+  bank_transfer: { label: 'Bank Transfer', color: 'bg-theme-primary-subtle text-theme-primary-text border-theme-primary-border' },
+  card: { label: 'Card', color: 'bg-theme-warning-bg text-theme-warning-text border-theme-warning-border' },
+  other: { label: 'Other', color: 'bg-theme-surface-muted text-theme-text-secondary border-theme-border' },
 };
 
 export default function ExpensesPage() {
@@ -212,7 +212,7 @@ export default function ExpensesPage() {
       key,
       name: CATEGORY_META[key]?.label || key,
       value: Math.round(value),
-      color: CATEGORY_META[key]?.color || '#94A3B8',
+      color: CATEGORY_META[key]?.color || 'var(--theme-text-muted)',
     }));
 
     return entries.sort((a, b) => b.value - a.value);
@@ -283,7 +283,7 @@ export default function ExpensesPage() {
 
       {/* Donut Chart & Breakdown Card */}
       {categoryChartData.length > 0 && (
-        <div className="bg-white rounded-2xl border border-[#E5E7EB]/80 p-5 shadow-soft">
+        <div className="bg-theme-surface rounded-2xl border border-theme-border p-5 shadow-soft">
           <div className="flex flex-col md:flex-row items-center gap-6">
             {/* Donut */}
             <div className="relative w-full md:w-64 h-56 flex items-center justify-center shrink-0">
@@ -304,24 +304,24 @@ export default function ExpensesPage() {
                   <Tooltip
                     formatter={(val) => [formatMoney(val, currency), 'Spend']}
                     contentStyle={{
-                      backgroundColor: 'var(--popover-bg)',
-                      borderColor: 'var(--popover-border)',
+                      backgroundColor: 'var(--theme-surface)',
+                      borderColor: 'var(--theme-border)',
                       borderRadius: '10px',
-                      color: 'var(--text-primary)',
+                      color: 'var(--theme-text-primary)',
                       fontSize: '12px',
                     }}
                   />
                 </PieChart>
               </ResponsiveContainer>
               <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                <span className="text-[11px] font-medium text-[var(--text-muted)]">Total</span>
-                <span className="text-sm font-semibold tabular-nums text-[var(--text-primary)]">{formatMoney(totalSpend, currency)}</span>
+                <span className="text-[11px] font-medium text-theme-text-muted">Total</span>
+                <span className="text-sm font-semibold tabular-nums text-theme-text-primary">{formatMoney(totalSpend, currency)}</span>
               </div>
             </div>
 
             {/* Category Bars / Chips */}
             <div className="flex-1 w-full space-y-2.5">
-              <div className="flex items-center justify-between text-xs font-semibold text-[#64748B] uppercase tracking-wider mb-2">
+              <div className="flex items-center justify-between text-xs font-semibold text-theme-text-secondary uppercase tracking-wider mb-2">
                 <span>Category Distribution</span>
                 <span>Share of Spend</span>
               </div>
@@ -331,15 +331,15 @@ export default function ExpensesPage() {
                   return (
                     <div
                       key={cat.key}
-                      className="flex items-center justify-between p-2 rounded-xl border border-[#F1F5F9] bg-[#F8FAF9] text-xs"
+                      className="flex items-center justify-between p-2 rounded-xl border border-theme-divider bg-theme-surface-elevated text-xs"
                     >
                       <div className="flex items-center gap-2 truncate">
                         <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: cat.color }} />
-                        <span className="font-medium text-[#111827] truncate">{cat.name}</span>
+                        <span className="font-medium text-theme-text-primary truncate">{cat.name}</span>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
-                        <span className="font-mono font-semibold text-[#111827]">{formatMoney(cat.value)}</span>
-                        <span className="text-[10px] text-[#94A3B8] w-8 text-right font-medium">{pct}%</span>
+                        <span className="font-mono font-semibold text-theme-text-primary">{formatMoney(cat.value)}</span>
+                        <span className="text-[10px] text-theme-text-muted w-8 text-right font-medium">{pct}%</span>
                       </div>
                     </div>
                   );
@@ -351,15 +351,15 @@ export default function ExpensesPage() {
       )}
 
       {/* Filter and Search Bar */}
-      <div className="bg-white p-4 rounded-2xl border border-[#E5E7EB]/80 shadow-soft flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-theme-surface p-4 rounded-2xl border border-theme-border shadow-soft flex flex-wrap items-center justify-between gap-3">
         {/* Date presets & category */}
         <div className="flex flex-wrap items-center gap-2">
           {/* Preset Buttons */}
-          <div className="inline-flex rounded-xl bg-[#F1F5F3] p-0.5 text-xs font-medium text-[#64748B]">
+          <div className="inline-flex rounded-xl bg-theme-surface-muted p-0.5 text-xs font-medium text-theme-text-secondary">
             <button
               onClick={() => applyPreset('ALL')}
               className={`px-3 py-1 rounded-lg transition ${
-                dateFilterPreset === 'ALL' ? 'bg-white text-[#047857] font-bold shadow-xs' : 'hover:text-[#111827]'
+                dateFilterPreset === 'ALL' ? 'bg-theme-surface text-theme-primary-text font-bold shadow-xs' : 'hover:text-theme-text-primary'
               }`}
             >
               All Time
@@ -367,7 +367,7 @@ export default function ExpensesPage() {
             <button
               onClick={() => applyPreset('TODAY')}
               className={`px-3 py-1 rounded-lg transition ${
-                dateFilterPreset === 'TODAY' ? 'bg-white text-[#047857] font-bold shadow-xs' : 'hover:text-[#111827]'
+                dateFilterPreset === 'TODAY' ? 'bg-theme-surface text-theme-primary-text font-bold shadow-xs' : 'hover:text-theme-text-primary'
               }`}
             >
               Today
@@ -375,7 +375,7 @@ export default function ExpensesPage() {
             <button
               onClick={() => applyPreset('WEEK')}
               className={`px-3 py-1 rounded-lg transition ${
-                dateFilterPreset === 'WEEK' ? 'bg-white text-[#047857] font-bold shadow-xs' : 'hover:text-[#111827]'
+                dateFilterPreset === 'WEEK' ? 'bg-theme-surface text-theme-primary-text font-bold shadow-xs' : 'hover:text-theme-text-primary'
               }`}
             >
               Last 7 Days
@@ -383,7 +383,7 @@ export default function ExpensesPage() {
             <button
               onClick={() => applyPreset('MONTH')}
               className={`px-3 py-1 rounded-lg transition ${
-                dateFilterPreset === 'MONTH' ? 'bg-white text-[#047857] font-bold shadow-xs' : 'hover:text-[#111827]'
+                dateFilterPreset === 'MONTH' ? 'bg-theme-surface text-theme-primary-text font-bold shadow-xs' : 'hover:text-theme-text-primary'
               }`}
             >
               This Month
@@ -394,7 +394,7 @@ export default function ExpensesPage() {
           <select
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
-            className="rounded-xl border border-[#E5E7EB] px-3 py-1.5 text-xs font-medium text-[#334155] bg-white focus:outline-none focus:border-[#047857] focus:ring-1 focus:ring-[#047857]"
+            className="rounded-xl border border-theme-input-border px-3 py-1.5 text-xs font-medium text-theme-text-primary bg-theme-input-bg focus:outline-none focus:border-theme-primary focus:ring-1 focus:ring-theme-primary"
           >
             <option value="ALL">All Categories</option>
             {categories.map((cat) => (
@@ -405,8 +405,8 @@ export default function ExpensesPage() {
           </select>
 
           {/* Custom Date Inputs */}
-          <div className="flex items-center gap-1.5 bg-[#F8FAF9] border border-[#E5E7EB] rounded-xl px-2.5 py-1 text-xs">
-            <Calendar size={13} className="text-[#94A3B8]" />
+          <div className="flex items-center gap-1.5 bg-theme-surface-elevated border border-theme-border rounded-xl px-2.5 py-1 text-xs">
+            <Calendar size={13} className="text-theme-text-muted" />
             <input
               type="date"
               value={startDate}
@@ -414,10 +414,10 @@ export default function ExpensesPage() {
                 setDateFilterPreset('CUSTOM');
                 setStartDate(e.target.value);
               }}
-              className="bg-transparent text-xs text-[#334155] focus:outline-none"
+              className="bg-transparent text-xs text-theme-text-primary focus:outline-none"
               title="Start Date"
             />
-            <span className="text-[#94A3B8] text-[10px]">to</span>
+            <span className="text-theme-text-muted text-[10px]">to</span>
             <input
               type="date"
               value={endDate}
@@ -425,13 +425,13 @@ export default function ExpensesPage() {
                 setDateFilterPreset('CUSTOM');
                 setEndDate(e.target.value);
               }}
-              className="bg-transparent text-xs text-[#334155] focus:outline-none"
+              className="bg-transparent text-xs text-theme-text-primary focus:outline-none"
               title="End Date"
             />
             {(startDate || endDate) && (
               <button
                 onClick={() => applyPreset('ALL')}
-                className="text-[11px] text-red-500 hover:text-red-700 font-medium ml-1"
+                className="text-[11px] text-theme-danger-text hover:opacity-80 font-medium ml-1"
                 title="Clear date range"
               >
                 <X size={13} />
@@ -453,7 +453,7 @@ export default function ExpensesPage() {
           </div>
           <button
             type="submit"
-            className="rounded-xl bg-[#047857] hover:bg-[#16503D] text-white px-3.5 py-1.5 text-xs font-semibold shadow-xs transition"
+            className="rounded-xl bg-theme-primary hover:bg-theme-primary-hover text-theme-primary-foreground px-3.5 py-1.5 text-xs font-semibold shadow-xs transition"
           >
             Search
           </button>
@@ -461,10 +461,10 @@ export default function ExpensesPage() {
       </div>
 
       {/* Expenses List Table */}
-      <div className="bg-white rounded-2xl border border-[#E5E7EB]/80 shadow-soft overflow-hidden">
+      <div className="bg-theme-surface rounded-2xl border border-theme-border shadow-soft overflow-hidden">
         {loading ? (
-          <div className="flex min-h-[260px] flex-col items-center justify-center text-[#94A3B8] gap-2">
-            <Loader2 className="animate-spin text-[#047857]" size={28} />
+          <div className="flex min-h-[260px] flex-col items-center justify-center text-theme-text-muted gap-2">
+            <Loader2 className="animate-spin text-theme-primary" size={28} />
             <span className="text-xs">Loading operating expense records...</span>
           </div>
         ) : expenses.length === 0 ? (
@@ -483,7 +483,7 @@ export default function ExpensesPage() {
           <div className="overflow-x-auto touch-scroll">
             <table className="w-full text-left border-collapse text-xs min-w-[650px]">
               <thead>
-                <tr className="bg-[#F8FAF9] border-b border-[#E5E7EB] text-[#64748B] uppercase tracking-wider font-semibold">
+                <tr className="bg-theme-surface-elevated border-b border-theme-border text-theme-text-secondary uppercase tracking-wider font-semibold">
                   <th className="py-3 px-4">Date</th>
                   <th className="py-3 px-4">Category</th>
                   <th className="py-3 px-4">Description / Vendor</th>
@@ -493,17 +493,17 @@ export default function ExpensesPage() {
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F1F5F9] font-sans">
+              <tbody className="divide-y divide-theme-divider font-sans">
                 {expenses.map((exp) => {
-                  const catMeta = CATEGORY_META[exp.category] || { label: exp.category, color: '#71717A' };
+                  const catMeta = CATEGORY_META[exp.category] || { label: exp.category, color: 'var(--theme-text-muted)' };
                   const methodMeta = PAYMENT_METHOD_LABELS[exp.paymentMethod] || {
                     label: exp.paymentMethod || 'Cash',
-                    color: 'bg-[#F1F5F3] text-[#334155] border-[#E5E7EB]',
+                    color: 'bg-theme-surface-muted text-theme-text-secondary border-theme-border',
                   };
 
                   return (
-                    <tr key={exp._id} className="hover:bg-[#F8FAF9] transition">
-                      <td className="py-3 px-4 text-[#64748B] whitespace-nowrap font-medium">
+                    <tr key={exp._id} className="hover:bg-theme-surface-elevated transition">
+                      <td className="py-3 px-4 text-theme-text-secondary whitespace-nowrap font-medium">
                         {new Date(exp.date).toLocaleDateString('en-IN', {
                           day: '2-digit',
                           month: 'short',
@@ -511,12 +511,12 @@ export default function ExpensesPage() {
                         })}
                       </td>
                       <td className="py-3 px-4 whitespace-nowrap">
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-[11px] font-semibold bg-[#F1F5F3] text-[#111827] border border-[#E5E7EB]/80">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-[11px] font-semibold bg-theme-surface-muted text-theme-text-primary border border-theme-border">
                           <span className="w-2 h-2 rounded-full" style={{ backgroundColor: catMeta.color }} />
                           {catMeta.label}
                         </span>
                       </td>
-                      <td className="py-3 px-4 text-[#111827] font-medium max-w-xs truncate">
+                      <td className="py-3 px-4 text-theme-text-primary font-medium max-w-xs truncate">
                         {exp.description || '—'}
                       </td>
                       <td className="py-3 px-4 whitespace-nowrap">
@@ -532,30 +532,30 @@ export default function ExpensesPage() {
                             href={exp.receiptUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#047857] hover:text-brew-700 hover:underline"
+                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-theme-primary-text hover:opacity-80 hover:underline"
                           >
                             <span>View</span>
                             <ExternalLink size={11} />
                           </a>
                         ) : (
-                          <span className="text-stone-300 text-xs">—</span>
+                          <span className="text-theme-text-muted text-xs">—</span>
                         )}
                       </td>
-                      <td className="py-3 px-4 text-right font-mono font-bold text-red-600 text-sm whitespace-nowrap tabular-nums">
+                      <td className="py-3 px-4 text-right font-mono font-bold text-theme-danger-text text-sm whitespace-nowrap tabular-nums">
                         - {formatMoney(exp.amount)}
                       </td>
                       <td className="py-3 px-4 text-right whitespace-nowrap">
                         <div className="flex items-center justify-end gap-1">
                           <button
                             onClick={() => handleEditClick(exp)}
-                            className="p-1.5 rounded-lg text-[#94A3B8] hover:text-[#334155] hover:bg-[#F1F5F3] transition"
+                            className="p-1.5 rounded-lg text-theme-text-muted hover:text-theme-text-primary hover:bg-theme-surface-muted transition"
                             title="Edit Expense"
                           >
                             <Edit size={13} />
                           </button>
                           <button
                             onClick={() => setExpenseToDelete(exp)}
-                            className="p-1.5 rounded-lg text-[#94A3B8] hover:text-red-600 hover:bg-red-50 transition"
+                            className="p-1.5 rounded-lg text-theme-text-muted hover:text-theme-danger-text hover:bg-theme-danger-bg transition"
                             title="Delete Expense"
                           >
                             <Trash2 size={13} />
@@ -601,13 +601,13 @@ export default function ExpensesPage() {
       >
         <form id="expense-form" onSubmit={handleSaveExpense} className="space-y-4 text-xs">
           <div>
-            <label className="mb-1 block font-semibold text-[#334155] uppercase tracking-wider">
+            <label className="mb-1 block font-semibold text-theme-text-secondary uppercase tracking-wider">
               Category *
             </label>
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none bg-[#F8FAF9]"
+              className="w-full rounded-xl border border-theme-input-border px-3 py-2 text-xs text-theme-text-primary focus:border-theme-primary focus:ring-1 focus:ring-theme-primary focus:outline-none bg-theme-input-bg"
             >
               {categories.map((cat) => (
                 <option key={cat} value={cat}>
@@ -619,7 +619,7 @@ export default function ExpensesPage() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1 block font-semibold text-[#334155] uppercase tracking-wider">
+              <label className="mb-1 block font-semibold text-theme-text-secondary uppercase tracking-wider">
                 Amount ({currency}) *
               </label>
               <input
@@ -630,18 +630,18 @@ export default function ExpensesPage() {
                 placeholder="0.00"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none font-mono"
+                className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg text-theme-text-primary px-3 py-2 text-xs focus:border-theme-primary focus:ring-1 focus:ring-theme-primary focus:outline-none font-mono"
               />
             </div>
 
             <div>
-              <label className="mb-1 block font-semibold text-[#334155] uppercase tracking-wider">
+              <label className="mb-1 block font-semibold text-theme-text-secondary uppercase tracking-wider">
                 Payment Method
               </label>
               <select
                 value={paymentMethod}
                 onChange={(e) => setPaymentMethod(e.target.value)}
-                className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none bg-[#F8FAF9]"
+                className="w-full rounded-xl border border-theme-input-border px-3 py-2 text-xs text-theme-text-primary focus:border-theme-primary focus:ring-1 focus:ring-theme-primary focus:outline-none bg-theme-input-bg"
               >
                 <option value="cash">Cash</option>
                 <option value="upi">UPI / QR</option>
@@ -653,7 +653,7 @@ export default function ExpensesPage() {
           </div>
 
           <div>
-            <label className="mb-1 block font-semibold text-[#334155] uppercase tracking-wider">
+            <label className="mb-1 block font-semibold text-theme-text-secondary uppercase tracking-wider">
               Date *
             </label>
             <input
@@ -661,12 +661,12 @@ export default function ExpensesPage() {
               required
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none"
+              className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg text-theme-text-primary px-3 py-2 text-xs focus:border-theme-primary focus:ring-1 focus:ring-theme-primary focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="mb-1 block font-semibold text-[#334155] uppercase tracking-wider">
+            <label className="mb-1 block font-semibold text-theme-text-secondary uppercase tracking-wider">
               Description / Vendor Details
             </label>
             <textarea
@@ -674,12 +674,12 @@ export default function ExpensesPage() {
               placeholder="e.g. Milk & dairy weekly bill (Amul 20L), Electricity meter recharge"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none resize-none"
+              className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg text-theme-text-primary px-3 py-2 text-xs focus:border-theme-primary focus:ring-1 focus:ring-theme-primary focus:outline-none resize-none"
             />
           </div>
 
           <div>
-            <label className="mb-1 block font-semibold text-[#334155] uppercase tracking-wider">
+            <label className="mb-1 block font-semibold text-theme-text-secondary uppercase tracking-wider">
               Receipt / Invoice URL (Optional)
             </label>
             <input
@@ -687,9 +687,9 @@ export default function ExpensesPage() {
               placeholder="https://drive.google.com/... or image link"
               value={receiptUrl}
               onChange={(e) => setReceiptUrl(e.target.value)}
-              className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none"
+              className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg text-theme-text-primary px-3 py-2 text-xs focus:border-theme-primary focus:ring-1 focus:ring-theme-primary focus:outline-none"
             />
-            <p className="mt-1 text-[11px] text-[#94A3B8]">
+            <p className="mt-1 text-[11px] text-theme-text-muted">
               Attach bill image or GST invoice link for accountant reconciliation.
             </p>
           </div>

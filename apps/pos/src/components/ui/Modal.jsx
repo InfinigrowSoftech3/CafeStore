@@ -38,13 +38,13 @@ export default function Modal({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-end md:items-center justify-center p-0 md:p-4 bg-black/40 backdrop-blur-xs animate-fade-in"
+      className="fixed inset-0 z-50 flex items-end md:items-center justify-center p-0 md:p-4 bg-[var(--theme-modal-overlay)] backdrop-blur-xs animate-fade-in"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose?.();
       }}
     >
       <div
-        className={`w-full ${maxWidth} bg-pos-surface border border-pos-border rounded-t-3xl md:rounded-2xl shadow-elevation2 flex flex-col max-h-[92vh] md:max-h-[85vh] overflow-hidden text-pos-text transition-all ${className}`}
+        className={`w-full ${maxWidth} bg-[var(--theme-modal-background)] border border-theme-border rounded-t-3xl md:rounded-2xl shadow-elevation2 flex flex-col max-h-[92vh] md:max-h-[85vh] overflow-hidden text-theme-text-primary transition-all ${className}`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Mobile handle indicator */}

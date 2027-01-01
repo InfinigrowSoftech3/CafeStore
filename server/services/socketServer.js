@@ -8,6 +8,7 @@ import Branch from '../models/Branch.js';
 import { runWithSystemTenantAccess, runWithTenant } from '../utils/tenantContext.js';
 import { effectiveRole, hasPermission } from '../middleware/auth.js';
 import { registerSocketOrderEmitter, registerSocketTableEmitter } from './liveUpdates.js';
+import { resolveThemeId, VALID_APPEARANCES } from '../config/themes.js';
 
 let ioInstance = null;
 
@@ -143,9 +144,19 @@ export const emitTableSocketEvent = (eventName, tablePayload) => {
 export const emitCafeBrandingUpdated = (tenantId, branding) => {
   if (!ioInstance || !tenantId || !branding) return;
   const tid = String(tenantId);
+  const resolvedTheme = resolveThemeId(branding.theme);
+  const appearance = VALID_APPEARANCES.includes(branding.appearance) ? branding.appearance : 'light';
+  const normalizedBranding = {
+    ...branding,
+    theme: resolvedTheme,
+    appearance,
+    useCustomPrimary:
+      branding.useCustomPrimary === true ||
+      resolvedTheme === 'custom',
+  };
   const safePayload = {
     cafeId: tid,
-    branding,
+    branding: normalizedBranding,
     emittedAt: new Date().toISOString(),
   };
   ioInstance.to([getCafeRoom(tid), getPublicBrandingRoom(tid)]).emit('cafe:branding_updated', safePayload);

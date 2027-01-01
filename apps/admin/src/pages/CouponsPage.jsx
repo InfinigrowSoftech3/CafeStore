@@ -114,7 +114,7 @@ export default function CouponsPage() {
             <button
               type="button"
               onClick={loadCoupons}
-              className="p-2 rounded-xl border border-[#E5E7EB] bg-white text-[#64748B] hover:bg-[#F8FAF9] transition"
+              className="p-2 rounded-xl border border-theme-border bg-theme-surface text-theme-text-secondary hover:bg-theme-surface-elevated transition"
               title="Refresh coupons"
             >
               <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
@@ -127,7 +127,7 @@ export default function CouponsPage() {
       {loading ? (
         <div className="space-y-3">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-24 animate-pulse rounded-2xl bg-[#F1F5F3] border border-[#E5E7EB]/60" />
+            <div key={i} className="h-24 animate-pulse rounded-2xl bg-theme-surface-muted border border-theme-border" />
           ))}
         </div>
       ) : coupons.length === 0 ? (
@@ -148,14 +148,14 @@ export default function CouponsPage() {
             return (
               <div
                 key={coupon._id}
-                className={`relative flex flex-col justify-between rounded-3xl border p-5 shadow-xs transition duration-200 bg-white ${
-                  coupon.active ? 'border-[#E5E7EB]/90' : 'border-[#E5E7EB] bg-[#F8FAF9] opacity-75'
+                className={`relative flex flex-col justify-between rounded-3xl border p-5 shadow-xs transition duration-200 ${
+                  coupon.active ? 'border-theme-border bg-theme-surface' : 'border-theme-border bg-theme-surface-elevated opacity-75'
                 }`}
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="rounded-xl bg-emerald-100 px-3 py-1 font-mono text-xs font-bold tracking-wider text-[#047857] border border-emerald-200/80">
+                      <span className="rounded-xl bg-theme-primary-subtle px-3 py-1 font-mono text-xs font-bold tracking-wider text-theme-primary-text border border-theme-primary-border">
                         {coupon.code}
                       </span>
                       <StatusPill status={coupon.active ? 'active' : 'inactive'} size="xs" />
@@ -164,40 +164,40 @@ export default function CouponsPage() {
                     <button
                       type="button"
                       onClick={() => toggleCoupon(coupon)}
-                      className="text-[#94A3B8] hover:text-[#334155] transition"
+                      className="text-theme-text-muted hover:text-theme-text-primary transition"
                       title={coupon.active ? 'Pause Coupon' : 'Activate Coupon'}
                     >
                       {coupon.active ? (
-                        <ToggleRight size={22} className="text-emerald-500" />
+                        <ToggleRight size={22} className="text-theme-primary" />
                       ) : (
-                        <ToggleLeft size={22} className="text-stone-300" />
+                        <ToggleLeft size={22} className="text-theme-text-muted" />
                       )}
                     </button>
                   </div>
 
                   <div className="mt-3">
-                    <div className="font-display text-lg font-bold text-[#111827]">
+                    <div className="font-display text-lg font-bold text-theme-text-primary">
                       {coupon.discountType === 'percent'
                         ? `${coupon.value}% OFF`
                         : `${formatMoney(coupon.value, currency)} FLAT OFF`}
                     </div>
-                    <p className="mt-0.5 text-xs text-[#64748B]">
+                    <p className="mt-0.5 text-xs text-theme-text-secondary">
                       {coupon.description || 'Applicable on digital QR ordering'}
                     </p>
                   </div>
 
                   {/* Conditions */}
-                  <div className="mt-3.5 space-y-1.5 border-t border-[#F1F5F9] pt-3 text-[11px] text-[#64748B]">
+                  <div className="mt-3.5 space-y-1.5 border-t border-theme-divider pt-3 text-[11px] text-theme-text-secondary">
                     <div className="flex justify-between">
-                      <span className="text-[#94A3B8]">Min. Subtotal:</span>
-                      <span className="font-semibold text-[#111827]">
+                      <span className="text-theme-text-muted">Min. Subtotal:</span>
+                      <span className="font-semibold text-theme-text-primary">
                         {coupon.minimumSubtotal > 0 ? formatMoney(coupon.minimumSubtotal, currency) : 'No Minimum'}
                       </span>
                     </div>
                     {coupon.maximumDiscount && coupon.discountType === 'percent' && (
                       <div className="flex justify-between">
-                        <span className="text-[#94A3B8]">Max Discount:</span>
-                        <span className="font-semibold text-[#111827]">
+                        <span className="text-theme-text-muted">Max Discount:</span>
+                        <span className="font-semibold text-theme-text-primary">
                           {formatMoney(coupon.maximumDiscount, currency)}
                         </span>
                       </div>
@@ -206,17 +206,17 @@ export default function CouponsPage() {
                 </div>
 
                 {/* Usage Meter */}
-                <div className="mt-4 pt-3 border-t border-[#F1F5F9] space-y-1.5">
-                  <div className="flex items-center justify-between text-[11px] text-[#64748B]">
+                <div className="mt-4 pt-3 border-t border-theme-divider space-y-1.5">
+                  <div className="flex items-center justify-between text-[11px] text-theme-text-secondary">
                     <span>Usage:</span>
-                    <span className="font-bold text-[#111827]">
+                    <span className="font-bold text-theme-text-primary">
                       {coupon.usageCount || 0} {coupon.maxUses ? `/ ${coupon.maxUses}` : 'orders'}
                     </span>
                   </div>
                   {coupon.maxUses && (
-                    <div className="h-1.5 w-full rounded-full bg-[#F1F5F3] overflow-hidden">
+                    <div className="h-1.5 w-full rounded-full bg-theme-surface-muted overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-[#047857] transition-all"
+                        className="h-full rounded-full bg-theme-primary transition-all"
                         style={{ width: `${usagePercent}%` }}
                       />
                     </div>
@@ -240,7 +240,7 @@ export default function CouponsPage() {
             <button
               type="button"
               onClick={() => setShowDrawer(false)}
-              className="rounded-xl border border-[#E5E7EB] px-4 py-2 text-xs font-semibold text-[#64748B] hover:bg-[#F8FAF9]"
+              className="rounded-xl border border-theme-border px-4 py-2 text-xs font-semibold text-theme-text-secondary hover:bg-theme-surface-elevated"
             >
               Cancel
             </button>
@@ -257,28 +257,28 @@ export default function CouponsPage() {
       >
         <form onSubmit={createCoupon} className="space-y-4">
           {/* Live Voucher Card Preview */}
-          <div className="rounded-2xl border border-emerald-300 bg-gradient-to-br from-emerald-50 to-teal-50 p-4 shadow-2xs space-y-2">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">
+          <div className="rounded-2xl border border-theme-primary-border bg-theme-primary-subtle p-4 shadow-2xs space-y-2">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-theme-primary-text">
               Customer Live Voucher Preview
             </span>
             <div className="flex items-center justify-between">
-              <span className="font-mono text-base font-bold text-[#047857] bg-white/80 px-2.5 py-1 rounded-lg border border-emerald-200">
+              <span className="font-mono text-base font-bold text-theme-primary-text bg-theme-surface px-2.5 py-1 rounded-lg border border-theme-primary-border">
                 {form.code || 'CODE10'}
               </span>
-              <span className="font-display text-base font-extrabold text-[#047857]">
+              <span className="font-display text-base font-extrabold text-theme-primary-text">
                 {form.discountType === 'percent'
                   ? `${form.value || '10'}% OFF`
                   : `${formatMoney(form.value || 50, currency)} OFF`}
               </span>
             </div>
-            <p className="text-xs text-emerald-800">
+            <p className="text-xs text-theme-text-secondary">
               {form.description || 'Special guest promo'} · Min order {formatMoney(form.minimumSubtotal || 0, currency)}
               {form.maximumDiscount && form.discountType === 'percent' ? ` (up to ${formatMoney(form.maximumDiscount, currency)})` : ''}
             </p>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#334155] mb-1">
+            <label className="block text-xs font-semibold text-theme-text-primary mb-1">
               Coupon Code (Uppercase) *
             </label>
             <input
@@ -288,12 +288,12 @@ export default function CouponsPage() {
               value={form.code}
               onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })}
               placeholder="e.g. BREW10, FIRSTORDER"
-              className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs font-mono uppercase focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none"
+              className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-3 py-2 text-xs font-mono uppercase text-theme-text-primary focus:border-theme-primary focus:ring-1 focus:ring-theme-primary focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#334155] mb-1">
+            <label className="block text-xs font-semibold text-theme-text-primary mb-1">
               Public Description
             </label>
             <input
@@ -302,26 +302,26 @@ export default function CouponsPage() {
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
               placeholder="e.g. 10% discount on all artisan pour-overs"
-              className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none"
+              className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-3 py-2 text-xs text-theme-text-primary focus:border-theme-primary focus:ring-1 focus:ring-theme-primary focus:outline-none"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-[#334155] mb-1">
+              <label className="block text-xs font-semibold text-theme-text-primary mb-1">
                 Discount Type
               </label>
               <select
                 value={form.discountType}
                 onChange={(e) => setForm({ ...form, discountType: e.target.value })}
-                className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none"
+                className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-3 py-2 text-xs text-theme-text-primary focus:border-theme-primary focus:ring-1 focus:ring-theme-primary focus:outline-none"
               >
                 <option value="percent">Percentage (%)</option>
                 <option value="fixed">Fixed Amount ({currency})</option>
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#334155] mb-1">
+              <label className="block text-xs font-semibold text-theme-text-primary mb-1">
                 Discount Value *
               </label>
               <input
@@ -332,7 +332,7 @@ export default function CouponsPage() {
                 value={form.value}
                 onChange={(e) => setForm({ ...form, value: e.target.value })}
                 placeholder={form.discountType === 'percent' ? '15' : '100'}
-                className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none"
+                className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-3 py-2 text-xs text-theme-text-primary focus:border-theme-primary focus:ring-1 focus:ring-theme-primary focus:outline-none"
               />
             </div>
           </div>
@@ -340,7 +340,7 @@ export default function CouponsPage() {
           {/* Fix Bug #6: Currency symbol included in labels */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-[#334155] mb-1">
+              <label className="block text-xs font-semibold text-theme-text-primary mb-1">
                 Minimum Subtotal ({currency})
               </label>
               <input
@@ -350,11 +350,11 @@ export default function CouponsPage() {
                 value={form.minimumSubtotal}
                 onChange={(e) => setForm({ ...form, minimumSubtotal: e.target.value })}
                 placeholder="199"
-                className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none"
+                className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-3 py-2 text-xs text-theme-text-primary focus:border-theme-primary focus:ring-1 focus:ring-theme-primary focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#334155] mb-1">
+              <label className="block text-xs font-semibold text-theme-text-primary mb-1">
                 Maximum Discount ({currency})
               </label>
               <input
@@ -364,38 +364,38 @@ export default function CouponsPage() {
                 value={form.maximumDiscount}
                 onChange={(e) => setForm({ ...form, maximumDiscount: e.target.value })}
                 placeholder="150"
-                className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none"
+                className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-3 py-2 text-xs text-theme-text-primary focus:border-theme-primary focus:ring-1 focus:ring-theme-primary focus:outline-none"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-[#334155] mb-1">
+              <label className="block text-xs font-semibold text-theme-text-primary mb-1">
                 Start Date (Optional)
               </label>
               <input
                 type="datetime-local"
                 value={form.startsAt}
                 onChange={(e) => setForm({ ...form, startsAt: e.target.value })}
-                className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none"
+                className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-3 py-2 text-xs text-theme-text-primary focus:border-theme-primary focus:ring-1 focus:ring-theme-primary focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-[#334155] mb-1">
+              <label className="block text-xs font-semibold text-theme-text-primary mb-1">
                 End Date (Optional)
               </label>
               <input
                 type="datetime-local"
                 value={form.endsAt}
                 onChange={(e) => setForm({ ...form, endsAt: e.target.value })}
-                className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none"
+                className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-3 py-2 text-xs text-theme-text-primary focus:border-theme-primary focus:ring-1 focus:ring-theme-primary focus:outline-none"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#334155] mb-1">
+            <label className="block text-xs font-semibold text-theme-text-primary mb-1">
               Maximum Total Uses (Optional)
             </label>
             <input
@@ -404,7 +404,7 @@ export default function CouponsPage() {
               value={form.maxUses}
               onChange={(e) => setForm({ ...form, maxUses: e.target.value })}
               placeholder="e.g. 50 (leave blank for unlimited)"
-              className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none"
+              className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-3 py-2 text-xs text-theme-text-primary focus:border-theme-primary focus:ring-1 focus:ring-theme-primary focus:outline-none"
             />
           </div>
         </form>

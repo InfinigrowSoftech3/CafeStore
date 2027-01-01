@@ -82,17 +82,17 @@ export default function KitchenStationsView({
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="font-display text-2xl font-extrabold tracking-tight text-[#111827]">
+          <h2 className="font-display text-2xl font-extrabold tracking-tight text-theme-text-primary">
             Kitchen Stations
           </h2>
-          <p className="mt-1 text-xs font-medium text-[#64748B] sm:text-sm">
+          <p className="mt-1 text-xs font-medium text-theme-text-secondary sm:text-sm">
             Multi-station routing monitor across Coffee, Food, Dessert, and Bakery stations.
           </p>
         </div>
 
         {!canSwitchStation && (
-          <div className="inline-flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-900">
-            <Lock size={14} className="text-amber-700" />
+          <div className="inline-flex items-center gap-2 rounded-xl border border-theme-warning-border bg-theme-warning-bg px-3.5 py-2 text-xs font-semibold text-theme-warning-text">
+            <Lock size={14} className="text-theme-warning" />
             <span>Station switching requires Manager, Owner, or Kitchen Admin permission.</span>
           </div>
         )}
@@ -100,15 +100,15 @@ export default function KitchenStationsView({
 
       {/* Assigned Station Banner */}
       <div
-        className="flex flex-col gap-4 rounded-2xl border border-[var(--color-primary-border,#86EFAC)] p-5 text-[var(--color-primary-foreground,#FFFFFF)] shadow-sm sm:flex-row sm:items-center sm:justify-between"
-        style={{ background: 'var(--sidebar-active-background, linear-gradient(135deg, #047857, #065F46))' }}
+        className="flex flex-col gap-4 rounded-2xl border border-theme-primary-border p-5 text-[var(--theme-sidebar-active-foreground)] shadow-sm sm:flex-row sm:items-center sm:justify-between"
+        style={{ background: 'var(--theme-sidebar-active)' }}
       >
         <div className="flex items-center gap-3.5">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/15 border border-white/20">
-            <ChefHat size={24} className="text-[var(--color-accent,#D6AE63)]" />
+            <ChefHat size={24} className="text-theme-accent" />
           </div>
           <div>
-            <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[var(--color-accent,#D6AE63)]">
+            <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-theme-accent">
               Active Assigned Station
             </div>
             <div className="font-display text-xl font-extrabold">
@@ -124,7 +124,7 @@ export default function KitchenStationsView({
         <button
           type="button"
           onClick={() => onOpenDisplayForStation(assignedStation)}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-xs font-extrabold text-[var(--color-primary,#047857)] shadow-xs transition hover:bg-[var(--color-primary-soft,#DCFCE7)] cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-theme-surface px-4 py-2.5 text-xs font-extrabold text-theme-primary-text shadow-xs transition hover:bg-theme-primary-subtle cursor-pointer"
         >
           <span>Open Live Queue</span>
           <ArrowRight size={14} />
@@ -148,8 +148,8 @@ export default function KitchenStationsView({
               key={station.id}
               className={`flex flex-col justify-between rounded-2xl border p-5 transition-all duration-200 shadow-xs ${
                 isAssigned
-                  ? 'border-[var(--color-primary,#047857)] bg-[var(--color-card,#FFFFFF)] ring-2 ring-[var(--color-focus-ring,rgba(4,120,87,0.25))]'
-                  : 'border-[var(--color-border,#E5E7EB)] bg-[var(--color-card,#FFFFFF)] hover:border-[var(--color-primary,#047857)]'
+                  ? 'border-theme-primary bg-theme-card ring-2 ring-[var(--theme-focus-ring)]'
+                  : 'border-theme-border bg-theme-card hover:border-theme-primary'
               }`}
             >
               <div>
@@ -158,67 +158,67 @@ export default function KitchenStationsView({
                     <div
                       className={`flex h-11 w-11 items-center justify-center rounded-xl ${
                         isAssigned
-                          ? 'bg-[var(--color-primary,#047857)] text-[var(--color-primary-foreground,#FFFFFF)]'
-                          : 'bg-[var(--color-primary-soft,#ECFDF5)] text-[var(--color-primary,#047857)]'
+                          ? 'bg-theme-primary text-theme-primary-foreground'
+                          : 'bg-theme-primary-subtle text-theme-primary-text'
                       }`}
                     >
                       <Icon size={20} />
                     </div>
                     <div>
-                      <h3 className="font-display text-base font-extrabold text-[var(--color-text-primary,#111827)]">
+                      <h3 className="font-display text-base font-extrabold text-theme-text-primary">
                         {station.label}
                       </h3>
-                      <p className="text-[11px] font-semibold text-[var(--color-primary,#047857)]">
+                      <p className="text-[11px] font-semibold text-theme-primary-text">
                         {station.subtitle}
                       </p>
                     </div>
                   </div>
 
                   {isAssigned && (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-[var(--color-primary-soft,#DCFCE7)] px-2.5 py-1 text-[10px] font-extrabold text-[var(--color-primary,#047857)]">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-theme-primary-subtle px-2.5 py-1 text-[10px] font-extrabold text-theme-primary-text">
                       <CheckCircle2 size={11} />
                       Assigned
                     </span>
                   )}
                 </div>
 
-                <p className="mt-3 text-xs text-[var(--color-text-secondary,#64748B)] leading-relaxed">
+                <p className="mt-3 text-xs text-theme-text-secondary leading-relaxed">
                   {station.description}
                 </p>
 
-                <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl bg-[var(--color-background,#F8FAF9)] p-3 text-center">
+                <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl bg-theme-background p-3 text-center">
                   <div>
-                    <div className="font-display text-lg font-extrabold text-[var(--color-text-primary,#111827)] tabular-nums">
+                    <div className="font-display text-lg font-extrabold text-theme-text-primary tabular-nums">
                       {stats.orderCount}
                     </div>
-                    <div className="text-[10px] font-bold uppercase text-[var(--color-text-secondary,#64748B)]">
+                    <div className="text-[10px] font-bold uppercase text-theme-text-secondary">
                       Orders
                     </div>
                   </div>
                   <div>
-                    <div className="font-display text-lg font-extrabold text-[var(--color-primary,#047857)] tabular-nums">
+                    <div className="font-display text-lg font-extrabold text-theme-primary-text tabular-nums">
                       {stats.itemCount}
                     </div>
-                    <div className="text-[10px] font-bold uppercase text-[var(--color-text-secondary,#64748B)]">
+                    <div className="text-[10px] font-bold uppercase text-theme-text-secondary">
                       Items
                     </div>
                   </div>
                   <div>
                     <div
                       className={`font-display text-lg font-extrabold tabular-nums ${
-                        stats.delayedCount > 0 ? 'text-red-600' : 'text-[var(--color-text-secondary,#64748B)]'
+                        stats.delayedCount > 0 ? 'text-theme-danger-text' : 'text-theme-text-secondary'
                       }`}
                     >
                       {stats.delayedCount}
                     </div>
-                    <div className="text-[10px] font-bold uppercase text-[var(--color-text-secondary,#64748B)]">
+                    <div className="text-[10px] font-bold uppercase text-theme-text-secondary">
                       Delayed
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div className="mt-4 flex items-center gap-2 pt-3 border-t border-[var(--color-border,#E5E7EB)]">
+              <div className="mt-4 flex items-center gap-2 pt-3 border-t border-theme-divider">
                 {!isAssigned ? (
                   <button
                     type="button"
@@ -228,8 +228,8 @@ export default function KitchenStationsView({
                     }}
                     className={`flex-1 rounded-xl border px-3 py-2 text-xs font-bold transition ${
                       canSwitchStation
-                        ? 'border-[var(--color-primary,#047857)] bg-[var(--color-surface,#FFFFFF)] text-[var(--color-primary,#047857)] hover:bg-[var(--color-primary-soft,#DCFCE7)] cursor-pointer'
-                        : 'border-[var(--color-border,#E5E7EB)] bg-[var(--color-background,#F8FAFC)] text-[#94A3B8] cursor-not-allowed'
+                        ? 'border-theme-primary bg-theme-surface text-theme-primary-text hover:bg-theme-primary-subtle cursor-pointer'
+                        : 'border-theme-border bg-theme-surface-muted text-theme-text-muted cursor-not-allowed'
                     }`}
                   >
                     {canSwitchStation ? 'Switch to Station' : 'Restricted'}
@@ -238,14 +238,14 @@ export default function KitchenStationsView({
                   <button
                     type="button"
                     onClick={() => onOpenDisplayForStation(station.id)}
-                    className="flex-1 rounded-xl bg-[var(--color-primary,#047857)] px-3 py-2 text-xs font-bold text-[var(--color-primary-foreground,#FFFFFF)] transition hover:bg-[var(--color-primary-hover,#065F46)] cursor-pointer"
+                    className="flex-1 rounded-xl bg-theme-primary px-3 py-2 text-xs font-bold text-theme-primary-foreground transition hover:bg-theme-primary-hover cursor-pointer"
                   >
                     View Tickets
                   </button>
                 )}
 
                 {stats.delayedCount > 0 && (
-                  <span className="inline-flex items-center gap-1 rounded-lg bg-red-50 px-2.5 py-2 text-[11px] font-bold text-red-700">
+                  <span className="inline-flex items-center gap-1 rounded-lg border border-theme-danger-border bg-theme-danger-bg px-2.5 py-2 text-[11px] font-bold text-theme-danger-text">
                     <AlertTriangle size={12} />
                     Attention
                   </span>

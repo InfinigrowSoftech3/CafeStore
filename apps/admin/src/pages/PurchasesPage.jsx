@@ -224,7 +224,7 @@ export default function PurchasesPage() {
             <button
               type="button"
               onClick={fetchData}
-              className="p-2 rounded-xl border border-[#E5E7EB] bg-white text-[#64748B] hover:bg-[#F8FAF9] transition"
+              className="p-2 rounded-xl border border-theme-border bg-theme-surface text-theme-text-secondary hover:bg-theme-surface-elevated transition"
               title="Refresh purchase orders"
             >
               <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
@@ -234,12 +234,12 @@ export default function PurchasesPage() {
       />
 
       {/* Filter Bar */}
-      <div className="rounded-2xl border border-[#E5E7EB]/80 bg-white p-3.5 shadow-xs flex flex-wrap items-center justify-between gap-3">
+      <div className="rounded-2xl border border-theme-border bg-theme-surface p-3.5 shadow-xs flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
           <select
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value)}
-            className="w-full sm:w-auto flex-1 sm:flex-initial rounded-xl border border-[#E5E7EB] px-3 py-1.5 text-xs font-semibold text-[#334155] bg-[#F8FAF9] focus:outline-none"
+            className="w-full sm:w-auto flex-1 sm:flex-initial rounded-xl border border-theme-input-border px-3 py-1.5 text-xs font-semibold text-theme-text-primary bg-theme-input-bg focus:outline-none"
           >
             <option value="ALL">All Statuses</option>
             <option value="draft">Draft</option>
@@ -251,7 +251,7 @@ export default function PurchasesPage() {
           <select
             value={selectedSupplier}
             onChange={(e) => setSelectedSupplier(e.target.value)}
-            className="w-full sm:w-auto flex-1 sm:flex-initial rounded-xl border border-[#E5E7EB] px-3 py-1.5 text-xs font-semibold text-[#334155] bg-[#F8FAF9] focus:outline-none"
+            className="w-full sm:w-auto flex-1 sm:flex-initial rounded-xl border border-theme-input-border px-3 py-1.5 text-xs font-semibold text-theme-text-primary bg-theme-input-bg focus:outline-none"
           >
             <option value="ALL">All Suppliers</option>
             {suppliers.map((s) => (
@@ -262,9 +262,9 @@ export default function PurchasesPage() {
       </div>
 
       {/* Purchase Orders Table with Status Stepper */}
-      <div className="overflow-hidden rounded-3xl border border-[#E5E7EB]/90 bg-white shadow-xs">
+      <div className="overflow-hidden rounded-3xl border border-theme-border bg-theme-surface shadow-xs">
         {loading ? (
-          <div className="p-8 text-center text-xs text-[#94A3B8]">Loading procurement orders...</div>
+          <div className="p-8 text-center text-xs text-theme-text-muted">Loading procurement orders...</div>
         ) : purchases.length === 0 ? (
           <EmptyState
             icon={ShoppingBag}
@@ -276,7 +276,7 @@ export default function PurchasesPage() {
         ) : (
           <div className="overflow-x-auto touch-scroll">
             <table className="w-full text-left text-xs min-w-[650px]">
-              <thead className="border-b border-[#E5E7EB] bg-[#F8FAF9] font-bold uppercase tracking-wider text-[#94A3B8]">
+              <thead className="border-b border-theme-border bg-theme-surface-elevated font-bold uppercase tracking-wider text-theme-text-muted">
                 <tr>
                   <th className="py-3 px-4">PO Number</th>
                   <th className="py-3 px-4">Vendor</th>
@@ -286,21 +286,21 @@ export default function PurchasesPage() {
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F1F5F9]">
+              <tbody className="divide-y divide-theme-divider">
                 {purchases.map((po) => {
                   const status = po.status || 'draft';
                   const stepIndex = status === 'received' ? 2 : status === 'ordered' ? 1 : 0;
 
                   return (
-                    <tr key={po._id} className="hover:bg-[#F8FAF9] transition">
-                      <td className="py-3.5 px-4 font-mono font-bold text-[#111827]">
+                    <tr key={po._id} className="hover:bg-theme-surface-elevated transition">
+                      <td className="py-3.5 px-4 font-mono font-bold text-theme-text-primary">
                         {po.poNumber}
                       </td>
                       <td className="py-3.5 px-4">
-                        <span className="font-bold text-[#111827]">{po.supplier?.name || 'Unassigned'}</span>
-                        {po.invoiceNumber && <p className="text-[10px] text-[#94A3B8] font-mono">Inv: {po.invoiceNumber}</p>}
+                        <span className="font-bold text-theme-text-primary">{po.supplier?.name || 'Unassigned'}</span>
+                        {po.invoiceNumber && <p className="text-[10px] text-theme-text-muted font-mono">Inv: {po.invoiceNumber}</p>}
                       </td>
-                      <td className="py-3.5 px-4 text-[#64748B]">
+                      <td className="py-3.5 px-4 text-theme-text-secondary">
                         {new Date(po.createdAt).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}
                       </td>
 
@@ -316,17 +316,17 @@ export default function PurchasesPage() {
                                 <span
                                   className={`flex h-4 w-4 items-center justify-center rounded-full text-[9px] font-bold ${
                                     isCompleted
-                                      ? 'bg-emerald-600 text-white'
-                                      : 'bg-stone-200 text-[#64748B]'
+                                      ? 'bg-theme-primary text-theme-primary-foreground'
+                                      : 'bg-theme-surface-muted text-theme-text-muted'
                                   }`}
                                 >
                                   {isCompleted ? '✓' : idx + 1}
                                 </span>
-                                <span className={`text-[10px] ${isCurrent ? 'font-bold text-[#111827]' : 'text-[#94A3B8]'}`}>
+                                <span className={`text-[10px] ${isCurrent ? 'font-bold text-theme-text-primary' : 'text-theme-text-muted'}`}>
                                   {step.label}
                                 </span>
                                 {idx < PO_STEPS.length - 1 && (
-                                  <ArrowRight size={10} className="text-stone-300 mx-0.5" />
+                                  <ArrowRight size={10} className="text-theme-text-muted opacity-60 mx-0.5" />
                                 )}
                               </div>
                             );
@@ -334,7 +334,7 @@ export default function PurchasesPage() {
                         </div>
                       </td>
 
-                      <td className="py-3.5 px-4 text-right font-mono font-bold text-espresso-950 tabular-nums">
+                      <td className="py-3.5 px-4 text-right font-mono font-bold text-theme-text-primary tabular-nums">
                         {formatMoney(po.total, currency)}
                       </td>
 
@@ -344,7 +344,7 @@ export default function PurchasesPage() {
                             <button
                               type="button"
                               onClick={() => setReceiveConfirm({ isOpen: true, purchase: po })}
-                              className="rounded-lg bg-emerald-600 hover:bg-emerald-700 px-2.5 py-1 text-[11px] font-bold text-white shadow-2xs transition"
+                              className="rounded-lg bg-theme-primary hover:bg-theme-primary-hover px-2.5 py-1 text-[11px] font-bold text-theme-primary-foreground shadow-2xs transition"
                             >
                               Receive Stock
                             </button>
@@ -352,7 +352,7 @@ export default function PurchasesPage() {
                           <button
                             type="button"
                             onClick={() => setViewingPurchase(po)}
-                            className="rounded-lg p-1.5 text-[#94A3B8] hover:text-[#111827] hover:bg-[#F1F5F3]"
+                            className="rounded-lg p-1.5 text-theme-text-muted hover:text-theme-text-primary hover:bg-theme-surface-muted"
                             title="View PO Breakdown"
                           >
                             <Eye size={14} />
@@ -361,7 +361,7 @@ export default function PurchasesPage() {
                             <button
                               type="button"
                               onClick={() => setDeleteConfirm({ isOpen: true, poId: po._id })}
-                              className="rounded-lg p-1.5 text-rose-500 hover:bg-rose-50"
+                              className="rounded-lg p-1.5 text-theme-danger-text hover:bg-theme-danger-bg"
                               title="Delete Draft"
                             >
                               <Trash2 size={14} />
@@ -388,8 +388,8 @@ export default function PurchasesPage() {
         footer={
           <div className="flex items-center justify-between">
             <div className="text-xs">
-              <span className="text-[#94A3B8]">Total PO Value: </span>
-              <span className="font-mono font-bold text-espresso-950 text-sm">
+              <span className="text-theme-text-muted">Total PO Value: </span>
+              <span className="font-mono font-bold text-theme-text-primary text-sm">
                 {formatMoney(totals.total, currency)}
               </span>
             </div>
@@ -397,7 +397,7 @@ export default function PurchasesPage() {
               <button
                 type="button"
                 onClick={() => setShowCreateDrawer(false)}
-                className="rounded-xl border border-[#E5E7EB] px-4 py-2 text-xs font-semibold text-[#64748B] hover:bg-[#F8FAF9]"
+                className="rounded-xl border border-theme-border px-4 py-2 text-xs font-semibold text-theme-text-secondary hover:bg-theme-surface-elevated"
               >
                 Cancel
               </button>
@@ -416,14 +416,14 @@ export default function PurchasesPage() {
         <form onSubmit={handleCreatePO} className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-[#334155] mb-1">
+              <label className="block text-xs font-semibold text-theme-text-secondary mb-1">
                 Vendor / Supplier *
               </label>
               <select
                 required
                 value={supplierId}
                 onChange={(e) => setSupplierId(e.target.value)}
-                className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-amber-500 focus:outline-none"
+                className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg text-theme-text-primary px-3 py-2 text-xs focus:border-theme-primary focus:outline-none"
               >
                 <option value="">Select supplier...</option>
                 {suppliers.map((s) => (
@@ -433,7 +433,7 @@ export default function PurchasesPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#334155] mb-1">
+              <label className="block text-xs font-semibold text-theme-text-secondary mb-1">
                 Invoice / Ref Number
               </label>
               <input
@@ -441,21 +441,21 @@ export default function PurchasesPage() {
                 value={invoiceNumber}
                 onChange={(e) => setInvoiceNumber(e.target.value)}
                 placeholder="e.g. INV-9042"
-                className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-amber-500 focus:outline-none"
+                className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg text-theme-text-primary px-3 py-2 text-xs focus:border-theme-primary focus:outline-none"
               />
             </div>
           </div>
 
           {/* Line items table */}
-          <div className="space-y-2 pt-2 border-t border-[#F1F5F9]">
+          <div className="space-y-2 pt-2 border-t border-theme-divider">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-[#64748B]">
+              <span className="text-xs font-bold uppercase tracking-wider text-theme-text-secondary">
                 Procurement Items
               </span>
               <button
                 type="button"
                 onClick={addLineItem}
-                className="text-xs font-semibold text-amber-800 hover:text-amber-900"
+                className="text-xs font-semibold text-theme-primary-text hover:opacity-80"
               >
                 + Add item row
               </button>
@@ -463,11 +463,11 @@ export default function PurchasesPage() {
 
             <div className="space-y-2">
               {lineItems.map((item, idx) => (
-                <div key={idx} className="flex items-center gap-2 rounded-xl border border-[#E5E7EB] p-2.5 bg-[#F8FAF9]">
+                <div key={idx} className="flex items-center gap-2 rounded-xl border border-theme-border p-2.5 bg-theme-surface-elevated">
                   <select
                     value={item.inventoryItemId}
                     onChange={(e) => updateLineItem(idx, 'inventoryItemId', e.target.value)}
-                    className="flex-1 rounded-lg border border-[#E5E7EB] bg-white px-2 py-1.5 text-xs focus:outline-none"
+                    className="flex-1 rounded-lg border border-theme-input-border bg-theme-input-bg text-theme-text-primary px-2 py-1.5 text-xs focus:outline-none"
                   >
                     <option value="">Select inventory item...</option>
                     {inventoryItems.map((inv) => (
@@ -483,7 +483,7 @@ export default function PurchasesPage() {
                     placeholder="Qty"
                     value={item.quantity}
                     onChange={(e) => updateLineItem(idx, 'quantity', e.target.value)}
-                    className="w-16 rounded-lg border border-[#E5E7EB] bg-white px-2 py-1.5 text-xs text-center"
+                    className="w-16 rounded-lg border border-theme-input-border bg-theme-input-bg text-theme-text-primary px-2 py-1.5 text-xs text-center"
                   />
 
                   <input
@@ -493,13 +493,13 @@ export default function PurchasesPage() {
                     placeholder="Cost"
                     value={item.unitCost}
                     onChange={(e) => updateLineItem(idx, 'unitCost', e.target.value)}
-                    className="w-20 rounded-lg border border-[#E5E7EB] bg-white px-2 py-1.5 text-xs text-right"
+                    className="w-20 rounded-lg border border-theme-input-border bg-theme-input-bg text-theme-text-primary px-2 py-1.5 text-xs text-right"
                   />
 
                   <button
                     type="button"
                     onClick={() => removeLineItem(idx)}
-                    className="p-1 text-[#94A3B8] hover:text-red-500"
+                    className="p-1 text-theme-text-muted hover:text-theme-danger-text"
                   >
                     <X size={14} />
                   </button>
@@ -542,22 +542,22 @@ export default function PurchasesPage() {
       >
         {viewingPurchase && (
           <div className="space-y-4 text-xs">
-            <div className="rounded-2xl border border-[#E5E7EB] bg-[#F8FAF9] p-4 space-y-2">
+            <div className="rounded-2xl border border-theme-border bg-theme-surface-elevated p-4 space-y-2">
               <div className="flex justify-between">
-                <span className="text-[#94A3B8]">Status:</span>
+                <span className="text-theme-text-muted">Status:</span>
                 <StatusPill status={viewingPurchase.status || 'draft'} size="xs" />
               </div>
               <div className="flex justify-between">
-                <span className="text-[#94A3B8]">Order Total:</span>
-                <span className="font-mono font-bold text-[#111827]">{formatMoney(viewingPurchase.total, currency)}</span>
+                <span className="text-theme-text-muted">Order Total:</span>
+                <span className="font-mono font-bold text-theme-text-primary">{formatMoney(viewingPurchase.total, currency)}</span>
               </div>
             </div>
 
             <div className="space-y-2">
-              <h4 className="font-bold text-[#334155] uppercase tracking-wider text-[11px]">Ordered Items</h4>
-              <div className="divide-y divide-[#F1F5F9] border border-[#E5E7EB] rounded-2xl bg-white p-3">
+              <h4 className="font-bold text-theme-text-secondary uppercase tracking-wider text-[11px]">Ordered Items</h4>
+              <div className="divide-y divide-theme-divider border border-theme-border rounded-2xl bg-theme-surface p-3">
                 {viewingPurchase.items?.map((it, idx) => (
-                  <div key={idx} className="py-2 flex justify-between">
+                  <div key={idx} className="py-2 flex justify-between text-theme-text-primary">
                     <span>{it.quantity}× {it.inventoryItem?.name || 'Item'}</span>
                     <span className="font-mono font-bold">
                       {formatMoney(it.total ?? it.itemTotal ?? (it.quantity * it.unitCost), currency)}

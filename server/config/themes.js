@@ -1,4 +1,28 @@
-export const VALID_THEMES = ['emerald', 'ocean', 'purple', 'sunset', 'rose', 'stone'];
+export const VALID_THEMES = [
+  'emerald',
+  'ocean',
+  'purple',
+  'sunset',
+  'rose',
+  'stone',
+  'green',
+  'teal',
+  'cyan',
+  'amber',
+  'red',
+  'pink',
+  'custom',
+];
+
+export const THEME_ALIASES = {
+  blue: 'ocean',
+  orange: 'sunset',
+  grey: 'stone',
+  gray: 'stone',
+  violet: 'purple',
+  indigo: 'ocean',
+};
+
 export const VALID_APPEARANCES = ['light', 'dark'];
 export const VALID_LOGO_TYPES = ['custom', 'builtin'];
 export const VALID_LOGO_SHAPES = ['original', 'square', 'circular', 'horizontal'];
@@ -11,13 +35,14 @@ export const VALID_LOGO_TEMPLATES = [
 ];
 export const VALID_LOGO_TYPOGRAPHIES = ['display', 'serif', 'modern', 'mono'];
 
+// Synchronized 1:1 with packages/shared/src/themes.js light presets
 export const BACKEND_THEME_PALETTES = {
   emerald: {
     id: 'emerald',
     name: 'Emerald Green',
     primaryColor: '#075B43',
     primaryHover: '#064A37',
-    secondaryColor: '#12A878',
+    secondaryColor: '#0D7A56',
     accentColor: '#D6AE63',
     backgroundColor: '#F5F8F5',
     textPrimary: '#17251F',
@@ -27,7 +52,7 @@ export const BACKEND_THEME_PALETTES = {
     name: 'Ocean Blue',
     primaryColor: '#1D4ED8',
     primaryHover: '#1E40AF',
-    secondaryColor: '#3B82F6',
+    secondaryColor: '#2563EB',
     accentColor: '#60A5FA',
     backgroundColor: '#F3F7FF',
     textPrimary: '#172554',
@@ -37,7 +62,7 @@ export const BACKEND_THEME_PALETTES = {
     name: 'Royal Purple',
     primaryColor: '#6D28D9',
     primaryHover: '#5B21B6',
-    secondaryColor: '#A78BFA',
+    secondaryColor: '#7C3AED',
     accentColor: '#C4B5FD',
     backgroundColor: '#F7F5FF',
     textPrimary: '#2E1065',
@@ -45,7 +70,7 @@ export const BACKEND_THEME_PALETTES = {
   sunset: {
     id: 'sunset',
     name: 'Sunset Orange',
-    primaryColor: '#C45B20',
+    primaryColor: '#C2410C',
     primaryHover: '#9A3412',
     secondaryColor: '#F59E0B',
     accentColor: '#FDBA74',
@@ -57,7 +82,7 @@ export const BACKEND_THEME_PALETTES = {
     name: 'Rose Pink',
     primaryColor: '#BE185D',
     primaryHover: '#9D174D',
-    secondaryColor: '#EC4899',
+    secondaryColor: '#DB2777',
     accentColor: '#F9A8D4',
     backgroundColor: '#FFF5F8',
     textPrimary: '#500724',
@@ -72,9 +97,77 @@ export const BACKEND_THEME_PALETTES = {
     backgroundColor: '#F3F4F6',
     textPrimary: '#111827',
   },
+  green: {
+    id: 'green',
+    name: 'Classic Green',
+    primaryColor: '#15803D',
+    primaryHover: '#166534',
+    secondaryColor: '#166534',
+    accentColor: '#86EFAC',
+    backgroundColor: '#F3FAF5',
+    textPrimary: '#14291C',
+  },
+  teal: {
+    id: 'teal',
+    name: 'Lagoon Teal',
+    primaryColor: '#0F766E',
+    primaryHover: '#115E59',
+    secondaryColor: '#0E7490',
+    accentColor: '#5EEAD4',
+    backgroundColor: '#F0FDFA',
+    textPrimary: '#132A28',
+  },
+  cyan: {
+    id: 'cyan',
+    name: 'Arctic Cyan',
+    primaryColor: '#0E7490',
+    primaryHover: '#155E75',
+    secondaryColor: '#0369A1',
+    accentColor: '#67E8F9',
+    backgroundColor: '#F0FAFC',
+    textPrimary: '#0E2A33',
+  },
+  amber: {
+    id: 'amber',
+    name: 'Warm Amber',
+    primaryColor: '#B45309',
+    primaryHover: '#92400E',
+    secondaryColor: '#F59E0B',
+    accentColor: '#FCD34D',
+    backgroundColor: '#FFFBEB',
+    textPrimary: '#3B2306',
+  },
+  red: {
+    id: 'red',
+    name: 'Crimson Red',
+    primaryColor: '#B91C1C',
+    primaryHover: '#991B1B',
+    secondaryColor: '#DC2626',
+    accentColor: '#FCA5A5',
+    backgroundColor: '#FEF5F5',
+    textPrimary: '#3B0F0F',
+  },
+  pink: {
+    id: 'pink',
+    name: 'Blush Pink',
+    primaryColor: '#A21CAF',
+    primaryHover: '#86198F',
+    secondaryColor: '#C026D3',
+    accentColor: '#F0ABFC',
+    backgroundColor: '#FDF4FF',
+    textPrimary: '#3D0742',
+  },
 };
 
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
+
+export const resolveThemeId = (rawTheme = 'emerald') => {
+  const key = String(rawTheme || 'emerald').toLowerCase().trim();
+  if (key === 'custom') return 'custom';
+  if (BACKEND_THEME_PALETTES[key]) return key;
+  if (THEME_ALIASES[key]) return THEME_ALIASES[key];
+  return 'emerald';
+};
 
 export const deriveCafeInitials = (name = '') => {
   const words = String(name || 'C').trim().split(/\s+/).filter(Boolean);
@@ -158,8 +251,9 @@ export const normalizeLogoSettings = (tenant = {}, themePalette = BACKEND_THEME_
 
 export const normalizeCafeBranding = (tenant = {}) => {
   const rawTheme = tenant?.branding?.theme;
-  const theme = VALID_THEMES.includes(rawTheme) ? rawTheme : 'emerald';
-  const palette = BACKEND_THEME_PALETTES[theme];
+  const resolvedTheme = resolveThemeId(rawTheme);
+  const theme = resolvedTheme === 'custom' ? 'custom' : resolvedTheme;
+  const palette = BACKEND_THEME_PALETTES[theme === 'custom' ? 'stone' : theme];
   const appearance = VALID_APPEARANCES.includes(tenant?.branding?.appearance)
     ? tenant.branding.appearance
     : 'light';
@@ -182,10 +276,15 @@ export const normalizeCafeBranding = (tenant = {}) => {
       ? tenant.branding.tagline
       : tenant?.settings?.tagline || '';
 
-  const primaryColor =
-    (tenant?.branding?.primaryColor && HEX_COLOR_RE.test(tenant.branding.primaryColor))
-      ? tenant.branding.primaryColor
-      : palette.primaryColor;
+  // settings.primaryColor is the legacy persisted field and can be more
+  // authoritative than the schema's default branding color on older tenants.
+  const storedPrimary = tenant?.settings?.primaryColor || tenant?.branding?.primaryColor || '';
+  const rawPrimary = HEX_COLOR_RE.test(storedPrimary) ? String(storedPrimary).trim() : '';
+  const primaryColor = rawPrimary || palette.primaryColor;
+  const useCustomPrimary =
+    tenant?.branding?.useCustomPrimary === true ||
+    theme === 'custom' ||
+    Boolean(rawPrimary && tenant?.branding?.useCustomPrimary !== false && rawPrimary.toUpperCase() !== palette.primaryColor.toUpperCase());
 
   const secondaryColor =
     (tenant?.settings?.secondaryColor && HEX_COLOR_RE.test(tenant.settings.secondaryColor))
@@ -207,6 +306,7 @@ export const normalizeCafeBranding = (tenant = {}) => {
     hasPreviousLogo: Boolean(tenant?.branding?.previousLogo),
     tagline,
     primaryColor,
+    useCustomPrimary,
     secondaryColor,
     backgroundColor,
     accentColor: tenant?.settings?.accentColor || palette.accentColor,

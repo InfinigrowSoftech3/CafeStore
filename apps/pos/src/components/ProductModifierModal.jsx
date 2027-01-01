@@ -90,7 +90,7 @@ export default function ProductModifierModal({
       <div className="space-y-4">
         {/* Product Card Image & Info Banner */}
         <div className="flex items-center gap-3.5 p-3 rounded-2xl bg-pos-raised border border-pos-border">
-          <div className="h-16 w-16 rounded-xl bg-white border border-pos-border overflow-hidden shrink-0">
+          <div className="h-16 w-16 rounded-xl bg-theme-surface border border-theme-border overflow-hidden shrink-0">
             <ImageWithFallback
               src={product.image}
               alt={product.name}
@@ -125,13 +125,13 @@ export default function ProductModifierModal({
                     onClick={() => setSelectedVariant(variant)}
                     className={`p-3 rounded-xl border text-left transition-all touch-press min-h-[50px] ${
                       isSelected
-                        ? 'bg-[#105B43]/10 border-[#105B43] text-pos-text shadow-xs ring-1 ring-[#105B43]'
-                        : 'bg-white border-pos-border text-pos-muted hover:border-pos-accent/40'
+                        ? 'bg-theme-primary/10 border-theme-primary text-theme-text-primary shadow-xs ring-1 ring-theme-primary'
+                        : 'bg-theme-surface border-theme-border text-theme-text-secondary hover:border-theme-primary/40'
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-bold text-xs sm:text-sm text-pos-text">{variant.name}</span>
-                      {isSelected && <Check size={14} className="text-[#059669]" />}
+                      <span className="font-bold text-xs sm:text-sm text-theme-text-primary">{variant.name}</span>
+                      {isSelected && <Check size={14} className="text-theme-primary-text" />}
                     </div>
                     <div className="text-xs font-bold text-pos-accent font-mono tabular-nums mt-0.5">
                       {formatMoney(variant.price, currency)}
@@ -158,8 +158,8 @@ export default function ProductModifierModal({
                     onClick={() => setMilkOption((prev) => (prev === opt ? '' : opt))}
                     className={`px-2.5 py-1 text-xs font-bold rounded-lg border transition ${
                       milkOption === opt
-                        ? 'bg-[#105B43] text-white border-[#105B43]'
-                        : 'bg-white text-pos-text border-pos-border hover:bg-pos-raised'
+                        ? 'bg-theme-primary text-theme-primary-foreground border-theme-primary'
+                        : 'bg-theme-surface text-theme-text-primary border-theme-border hover:bg-theme-surface-elevated'
                     }`}
                   >
                     {opt}
@@ -180,8 +180,8 @@ export default function ProductModifierModal({
                     onClick={() => setSugarOption((prev) => (prev === opt ? '' : opt))}
                     className={`px-2.5 py-1 text-xs font-bold rounded-lg border transition ${
                       sugarOption === opt
-                        ? 'bg-[#105B43] text-white border-[#105B43]'
-                        : 'bg-white text-pos-text border-pos-border hover:bg-pos-raised'
+                        ? 'bg-theme-primary text-theme-primary-foreground border-theme-primary'
+                        : 'bg-theme-surface text-theme-text-primary border-theme-border hover:bg-theme-surface-elevated'
                     }`}
                   >
                     {opt}
@@ -208,14 +208,14 @@ export default function ProductModifierModal({
                     onClick={() => toggleAddon(addon)}
                     className={`w-full flex items-center justify-between p-3 rounded-xl border transition-colors touch-press min-h-[46px] ${
                       isChecked
-                        ? 'bg-[#105B43]/10 border-[#105B43] text-pos-text ring-1 ring-[#105B43]'
-                        : 'bg-white border-pos-border text-pos-muted hover:border-pos-accent/40'
+                        ? 'bg-theme-primary/10 border-theme-primary text-theme-text-primary ring-1 ring-theme-primary'
+                        : 'bg-theme-surface border-theme-border text-theme-text-secondary hover:border-theme-primary/40'
                     }`}
                   >
                     <div className="flex items-center gap-2.5">
                       <div
                         className={`h-4 w-4 rounded border flex items-center justify-center ${
-                          isChecked ? 'bg-[#105B43] border-[#105B43] text-white' : 'border-pos-border bg-white'
+                          isChecked ? 'bg-theme-primary border-theme-primary text-theme-primary-foreground' : 'border-theme-border bg-theme-surface'
                         }`}
                       >
                         {isChecked && <Check size={12} strokeWidth={3} />}
@@ -242,7 +242,7 @@ export default function ProductModifierModal({
             placeholder="e.g. Extra hot, no whipped cream, dressing on side..."
             value={specialInstructions}
             onChange={(e) => setSpecialInstructions(e.target.value)}
-            className="w-full bg-white border border-pos-border rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-pos-text placeholder:text-pos-muted/60 focus:outline-none focus:border-pos-accent"
+            className="w-full bg-theme-input-bg border border-theme-input-border rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-theme-text-primary placeholder:text-theme-text-muted focus:outline-none focus:border-theme-primary"
           />
         </div>
       </div>

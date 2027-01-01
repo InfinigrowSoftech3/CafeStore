@@ -5,6 +5,7 @@ import {
   Layers, Copy, Calendar, Mail, MapPin, Phone, DollarSign, Clock, Check
 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { CafeLogo } from '@cafe/shared';
 import api from '../../services/api';
 import { env } from '../../config/env';
 
@@ -99,11 +100,7 @@ export default function TenantDrawer({
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="flex h-11 w-11 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[var(--sa-primary-subtle)] to-[var(--sa-primary-tint)] border border-[var(--sa-primary-border)] text-[var(--sa-primary)] font-bold text-sm sm:text-base shadow-inner">
-                    {tenant.settings?.logoUrl ? (
-                      <img src={tenant.settings.logoUrl} alt="" className="h-full w-full rounded-2xl object-cover" />
-                    ) : (
-                      tenant.name.slice(0, 2).toUpperCase()
-                    )}
+                    <CafeLogo tenant={tenant} logoUrl={tenant.settings?.logoUrl || ''} name={tenant.name} size={48} roundedClass="rounded-2xl" />
                   </div>
 
                   <div className="min-w-0 truncate">

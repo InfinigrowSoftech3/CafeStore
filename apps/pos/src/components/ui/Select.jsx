@@ -43,15 +43,15 @@ export default function Select({
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         onClick={() => setIsOpen((prev) => !prev)}
-        className={`flex min-h-[42px] w-full items-center justify-between gap-2 rounded-xl border bg-[var(--color-surface,#FFFFFF)] px-2.5 py-2 text-xs font-semibold text-[var(--color-text-primary,#111827)] outline-none transition cursor-pointer select-none ${
+        className={`flex min-h-[42px] w-full items-center justify-between gap-2 rounded-xl border bg-theme-surface px-2.5 py-2 text-xs font-semibold text-theme-text-primary outline-none transition cursor-pointer select-none ${
           isOpen
-            ? 'border-[var(--color-primary,#047857)] ring-2 ring-[var(--color-focus-ring,rgba(4,120,87,0.16))]'
-            : 'border-[var(--color-border,#E5E7EB)] hover:border-[var(--color-primary,#047857)]'
+            ? 'border-theme-primary ring-2 ring-[var(--theme-focus-ring)]'
+            : 'border-theme-border hover:border-theme-primary'
         }`}
       >
         <span className="flex items-center gap-1.5 min-w-0 truncate">
           {SelectedIcon && (
-            <SelectedIcon size={13} className="shrink-0 text-[var(--color-primary,#047857)]" />
+            <SelectedIcon size={13} className="shrink-0 text-theme-primary-text" />
           )}
           <span className="truncate">
             {selectedOption ? selectedOption.label : placeholder}
@@ -60,7 +60,7 @@ export default function Select({
         <ChevronDown
           size={14}
           className={`shrink-0 transition-transform duration-200 ${
-            isOpen ? 'rotate-180 text-[var(--color-primary,#047857)]' : 'text-[var(--color-text-secondary,#64748B)]'
+            isOpen ? 'rotate-180 text-theme-primary-text' : 'text-theme-text-secondary'
           }`}
         />
       </button>
@@ -68,7 +68,7 @@ export default function Select({
       {isOpen && (
         <div
           role="listbox"
-          className="absolute left-0 top-full z-50 mt-1.5 w-full min-w-[170px] max-h-60 overflow-y-auto rounded-2xl border border-[var(--color-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)] p-1.5 pos-scrollbar shadow-xl"
+          className="absolute left-0 top-full z-50 mt-1.5 w-full min-w-[170px] max-h-60 overflow-y-auto rounded-2xl border border-theme-border bg-theme-surface p-1.5 pos-scrollbar shadow-xl"
         >
           {options.map((opt) => {
             const isSelected = String(opt.value) === String(value);
@@ -85,21 +85,21 @@ export default function Select({
                 }}
                 className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-xs transition cursor-pointer ${
                   isSelected
-                    ? 'bg-[var(--color-primary-soft,#DCFCE7)] font-semibold text-[var(--color-primary,#047857)]'
-                    : 'font-medium text-[var(--color-text-primary,#111827)] hover:bg-[var(--color-primary-soft,#ECFDF5)] hover:text-[var(--color-primary,#047857)]'
+                    ? 'bg-theme-primary-subtle font-semibold text-theme-primary-text'
+                    : 'font-medium text-theme-text-primary hover:bg-theme-primary-subtle hover:text-theme-primary-text'
                 }`}
               >
                 <span className="flex items-center gap-2 min-w-0 truncate">
                   {OptionIcon && (
                     <OptionIcon
                       size={13}
-                      className={`shrink-0 ${isSelected ? 'text-[var(--color-primary,#047857)]' : 'text-[var(--color-text-secondary,#64748B)]'}`}
+                      className={`shrink-0 ${isSelected ? 'text-theme-primary-text' : 'text-theme-text-secondary'}`}
                     />
                   )}
                   <span className="truncate">{opt.label}</span>
                 </span>
                 {isSelected && (
-                  <Check size={14} strokeWidth={2.5} className="shrink-0 text-[var(--color-primary,#047857)]" />
+                  <Check size={14} strokeWidth={2.5} className="shrink-0 text-theme-primary-text" />
                 )}
               </button>
             );

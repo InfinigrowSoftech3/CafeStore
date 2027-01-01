@@ -4,7 +4,7 @@ export default function KDSStatusBadge({ status, isDelayed = false, className = 
   if (isDelayed) {
     return (
       <span
-        className={`inline-flex items-center rounded-md border border-red-200 bg-red-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#DC2626] ${className}`}
+        className={`inline-flex items-center rounded-md border border-theme-danger-border bg-theme-danger-bg px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-theme-danger-text ${className}`}
       >
         Delayed
       </span>

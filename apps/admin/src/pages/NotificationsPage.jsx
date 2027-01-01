@@ -232,7 +232,7 @@ export default function NotificationsPage() {
             <button
               type="button"
               onClick={() => { fetchStats(); fetchHistory(); fetchEligibleCount(); }}
-              className="p-2 rounded-xl border border-[#E5E7EB] bg-white text-[#64748B] hover:bg-[#F8FAF9] transition"
+              className="p-2 rounded-xl border border-theme-border bg-theme-surface text-theme-text-secondary hover:bg-theme-surface-elevated transition"
               title="Refresh history"
             >
               <RefreshCw size={15} className={historyLoading ? 'animate-spin' : ''} />
@@ -243,74 +243,74 @@ export default function NotificationsPage() {
 
       {/* 4 Consolidated KPIs */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-        <div className="rounded-2xl border border-[#E5E7EB]/80 bg-white p-4 shadow-xs">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-[#94A3B8]">Push Subscribers</span>
-          <div className="mt-1 text-2xl font-bold font-display text-espresso-950">{subscribers}</div>
-          <p className="text-[10px] text-[#94A3B8] mt-0.5">Active browser devices</p>
+        <div className="rounded-2xl border border-theme-border bg-theme-surface p-4 shadow-xs">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-theme-text-muted">Push Subscribers</span>
+          <div className="mt-1 text-2xl font-bold font-display text-theme-text-primary">{subscribers}</div>
+          <p className="text-[10px] text-theme-text-muted mt-0.5">Active browser devices</p>
         </div>
 
-        <div className="rounded-2xl border border-[#E5E7EB]/80 bg-white p-4 shadow-xs">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-[#94A3B8]">Campaigns Sent</span>
-          <div className="mt-1 text-2xl font-bold font-display text-espresso-950">{campaignsSent}</div>
-          <p className="text-[10px] text-[#94A3B8] mt-0.5">Broadcast dispatches</p>
+        <div className="rounded-2xl border border-theme-border bg-theme-surface p-4 shadow-xs">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-theme-text-muted">Campaigns Sent</span>
+          <div className="mt-1 text-2xl font-bold font-display text-theme-text-primary">{campaignsSent}</div>
+          <p className="text-[10px] text-theme-text-muted mt-0.5">Broadcast dispatches</p>
         </div>
 
-        <div className="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4 shadow-xs">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-800">Delivered</span>
-          <div className="mt-1 text-2xl font-bold font-display text-emerald-900">{deliveriesSuccessful}</div>
-          <p className="text-[10px] text-emerald-700 mt-0.5">Confirmed device receipts</p>
+        <div className="rounded-2xl border border-theme-success-border bg-theme-success-bg p-4 shadow-xs">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-theme-success-text">Delivered</span>
+          <div className="mt-1 text-2xl font-bold font-display text-theme-success-text">{deliveriesSuccessful}</div>
+          <p className="text-[10px] text-theme-success-text opacity-85 mt-0.5">Confirmed device receipts</p>
         </div>
 
-        <div className="rounded-2xl border border-blue-200 bg-blue-50/40 p-4 shadow-xs">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-blue-800">Success Rate</span>
-          <div className="mt-1 text-2xl font-bold font-display text-blue-900">{successRate}</div>
-          <p className="text-[10px] text-blue-700 mt-0.5">Push delivery efficiency</p>
+        <div className="rounded-2xl border border-theme-info-border bg-theme-info-bg p-4 shadow-xs">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-theme-info-text">Success Rate</span>
+          <div className="mt-1 text-2xl font-bold font-display text-theme-info-text">{successRate}</div>
+          <p className="text-[10px] text-theme-info-text opacity-85 mt-0.5">Push delivery efficiency</p>
         </div>
       </div>
 
       {/* Delivery Funnel Widget */}
-      <div className="rounded-3xl border border-[#E5E7EB]/90 bg-white p-5 shadow-xs space-y-3">
+      <div className="rounded-3xl border border-theme-border bg-theme-surface p-5 shadow-xs space-y-3">
         <div className="flex items-center justify-between">
-          <h3 className="font-display text-sm font-bold text-espresso-950">
+          <h3 className="font-display text-sm font-bold text-theme-text-primary">
             Customer Push Delivery Funnel
           </h3>
-          <span className="text-xs text-[#94A3B8] font-medium">Zero SMS cost</span>
+          <span className="text-xs text-theme-text-muted font-medium">Zero SMS cost</span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-1 text-center">
-          <div className="rounded-2xl border border-[#E5E7EB] bg-[#F8FAF9] p-3">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#94A3B8]">Total Guests</span>
-            <div className="font-display text-lg font-bold text-[#111827] mt-0.5">{stats?.totalCustomers || 1}</div>
+          <div className="rounded-2xl border border-theme-border bg-theme-surface-elevated p-3">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-theme-text-muted">Total Guests</span>
+            <div className="font-display text-lg font-bold text-theme-text-primary mt-0.5">{stats?.totalCustomers || 1}</div>
           </div>
 
-          <div className="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-3">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Push Allowed</span>
-            <div className="font-display text-lg font-bold text-[#047857] mt-0.5">{subscribers}</div>
+          <div className="rounded-2xl border border-theme-primary-border bg-theme-primary-subtle p-3">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-theme-primary-text">Push Allowed</span>
+            <div className="font-display text-lg font-bold text-theme-primary-text mt-0.5">{subscribers}</div>
           </div>
 
-          <div className="rounded-2xl border border-blue-200 bg-blue-50/40 p-3">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-blue-800">Dispatched</span>
-            <div className="font-display text-lg font-bold text-blue-900 mt-0.5">{totalDispatched}</div>
+          <div className="rounded-2xl border border-theme-info-border bg-theme-info-bg p-3">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-theme-info-text">Dispatched</span>
+            <div className="font-display text-lg font-bold text-theme-info-text mt-0.5">{totalDispatched}</div>
           </div>
 
-          <div className="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-3">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Acknowledged</span>
-            <div className="font-display text-lg font-bold text-emerald-900 mt-0.5">{deliveriesSuccessful}</div>
+          <div className="rounded-2xl border border-theme-success-border bg-theme-success-bg p-3">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-theme-success-text">Acknowledged</span>
+            <div className="font-display text-lg font-bold text-theme-success-text mt-0.5">{deliveriesSuccessful}</div>
           </div>
         </div>
       </div>
 
       {/* Broadcast History Table */}
-      <div className="rounded-3xl border border-[#E5E7EB]/90 bg-white shadow-xs overflow-hidden">
-        <div className="p-4 border-b border-[#F1F5F9] flex items-center justify-between">
-          <h3 className="font-display text-base font-bold text-espresso-950">
+      <div className="rounded-3xl border border-theme-border bg-theme-surface shadow-xs overflow-hidden">
+        <div className="p-4 border-b border-theme-divider flex items-center justify-between">
+          <h3 className="font-display text-base font-bold text-theme-text-primary">
             Campaign Broadcast History
           </h3>
-          <span className="text-xs text-[#94A3B8] font-medium">{campaigns.length} total sends</span>
+          <span className="text-xs text-theme-text-muted font-medium">{campaigns.length} total sends</span>
         </div>
 
         {historyLoading ? (
-          <div className="p-8 text-center text-xs text-[#94A3B8]">Loading campaign history...</div>
+          <div className="p-8 text-center text-xs text-theme-text-muted">Loading campaign history...</div>
         ) : campaigns.length === 0 ? (
           <EmptyState
             icon={Bell}
@@ -322,7 +322,7 @@ export default function NotificationsPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-[#E5E7EB] bg-[#F8FAF9] font-bold uppercase tracking-wider text-[#94A3B8]">
+              <thead className="border-b border-theme-border bg-theme-surface-elevated font-bold uppercase tracking-wider text-theme-text-muted">
                 <tr>
                   <th className="py-3 px-4">Title & Message</th>
                   <th className="py-3 px-4">Audience</th>
@@ -332,30 +332,30 @@ export default function NotificationsPage() {
                   <th className="py-3 px-4 text-right">Details</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F1F5F9]">
+              <tbody className="divide-y divide-theme-divider">
                 {campaigns.map((camp) => (
-                  <tr key={camp._id} className="hover:bg-[#F8FAF9] transition">
+                  <tr key={camp._id} className="hover:bg-theme-surface-elevated transition">
                     <td className="py-3 px-4 max-w-xs">
-                      <p className="font-bold text-[#111827] truncate">{camp.title}</p>
-                      <p className="text-[11px] text-[#64748B] truncate mt-0.5">{camp.message}</p>
+                      <p className="font-bold text-theme-text-primary truncate">{camp.title}</p>
+                      <p className="text-[11px] text-theme-text-secondary truncate mt-0.5">{camp.message}</p>
                     </td>
-                    <td className="py-3 px-4 text-[#64748B] capitalize">
+                    <td className="py-3 px-4 text-theme-text-secondary capitalize">
                       {camp.audienceType === 'all' ? 'All Subscribers' : 'Segmented'}
                     </td>
                     <td className="py-3 px-4">
                       <StatusPill status={camp.status || 'sent'} size="xs" />
                     </td>
-                    <td className="py-3 px-4 text-center font-bold text-[#111827] tabular-nums">
+                    <td className="py-3 px-4 text-center font-bold text-theme-text-primary tabular-nums">
                       {camp.successfulDeliveries || camp.totalRecipients || 1}
                     </td>
-                    <td className="py-3 px-4 text-[#94A3B8]">
+                    <td className="py-3 px-4 text-theme-text-muted">
                       {new Date(camp.createdAt).toLocaleDateString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                     </td>
                     <td className="py-3 px-4 text-right">
                       <button
                         type="button"
                         onClick={() => openDetails(camp)}
-                        className="rounded-lg p-1.5 text-[#94A3B8] hover:text-[#111827] hover:bg-[#F1F5F3] transition"
+                        className="rounded-lg p-1.5 text-theme-text-muted hover:text-theme-text-primary hover:bg-theme-surface-muted transition"
                       >
                         <Eye size={14} />
                       </button>
@@ -381,9 +381,9 @@ export default function NotificationsPage() {
               type="button"
               onClick={handleSendTest}
               disabled={testing}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs font-semibold text-[#334155] hover:bg-[#F8FAF9] transition"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-theme-border px-3 py-2 text-xs font-semibold text-theme-text-primary hover:bg-theme-surface-elevated transition"
             >
-              <FlaskConical size={14} className="text-amber-600" />
+              <FlaskConical size={14} className="text-theme-warning" />
               <span>{testing ? 'Sending...' : 'Send Test to My Browser'}</span>
             </button>
 
@@ -391,7 +391,7 @@ export default function NotificationsPage() {
               <button
                 type="button"
                 onClick={() => setShowComposer(false)}
-                className="rounded-xl border border-[#E5E7EB] px-4 py-2 text-xs font-semibold text-[#64748B] hover:bg-[#F8FAF9]"
+                className="rounded-xl border border-theme-border px-4 py-2 text-xs font-semibold text-theme-text-secondary hover:bg-theme-surface-elevated"
               >
                 Cancel
               </button>
@@ -408,8 +408,8 @@ export default function NotificationsPage() {
       >
         <form onSubmit={handleReview} className="space-y-4">
           {/* Smartphone Lockscreen Preview Card */}
-          <div className="rounded-3xl border border-[#E5E7EB] bg-gradient-to-b from-stone-900 to-stone-950 p-4 text-white shadow-xl space-y-3">
-            <div className="flex items-center justify-between text-[10px] text-[#94A3B8]">
+          <div className="rounded-3xl border border-theme-border bg-gradient-to-b from-stone-900 to-stone-950 p-4 text-white shadow-xl space-y-3">
+            <div className="flex items-center justify-between text-[10px] text-white/60">
               <span>Mobile Device Notification Preview</span>
               <Smartphone size={14} />
             </div>
@@ -418,7 +418,7 @@ export default function NotificationsPage() {
             <div className="rounded-2xl bg-white/10 p-3.5 backdrop-blur-md border border-white/15 space-y-1">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5">
-                  <div className="h-4 w-4 rounded-full bg-[var(--brand-primary)] flex items-center justify-center text-white">
+                  <div className="h-4 w-4 rounded-full bg-theme-primary flex items-center justify-center text-theme-primary-foreground">
                     <Bell size={10} />
                   </div>
                   <span className="text-[11px] font-semibold text-white/90">{cafeName}</span>
@@ -435,7 +435,7 @@ export default function NotificationsPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#334155] mb-1">
+            <label className="block text-xs font-semibold text-theme-text-primary mb-1">
               Headline Title *
             </label>
             <input
@@ -445,12 +445,12 @@ export default function NotificationsPage() {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Fresh Sourdough Pizzas now baking!"
-              className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none"
+              className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-3 py-2 text-xs text-theme-text-primary focus:border-theme-primary focus:ring-1 focus:ring-theme-primary focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#334155] mb-1">
+            <label className="block text-xs font-semibold text-theme-text-primary mb-1">
               Notification Body *
             </label>
             <textarea
@@ -460,12 +460,12 @@ export default function NotificationsPage() {
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               placeholder="e.g. Try our new Truffle Mushroom & Paneer Tikka pizza with 15% off code PIZZA15."
-              className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none"
+              className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-3 py-2 text-xs text-theme-text-primary focus:border-theme-primary focus:ring-1 focus:ring-theme-primary focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-[#334155] mb-1">
+            <label className="block text-xs font-semibold text-theme-text-primary mb-1">
               Click Destination URL
             </label>
             <input
@@ -473,13 +473,13 @@ export default function NotificationsPage() {
               value={pageUrl}
               onChange={(e) => setPageUrl(e.target.value)}
               placeholder="/offers or /menu"
-              className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs font-mono focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none"
+              className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-3 py-2 text-xs font-mono text-theme-text-primary focus:border-theme-primary focus:ring-1 focus:ring-theme-primary focus:outline-none"
             />
           </div>
 
           {/* Audience selection */}
-          <div className="space-y-2 pt-2 border-t border-[#F1F5F9]">
-            <label className="block text-xs font-semibold text-[#334155]">
+          <div className="space-y-2 pt-2 border-t border-theme-divider">
+            <label className="block text-xs font-semibold text-theme-text-primary">
               Target Audience
             </label>
             <div className="grid grid-cols-2 gap-2">
@@ -488,8 +488,8 @@ export default function NotificationsPage() {
                 onClick={() => setAudienceType('all')}
                 className={`rounded-xl border p-2.5 text-xs font-semibold transition text-left ${
                   audienceType === 'all'
-                    ? 'border-stone-900 bg-stone-900 text-white'
-                    : 'border-[#E5E7EB] bg-[#F8FAF9] text-[#334155] hover:bg-[#F1F5F3]'
+                    ? 'border-theme-primary bg-theme-primary text-theme-primary-foreground'
+                    : 'border-theme-border bg-theme-surface-elevated text-theme-text-primary hover:bg-theme-surface-muted'
                 }`}
               >
                 All Push Subscribers ({eligibleCount})
@@ -499,8 +499,8 @@ export default function NotificationsPage() {
                 onClick={() => setAudienceType('selected')}
                 className={`rounded-xl border p-2.5 text-xs font-semibold transition text-left ${
                   audienceType === 'selected'
-                    ? 'border-stone-900 bg-stone-900 text-white'
-                    : 'border-[#E5E7EB] bg-[#F8FAF9] text-[#334155] hover:bg-[#F1F5F3]'
+                    ? 'border-theme-primary bg-theme-primary text-theme-primary-foreground'
+                    : 'border-theme-border bg-theme-surface-elevated text-theme-text-primary hover:bg-theme-surface-muted'
                 }`}
               >
                 Selected Specific Guests ({picked.length})
@@ -509,23 +509,23 @@ export default function NotificationsPage() {
           </div>
 
           {audienceType === 'selected' && (
-            <div className="space-y-2 rounded-2xl border border-[#E5E7EB] p-3 bg-[#F8FAF9]">
+            <div className="space-y-2 rounded-2xl border border-theme-border p-3 bg-theme-surface-elevated">
               <input
                 type="text"
                 placeholder="Search guests by name or phone..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs focus:border-[#047857] focus:outline-none focus:ring-1 focus:ring-[#047857]"
+                className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-3 py-2 text-xs text-theme-text-primary focus:border-theme-primary focus:outline-none focus:ring-1 focus:ring-theme-primary"
               />
               <div className="space-y-1 max-h-36 overflow-y-auto">
                 {results.map((c) => (
                   <div
                     key={c._id}
                     onClick={() => togglePick(c)}
-                    className="flex items-center justify-between p-2 rounded-lg bg-white border border-[#F1F5F9] cursor-pointer text-xs"
+                    className="flex items-center justify-between p-2 rounded-lg bg-theme-surface border border-theme-divider cursor-pointer text-xs text-theme-text-primary"
                   >
                     <span>{c.name || 'Guest'} ({c.phone || 'No phone'})</span>
-                    <input type="checkbox" checked={picked.some((p) => p._id === c._id)} readOnly />
+                    <input type="checkbox" checked={picked.some((p) => p._id === c._id)} readOnly className="rounded border-theme-border-strong text-theme-primary focus:ring-theme-primary" />
                   </div>
                 ))}
               </div>
@@ -556,27 +556,27 @@ export default function NotificationsPage() {
       >
         {selectedCampaign && (
           <div className="space-y-4 text-xs">
-            <div className="rounded-2xl border border-[#E5E7EB] bg-[#F8FAF9] p-4 space-y-1">
-              <p className="font-bold text-[#111827]">{selectedCampaign.title}</p>
-              <p className="text-[#64748B] leading-relaxed">{selectedCampaign.message}</p>
-              <p className="text-[11px] text-amber-800 font-mono pt-1">Link: {selectedCampaign.url || '/offers'}</p>
+            <div className="rounded-2xl border border-theme-border bg-theme-surface-elevated p-4 space-y-1">
+              <p className="font-bold text-theme-text-primary">{selectedCampaign.title}</p>
+              <p className="text-theme-text-secondary leading-relaxed">{selectedCampaign.message}</p>
+              <p className="text-[11px] text-theme-primary-text font-mono pt-1">Link: {selectedCampaign.url || '/offers'}</p>
             </div>
 
             <div className="space-y-2">
-              <h4 className="font-bold text-[#334155] uppercase tracking-wider text-[11px]">Deliveries</h4>
+              <h4 className="font-bold text-theme-text-primary uppercase tracking-wider text-[11px]">Deliveries</h4>
               {detailLoading ? (
-                <div className="py-4 text-center text-[#94A3B8]">Loading delivery telemetry...</div>
+                <div className="py-4 text-center text-theme-text-muted">Loading delivery telemetry...</div>
               ) : deliveries.length > 0 ? (
                 <div className="space-y-1 max-h-56 overflow-y-auto">
                   {deliveries.map((del, i) => (
-                    <div key={i} className="flex justify-between p-2 rounded-lg bg-[#F8FAF9] border border-[#E5E7EB]/60">
-                      <span>Device #{i + 1}</span>
+                    <div key={i} className="flex justify-between p-2 rounded-lg bg-theme-surface-elevated border border-theme-border">
+                      <span className="text-theme-text-primary">Device #{i + 1}</span>
                       <StatusPill status={del.status || 'delivered'} size="xs" />
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="text-[#94A3B8] italic">No individual device delivery records found for this broadcast.</p>
+                <p className="text-theme-text-muted italic">No individual device delivery records found for this broadcast.</p>
               )}
             </div>
           </div>

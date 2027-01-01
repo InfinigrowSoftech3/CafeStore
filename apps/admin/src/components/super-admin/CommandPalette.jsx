@@ -194,8 +194,8 @@ export default function CommandPalette({
                         <span
                           className={`rounded-full px-2 py-0.5 text-[9px] font-bold uppercase ${
                             item.badge === 'active'
-                              ? 'bg-emerald-100 text-emerald-800'
-                              : 'bg-red-100 text-red-800'
+                              ? 'bg-[var(--sa-success-bg,rgba(18,163,122,0.1))] text-[var(--sa-success,#12A37A)]'
+                              : 'bg-[var(--danger-bg)] text-[var(--danger-text)]'
                           }`}
                         >
                           {item.badge}

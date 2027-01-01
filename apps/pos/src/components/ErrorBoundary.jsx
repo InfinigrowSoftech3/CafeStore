@@ -49,12 +49,12 @@ export default class ErrorBoundary extends React.Component {
         <div className="min-h-screen bg-pos-bg text-pos-text flex items-center justify-center p-4 sm:p-6 font-sans select-none">
           <div className="w-full max-w-lg rounded-3xl border border-pos-border bg-pos-surface/95 p-6 sm:p-8 shadow-elevation2 backdrop-blur-md text-center">
             {/* Terminal Pill */}
-            <div className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-pos-raised border border-pos-warning/30 px-3.5 py-1 text-xs font-bold text-pos-warning">
-              <AlertTriangle size={14} className="text-pos-warning" />
+            <div className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-theme-warning-bg border border-theme-warning-border px-3.5 py-1 text-xs font-bold text-theme-warning-text">
+              <AlertTriangle size={14} className="text-theme-warning-text" />
               <span>POS Terminal Recovery Mode</span>
             </div>
 
-            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-pos-warning/10 text-pos-warning border border-pos-warning/30 shadow-sm">
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-theme-warning-bg text-theme-warning-text border border-theme-warning-border shadow-sm">
               <AlertTriangle size={32} />
             </div>
 
@@ -82,7 +82,7 @@ export default class ErrorBoundary extends React.Component {
                 size="md"
                 icon={Trash2}
                 onClick={this.handleResetAndClear}
-                className="w-full text-xs text-pos-muted hover:text-pos-danger hover:border-pos-danger/40"
+                className="w-full text-xs text-pos-muted hover:text-theme-danger-text hover:border-theme-danger-border"
               >
                 Clear Stale Cache & Reset Station
               </Button>

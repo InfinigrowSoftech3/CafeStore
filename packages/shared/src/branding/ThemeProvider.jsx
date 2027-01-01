@@ -1,9 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import {
   applyThemeToDocument,
-  CAFE_THEMES,
   getThemeTokens,
   readCachedBranding,
+  resolveThemeId,
   writeCachedBranding,
 } from '../themes.js';
 
@@ -21,17 +21,21 @@ export function CafeThemeProvider({
     const cached = readCachedBranding(cacheKey, userId);
     const initial = branding?.theme
       ? branding
-      : cached || { theme: 'emerald', appearance: 'light', primaryColor: '#075B43' };
+      : cached || { theme: 'emerald', appearance: 'light', primaryColor: '#075B43', useCustomPrimary: false };
     applyThemeToDocument(initial);
     return initial;
   });
 
   useEffect(() => {
     if (!branding) return;
+    const resolvedTheme = resolveThemeId(branding.theme);
+    const appearance = branding.appearance === 'dark' ? 'dark' : 'light';
+    const presetPrimary = getThemeTokens(resolvedTheme, appearance).palette.primary;
     const normalized = {
-      theme: CAFE_THEMES[branding.theme] ? branding.theme : 'emerald',
-      appearance: branding.appearance === 'dark' ? 'dark' : 'light',
-      primaryColor: branding.primaryColor || getThemeTokens(branding.theme, branding.appearance).palette.primary,
+      theme: resolvedTheme,
+      appearance,
+      primaryColor: branding.primaryColor || presetPrimary,
+      useCustomPrimary: branding.useCustomPrimary,
       cafeDisplayName: branding.cafeDisplayName || '',
       logo: branding.logo || '',
       tagline: branding.tagline || '',
@@ -45,6 +49,7 @@ export function CafeThemeProvider({
     branding?.theme,
     branding?.appearance,
     branding?.primaryColor,
+    branding?.useCustomPrimary,
     branding?.cafeDisplayName,
     branding?.logo,
     branding?.tagline,
@@ -108,7 +113,7 @@ export const useCafeTheme = () => {
   const ctx = useContext(BrandThemeContext);
   return (
     ctx || {
-      branding: { theme: 'emerald', appearance: 'light', primaryColor: '#075B43' },
+      branding: { theme: 'emerald', appearance: 'light', primaryColor: '#075B43', useCustomPrimary: false },
       tokens: getThemeTokens('emerald', 'light'),
       previewTheme: applyThemeToDocument,
       broadcastThemeChange: () => {},

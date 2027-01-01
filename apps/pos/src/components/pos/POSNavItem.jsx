@@ -51,9 +51,9 @@ export default function POSNavItem({
         const active = isActive || routeNavId === id;
         return active
           ? {
-              background: 'var(--sidebar-active-background)',
-              color: 'var(--sidebar-active-text, #FFFFFF)',
-              boxShadow: '0 6px 16px -4px var(--color-focus-ring)',
+              background: 'var(--theme-sidebar-active)',
+              color: 'var(--theme-sidebar-active-foreground)',
+              boxShadow: '0 6px 16px -4px var(--theme-focus-ring)',
             }
           : undefined;
       }}
@@ -65,8 +65,8 @@ export default function POSNavItem({
             : 'gap-3 px-3.5 py-2.5 min-h-[42px]'
         } ${
           active
-            ? 'text-[var(--sidebar-active-text,#FFFFFF)] font-semibold'
-            : 'bg-transparent text-[var(--sidebar-icon,#334155)] font-normal hover:bg-[var(--sidebar-hover-background)] hover:text-[var(--sidebar-hover-text)]'
+            ? 'text-[var(--theme-sidebar-active-foreground)] font-semibold'
+            : 'bg-transparent text-[var(--theme-sidebar-muted)] font-normal hover:bg-[var(--theme-sidebar-hover)] hover:text-[var(--theme-sidebar-hover-foreground)]'
         }`;
       }}
     >
@@ -77,23 +77,23 @@ export default function POSNavItem({
             {active && (
               <span
                 aria-hidden="true"
-                className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 rounded-r-full bg-[var(--sidebar-active-border,var(--color-secondary))]"
+                className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 rounded-r-full bg-theme-secondary"
               />
             )}
 
             <Icon
               size={18}
               strokeWidth={active ? 2.1 : 1.9}
-              style={active ? { color: 'var(--sidebar-active-text, #FFFFFF)' } : undefined}
+              style={active ? { color: 'var(--theme-sidebar-active-foreground)' } : undefined}
               className={`shrink-0 transition-colors duration-150 ${
-                active ? 'text-[var(--sidebar-active-text,#FFFFFF)]' : 'text-[var(--sidebar-icon,#334155)] group-hover:text-[var(--sidebar-hover-text)]'
+                active ? 'text-[var(--theme-sidebar-active-foreground)]' : 'text-[var(--theme-sidebar-muted)] group-hover:text-[var(--theme-sidebar-hover-foreground)]'
               }`}
             />
 
             {!isCollapsed && (
               <span
                 className="text-xs sm:text-sm truncate flex-1"
-                style={active ? { color: 'var(--sidebar-active-text, #FFFFFF)' } : undefined}
+                style={active ? { color: 'var(--theme-sidebar-active-foreground)' } : undefined}
               >
                 {label}
               </span>
@@ -101,10 +101,19 @@ export default function POSNavItem({
 
             {badge !== null && badge !== undefined && (
               <span
+                style={
+                  active
+                    ? {
+                        backgroundColor:
+                          'color-mix(in srgb, var(--theme-sidebar-active-foreground) 18%, transparent)',
+                        color: 'var(--theme-sidebar-active-foreground)',
+                      }
+                    : undefined
+                }
                 className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full leading-none ${
                   active
-                    ? 'bg-white/20 text-white'
-                    : 'bg-[var(--color-primary-soft)] text-[var(--color-primary)]'
+                    ? ''
+                    : 'bg-theme-primary-subtle text-theme-primary-text'
                 } ${
                   isCollapsed
                     ? 'absolute top-1.5 right-1.5 text-[9px] px-1 py-0.5'

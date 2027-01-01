@@ -93,9 +93,9 @@ export default function Navbar() {
               onClick={openScanner}
               title={`Connected to Table ${String(tableNumber).padStart(2, '0')}. Tap to switch table.`}
               aria-label={`Connected to Table ${String(tableNumber).padStart(2, '0')}. Tap to switch table.`}
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-[var(--success-border,#86EFAC)] bg-[var(--success-bg,rgba(22,163,74,0.1))] px-3.5 text-xs font-semibold text-[var(--success-text,#166534)] transition-colors hover:brightness-95 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-full border border-theme-success-border bg-theme-success-bg px-3.5 text-xs font-semibold text-theme-success-text transition-colors hover:brightness-95 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
             >
-              <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--success,#16A34A)]" aria-hidden="true" />
+              <span className="h-2 w-2 shrink-0 rounded-full bg-theme-success" aria-hidden="true" />
               <span className="whitespace-nowrap">Table {String(tableNumber).padStart(2, '0')}</span>
             </button>
           ) : (

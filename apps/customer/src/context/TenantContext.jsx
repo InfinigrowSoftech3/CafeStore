@@ -36,6 +36,7 @@ const fallback = {
     theme: 'emerald',
     appearance: 'light',
     primaryColor: '#075B43',
+    useCustomPrimary: false,
   },
 };
 
@@ -167,6 +168,7 @@ export function TenantProvider({ children }) {
           logoSettings: cafeData.branding?.logoSettings || cafeData.logoSettings || null,
           tagline: cafeData.branding?.tagline || cafeData.description || cafeData.settings?.tagline || '',
           primaryColor: cafeData.branding?.primaryColor || cafeData.settings?.primaryColor || '#075B43',
+          useCustomPrimary: cafeData.branding?.useCustomPrimary,
           accentColor: cafeData.branding?.accentColor || cafeData.settings?.accentColor || '#D6AE63',
         };
 

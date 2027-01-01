@@ -13,15 +13,15 @@ const UNIT_LABELS = {
 };
 
 const TYPE_CONFIG = {
-  purchase: { label: 'Purchase', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-  manual_addition: { label: 'Manual Add', bg: 'bg-blue-50 text-blue-700 border-blue-200' },
-  order_consumption: { label: 'Order Sale', bg: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
-  order_restoration: { label: 'Order Cancel', bg: 'bg-purple-50 text-purple-700 border-purple-200' },
-  waste: { label: 'Waste', bg: 'bg-red-50 text-red-700 border-red-200' },
-  damaged: { label: 'Damaged', bg: 'bg-rose-50 text-rose-700 border-rose-200' },
-  adjustment: { label: 'Adjustment', bg: 'bg-amber-50 text-amber-700 border-amber-200' },
-  return: { label: 'Return', bg: 'bg-[#F1F5F3] text-[#334155] border-[#E5E7EB]' },
-  correction: { label: 'Correction', bg: 'bg-cyan-50 text-cyan-700 border-cyan-200' },
+  purchase: { label: 'Purchase', bg: 'bg-theme-success-bg text-theme-success-text border-theme-success-border' },
+  manual_addition: { label: 'Manual Add', bg: 'bg-theme-info-bg text-theme-info-text border-theme-info-border' },
+  order_consumption: { label: 'Order Sale', bg: 'bg-theme-primary-subtle text-theme-primary-text border-theme-primary-border' },
+  order_restoration: { label: 'Order Cancel', bg: 'bg-theme-warning-bg text-theme-warning-text border-theme-warning-border' },
+  waste: { label: 'Waste', bg: 'bg-theme-danger-bg text-theme-danger-text border-theme-danger-border' },
+  damaged: { label: 'Damaged', bg: 'bg-theme-danger-bg text-theme-danger-text border-theme-danger-border' },
+  adjustment: { label: 'Adjustment', bg: 'bg-theme-warning-bg text-theme-warning-text border-theme-warning-border' },
+  return: { label: 'Return', bg: 'bg-theme-surface-muted text-theme-text-secondary border-theme-border' },
+  correction: { label: 'Correction', bg: 'bg-theme-info-bg text-theme-info-text border-theme-info-border' },
 };
 
 const TRANSACTION_TYPES = [
@@ -144,21 +144,21 @@ export default function InventoryTransactionsPage() {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="font-display text-2xl font-bold text-espresso-900">Inventory Transaction Audit Log</h2>
-          <p className="mt-1 text-xs text-[#64748B]">
+          <h2 className="font-display text-2xl font-bold text-theme-text-primary">Inventory Transaction Audit Log</h2>
+          <p className="mt-1 text-xs text-theme-text-secondary">
             Immutable tracking log of every stock addition, deduction from customer orders, waste, and manual adjustment.
           </p>
         </div>
         <div className="flex items-center gap-2">
           <button
             onClick={handleExportCSV}
-            className="flex items-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2 text-xs font-semibold text-[#334155] shadow-sm hover:bg-[#F8FAF9]"
+            className="flex items-center gap-1.5 rounded-xl border border-theme-border bg-theme-surface px-3.5 py-2 text-xs font-semibold text-theme-text-secondary shadow-sm hover:bg-theme-surface-elevated"
           >
             <Download size={14} /> Export CSV
           </button>
           <button
             onClick={fetchTransactions}
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E5E7EB] bg-white text-[#64748B] hover:bg-[#F8FAF9]"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-theme-border bg-theme-surface text-theme-text-secondary hover:bg-theme-surface-elevated"
             title="Refresh"
           >
             <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
@@ -167,14 +167,14 @@ export default function InventoryTransactionsPage() {
       </div>
 
       {/* Filter Bar */}
-      <div className="rounded-2xl border border-[#E5E7EB] bg-white p-4 shadow-soft space-y-3">
+      <div className="rounded-2xl border border-theme-border bg-theme-surface p-4 shadow-soft space-y-3">
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#64748B] mb-1">Item</label>
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-theme-text-secondary mb-1">Item</label>
             <select
               value={selectedItemId}
               onChange={(e) => { setSelectedItemId(e.target.value); setPage(1); }}
-              className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-brew-500 focus:outline-none"
+              className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg text-theme-text-primary px-3 py-2 text-xs focus:border-theme-primary focus:outline-none"
             >
               <option value="">All Inventory Items</option>
               {items.map((i) => (
@@ -184,11 +184,11 @@ export default function InventoryTransactionsPage() {
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#64748B] mb-1">Type</label>
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-theme-text-secondary mb-1">Type</label>
             <select
               value={selectedType}
               onChange={(e) => { setSelectedType(e.target.value); setPage(1); }}
-              className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-brew-500 focus:outline-none"
+              className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg text-theme-text-primary px-3 py-2 text-xs focus:border-theme-primary focus:outline-none"
             >
               {TRANSACTION_TYPES.map((t) => (
                 <option key={t.value} value={t.value}>{t.label}</option>
@@ -197,44 +197,44 @@ export default function InventoryTransactionsPage() {
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#64748B] mb-1">From Date</label>
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-theme-text-secondary mb-1">From Date</label>
             <input
               type="date"
               value={fromDate}
               onChange={(e) => { setFromDate(e.target.value); setPage(1); }}
-              className="w-full rounded-xl border border-[#E5E7EB] px-3 py-1.5 text-xs focus:border-brew-500 focus:outline-none"
+              className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg text-theme-text-primary px-3 py-1.5 text-xs focus:border-theme-primary focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#64748B] mb-1">To Date</label>
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-theme-text-secondary mb-1">To Date</label>
             <input
               type="date"
               value={toDate}
               onChange={(e) => { setToDate(e.target.value); setPage(1); }}
-              className="w-full rounded-xl border border-[#E5E7EB] px-3 py-1.5 text-xs focus:border-brew-500 focus:outline-none"
+              className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg text-theme-text-primary px-3 py-1.5 text-xs focus:border-theme-primary focus:outline-none"
             />
           </div>
         </div>
 
         {/* Date presets */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#F1F5F9] pt-3 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-theme-divider pt-3 text-xs">
           <div className="flex items-center gap-1.5">
-            <span className="text-[11px] font-semibold text-[#94A3B8] uppercase tracking-wider mr-1">Quick:</span>
-            <button onClick={() => handlePresetDate(0)} className="rounded-lg bg-[#F1F5F3] px-2.5 py-1 text-[11px] font-medium text-[#64748B] hover:bg-stone-200">Today</button>
-            <button onClick={() => handlePresetDate(7)} className="rounded-lg bg-[#F1F5F3] px-2.5 py-1 text-[11px] font-medium text-[#64748B] hover:bg-stone-200">Last 7 Days</button>
-            <button onClick={() => handlePresetDate(30)} className="rounded-lg bg-[#F1F5F3] px-2.5 py-1 text-[11px] font-medium text-[#64748B] hover:bg-stone-200">Last 30 Days</button>
-            <button onClick={() => handlePresetDate(null)} className="rounded-lg bg-[#F1F5F3] px-2.5 py-1 text-[11px] font-medium text-[#64748B] hover:bg-stone-200">Clear</button>
+            <span className="text-[11px] font-semibold text-theme-text-muted uppercase tracking-wider mr-1">Quick:</span>
+            <button onClick={() => handlePresetDate(0)} className="rounded-lg bg-theme-surface-muted px-2.5 py-1 text-[11px] font-medium text-theme-text-secondary hover:bg-theme-surface-elevated hover:text-theme-text-primary">Today</button>
+            <button onClick={() => handlePresetDate(7)} className="rounded-lg bg-theme-surface-muted px-2.5 py-1 text-[11px] font-medium text-theme-text-secondary hover:bg-theme-surface-elevated hover:text-theme-text-primary">Last 7 Days</button>
+            <button onClick={() => handlePresetDate(30)} className="rounded-lg bg-theme-surface-muted px-2.5 py-1 text-[11px] font-medium text-theme-text-secondary hover:bg-theme-surface-elevated hover:text-theme-text-primary">Last 30 Days</button>
+            <button onClick={() => handlePresetDate(null)} className="rounded-lg bg-theme-surface-muted px-2.5 py-1 text-[11px] font-medium text-theme-text-secondary hover:bg-theme-surface-elevated hover:text-theme-text-primary">Clear</button>
           </div>
-          <span className="text-[#64748B] text-xs font-medium">Found <strong>{total}</strong> transaction{total === 1 ? '' : 's'}</span>
+          <span className="text-theme-text-secondary text-xs font-medium">Found <strong className="text-theme-text-primary">{total}</strong> transaction{total === 1 ? '' : 's'}</span>
         </div>
       </div>
 
       {/* Transactions Table */}
-      <div className="rounded-2xl border border-[#E5E7EB] bg-white shadow-soft overflow-hidden">
+      <div className="rounded-2xl border border-theme-border bg-theme-surface shadow-soft overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-[#F8FAF9] text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+            <thead className="bg-theme-surface-elevated text-[11px] font-semibold uppercase tracking-wider text-theme-text-secondary">
               <tr>
                 <th className="px-6 py-3.5">Date & Time</th>
                 <th className="px-4 py-3.5">Item</th>
@@ -245,35 +245,35 @@ export default function InventoryTransactionsPage() {
                 <th className="px-4 py-3.5">Performed By</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F1F5F9] font-sans">
+            <tbody className="divide-y divide-theme-divider font-sans">
               {loading ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-[#94A3B8]">
-                    <Loader2 size={24} className="mx-auto animate-spin text-espresso-600 mb-2" />
+                  <td colSpan={7} className="py-12 text-center text-theme-text-muted">
+                    <Loader2 size={24} className="mx-auto animate-spin text-theme-primary mb-2" />
                     Loading transaction records...
                   </td>
                 </tr>
               ) : transactions.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-xs text-[#94A3B8]">
+                  <td colSpan={7} className="py-12 text-center text-xs text-theme-text-muted">
                     No transactions match the selected filters.
                   </td>
                 </tr>
               ) : (
                 transactions.map((tx) => {
                   const isPositive = tx.quantity > 0;
-                  const cfg = TYPE_CONFIG[tx.type] || { label: tx.type, bg: 'bg-[#F1F5F3] text-[#334155] border-[#E5E7EB]' };
+                  const cfg = TYPE_CONFIG[tx.type] || { label: tx.type, bg: 'bg-theme-surface-muted text-theme-text-secondary border-theme-border' };
                   const txDate = new Date(tx.createdAt);
                   const unit = tx.inventoryItem?.unit || 'unit';
                   const unitLabel = UNIT_LABELS[unit] || unit;
 
                   return (
-                    <tr key={tx._id} className="hover:bg-[#F8FAF9] transition-colors">
-                      <td className="whitespace-nowrap px-6 py-3.5 text-xs text-[#64748B]">
-                        <div className="font-medium text-[#111827]">{txDate.toLocaleDateString()}</div>
-                        <div className="text-[10px] text-[#94A3B8]">{txDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
+                    <tr key={tx._id} className="hover:bg-theme-surface-elevated transition-colors">
+                      <td className="whitespace-nowrap px-6 py-3.5 text-xs text-theme-text-secondary">
+                        <div className="font-medium text-theme-text-primary">{txDate.toLocaleDateString()}</div>
+                        <div className="text-[10px] text-theme-text-muted">{txDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3.5 font-medium text-[#111827]">
+                      <td className="whitespace-nowrap px-4 py-3.5 font-medium text-theme-text-primary">
                         {tx.inventoryItem?.name || 'Deleted item'}
                       </td>
                       <td className="whitespace-nowrap px-4 py-3.5">
@@ -282,29 +282,29 @@ export default function InventoryTransactionsPage() {
                         </span>
                       </td>
                       <td className="whitespace-nowrap px-4 py-3.5 text-right font-mono font-semibold">
-                        <span className={`inline-flex items-center gap-0.5 ${isPositive ? 'text-emerald-600' : 'text-red-600'}`}>
+                        <span className={`inline-flex items-center gap-0.5 ${isPositive ? 'text-theme-success-text' : 'text-theme-danger-text'}`}>
                           {isPositive ? <ArrowUpRight size={14} /> : <ArrowDownLeft size={14} />}
                           {isPositive ? `+${tx.quantity}` : tx.quantity} {unitLabel}
                         </span>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3.5 text-right font-mono text-xs text-[#64748B]">
-                        {tx.balanceBefore} → <strong className="text-[#111827]">{tx.balanceAfter}</strong>
+                      <td className="whitespace-nowrap px-4 py-3.5 text-right font-mono text-xs text-theme-text-secondary">
+                        {tx.balanceBefore} → <strong className="text-theme-text-primary">{tx.balanceAfter}</strong>
                       </td>
-                      <td className="px-6 py-3.5 text-xs text-[#334155]">
+                      <td className="px-6 py-3.5 text-xs text-theme-text-secondary">
                         {tx.reference && (
-                          <span className="font-mono font-semibold text-indigo-700 mr-2 bg-indigo-50 px-1.5 py-0.5 rounded border border-indigo-100">
+                          <span className="font-mono font-semibold text-theme-info-text mr-2 bg-theme-info-bg px-1.5 py-0.5 rounded border border-theme-info-border">
                             {tx.reference}
                           </span>
                         )}
                         <span>{tx.reason || tx.notes || '—'}</span>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3.5 text-xs text-[#64748B]">
+                      <td className="whitespace-nowrap px-4 py-3.5 text-xs text-theme-text-secondary">
                         {tx.performedBy?.name ? (
                           <span className="inline-flex items-center gap-1">
                             <User size={12} /> {tx.performedBy.name}
                           </span>
                         ) : (
-                          <span className="text-[#94A3B8] italic">System (Automated)</span>
+                          <span className="text-theme-text-muted italic">System (Automated)</span>
                         )}
                       </td>
                     </tr>
@@ -316,22 +316,22 @@ export default function InventoryTransactionsPage() {
         </div>
 
         {/* Pagination Bar */}
-        <div className="flex items-center justify-between border-t border-[#E5E7EB] px-6 py-3 text-xs text-[#64748B]">
+        <div className="flex items-center justify-between border-t border-theme-border px-6 py-3 text-xs text-theme-text-secondary">
           <div>
-            Showing Page <strong>{page}</strong> of <strong>{totalPages}</strong> ({total} total)
+            Showing Page <strong className="text-theme-text-primary">{page}</strong> of <strong className="text-theme-text-primary">{totalPages}</strong> ({total} total)
           </div>
           <div className="flex items-center gap-1.5">
             <button
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               disabled={page <= 1 || loading}
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8FAF9] disabled:opacity-40"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-theme-border bg-theme-surface hover:bg-theme-surface-elevated disabled:opacity-40"
             >
               <ChevronLeft size={16} />
             </button>
             <button
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               disabled={page >= totalPages || loading}
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8FAF9] disabled:opacity-40"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-theme-border bg-theme-surface hover:bg-theme-surface-elevated disabled:opacity-40"
             >
               <ChevronRight size={16} />
             </button>

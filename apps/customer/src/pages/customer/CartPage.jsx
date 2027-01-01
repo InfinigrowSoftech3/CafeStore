@@ -137,7 +137,7 @@ export default function CartPage() {
                   clearCart();
                   setConfirmClear(false);
                 }}
-                className="min-h-[36px] rounded-full bg-[var(--danger-bg,rgba(220,38,38,0.1))] px-3 font-semibold text-[var(--danger,#DC2626)] hover:opacity-90"
+                className="min-h-[36px] rounded-full bg-theme-danger-bg px-3 font-semibold text-theme-danger-text hover:opacity-90"
               >
                 Confirm Clear
               </button>
@@ -146,7 +146,7 @@ export default function CartPage() {
             <button
               type="button"
               onClick={() => setConfirmClear(true)}
-              className="min-h-[38px] shrink-0 rounded-full border border-[var(--border)] px-3.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--danger-border,#FECACA)] hover:text-[var(--danger,#DC2626)]"
+              className="min-h-[38px] shrink-0 rounded-full border border-theme-border px-3.5 text-xs font-medium text-theme-text-secondary transition-colors hover:border-theme-danger-border hover:text-theme-danger-text"
             >
               Clear All
             </button>
@@ -163,16 +163,16 @@ export default function CartPage() {
             <div
               className={`flex items-center justify-between gap-3 rounded-xl border p-4 ${
                 tableNumber
-                  ? 'border-[var(--border)] bg-[var(--surface)]'
-                  : 'border-[var(--warning-border,#FDE68A)] bg-[var(--warning-bg,rgba(217,119,6,0.1))]'
+                  ? 'border-theme-border bg-theme-surface'
+                  : 'border-theme-warning-border bg-theme-warning-bg'
               }`}
             >
               <div className="flex min-w-0 items-center gap-3">
                 <div
                   className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg font-sora text-sm font-bold ${
                     tableNumber
-                      ? 'bg-[var(--primary)] text-[var(--primary-foreground)]'
-                      : 'bg-[var(--warning,#D97706)] text-white'
+                      ? 'bg-theme-primary text-theme-primary-foreground'
+                      : 'bg-theme-warning text-white'
                   }`}
                 >
                   {tableNumber ? String(tableNumber).padStart(2, '0') : <QrCode size={18} strokeWidth={1.75} />}
@@ -251,7 +251,7 @@ export default function CartPage() {
                             type="button"
                             onClick={() => removeItem(item.key)}
                             aria-label={`Remove ${item.name}`}
-                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[var(--text-secondary)] transition-colors hover:bg-[var(--danger-bg,rgba(220,38,38,0.1))] hover:text-[var(--danger,#DC2626)]"
+                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-theme-text-secondary transition-colors hover:bg-theme-danger-bg hover:text-theme-danger-text"
                           >
                             <Trash2 size={15} strokeWidth={1.75} />
                           </button>

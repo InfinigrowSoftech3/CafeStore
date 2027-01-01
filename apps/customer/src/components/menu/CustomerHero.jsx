@@ -60,13 +60,13 @@ export default function CustomerHero({
               <span
                 className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                   operatingStatus.isOpen
-                    ? 'bg-[var(--success-bg,rgba(22,163,74,0.1))] text-[var(--success-text,#166534)]'
-                    : 'bg-[var(--warning-bg,rgba(217,119,6,0.12))] text-[var(--warning-text,#92400E)]'
+                    ? 'bg-theme-success-bg text-theme-success-text'
+                    : 'bg-theme-warning-bg text-theme-warning-text'
                 }`}
               >
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${
-                    operatingStatus.isOpen ? 'bg-[var(--success,#16A34A)]' : 'bg-[var(--warning,#D97706)]'
+                    operatingStatus.isOpen ? 'bg-theme-success' : 'bg-theme-warning'
                   }`}
                   aria-hidden="true"
                 />

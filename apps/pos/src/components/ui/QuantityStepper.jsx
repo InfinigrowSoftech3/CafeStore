@@ -19,14 +19,14 @@ export default function QuantityStepper({
         aria-label={isMin && showTrashOnMin ? 'Remove item' : 'Decrease quantity'}
         className={`touch-press flex h-8 w-8 items-center justify-center rounded-lg border transition cursor-pointer ${
           isMin && showTrashOnMin
-            ? 'border-red-200 bg-red-50 text-[#EF4444] hover:bg-red-100'
-            : 'border-[var(--color-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)] text-[var(--color-text-primary,#111827)] hover:border-[var(--color-primary,#047857)] hover:bg-[var(--color-primary-soft,#ECFDF5)]'
+            ? 'border-theme-danger-border bg-theme-danger-bg text-theme-danger-text hover:opacity-90'
+            : 'border-theme-border bg-theme-surface text-theme-text-primary hover:border-theme-primary hover:bg-theme-primary-subtle'
         }`}
       >
         {isMin && showTrashOnMin ? <Trash2 size={14} /> : <Minus size={14} />}
       </button>
 
-      <span className="w-7 text-center font-bold text-sm font-mono tabular-nums text-[var(--color-text-primary,#111827)]">
+      <span className="w-7 text-center font-bold text-sm font-mono tabular-nums text-theme-text-primary">
         {quantity}
       </span>
 
@@ -34,7 +34,7 @@ export default function QuantityStepper({
         type="button"
         onClick={onIncrease}
         aria-label="Increase quantity"
-        className="touch-press flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--color-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)] text-[var(--color-primary,#047857)] hover:border-[var(--color-primary,#047857)] hover:bg-[var(--color-primary-soft,#DCFCE7)] transition cursor-pointer"
+        className="touch-press flex h-8 w-8 items-center justify-center rounded-lg border border-theme-border bg-theme-surface text-theme-primary-text hover:border-theme-primary hover:bg-theme-primary-subtle transition cursor-pointer"
       >
         <Plus size={14} />
       </button>

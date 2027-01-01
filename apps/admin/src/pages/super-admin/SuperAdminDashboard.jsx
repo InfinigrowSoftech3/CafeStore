@@ -303,10 +303,10 @@ export default function SuperAdminDashboard() {
               {/* Header with Date-Range Filter */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
+                  <h2 className="text-xl font-bold tracking-tight text-[var(--sa-navy)] flex items-center gap-2">
                     Executive SaaS Dashboard
                   </h2>
-                  <p className="text-xs text-slate-500 dark:text-stone-400 mt-1">
+                  <p className="text-xs text-[var(--sa-text-muted)] mt-1">
                     Multi-tenant business metrics, real-time activity, and health indicators
                   </p>
                 </div>
@@ -320,7 +320,7 @@ export default function SuperAdminDashboard() {
                       className={`rounded-lg px-3 py-1 font-semibold transition ${
                         dateRange === range
                           ? 'bg-[#D4AF37] text-[#0B1B4D] font-bold shadow-xs'
-                          : 'text-[#5B6585] dark:text-stone-400 hover:text-[#0B1B4D] dark:hover:text-white'
+                          : 'text-[var(--sa-text-muted)] hover:text-[var(--sa-navy)]'
                       }`}
                     >
                       {range === 'today' ? 'Today' : range === '7d' ? '7 Days' : range === '30d' ? '30 Days' : 'All Time'}
@@ -396,12 +396,12 @@ export default function SuperAdminDashboard() {
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h3 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">Recent Registered Cafés</h3>
-                    <p className="text-xs text-slate-500 dark:text-stone-400">Quick oversight of tenant activations</p>
+                    <h3 className="text-base font-bold text-[var(--sa-navy)] tracking-tight">Recent Registered Cafés</h3>
+                    <p className="text-xs text-[var(--sa-text-muted)]">Quick oversight of tenant activations</p>
                   </div>
                   <button
                     onClick={() => setActiveTab('tenants')}
-                    className="text-xs font-bold text-[#1E3FAE] dark:text-[#688bf7] hover:underline inline-flex items-center gap-1"
+                    className="text-xs font-bold text-[var(--sa-primary)] hover:underline inline-flex items-center gap-1"
                   >
                     View All {tenants.length} Cafés <ArrowUpRight size={13} />
                   </button>
@@ -431,8 +431,8 @@ export default function SuperAdminDashboard() {
             <div className="space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">Cafés Directory</h2>
-                  <p className="text-xs text-slate-500 dark:text-stone-400 mt-1">
+                  <h2 className="text-xl font-bold tracking-tight text-[var(--sa-navy)]">Cafés Directory</h2>
+                  <p className="text-xs text-[var(--sa-text-muted)] mt-1">
                     Manage tenant subdomains, owners, quotas, and security overrides
                   </p>
                 </div>
@@ -458,8 +458,8 @@ export default function SuperAdminDashboard() {
           {activeTab === 'plans' && (
             <div className="space-y-8">
               <div>
-                <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">Plans & SaaS Billing</h2>
-                <p className="text-xs text-slate-500 dark:text-stone-400 mt-1">
+                <h2 className="text-xl font-bold tracking-tight text-[var(--sa-navy)]">Plans & SaaS Billing</h2>
+                <p className="text-xs text-[var(--sa-text-muted)] mt-1">
                   Subscription tier revenue, recurring metrics, and plan quota management
                 </p>
               </div>
@@ -467,35 +467,35 @@ export default function SuperAdminDashboard() {
               {/* Financial Metrics Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-card)] p-5 shadow-xs">
-                  <div className="text-xs font-semibold uppercase text-slate-500 dark:text-stone-400">Monthly Recurring (MRR)</div>
-                  <div className="text-2xl font-black text-[#1E3FAE] dark:text-[#D4AF37] mt-1 tabular-nums">
+                  <div className="text-xs font-semibold uppercase text-[var(--sa-text-muted)]">Monthly Recurring (MRR)</div>
+                  <div className="text-2xl font-black text-[var(--sa-primary)] mt-1 tabular-nums">
                     ₹{(metrics?.mrr ?? 0).toLocaleString()}
                   </div>
-                  <div className="text-[11px] text-slate-400 dark:text-stone-500 mt-1">Based on active plan tiers</div>
+                  <div className="text-[11px] text-[var(--sa-text-muted)] mt-1">Based on active plan tiers</div>
                 </div>
 
                 <div className="rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-card)] p-5 shadow-xs">
-                  <div className="text-xs font-semibold uppercase text-slate-500 dark:text-stone-400">Annual Run-Rate (ARR)</div>
-                  <div className="text-2xl font-black text-slate-900 dark:text-white mt-1 tabular-nums">
+                  <div className="text-xs font-semibold uppercase text-[var(--sa-text-muted)]">Annual Run-Rate (ARR)</div>
+                  <div className="text-2xl font-black text-[var(--sa-navy)] mt-1 tabular-nums">
                     ₹{((metrics?.mrr ?? 0) * 12).toLocaleString()}
                   </div>
-                  <div className="text-[11px] text-slate-400 dark:text-stone-500 mt-1">Projected annual platform revenue</div>
+                  <div className="text-[11px] text-[var(--sa-text-muted)] mt-1">Projected annual platform revenue</div>
                 </div>
 
                 <div className="rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-card)] p-5 shadow-xs">
-                  <div className="text-xs font-semibold uppercase text-slate-500 dark:text-stone-400">Average Order Value (AOV)</div>
-                  <div className="text-2xl font-black text-[#0EA5E9] dark:text-[#38bdf8] mt-1 tabular-nums">
+                  <div className="text-xs font-semibold uppercase text-[var(--sa-text-muted)]">Average Order Value (AOV)</div>
+                  <div className="text-2xl font-black text-[var(--sa-info)] mt-1 tabular-nums">
                     ₹{(metrics?.avgOrderValue ?? 0).toLocaleString()}
                   </div>
-                  <div className="text-[11px] text-slate-400 dark:text-stone-500 mt-1">Per dining transaction</div>
+                  <div className="text-[11px] text-[var(--sa-text-muted)] mt-1">Per dining transaction</div>
                 </div>
 
                 <div className="rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-card)] p-5 shadow-xs">
-                  <div className="text-xs font-semibold uppercase text-slate-500 dark:text-stone-400">Customer Churn Rate</div>
-                  <div className="text-2xl font-black text-[#12A37A] dark:text-[#34d399] mt-1 tabular-nums">
+                  <div className="text-xs font-semibold uppercase text-[var(--sa-text-muted)]">Customer Churn Rate</div>
+                  <div className="text-2xl font-black text-[var(--sa-success-text)] mt-1 tabular-nums">
                     {metrics?.churnRate ?? 0}%
                   </div>
-                  <div className="text-[11px] text-slate-400 dark:text-stone-500 mt-1">Over past 90 days</div>
+                  <div className="text-[11px] text-[var(--sa-text-muted)] mt-1">Over past 90 days</div>
                 </div>
               </div>
 
@@ -529,20 +529,20 @@ export default function SuperAdminDashboard() {
                     key={tier.name}
                     className={`rounded-3xl border p-6 flex flex-col justify-between shadow-xs transition-colors ${
                       tier.popular
-                        ? 'border-[#D4AF37] dark:border-[#D4AF37]/50 bg-[#FBF3D5]/40 dark:bg-[#0B1B4D]/40 ring-1 ring-[#D4AF37]/30'
+                        ? 'border-[#D4AF37] bg-[#FBF3D5]/40 ring-1 ring-[#D4AF37]/30'
                         : 'border-[var(--border-primary)] bg-[var(--bg-card)]'
                     }`}
                   >
                     <div>
                       <div className="flex items-center justify-between">
-                        <h3 className="text-base font-bold text-slate-900 dark:text-white">{tier.name}</h3>
-                        <span className="rounded-full bg-[#F5F7FC] dark:bg-[#07123A] px-2.5 py-0.5 text-xs font-bold text-[#1E3FAE] dark:text-[#D4AF37] border border-[#E3E8F5] dark:border-[#1E3FAE]/30">
+                        <h3 className="text-base font-bold text-[var(--sa-navy)]">{tier.name}</h3>
+                        <span className="rounded-full bg-[var(--sa-bg-page)] px-2.5 py-0.5 text-xs font-bold text-[var(--sa-primary)] border border-[var(--sa-card-border)]">
                           {tier.count} Cafés
                         </span>
                       </div>
-                      <div className="text-2xl font-black text-slate-900 dark:text-white mt-2 tabular-nums">{tier.price}</div>
-                      <p className="text-xs text-slate-500 dark:text-stone-400 mt-2">{tier.desc}</p>
-                      <div className="mt-4 pt-3 border-t border-[var(--border-primary)]/80 text-xs text-slate-700 dark:text-stone-300 font-semibold flex items-center gap-2">
+                      <div className="text-2xl font-black text-[var(--sa-navy)] mt-2 tabular-nums">{tier.price}</div>
+                      <p className="text-xs text-[var(--sa-text-muted)] mt-2">{tier.desc}</p>
+                      <div className="mt-4 pt-3 border-t border-[var(--border-primary)]/80 text-xs text-[var(--sa-text-secondary)] font-semibold flex items-center gap-2">
                         <Zap size={14} className="text-[#D4AF37]" /> {tier.limits}
                       </div>
                     </div>
@@ -559,8 +559,8 @@ export default function SuperAdminDashboard() {
             <div className="space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">Platform Audit Log</h2>
-                  <p className="text-xs text-slate-500 dark:text-stone-400 mt-1">
+                  <h2 className="text-xl font-bold tracking-tight text-[var(--sa-navy)]">Platform Audit Log</h2>
+                  <p className="text-xs text-[var(--sa-text-muted)] mt-1">
                     Immutable security & administration event log with actor attribution
                   </p>
                 </div>
@@ -576,15 +576,15 @@ export default function SuperAdminDashboard() {
           {activeTab === 'impersonation' && (
             <div className="space-y-6">
               <div>
-                <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">Impersonation Controls & Sessions</h2>
-                <p className="text-xs text-slate-500 dark:text-stone-400 mt-1">
+                <h2 className="text-xl font-bold tracking-tight text-[var(--sa-navy)]">Impersonation Controls & Sessions</h2>
+                <p className="text-xs text-[var(--sa-text-muted)] mt-1">
                   Access café owner panels safely for troubleshooting and operational support
                 </p>
               </div>
 
               {/* Guidelines Card */}
-              <div className="rounded-2xl border border-[#E6CF7A] dark:border-[#D4AF37]/40 bg-[#FBF3D5]/60 dark:bg-[#0B1B4D]/40 p-5 text-xs text-[#0B1B4D] dark:text-stone-200 space-y-2">
-                <div className="font-bold text-[#0B1B4D] dark:text-white text-sm flex items-center gap-2">
+              <div className="rounded-2xl border border-[#E6CF7A] bg-[#FBF3D5]/60 p-5 text-xs text-[#0B1B4D] space-y-2">
+                <div className="font-bold text-[#0B1B4D] text-sm flex items-center gap-2">
                   <ShieldCheck size={18} className="text-[#D4AF37]" />
                   Impersonation Safety Policy
                 </div>
@@ -595,7 +595,7 @@ export default function SuperAdminDashboard() {
 
               {/* Quick Impersonate Table */}
               <div className="rounded-3xl border border-[var(--border-primary)] bg-[var(--bg-card)] p-6 space-y-4 shadow-xs">
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white">Registered Cafés for Support Sessions</h3>
+                <h3 className="text-sm font-bold text-[var(--sa-navy)]">Registered Cafés for Support Sessions</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                   {tenants.map((t) => (
                     <div
@@ -603,12 +603,12 @@ export default function SuperAdminDashboard() {
                       className="flex items-center justify-between p-3.5 rounded-xl border border-[var(--border-primary)] bg-[var(--hover-bg)] text-xs"
                     >
                       <div className="truncate pr-2">
-                        <div className="font-bold text-slate-900 dark:text-white truncate">{t.name}</div>
-                        <div className="text-[11px] text-slate-500 dark:text-stone-500 font-mono truncate">{t.slug}.localhost</div>
+                        <div className="font-bold text-[var(--sa-navy)] truncate">{t.name}</div>
+                        <div className="text-[11px] text-[var(--sa-text-muted)] font-mono truncate">{t.slug}.localhost</div>
                       </div>
                       <button
                         onClick={() => handleRequestImpersonate(t)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-[#1E3FAE]/20 bg-[#1E3FAE]/10 px-2.5 py-1 text-[11px] font-semibold text-[#1E3FAE] dark:text-[#688bf7] hover:bg-[#1E3FAE]/20 transition shrink-0"
+                        className="inline-flex items-center gap-1 rounded-lg border border-[#1E3FAE]/20 bg-[#1E3FAE]/10 px-2.5 py-1 text-[11px] font-semibold text-[#1E3FAE] hover:bg-[#1E3FAE]/20 transition shrink-0"
                       >
                         <ArrowUpRight size={11} /> Impersonate
                       </button>
@@ -625,53 +625,53 @@ export default function SuperAdminDashboard() {
           {activeTab === 'settings' && (
             <div className="space-y-6">
               <div>
-                <h2 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">Platform Settings</h2>
-                <p className="text-xs text-slate-500 dark:text-stone-400 mt-1">
+                <h2 className="text-xl font-bold tracking-tight text-[var(--sa-navy)]">Platform Settings</h2>
+                <p className="text-xs text-[var(--sa-text-muted)] mt-1">
                   Global parameters, default trial periods, and maintenance flags
                 </p>
               </div>
 
               <form onSubmit={handleSaveSettings} className="rounded-3xl border border-[var(--border-primary)] bg-[var(--bg-card)] p-6 sm:p-8 space-y-6 max-w-2xl shadow-xs">
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-stone-400 mb-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--sa-text-secondary)] mb-1.5">
                     Platform Brand Name
                   </label>
                   <input
                     type="text"
                     value={platformSettings?.platformName || 'Brewhaus SaaS'}
                     onChange={(e) => setPlatformSettings({ ...platformSettings, platformName: e.target.value })}
-                    className="w-full rounded-xl border border-[var(--border-primary)] bg-[var(--hover-bg)] px-3.5 py-2.5 text-xs text-slate-900 dark:text-stone-100 focus:border-[#1E3FAE] focus:ring-1 focus:ring-[#1E3FAE] focus:outline-none transition-colors"
+                    className="w-full rounded-xl border border-[var(--border-primary)] bg-[var(--hover-bg)] px-3.5 py-2.5 text-xs text-[var(--sa-text-body)] focus:border-[#1E3FAE] focus:ring-1 focus:ring-[#1E3FAE] focus:outline-none transition-colors"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-stone-400 mb-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--sa-text-secondary)] mb-1.5">
                     Platform Support Email
                   </label>
                   <input
                     type="email"
                     value={platformSettings?.supportEmail || 'support@brewhaus.com'}
                     onChange={(e) => setPlatformSettings({ ...platformSettings, supportEmail: e.target.value })}
-                    className="w-full rounded-xl border border-[var(--border-primary)] bg-[var(--hover-bg)] px-3.5 py-2.5 text-xs text-slate-900 dark:text-stone-100 focus:border-[#1E3FAE] focus:ring-1 focus:ring-[#1E3FAE] focus:outline-none transition-colors"
+                    className="w-full rounded-xl border border-[var(--border-primary)] bg-[var(--hover-bg)] px-3.5 py-2.5 text-xs text-[var(--sa-text-body)] focus:border-[#1E3FAE] focus:ring-1 focus:ring-[#1E3FAE] focus:outline-none transition-colors"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-stone-400 mb-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--sa-text-secondary)] mb-1.5">
                     Default New Café Trial Period (Days)
                   </label>
                   <input
                     type="number"
                     value={platformSettings?.trialDaysDefault || 14}
                     onChange={(e) => setPlatformSettings({ ...platformSettings, trialDaysDefault: Number(e.target.value) })}
-                    className="w-full rounded-xl border border-[var(--border-primary)] bg-[var(--hover-bg)] px-3.5 py-2.5 text-xs text-slate-900 dark:text-stone-100 focus:border-[#1E3FAE] focus:ring-1 focus:ring-[#1E3FAE] focus:outline-none transition-colors"
+                    className="w-full rounded-xl border border-[var(--border-primary)] bg-[var(--hover-bg)] px-3.5 py-2.5 text-xs text-[var(--sa-text-body)] focus:border-[#1E3FAE] focus:ring-1 focus:ring-[#1E3FAE] focus:outline-none transition-colors"
                   />
                 </div>
 
                 <div className="flex items-center justify-between p-4 rounded-2xl border border-[var(--border-primary)] bg-[var(--hover-bg)]">
                   <div>
-                    <div className="text-xs font-bold text-slate-900 dark:text-white">Maintenance Mode</div>
-                    <div className="text-[11px] text-slate-500 dark:text-stone-400 mt-0.5">
+                    <div className="text-xs font-bold text-[var(--sa-navy)]">Maintenance Mode</div>
+                    <div className="text-[11px] text-[var(--sa-text-muted)] mt-0.5">
                       Temporarily display maintenance banner across all customer dining panels
                     </div>
                   </div>
@@ -679,14 +679,14 @@ export default function SuperAdminDashboard() {
                     type="checkbox"
                     checked={Boolean(platformSettings?.maintenanceMode)}
                     onChange={(e) => setPlatformSettings({ ...platformSettings, maintenanceMode: e.target.checked })}
-                    className="h-4 w-4 rounded border-slate-300 dark:border-stone-700 bg-white dark:bg-stone-900 text-[#1E3FAE] focus:ring-[#1E3FAE]"
+                    className="h-4 w-4 rounded border-[var(--sa-card-border)] bg-[var(--sa-card-bg)] text-[#1E3FAE] focus:ring-[#1E3FAE]"
                   />
                 </div>
 
                 <div className="flex items-center justify-between p-4 rounded-2xl border border-[var(--border-primary)] bg-[var(--hover-bg)]">
                   <div>
-                    <div className="text-xs font-bold text-slate-900 dark:text-white">Open Tenant Self-Registration</div>
-                    <div className="text-[11px] text-slate-500 dark:text-stone-400 mt-0.5">
+                    <div className="text-xs font-bold text-[var(--sa-navy)]">Open Tenant Self-Registration</div>
+                    <div className="text-[11px] text-[var(--sa-text-muted)] mt-0.5">
                       Allow new café owners to register without admin invitation
                     </div>
                   </div>
@@ -694,7 +694,7 @@ export default function SuperAdminDashboard() {
                     type="checkbox"
                     checked={Boolean(platformSettings?.registrationOpen !== false)}
                     onChange={(e) => setPlatformSettings({ ...platformSettings, registrationOpen: e.target.checked })}
-                    className="h-4 w-4 rounded border-slate-300 dark:border-stone-700 bg-white dark:bg-stone-900 text-[#1E3FAE] focus:ring-[#1E3FAE]"
+                    className="h-4 w-4 rounded border-[var(--sa-card-border)] bg-[var(--sa-card-bg)] text-[#1E3FAE] focus:ring-[#1E3FAE]"
                   />
                 </div>
 

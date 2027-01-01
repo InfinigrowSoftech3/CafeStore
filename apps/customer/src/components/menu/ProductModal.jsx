@@ -237,7 +237,7 @@ export default function ProductModal({ product, onClose }) {
                             isSelected ? 'border-[var(--primary)] bg-[var(--primary)]' : 'border-[var(--text-secondary)]'
                           }`}
                         >
-                          {isSelected && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
+                          {isSelected && <span className="h-1.5 w-1.5 rounded-full bg-theme-primary-foreground" />}
                         </span>
                         <span>{v.name}</span>
                       </span>
@@ -308,7 +308,7 @@ export default function ProductModal({ product, onClose }) {
                         <span
                           className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors ${
                             selected
-                              ? 'border-[var(--primary)] bg-[var(--primary)] text-white'
+                              ? 'border-[var(--primary)] bg-[var(--primary)] text-theme-primary-foreground'
                               : 'border-[var(--text-secondary)] bg-[var(--surface)]'
                           }`}
                         >

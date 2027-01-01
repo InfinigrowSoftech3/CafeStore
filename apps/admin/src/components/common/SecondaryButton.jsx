@@ -17,20 +17,20 @@ export default function SecondaryButton({
 
   const variantClass =
     variant === 'emerald'
-      ? 'border-[var(--color-primary)] bg-[var(--color-surface,#FFFFFF)] text-[var(--color-primary)] hover:bg-[var(--color-primary-soft)]'
-      : 'border-[var(--color-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)] text-[var(--color-text-primary,#111827)] hover:bg-[var(--color-primary-soft)] hover:border-[var(--color-primary-border)] hover:text-[var(--color-primary)]';
+      ? 'border-theme-primary bg-theme-surface text-theme-primary-text hover:bg-theme-primary-subtle'
+      : 'border-theme-border bg-theme-surface text-theme-text-primary hover:bg-theme-primary-subtle hover:border-theme-primary-border hover:text-theme-primary-text';
 
   return (
     <button
       type={type}
       disabled={disabled}
-      className={`inline-flex items-center justify-center gap-2 border font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-focus-ring)] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer ${sizeClass} ${variantClass} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 border font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-focus-ring)] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer ${sizeClass} ${variantClass} ${className}`}
       {...props}
     >
       {Icon && (
         <Icon
           size={size === 'sm' ? 14 : 15}
-          className={`shrink-0 ${variant === 'emerald' ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-secondary,#64748B)]'}`}
+          className={`shrink-0 ${variant === 'emerald' ? 'text-theme-primary-text' : 'text-theme-text-secondary'}`}
         />
       )}
       {children}

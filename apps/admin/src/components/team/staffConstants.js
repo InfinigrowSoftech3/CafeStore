@@ -1,71 +1,71 @@
 export const ROLE_STYLE_MAP = {
   owner: {
     label: 'Owner',
-    badge: 'bg-emerald-100 text-[#0F3D2E] border-emerald-200',
+    badge: 'bg-theme-primary-subtle text-theme-primary-text border-theme-primary-border',
   },
   admin: {
     label: 'Admin',
-    badge: 'bg-teal-100 text-teal-900 border-teal-200',
+    badge: 'bg-theme-info-bg text-theme-info-text border-theme-info-border',
   },
   manager: {
     label: 'Manager',
-    badge: 'bg-purple-100 text-purple-900 border-purple-200',
+    badge: 'bg-theme-primary-subtle text-theme-primary-text border-theme-primary-border',
   },
   cashier: {
     label: 'Cashier',
-    badge: 'bg-blue-100 text-blue-900 border-blue-200',
+    badge: 'bg-theme-info-bg text-theme-info-text border-theme-info-border',
   },
   kitchen: {
     label: 'Kitchen / Barista',
-    badge: 'bg-emerald-50 text-emerald-900 border-emerald-200',
+    badge: 'bg-theme-success-bg text-theme-success-text border-theme-success-border',
   },
   waiter: {
     label: 'Waiter',
-    badge: 'bg-amber-50 text-amber-900 border-amber-200',
+    badge: 'bg-theme-warning-bg text-theme-warning-text border-theme-warning-border',
   },
   inventory_manager: {
     label: 'Inventory Manager',
-    badge: 'bg-cyan-50 text-cyan-900 border-cyan-200',
+    badge: 'bg-theme-info-bg text-theme-info-text border-theme-info-border',
   },
   accountant: {
     label: 'Accountant',
-    badge: 'bg-indigo-50 text-indigo-900 border-indigo-200',
+    badge: 'bg-theme-surface-elevated text-theme-text-primary border-theme-border-strong',
   },
   receptionist: {
     label: 'Receptionist',
-    badge: 'bg-rose-50 text-rose-900 border-rose-200',
+    badge: 'bg-theme-danger-bg text-theme-danger-text border-theme-danger-border',
   },
   staff: {
     label: 'Custom Role',
-    badge: 'bg-stone-100 text-stone-800 border-stone-200',
+    badge: 'bg-theme-surface-elevated text-theme-text-secondary border-theme-border',
   },
 };
 
 export const STATUS_STYLE_MAP = {
   active: {
     label: 'Active',
-    pill: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-    dot: 'bg-emerald-500',
+    pill: 'bg-theme-success-bg text-theme-success-text border-theme-success-border',
+    dot: 'bg-theme-success',
   },
   invited: {
     label: 'Invited',
-    pill: 'bg-amber-50 text-amber-800 border-amber-200',
-    dot: 'bg-amber-500',
+    pill: 'bg-theme-warning-bg text-theme-warning-text border-theme-warning-border',
+    dot: 'bg-theme-warning',
   },
   pending_verification: {
     label: 'Pending Verification',
-    pill: 'bg-sky-50 text-sky-800 border-sky-200',
-    dot: 'bg-sky-500',
+    pill: 'bg-theme-info-bg text-theme-info-text border-theme-info-border',
+    dot: 'bg-theme-info',
   },
   suspended: {
     label: 'Suspended',
-    pill: 'bg-rose-50 text-rose-800 border-rose-200',
-    dot: 'bg-rose-500',
+    pill: 'bg-theme-danger-bg text-theme-danger-text border-theme-danger-border',
+    dot: 'bg-theme-danger',
   },
   inactive: {
     label: 'Inactive',
-    pill: 'bg-stone-100 text-stone-600 border-stone-200',
-    dot: 'bg-stone-400',
+    pill: 'bg-theme-surface-elevated text-theme-text-muted border-theme-border',
+    dot: 'bg-theme-text-muted',
   },
 };
 

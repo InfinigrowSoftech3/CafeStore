@@ -5,6 +5,7 @@ import {
   Layers, Copy, Calendar, Mail, MapPin, Phone, DollarSign, Clock, Check
 } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { CafeLogo } from '@cafe/shared';
 import api from '../../services/api';
 import { env } from '../../config/env';
 
@@ -99,11 +100,7 @@ export default function TenantDrawer({
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="flex h-11 w-11 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#1E3FAE]/15 to-[#D4AF37]/20 border border-[#E6CF7A]/60 text-[#0B1B4D] font-bold text-sm sm:text-base shadow-inner">
-                    {tenant.settings?.logoUrl ? (
-                      <img src={tenant.settings.logoUrl} alt="" className="h-full w-full rounded-2xl object-cover" />
-                    ) : (
-                      tenant.name.slice(0, 2).toUpperCase()
-                    )}
+                    <CafeLogo tenant={tenant} logoUrl={tenant.settings?.logoUrl || ''} name={tenant.name} size={48} roundedClass="rounded-2xl" />
                   </div>
 
                   <div className="min-w-0 truncate">
@@ -137,7 +134,7 @@ export default function TenantDrawer({
                         className="text-[var(--text-muted,#8E9BBF)] hover:text-[#1E3FAE] transition p-0.5 shrink-0"
                         title="Copy live link"
                       >
-                        {copied ? <Check size={11} className="text-emerald-500" /> : <Copy size={11} />}
+                        {copied ? <Check size={11} className="text-[var(--sa-success,#12A37A)]" /> : <Copy size={11} />}
                       </button>
                     </div>
                   </div>
@@ -179,8 +176,8 @@ export default function TenantDrawer({
                   onClick={() => onToggleStatus && onToggleStatus(tenant)}
                   className={`flex items-center justify-center gap-1.5 rounded-xl py-2 px-2 text-xs font-semibold transition ${
                     isSuspended
-                      ? 'border border-emerald-500/30 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
-                      : 'border border-red-500/30 bg-red-50 text-red-700 hover:bg-red-100'
+                      ? 'border border-[var(--sa-success-border,rgba(18,163,122,0.25))] bg-[var(--sa-success-bg,rgba(18,163,122,0.1))] text-[var(--sa-success,#12A37A)] hover:brightness-95'
+                      : 'border border-[var(--danger-border)] bg-[var(--danger-bg)] text-[var(--danger-text)] hover:brightness-95'
                   }`}
                 >
                   <ShieldAlert size={12} /> {isSuspended ? 'Reactivate' : 'Suspend'}
@@ -277,7 +274,7 @@ export default function TenantDrawer({
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="text-[var(--text-muted,#8E9BBF)]">Pure Vegetarian Mode:</span>
-                      <span className="font-semibold text-emerald-600">Active (100% Veg Enforced)</span>
+                      <span className="font-semibold text-[var(--sa-success,#12A37A)]">Active (100% Veg Enforced)</span>
                     </div>
                   </div>
                 </div>

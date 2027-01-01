@@ -12,7 +12,6 @@ import {
   Zap,
   Smartphone,
   Cpu,
-  Layers,
 } from 'lucide-react';
 import {
   QrOrderingMockup,
@@ -146,10 +145,6 @@ export default function ProductsPage() {
         <div className="max-w-site mx-auto px-4 sm:px-6 lg:px-8 space-y-20 lg:space-y-28">
           {/* Page Hero Header */}
           <div className="max-w-3xl mx-auto text-center space-y-4">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#193C32]/8 text-[#193C32] text-xs font-semibold uppercase tracking-wider">
-              <Layers size={13} className="text-[#C47B51]" />
-              <span>INFINIDINE PRODUCT PLATFORM</span>
-            </div>
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-sora font-extrabold text-[#193C32] tracking-tight leading-tight">
               Crafted for hospitality speed.<br />
               <span className="text-[#C47B51]">Connected in real time.</span>

@@ -28,13 +28,13 @@ export default function Input({
         <input
           id={inputId}
           type={type}
-          className={`w-full min-h-[48px] rounded-xl bg-pos-surface border border-pos-border px-3.5 py-3 text-base text-pos-text placeholder-pos-muted/60 transition duration-140 outline-none focus:border-pos-accent focus:ring-2 focus:ring-pos-accent/20 disabled:opacity-40 disabled:cursor-not-allowed ${
+          className={`w-full min-h-[48px] rounded-xl bg-theme-input-bg border border-theme-input-border px-3.5 py-3 text-base text-theme-text-primary placeholder-[var(--theme-input-placeholder)] transition duration-140 outline-none focus:border-theme-primary focus:ring-2 focus:ring-[var(--theme-focus-ring)] disabled:opacity-40 disabled:cursor-not-allowed ${
             Icon ? 'pl-11' : ''
-          } ${error ? 'border-pos-danger focus:border-pos-danger focus:ring-pos-danger/20' : ''} ${className}`}
+          } ${error ? 'border-theme-danger focus:border-theme-danger focus:ring-[var(--theme-danger-bg)]' : ''} ${className}`}
           {...props}
         />
       </div>
-      {error && <p className="text-xs text-pos-danger font-medium mt-0.5">{error}</p>}
+      {error && <p className="text-xs text-theme-danger-text font-medium mt-0.5">{error}</p>}
     </div>
   );
 }

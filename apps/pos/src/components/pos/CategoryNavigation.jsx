@@ -22,7 +22,7 @@ export default function CategoryNavigation({
   return (
     <nav
       aria-label="Product categories"
-      className="flex items-center gap-2 overflow-x-auto border-b border-[#E5E7EB] bg-white px-4 py-2.5 pos-scrollbar shrink-0"
+      className="flex items-center gap-2 overflow-x-auto border-b border-theme-border bg-theme-surface px-4 py-2.5 pos-scrollbar shrink-0"
     >
       <CategoryChip
         name="All Menu"

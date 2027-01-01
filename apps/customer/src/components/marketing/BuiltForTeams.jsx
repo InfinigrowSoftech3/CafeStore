@@ -6,9 +6,6 @@ export default function BuiltForTeams() {
       <div className="max-w-site mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
         {/* Section Header */}
         <div className="max-w-2xl mx-auto text-center space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#193C32]/8 text-[#193C32] text-xs font-semibold uppercase tracking-wider">
-            Role-Optimized Experience
-          </div>
           <h2 className="text-3xl sm:text-4xl font-sora font-extrabold text-[#193C32] tracking-tight">
             Designed for every person in your café ecosystem.
           </h2>

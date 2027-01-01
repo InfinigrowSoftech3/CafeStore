@@ -13,11 +13,11 @@ import { formatMoney } from '../../utils/money';
 import usePageMeta from '../../hooks/usePageMeta';
 
 const STATUS_CONFIG = {
-  pending:   { label: 'Order Received',    color: 'text-[var(--warning-text,#92400E)]', bg: 'bg-[var(--warning-bg,rgba(217,119,6,0.12))]', border: 'border-[var(--warning-border,#FDE68A)]', icon: '📋' },
-  confirmed: { label: 'Order Confirmed',   color: 'text-[var(--primary)]', bg: 'bg-[var(--soft-bg)]', border: 'border-[var(--border)]', icon: '✅' },
-  preparing: { label: 'Being Prepared',    color: 'text-[var(--primary)]', bg: 'bg-[var(--surface-elevated)]', border: 'border-[var(--border)]', icon: '👨‍🍳' },
-  ready:     { label: 'Ready to Serve!',   color: 'text-[var(--success-text,#166534)]',  bg: 'bg-[var(--success-bg,rgba(22,163,74,0.12))]',  border: 'border-[var(--success-border,#86EFAC)]',  icon: '🔔' },
-  completed: { label: 'Served & Enjoyed',  color: 'text-[var(--text-primary)]',   bg: 'bg-[var(--surface-elevated)]',   border: 'border-[var(--border)]',   icon: '🎉' },
+  pending:   { label: 'Order Received',    color: 'text-theme-warning-text', bg: 'bg-theme-warning-bg', border: 'border-theme-warning-border', icon: '📋' },
+  confirmed: { label: 'Order Confirmed',   color: 'text-theme-primary-text', bg: 'bg-theme-primary-subtle', border: 'border-theme-primary-border', icon: '✅' },
+  preparing: { label: 'Being Prepared',    color: 'text-theme-primary-text', bg: 'bg-theme-surface-elevated', border: 'border-theme-border', icon: '👨‍🍳' },
+  ready:     { label: 'Ready to Serve!',   color: 'text-theme-success-text',  bg: 'bg-theme-success-bg',  border: 'border-theme-success-border',  icon: '🔔' },
+  completed: { label: 'Served & Enjoyed',  color: 'text-theme-text-primary',   bg: 'bg-theme-surface-elevated',   border: 'border-theme-border',   icon: '🎉' },
 };
 
 export default function OrderConfirmPage() {
@@ -110,21 +110,21 @@ export default function OrderConfirmPage() {
 
   if (loading) {
     return (
-      <div className="min-h-[100dvh] bg-[#FBF6EF] flex flex-col items-center justify-center p-6 text-center">
-        <div className="w-12 h-12 border-2 border-[#7A3316] border-t-transparent animate-spin mb-3" />
-        <p className="font-display text-lg font-bold text-[#7A3316]">Retrieving order details...</p>
+      <div className="min-h-[100dvh] bg-theme-background flex flex-col items-center justify-center p-6 text-center">
+        <div className="w-12 h-12 rounded-full border-2 border-theme-primary border-t-transparent animate-spin mb-3" />
+        <p className="font-display text-lg font-bold text-theme-primary-text">Retrieving order details...</p>
       </div>
     );
   }
 
   if (!order) {
     return (
-      <div className="min-h-[100dvh] bg-[#FBF6EF] flex flex-col items-center justify-center gap-4 p-8 text-center max-w-md mx-auto">
-        <div className="w-20 h-20 rounded-2xl border border-[#EFE4D6] bg-[#FBF6EF] flex items-center justify-center text-4xl mb-2">
+      <div className="min-h-[100dvh] bg-theme-background flex flex-col items-center justify-center gap-4 p-8 text-center max-w-md mx-auto">
+        <div className="w-20 h-20 rounded-2xl border border-theme-border bg-theme-surface flex items-center justify-center text-4xl mb-2">
           ❓
         </div>
-        <h1 className="font-display text-2xl font-bold text-[#7A3316]">Order not found</h1>
-        <p className="text-stone-500 text-sm">
+        <h1 className="font-display text-2xl font-bold text-theme-primary-text">Order not found</h1>
+        <p className="text-theme-text-secondary text-sm">
           We could not locate this order. Please verify your order link or return to the menu.
         </p>
         <Link to="/menu" className="btn-primary min-h-[46px] px-8 text-xs font-bold uppercase tracking-wider mt-2 rounded-full">
@@ -139,19 +139,19 @@ export default function OrderConfirmPage() {
   const isUnpaidOnlineFailed = order.paymentMethod === 'razorpay' && ['failed', 'cancelled'].includes(order.paymentStatus);
 
   return (
-    <div className="min-h-[100dvh] bg-[#FBF6EF] pb-16">
+    <div className="min-h-[100dvh] bg-theme-background text-theme-text-primary pb-16">
       {/* Status Header */}
-      <div className="relative bg-[#FFFDF9] border-b border-[#EFE4D6] px-6 py-10 text-center overflow-hidden">
+      <div className="relative bg-theme-surface border-b border-theme-border px-6 py-10 text-center overflow-hidden">
         <motion.div
           initial={{ scale: 0, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           transition={{ type: 'spring', damping: 14, stiffness: 300 }}
-          className={`relative z-10 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4 shadow-xl text-white ${
+          className={`relative z-10 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4 shadow-xl ${
             isUnpaidOnlineFailed
-              ? 'bg-red-600 shadow-red-600/20'
+              ? 'bg-theme-danger text-white shadow-red-600/20'
               : isUnpaidOnlinePending
-                ? 'bg-amber-600 shadow-amber-600/20'
-                : 'bg-[#7A3316] shadow-[#7A3316]/20'
+                ? 'bg-theme-warning text-white shadow-amber-600/20'
+                : 'bg-theme-primary text-theme-primary-foreground shadow-theme-primary/20'
           }`}
         >
           {isUnpaidOnlineFailed ? (
@@ -169,7 +169,7 @@ export default function OrderConfirmPage() {
           transition={{ delay: 0.15 }}
           className="relative z-10 max-w-lg mx-auto"
         >
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--soft-bg)] px-3.5 py-1 text-xs font-bold text-[var(--primary)] border border-[var(--border)] mb-2.5">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-theme-primary-subtle px-3.5 py-1 text-xs font-bold text-theme-primary-text border border-theme-primary-border mb-2.5">
             <Sparkles size={13} />
             <span>
               {order.paymentStatus === 'paid'
@@ -181,14 +181,14 @@ export default function OrderConfirmPage() {
                     : 'Cash Order Confirmed'}
             </span>
           </div>
-          <h1 className="font-display text-2xl font-bold text-[#7A3316] tracking-tight">
+          <h1 className="font-display text-2xl font-bold text-theme-primary-text tracking-tight">
             {isUnpaidOnlineFailed
               ? `Payment Not Completed (#${order.orderNumber})`
               : isUnpaidOnlinePending
                 ? `Verifying Payment for #${order.orderNumber}...`
                 : `Order #${order.orderNumber} Confirmed!`}
           </h1>
-          <p className="text-stone-600 text-xs mt-2 leading-relaxed">
+          <p className="text-theme-text-secondary text-xs mt-2 leading-relaxed">
             {isUnpaidOnlineFailed
               ? 'Online payment was unsuccessful. You can retry or choose Cash Payment.'
               : isUnpaidOnlinePending
@@ -201,7 +201,7 @@ export default function OrderConfirmPage() {
             <div className="mt-4">
               <Link
                 to="/checkout"
-                className="inline-flex items-center justify-center rounded-full bg-[#7A3316] px-5 py-2 text-xs font-bold text-white hover:bg-[#5E2610] transition"
+                className="inline-flex items-center justify-center rounded-full bg-theme-primary px-5 py-2 text-xs font-bold text-theme-primary-foreground hover:bg-theme-primary-hover transition"
               >
                 Return to Checkout to Retry or Choose Cash
               </Link>
@@ -213,7 +213,7 @@ export default function OrderConfirmPage() {
       {/* Main Container */}
       <div className="mx-auto max-w-3xl p-4 space-y-4">
         {/* Order Metadata Pills Card */}
-        <div className="card p-4 bg-[#FFFDF9] border border-[#EFE4D6] rounded-2xl shadow-2xs">
+        <div className="card p-4 bg-theme-surface border border-theme-border rounded-2xl shadow-2xs">
           <div className="grid grid-cols-2 gap-3">
             {[
               { label: 'Order #', value: order.orderNumber },
@@ -224,9 +224,9 @@ export default function OrderConfirmPage() {
               },
               { label: order.paymentStatus === 'paid' ? 'Total Paid' : 'Total Amount', value: formatMoney(order.total, order.currency || tenant.currency) },
             ].map(row => (
-              <div key={row.label} className="bg-[#FBF6EF] rounded-xl p-3 border border-[#EFE4D6]">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-stone-400">{row.label}</p>
-                <p className="font-display font-bold text-[#7A3316] text-sm mt-0.5">{row.value}</p>
+              <div key={row.label} className="bg-theme-background rounded-xl p-3 border border-theme-border">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-theme-text-muted">{row.label}</p>
+                <p className="font-display font-bold text-theme-primary-text text-sm mt-0.5">{row.value}</p>
               </div>
             ))}
           </div>
@@ -239,9 +239,9 @@ export default function OrderConfirmPage() {
             <div className="flex-1">
               <div className="flex items-center gap-2">
                 <p className={`font-display text-lg font-bold ${status.color}`}>{status.label}</p>
-                <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="flex h-2 w-2 rounded-full bg-theme-success animate-pulse" />
               </div>
-              <p className="text-stone-600 text-xs flex items-center gap-1.5 mt-0.5 font-medium">
+              <p className="text-theme-text-secondary text-xs flex items-center gap-1.5 mt-0.5 font-medium">
                 <Clock size={12} />
                 <span>Real-time kitchen updates stream automatically</span>
               </p>
@@ -256,7 +256,7 @@ export default function OrderConfirmPage() {
               return (
                 <div key={s} className="flex-1 flex items-center">
                   <div className={`flex-1 h-2 rounded-full transition-all duration-500 ${
-                    done ? 'bg-[#7A3316]' : 'bg-stone-200'
+                    done ? 'bg-theme-primary' : 'bg-theme-surface-elevated border border-theme-border'
                   }`} />
                 </div>
               );
@@ -268,7 +268,7 @@ export default function OrderConfirmPage() {
               const isCurrent = i === currentIdx;
               return (
                 <span key={label} className={`text-[10px] uppercase tracking-wider flex-1 text-center font-bold ${
-                  isCurrent ? 'text-[#7A3316]' : 'text-stone-400'
+                  isCurrent ? 'text-theme-primary-text' : 'text-theme-text-muted'
                 }`}>
                   {label}
                 </span>
@@ -285,12 +285,12 @@ export default function OrderConfirmPage() {
         />
 
         {/* Itemized Order Breakdown */}
-        <div className="card p-5 bg-[#FFFDF9] border border-[#EFE4D6] rounded-2xl space-y-3.5 shadow-2xs">
-          <div className="flex items-center justify-between border-b border-[#EFE4D6] pb-3">
-            <h2 className="font-display text-base font-bold text-[#7A3316]">
+        <div className="card p-5 bg-theme-surface border border-theme-border rounded-2xl space-y-3.5 shadow-2xs">
+          <div className="flex items-center justify-between border-b border-theme-divider pb-3">
+            <h2 className="font-display text-base font-bold text-theme-primary-text">
               Ordered Items
             </h2>
-            <span className="text-xs font-semibold text-stone-500">
+            <span className="text-xs font-semibold text-theme-text-secondary">
               {safeItems.length} {safeItems.length === 1 ? 'item' : 'items'}
             </span>
           </div>
@@ -299,34 +299,34 @@ export default function OrderConfirmPage() {
             {safeItems.map((item, i) => (
               <div key={i} className="flex justify-between items-baseline text-xs">
                 <div className="flex-1 pr-3">
-                  <p className="font-semibold text-[#2B1810]">
-                    {item.name} <span className="text-stone-400 font-normal">× {item.quantity}</span>
+                  <p className="font-semibold text-theme-text-primary">
+                    {item.name} <span className="text-theme-text-muted font-normal">× {item.quantity}</span>
                   </p>
                   {item.addons?.length > 0 && (
-                    <p className="text-[11px] text-stone-500 mt-0.5">
+                    <p className="text-[11px] text-theme-text-secondary mt-0.5">
                       +{item.addons.map(a => a.name).join(', ')}
                     </p>
                   )}
                 </div>
-                <span className="price-tag text-xs font-bold text-[#2B1810] flex-shrink-0">
+                <span className="price-tag text-xs font-bold text-theme-text-primary flex-shrink-0">
                   {formatMoney(item.itemTotal, order.currency || tenant.currency)}
                 </span>
               </div>
             ))}
           </div>
 
-          <div className="border-t border-[#EFE4D6] pt-3 space-y-1.5 text-xs">
-            <div className="flex justify-between text-stone-600">
+          <div className="border-t border-theme-divider pt-3 space-y-1.5 text-xs">
+            <div className="flex justify-between text-theme-text-secondary">
               <span>Subtotal</span>
               <span className="price-tag text-xs">{formatMoney(order.subtotal, order.currency || tenant.currency)}</span>
             </div>
-            <div className="flex justify-between text-stone-600">
+            <div className="flex justify-between text-theme-text-secondary">
               <span>GST ({order.taxRate ?? tenant.taxRate}%)</span>
               <span className="price-tag text-xs">{formatMoney(order.tax, order.currency || tenant.currency)}</span>
             </div>
-            <div className="flex justify-between border-t border-dashed border-[#EFE4D6] pt-2 text-base font-bold text-[#7A3316]">
+            <div className="flex justify-between border-t border-dashed border-theme-border pt-2 text-base font-bold text-theme-primary-text">
               <span>Grand Total</span>
-              <span className="price-tag text-lg text-[#7A3316] font-bold">{formatMoney(order.total, order.currency || tenant.currency)}</span>
+              <span className="price-tag text-lg text-theme-primary-text font-bold">{formatMoney(order.total, order.currency || tenant.currency)}</span>
             </div>
           </div>
         </div>
@@ -343,7 +343,7 @@ export default function OrderConfirmPage() {
 
           <Link
             to={`/track/${orderId}?token=${encodeURIComponent(accessToken)}`}
-            className="min-h-[46px] flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-wider rounded-full bg-[var(--soft-bg)] hover:bg-[var(--surface-elevated)] text-[var(--primary)] border border-[var(--border)] transition-colors shadow-2xs"
+            className="min-h-[46px] flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-wider rounded-full bg-theme-primary-subtle hover:bg-theme-surface-elevated text-theme-primary-text border border-theme-primary-border transition-colors shadow-2xs"
           >
             <Clock size={16} />
             <span>Track Kitchen Live</span>

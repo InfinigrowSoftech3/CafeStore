@@ -216,7 +216,7 @@ export default function ProductsPage() {
       />
 
       {/* Search & Filter Bar */}
-      <div className="rounded-2xl border border-[#E5E7EB]/80 bg-white p-3.5 shadow-xs space-y-3">
+      <div className="rounded-2xl border border-theme-border bg-theme-surface p-3.5 shadow-xs space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           {/* Search */}
           <div className="flex-1 max-w-md">
@@ -244,14 +244,14 @@ export default function ProductsPage() {
               className="flex-1 sm:w-auto sm:min-w-[170px]"
             />
 
-            <div className="flex items-center rounded-xl border border-[#E5E7EB] bg-[#F8FAF9] p-1">
+            <div className="flex items-center rounded-xl border border-theme-border bg-theme-surface-elevated p-1">
               <button
                 type="button"
                 onClick={() => setViewMode('grid')}
                 className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition flex items-center gap-1 ${
                   viewMode === 'grid'
-                    ? 'bg-white text-[#047857] font-bold shadow-xs'
-                    : 'text-[#64748B] hover:text-[#111827]'
+                    ? 'bg-theme-surface text-theme-primary-text font-bold shadow-xs'
+                    : 'text-theme-text-secondary hover:text-theme-text-primary'
                 }`}
                 title="Grid View"
               >
@@ -262,8 +262,8 @@ export default function ProductsPage() {
                 onClick={() => setViewMode('table')}
                 className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition flex items-center gap-1 ${
                   viewMode === 'table'
-                    ? 'bg-white text-[#047857] font-bold shadow-xs'
-                    : 'text-[#64748B] hover:text-[#111827]'
+                    ? 'bg-theme-surface text-theme-primary-text font-bold shadow-xs'
+                    : 'text-theme-text-secondary hover:text-theme-text-primary'
                 }`}
                 title="Table View"
               >
@@ -278,7 +278,7 @@ export default function ProductsPage() {
       {loading ? (
         <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
           {[1, 2, 3, 4, 5, 6].map((i) => (
-            <div key={i} className="h-64 animate-pulse rounded-3xl bg-[#F1F5F3] border border-[#E5E7EB]/60" />
+            <div key={i} className="h-64 animate-pulse rounded-3xl bg-theme-surface-muted border border-theme-border" />
           ))}
         </div>
       ) : filteredProducts.length === 0 ? (
@@ -297,13 +297,13 @@ export default function ProductsPage() {
             return (
               <div
                 key={product._id}
-                className={`flex flex-col justify-between overflow-hidden rounded-3xl border bg-white shadow-xs transition duration-200 hover:shadow-md ${
-                  isAvailable ? 'border-[#E5E7EB]/90' : 'border-[#E5E7EB] bg-[#F8FAF9] opacity-80'
+                className={`flex flex-col justify-between overflow-hidden rounded-3xl border shadow-xs transition duration-200 hover:shadow-md ${
+                  isAvailable ? 'border-theme-border bg-theme-surface' : 'border-theme-border bg-theme-surface-elevated opacity-80'
                 }`}
               >
                 <div>
                   {/* Image with fallback */}
-                  <div className="relative h-44 w-full bg-[#F1F5F3] overflow-hidden">
+                  <div className="relative h-44 w-full bg-theme-surface-muted overflow-hidden">
                     <ImageWithFallback
                       src={product.image}
                       alt={product.name}
@@ -341,25 +341,25 @@ export default function ProductsPage() {
                   <div className="p-4 space-y-2">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <h3 className="font-display text-base font-bold text-espresso-950 leading-snug">
+                        <h3 className="font-display text-base font-bold text-theme-text-primary leading-snug">
                           {product.name}
                         </h3>
-                        <p className="text-xs text-[#64748B] font-medium">
+                        <p className="text-xs text-theme-text-secondary font-medium">
                           {product.category?.name || 'Unassigned'}
                         </p>
                       </div>
-                      <span className="font-mono text-base font-bold text-espresso-950 tabular-nums">
+                      <span className="font-mono text-base font-bold text-theme-text-primary tabular-nums">
                         {formatMoney(product.price, currency)}
                       </span>
                     </div>
 
                     {product.description && (
-                      <p className="text-xs text-[#64748B] line-clamp-2 leading-relaxed">
+                      <p className="text-xs text-theme-text-secondary line-clamp-2 leading-relaxed">
                         {product.description}
                       </p>
                     )}
 
-                    <div className="flex items-center gap-2 pt-1 text-[11px] text-[#94A3B8]">
+                    <div className="flex items-center gap-2 pt-1 text-[11px] text-theme-text-muted">
                       <span className="flex items-center gap-1">
                         <Clock size={11} /> ~{product.prepTime || 10}m
                       </span>
@@ -374,16 +374,16 @@ export default function ProductsPage() {
                 </div>
 
                 {/* Footer Actions */}
-                <div className="border-t border-[#F1F5F9] p-3.5 flex items-center justify-between bg-[#F8FAF9]">
+                <div className="border-t border-theme-divider p-3.5 flex items-center justify-between bg-theme-surface-elevated">
                   <button
                     type="button"
                     onClick={() => toggleAvailability(product)}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold transition text-[#334155] hover:text-[#111827]"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold transition text-theme-text-primary hover:opacity-80"
                   >
                     {isAvailable ? (
-                      <ToggleRight size={20} className="text-emerald-500" />
+                      <ToggleRight size={20} className="text-theme-success" />
                     ) : (
-                      <ToggleLeft size={20} className="text-[#94A3B8]" />
+                      <ToggleLeft size={20} className="text-theme-text-muted" />
                     )}
                     <span>{isAvailable ? 'Available' : 'Unavailable'}</span>
                   </button>
@@ -392,7 +392,7 @@ export default function ProductsPage() {
                     <button
                       type="button"
                       onClick={() => openEdit(product)}
-                      className="rounded-lg border border-[#E5E7EB] bg-white p-1.5 text-[#64748B] hover:bg-[#F8FAF9] shadow-2xs transition"
+                      className="rounded-lg border border-theme-border bg-theme-surface p-1.5 text-theme-text-secondary hover:bg-theme-surface-muted shadow-2xs transition"
                       title="Edit Product"
                     >
                       <Pencil size={13} />
@@ -400,7 +400,7 @@ export default function ProductsPage() {
                     <button
                       type="button"
                       onClick={() => setDeleteConfirm({ isOpen: true, product })}
-                      className="rounded-lg border border-[#E5E7EB] bg-white p-1.5 text-rose-500 hover:bg-rose-50 shadow-2xs transition"
+                      className="rounded-lg border border-theme-border bg-theme-surface p-1.5 text-theme-danger hover:bg-theme-danger-bg shadow-2xs transition"
                       title="Delete Product"
                     >
                       <Trash2 size={13} />
@@ -413,10 +413,10 @@ export default function ProductsPage() {
         </div>
       ) : (
         /* TABLE VIEW */
-        <div className="overflow-hidden rounded-3xl border border-[#E5E7EB]/90 bg-white shadow-xs">
+        <div className="overflow-hidden rounded-3xl border border-theme-border bg-theme-surface shadow-xs">
           <div className="overflow-x-auto touch-scroll">
             <table className="w-full text-left text-xs min-w-[620px]">
-              <thead className="border-b border-[#E5E7EB] bg-[#F8FAF9] font-bold uppercase tracking-wider text-[#94A3B8]">
+              <thead className="border-b border-theme-border bg-theme-surface-elevated font-bold uppercase tracking-wider text-theme-text-muted">
                 <tr>
                   <th className="py-3 px-4">Item</th>
                   <th className="py-3 px-4">Category</th>
@@ -426,12 +426,12 @@ export default function ProductsPage() {
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#F1F5F9]">
+              <tbody className="divide-y divide-theme-divider">
                 {filteredProducts.map((product) => (
-                  <tr key={product._id} className="hover:bg-[#F8FAF9] transition">
+                  <tr key={product._id} className="hover:bg-theme-surface-elevated transition">
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-3">
-                        <div className="h-10 w-10 shrink-0 overflow-hidden rounded-xl border border-[#E5E7EB] bg-[#F1F5F3]">
+                        <div className="h-10 w-10 shrink-0 overflow-hidden rounded-xl border border-theme-border bg-theme-surface-muted">
                           <ImageWithFallback
                             src={product.image}
                             alt={product.name}
@@ -441,23 +441,23 @@ export default function ProductsPage() {
                         </div>
                         <div>
                           <div className="flex items-center gap-1.5">
-                            <span className="font-semibold text-[var(--text-primary)]">{product.name}</span>
+                            <span className="font-semibold text-theme-text-primary">{product.name}</span>
                           </div>
                           {product.popular && (
-                            <span className="inline-flex items-center gap-1 text-[11px] text-[var(--warning-text)] font-medium mt-0.5">
+                            <span className="inline-flex items-center gap-1 text-[11px] text-theme-warning-text font-medium mt-0.5">
                               <Star size={11} className="fill-current" /> Bestseller
                             </span>
                           )}
                         </div>
                       </div>
                     </td>
-                    <td className="py-3 px-4 text-[#64748B]">
+                    <td className="py-3 px-4 text-theme-text-secondary">
                       {product.category?.name || 'Unassigned'}
                     </td>
-                    <td className="py-3 px-4 font-bold text-[#111827] tabular-nums font-mono">
+                    <td className="py-3 px-4 font-bold text-theme-text-primary tabular-nums font-mono">
                       {formatMoney(product.price, currency)}
                     </td>
-                    <td className="py-3 px-4 text-[#64748B]">
+                    <td className="py-3 px-4 text-theme-text-secondary">
                       ~{product.prepTime || 10} min
                     </td>
                     <td className="py-3 px-4">
@@ -466,11 +466,11 @@ export default function ProductsPage() {
                         onClick={() => toggleAvailability(product)}
                         className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold border ${
                           product.available
-                            ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                            : 'bg-[#F1F5F3] text-[#64748B] border-[#E5E7EB]'
+                            ? 'bg-theme-success-bg text-theme-success-text border-theme-success-border'
+                            : 'bg-theme-surface-muted text-theme-text-secondary border-theme-border'
                         }`}
                       >
-                        <span className={`h-1.5 w-1.5 rounded-full ${product.available ? 'bg-emerald-500' : 'bg-stone-400'}`} />
+                        <span className={`h-1.5 w-1.5 rounded-full ${product.available ? 'bg-theme-success' : 'bg-theme-text-muted'}`} />
                         {product.available ? 'Available' : 'Hidden'}
                       </button>
                     </td>
@@ -479,14 +479,14 @@ export default function ProductsPage() {
                         <button
                           type="button"
                           onClick={() => openEdit(product)}
-                          className="rounded-lg p-1.5 text-[#64748B] hover:bg-[#F1F5F3]"
+                          className="rounded-lg p-1.5 text-theme-text-secondary hover:bg-theme-surface-muted"
                         >
                           <Pencil size={14} />
                         </button>
                         <button
                           type="button"
                           onClick={() => setDeleteConfirm({ isOpen: true, product })}
-                          className="rounded-lg p-1.5 text-rose-500 hover:bg-rose-50"
+                          className="rounded-lg p-1.5 text-theme-danger hover:bg-theme-danger-bg"
                         >
                           <Trash2 size={14} />
                         </button>
@@ -512,7 +512,7 @@ export default function ProductsPage() {
             <button
               type="button"
               onClick={() => setShowDrawer(false)}
-              className="rounded-xl border border-[#E5E7EB] px-4 py-2 text-xs font-semibold text-[#64748B] hover:bg-[#F8FAF9] transition"
+              className="rounded-xl border border-theme-border px-4 py-2 text-xs font-semibold text-theme-text-secondary hover:bg-theme-surface-elevated transition"
             >
               Cancel
             </button>
@@ -539,7 +539,7 @@ export default function ProductsPage() {
           {/* Name & Category */}
           <div className="space-y-3">
             <div>
-              <label className="block text-xs font-semibold text-[#334155] mb-1">
+              <label className="block text-xs font-semibold text-theme-text-primary mb-1">
                 Product Name *
               </label>
               <input
@@ -548,19 +548,19 @@ export default function ProductsPage() {
                 value={form.name}
                 onChange={(e) => setForm((cur) => ({ ...cur, name: e.target.value }))}
                 placeholder="e.g. Classic Cappuccino, Paneer Tikka Croissant..."
-                className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-sm focus:border-[#047857] focus:outline-none focus:ring-1 focus:ring-[#047857]"
+                className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-3 py-2 text-sm text-theme-text-primary focus:border-theme-primary focus:outline-none focus:ring-1 focus:ring-theme-primary"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#334155] mb-1">
+              <label className="block text-xs font-semibold text-theme-text-primary mb-1">
                 Category *
               </label>
               <select
                 required
                 value={form.category}
                 onChange={(e) => setForm((cur) => ({ ...cur, category: e.target.value }))}
-                className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-sm focus:border-[#047857] focus:outline-none focus:ring-1 focus:ring-[#047857]"
+                className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-3 py-2 text-sm text-theme-text-primary focus:border-theme-primary focus:outline-none focus:ring-1 focus:ring-theme-primary"
               >
                 <option value="">Select category...</option>
                 {categories.map((c) => (
@@ -572,7 +572,7 @@ export default function ProductsPage() {
             {/* Price & Prep time */}
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-[#334155] mb-1">
+                <label className="block text-xs font-semibold text-theme-text-primary mb-1">
                   Base Price ({currency}) *
                 </label>
                 <input
@@ -583,11 +583,11 @@ export default function ProductsPage() {
                   value={form.price}
                   onChange={(e) => setForm((cur) => ({ ...cur, price: e.target.value }))}
                   placeholder="249"
-                  className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-sm focus:border-[#047857] focus:outline-none focus:ring-1 focus:ring-[#047857]"
+                  className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-3 py-2 text-sm text-theme-text-primary focus:border-theme-primary focus:outline-none focus:ring-1 focus:ring-theme-primary"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-[#334155] mb-1">
+                <label className="block text-xs font-semibold text-theme-text-primary mb-1">
                   Prep Time (minutes)
                 </label>
                 <input
@@ -596,13 +596,13 @@ export default function ProductsPage() {
                   max="120"
                   value={form.prepTime}
                   onChange={(e) => setForm((cur) => ({ ...cur, prepTime: e.target.value }))}
-                  className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-sm focus:border-[#047857] focus:outline-none focus:ring-1 focus:ring-[#047857]"
+                  className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-3 py-2 text-sm text-theme-text-primary focus:border-theme-primary focus:outline-none focus:ring-1 focus:ring-theme-primary"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#334155] mb-1">
+              <label className="block text-xs font-semibold text-theme-text-primary mb-1">
                 Description
               </label>
               <textarea
@@ -610,21 +610,21 @@ export default function ProductsPage() {
                 value={form.description}
                 onChange={(e) => setForm((cur) => ({ ...cur, description: e.target.value }))}
                 placeholder="Crispy artisan sourdough toast topped with spiced Hass avocado and pomegranate pearls..."
-                className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-sm focus:border-[#047857] focus:outline-none focus:ring-1 focus:ring-[#047857]"
+                className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-3 py-2 text-sm text-theme-text-primary focus:border-theme-primary focus:outline-none focus:ring-1 focus:ring-theme-primary"
               />
             </div>
           </div>
 
           {/* Variants / Sizes */}
-          <div className="rounded-2xl border border-[#E5E7EB] p-3.5 space-y-2 bg-[#F8FAF9]">
+          <div className="rounded-2xl border border-theme-border p-3.5 space-y-2 bg-theme-surface-elevated">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-[#334155] uppercase tracking-wider">
+              <span className="text-xs font-bold text-theme-text-primary uppercase tracking-wider">
                 Sizes & Portions
               </span>
               <button
                 type="button"
                 onClick={() => setForm((cur) => ({ ...cur, variants: [...cur.variants, { name: '', price: '' }] }))}
-                className="text-xs font-bold text-[#047857] hover:underline"
+                className="text-xs font-bold text-theme-primary-text hover:underline"
               >
                 + Add size
               </button>
@@ -639,7 +639,7 @@ export default function ProductsPage() {
                     ...cur,
                     variants: cur.variants.map((it, idx) => idx === i ? { ...it, name: e.target.value } : it)
                   }))}
-                  className="flex-1 rounded-xl border border-[#E5E7EB] bg-white px-3 py-1.5 text-xs focus:border-[#047857] focus:outline-none focus:ring-1 focus:ring-[#047857]"
+                  className="flex-1 rounded-xl border border-theme-input-border bg-theme-input-bg px-3 py-1.5 text-xs text-theme-text-primary focus:border-theme-primary focus:outline-none focus:ring-1 focus:ring-theme-primary"
                 />
                 <input
                   type="number"
@@ -649,12 +649,12 @@ export default function ProductsPage() {
                     ...cur,
                     variants: cur.variants.map((it, idx) => idx === i ? { ...it, price: e.target.value } : it)
                   }))}
-                  className="w-24 rounded-xl border border-[#E5E7EB] bg-white px-3 py-1.5 text-xs focus:border-[#047857] focus:outline-none focus:ring-1 focus:ring-[#047857]"
+                  className="w-24 rounded-xl border border-theme-input-border bg-theme-input-bg px-3 py-1.5 text-xs text-theme-text-primary focus:border-theme-primary focus:outline-none focus:ring-1 focus:ring-theme-primary"
                 />
                 <button
                   type="button"
                   onClick={() => setForm((cur) => ({ ...cur, variants: cur.variants.filter((_, idx) => idx !== i) }))}
-                  className="p-1.5 text-[#94A3B8] hover:text-red-500"
+                  className="p-1.5 text-theme-text-muted hover:text-theme-danger"
                 >
                   <X size={15} />
                 </button>
@@ -663,15 +663,15 @@ export default function ProductsPage() {
           </div>
 
           {/* Add-ons */}
-          <div className="rounded-2xl border border-[#E5E7EB] p-3.5 space-y-2 bg-[#F8FAF9]">
+          <div className="rounded-2xl border border-theme-border p-3.5 space-y-2 bg-theme-surface-elevated">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-[#334155] uppercase tracking-wider">
+              <span className="text-xs font-bold text-theme-text-primary uppercase tracking-wider">
                 Add-ons / Customizations
               </span>
               <button
                 type="button"
                 onClick={() => setForm((cur) => ({ ...cur, addons: [...cur.addons, { name: '', price: '' }] }))}
-                className="text-xs font-bold text-[#047857] hover:underline"
+                className="text-xs font-bold text-theme-primary-text hover:underline"
               >
                 + Add add-on
               </button>
@@ -686,7 +686,7 @@ export default function ProductsPage() {
                     ...cur,
                     addons: cur.addons.map((it, idx) => idx === i ? { ...it, name: e.target.value } : it)
                   }))}
-                  className="flex-1 rounded-xl border border-[#E5E7EB] bg-white px-3 py-1.5 text-xs focus:border-[#047857] focus:outline-none focus:ring-1 focus:ring-[#047857]"
+                  className="flex-1 rounded-xl border border-theme-input-border bg-theme-input-bg px-3 py-1.5 text-xs text-theme-text-primary focus:border-theme-primary focus:outline-none focus:ring-1 focus:ring-theme-primary"
                 />
                 <input
                   type="number"
@@ -696,12 +696,12 @@ export default function ProductsPage() {
                     ...cur,
                     addons: cur.addons.map((it, idx) => idx === i ? { ...it, price: e.target.value } : it)
                   }))}
-                  className="w-24 rounded-xl border border-[#E5E7EB] bg-white px-3 py-1.5 text-xs focus:border-[#047857] focus:outline-none focus:ring-1 focus:ring-[#047857]"
+                  className="w-24 rounded-xl border border-theme-input-border bg-theme-input-bg px-3 py-1.5 text-xs text-theme-text-primary focus:border-theme-primary focus:outline-none focus:ring-1 focus:ring-theme-primary"
                 />
                 <button
                   type="button"
                   onClick={() => setForm((cur) => ({ ...cur, addons: cur.addons.filter((_, idx) => idx !== i) }))}
-                  className="p-1.5 text-[#94A3B8] hover:text-red-500"
+                  className="p-1.5 text-theme-text-muted hover:text-theme-danger"
                 >
                   <X size={15} />
                 </button>
@@ -711,21 +711,21 @@ export default function ProductsPage() {
 
           {/* Flags */}
           <div className="flex items-center gap-4 pt-1">
-            <label className="flex items-center gap-2 text-xs font-semibold text-[#334155] cursor-pointer">
+            <label className="flex items-center gap-2 text-xs font-semibold text-theme-text-primary cursor-pointer">
               <input
                 type="checkbox"
                 checked={form.available}
                 onChange={(e) => setForm((cur) => ({ ...cur, available: e.target.checked }))}
-                className="rounded border-[#D1D5DB] text-[#047857] focus:ring-[#047857]"
+                className="rounded border-theme-border-strong text-theme-primary focus:ring-theme-primary"
               />
               Available for Ordering
             </label>
-            <label className="flex items-center gap-2 text-xs font-semibold text-[#334155] cursor-pointer">
+            <label className="flex items-center gap-2 text-xs font-semibold text-theme-text-primary cursor-pointer">
               <input
                 type="checkbox"
                 checked={form.popular}
                 onChange={(e) => setForm((cur) => ({ ...cur, popular: e.target.checked }))}
-                className="rounded border-[#D1D5DB] text-[#047857] focus:ring-[#047857]"
+                className="rounded border-theme-border-strong text-theme-primary focus:ring-theme-primary"
               />
               Mark as Bestseller
             </label>

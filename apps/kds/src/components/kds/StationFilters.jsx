@@ -11,9 +11,9 @@ export function KitchenStationFilter({
     <div
       role="group"
       aria-label="Kitchen station filters"
-      className="flex flex-wrap items-center gap-2 rounded-2xl border border-[var(--color-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)] px-3 py-2 shadow-[0_1px_2px_rgba(17,24,39,0.03)]"
+      className="flex flex-wrap items-center gap-2 rounded-2xl border border-theme-border bg-theme-surface px-3 py-2 shadow-[0_1px_2px_rgba(17,24,39,0.03)]"
     >
-      <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--color-text-secondary,#64748B)] px-1">
+      <span className="text-[11px] font-bold uppercase tracking-wider text-theme-text-secondary px-1">
         Station:
       </span>
 
@@ -31,18 +31,18 @@ export function KitchenStationFilter({
             aria-pressed={isActive}
             className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors duration-150 border ${
               isActive
-                ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-primary-foreground,#FFFFFF)] shadow-xs cursor-pointer'
+                ? 'border-theme-primary bg-theme-primary text-theme-primary-foreground shadow-xs cursor-pointer'
                 : disabled
-                ? 'border-[var(--color-border,#E5E7EB)] bg-[var(--button-disabled-background,#F1F5F9)] text-[var(--color-text-secondary,#94A3B8)] cursor-not-allowed'
-                : 'border-[var(--color-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)] text-[var(--sidebar-icon,#334155)] hover:border-[var(--color-primary-border)] hover:bg-[var(--color-primary-soft)] hover:text-[var(--color-primary)] cursor-pointer'
+                ? 'border-theme-border bg-theme-surface-muted text-theme-text-muted cursor-not-allowed'
+                : 'border-theme-border bg-theme-surface text-theme-text-secondary hover:border-theme-primary-border hover:bg-theme-primary-subtle hover:text-theme-primary-text cursor-pointer'
             }`}
           >
             <span>{station.shortLabel}</span>
             <span
               className={`inline-flex h-4 min-w-[18px] items-center justify-center rounded-full px-1 text-[10px] font-bold tabular-nums ${
                 isActive
-                  ? 'bg-white/20 text-white'
-                  : 'bg-[var(--color-surface-secondary,#F1F5F9)] text-[var(--color-text-secondary,#64748B)]'
+                  ? 'bg-white/20 text-theme-primary-foreground'
+                  : 'bg-theme-surface-muted text-theme-text-secondary'
               }`}
             >
               {count}
@@ -52,7 +52,7 @@ export function KitchenStationFilter({
       })}
 
       {!canSwitchStation && (
-        <span className="ml-auto inline-flex items-center gap-1 text-[11px] font-medium text-[#64748B] px-2">
+        <span className="ml-auto inline-flex items-center gap-1 text-[11px] font-medium text-theme-text-secondary px-2">
           <Lock size={11} />
           Station locked to role
         </span>

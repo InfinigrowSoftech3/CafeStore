@@ -20,8 +20,8 @@ function Alert({ type, message }) {
       animate={{ opacity: 1, y: 0 }}
       className={`flex items-center gap-2.5 rounded-xl border px-4 py-3 text-sm font-medium ${
         isError
-          ? 'border-red-200 bg-red-50 text-red-700'
-          : 'border-emerald-200 bg-emerald-50 text-emerald-700'
+          ? 'border-theme-danger-border bg-theme-danger-bg text-theme-danger-text'
+          : 'border-theme-success-border bg-theme-success-bg text-theme-success-text'
       }`}
     >
       {isError ? <AlertCircle size={16} /> : <CheckCircle2 size={16} />}
@@ -34,7 +34,7 @@ function PasswordInput({ id, label, value, onChange, placeholder }) {
   const [show, setShow] = useState(false);
   return (
     <div className="space-y-1.5">
-      <label htmlFor={id} className="block text-xs font-semibold text-espresso-800 uppercase tracking-wider">
+      <label htmlFor={id} className="block text-xs font-semibold text-theme-text-secondary uppercase tracking-wider">
         {label}
       </label>
       <div className="relative">
@@ -44,12 +44,12 @@ function PasswordInput({ id, label, value, onChange, placeholder }) {
           value={value}
           onChange={onChange}
           placeholder={placeholder}
-          className="w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAF9] px-4 py-2.5 pr-11 text-sm text-[#111827] outline-none ring-brew-400 transition placeholder:text-[#94A3B8] focus:border-brew-400 focus:ring-2"
+          className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-4 py-2.5 pr-11 text-sm text-theme-text-primary outline-none ring-theme-primary/30 transition placeholder:text-theme-text-muted focus:border-theme-primary focus:ring-2"
         />
         <button
           type="button"
           onClick={() => setShow((s) => !s)}
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8] transition hover:text-[#64748B]"
+          className="absolute right-3 top-1/2 -translate-y-1/2 text-theme-text-muted transition hover:text-theme-text-secondary"
           aria-label={show ? 'Hide password' : 'Show password'}
         >
           {show ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -334,10 +334,10 @@ export default function ProfilePage() {
   /* password strength */
   const pwStrength = (() => {
     if (!newPw) return null;
-    if (newPw.length < 6) return { label: 'Weak', color: 'bg-red-400', pct: '25%' };
-    if (newPw.length < 10) return { label: 'Fair', color: 'bg-amber-400', pct: '50%' };
-    if (newPw.length < 14) return { label: 'Good', color: 'bg-brew-400', pct: '75%' };
-    return { label: 'Strong', color: 'bg-emerald-500', pct: '100%' };
+    if (newPw.length < 6) return { label: 'Weak', color: 'bg-[var(--theme-danger)]', pct: '25%' };
+    if (newPw.length < 10) return { label: 'Fair', color: 'bg-[var(--theme-warning)]', pct: '50%' };
+    if (newPw.length < 14) return { label: 'Good', color: 'bg-theme-primary/70', pct: '75%' };
+    return { label: 'Strong', color: 'bg-[var(--theme-success)]', pct: '100%' };
   })();
 
   return (
@@ -346,50 +346,50 @@ export default function ProfilePage() {
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative overflow-hidden rounded-2xl bg-espresso-900 p-4 text-white shadow-soft sm:rounded-3xl sm:p-7"
+        className="relative overflow-hidden rounded-2xl border border-theme-border bg-theme-surface p-4 text-theme-text-primary shadow-soft sm:rounded-3xl sm:p-7"
       >
         {/* decorative background glow */}
-        <div className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-brew-500/20 blur-2xl" />
-        <div className="pointer-events-none absolute -bottom-16 -right-4 h-64 w-64 rounded-full bg-espresso-800/40 blur-xl" />
+        <div className="pointer-events-none absolute -right-12 -top-12 h-56 w-56 rounded-full bg-theme-primary/15 blur-2xl" />
+        <div className="pointer-events-none absolute -bottom-16 -right-4 h-64 w-64 rounded-full bg-theme-secondary/10 blur-xl" />
 
         <div className="relative flex flex-col gap-6 sm:flex-row sm:items-center">
           {/* avatar */}
-          <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-brew-600 font-display text-3xl font-bold text-white shadow-md ring-4 ring-brew-500/30">
+          <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-theme-primary font-display text-3xl font-bold text-theme-primary-foreground shadow-md ring-4 ring-theme-primary/20">
             {initials}
           </div>
 
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2.5">
-              <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight">{user?.name || 'Admin'}</h2>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-brew-500/25 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-amber-100 border border-brew-300/40">
+              <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-theme-text-primary">{user?.name || 'Admin'}</h2>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-theme-primary-subtle px-3 py-1 text-xs font-semibold uppercase tracking-wider text-theme-primary-text border border-theme-primary-border">
                 <Crown size={12} />
                 {user?.role || 'owner'}
               </span>
             </div>
-            <div className="mt-1 break-all text-sm text-espresso-100">{user?.email}</div>
+            <div className="mt-1 break-all text-sm text-theme-text-secondary">{user?.email}</div>
           </div>
         </div>
 
         {/* stat row */}
         <div className="relative mt-5 grid grid-cols-1 gap-2.5 sm:mt-6 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3">
-          <div className="rounded-2xl bg-espresso-800/85 px-4 py-3 border border-espresso-700/80 backdrop-blur-sm">
-            <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-espresso-100">
+          <div className="rounded-2xl bg-theme-surface-elevated px-4 py-3 border border-theme-border">
+            <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-theme-text-muted">
               <Shield size={11} /> Access Role
             </div>
-            <div className="mt-1 text-sm font-semibold text-white capitalize">{user?.role || 'Owner'}</div>
+            <div className="mt-1 text-sm font-semibold text-theme-text-primary capitalize">{user?.role || 'Owner'}</div>
           </div>
-          <div className="rounded-2xl bg-espresso-800/85 px-4 py-3 border border-espresso-700/80 backdrop-blur-sm">
-            <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-espresso-100">
+          <div className="rounded-2xl bg-theme-surface-elevated px-4 py-3 border border-theme-border">
+            <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-theme-text-muted">
               <CalendarDays size={11} /> Member Since
             </div>
-            <div className="mt-1 text-sm font-semibold text-white">{memberSince}</div>
+            <div className="mt-1 text-sm font-semibold text-theme-text-primary">{memberSince}</div>
           </div>
-          <div className="rounded-2xl bg-espresso-800/85 px-4 py-3 border border-espresso-700/80 backdrop-blur-sm sm:col-span-2 lg:col-span-1">
-            <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-espresso-100">
+          <div className="rounded-2xl bg-theme-surface-elevated px-4 py-3 border border-theme-border sm:col-span-2 lg:col-span-1">
+            <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-theme-text-muted">
               <CheckCircle2 size={11} /> Account Status
             </div>
-            <div className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-emerald-400">
-              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+            <div className="mt-1 flex items-center gap-1.5 text-sm font-semibold text-theme-success-text">
+              <span className="h-2 w-2 rounded-full bg-[var(--theme-success)] animate-pulse" />
               Active & Verified
             </div>
           </div>
@@ -401,15 +401,15 @@ export default function ProfilePage() {
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.05 }}
-        className="rounded-2xl border border-[#E5E7EB]/80 bg-white p-4 shadow-soft sm:rounded-3xl sm:p-6 lg:p-7"
+        className="rounded-2xl border border-theme-border bg-theme-surface p-4 shadow-soft sm:rounded-3xl sm:p-6 lg:p-7"
       >
         <div className="mb-5 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-brew-50 text-brew-600">
+          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-theme-primary-subtle text-theme-primary-text">
             <User size={20} />
           </div>
           <div>
-            <h3 className="font-display text-lg font-bold text-espresso-950">Personal Information</h3>
-            <p className="text-xs text-[#64748B]">Update your account name and contact email address</p>
+            <h3 className="font-display text-lg font-bold text-theme-text-primary">Personal Information</h3>
+            <p className="text-xs text-theme-text-secondary">Update your account name and contact email address</p>
           </div>
         </div>
 
@@ -419,11 +419,11 @@ export default function ProfilePage() {
           <div className="grid gap-4 sm:grid-cols-2">
             {/* Name */}
             <div className="space-y-1.5">
-              <label htmlFor="profile-name" className="block text-xs font-semibold text-espresso-800 uppercase tracking-wider">
+              <label htmlFor="profile-name" className="block text-xs font-semibold text-theme-text-secondary uppercase tracking-wider">
                 Full Name
               </label>
               <div className="relative">
-                <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8]">
+                <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-theme-text-muted">
                   <User size={15} />
                 </span>
                 <input
@@ -432,18 +432,18 @@ export default function ProfilePage() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Your full name"
-                  className="w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAF9] py-2.5 pl-9 pr-4 text-sm text-[#111827] outline-none ring-brew-400 transition placeholder:text-[#94A3B8] focus:border-brew-400 focus:ring-2 focus:bg-white"
+                  className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg py-2.5 pl-9 pr-4 text-sm text-theme-text-primary outline-none ring-theme-primary/30 transition placeholder:text-theme-text-muted focus:border-theme-primary focus:ring-2"
                 />
               </div>
             </div>
 
             {/* Email */}
             <div className="space-y-1.5">
-              <label htmlFor="profile-email" className="block text-xs font-semibold text-espresso-800 uppercase tracking-wider">
+              <label htmlFor="profile-email" className="block text-xs font-semibold text-theme-text-secondary uppercase tracking-wider">
                 Email Address
               </label>
               <div className="relative">
-                <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8]">
+                <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-theme-text-muted">
                   <Mail size={15} />
                 </span>
                 <input
@@ -452,7 +452,7 @@ export default function ProfilePage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAF9] py-2.5 pl-9 pr-4 text-sm text-[#111827] outline-none ring-brew-400 transition placeholder:text-[#94A3B8] focus:border-brew-400 focus:ring-2 focus:bg-white"
+                  className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg py-2.5 pl-9 pr-4 text-sm text-theme-text-primary outline-none ring-theme-primary/30 transition placeholder:text-theme-text-muted focus:border-theme-primary focus:ring-2"
                 />
               </div>
             </div>
@@ -476,15 +476,15 @@ export default function ProfilePage() {
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
-        className="rounded-2xl border border-[#E5E7EB]/80 bg-white p-4 shadow-soft sm:rounded-3xl sm:p-6 lg:p-7"
+        className="rounded-2xl border border-theme-border bg-theme-surface p-4 shadow-soft sm:rounded-3xl sm:p-6 lg:p-7"
       >
         <div className="mb-5 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-amber-50 text-amber-600">
+          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-theme-warning-bg text-theme-warning-text">
             <KeyRound size={20} />
           </div>
           <div>
-            <h3 className="font-display text-lg font-bold text-espresso-950">Change Security Password</h3>
-            <p className="text-xs text-[#64748B]">Ensure your administrative console is safeguarded with a strong password</p>
+            <h3 className="font-display text-lg font-bold text-theme-text-primary">Change Security Password</h3>
+            <p className="text-xs text-theme-text-secondary">Ensure your administrative console is safeguarded with a strong password</p>
           </div>
         </div>
 
@@ -511,11 +511,11 @@ export default function ProfilePage() {
               {/* strength bar */}
               {pwStrength && (
                 <div>
-                  <div className="mb-1 flex items-center justify-between text-[11px] font-medium text-[#64748B]">
+                  <div className="mb-1 flex items-center justify-between text-[11px] font-medium text-theme-text-secondary">
                     <span>Password Strength</span>
-                    <span className="font-semibold text-[#334155]">{pwStrength.label}</span>
+                    <span className="font-semibold text-theme-text-primary">{pwStrength.label}</span>
                   </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-stone-200">
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-theme-surface-muted">
                     <div
                       className={`h-full rounded-full transition-all duration-300 ${pwStrength.color}`}
                       style={{ width: pwStrength.pct }}
@@ -538,7 +538,7 @@ export default function ProfilePage() {
             <button
               type="submit"
               disabled={pwSaving}
-              className="rounded-xl bg-amber-600 px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-amber-700 shadow-sm flex items-center gap-2 disabled:cursor-wait disabled:opacity-60"
+              className="btn-primary rounded-xl px-5 py-2.5 text-xs font-semibold shadow-sm flex items-center gap-2 disabled:cursor-wait disabled:opacity-60"
             >
               <Lock size={14} />
               {pwSaving ? 'Changing…' : 'Update Password'}
@@ -552,34 +552,34 @@ export default function ProfilePage() {
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.15 }}
-        className="rounded-2xl border border-[#E5E7EB]/80 bg-white p-4 shadow-soft sm:rounded-3xl sm:p-6 lg:p-7"
+        className="rounded-2xl border border-theme-border bg-theme-surface p-4 shadow-soft sm:rounded-3xl sm:p-6 lg:p-7"
       >
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-theme-success-bg text-theme-success-text">
               <ShieldCheck size={20} />
             </div>
             <div>
-              <h3 className="font-display text-lg font-bold text-espresso-950">Two-Factor Authentication (2FA)</h3>
-              <p className="text-xs text-[#64748B]">Protect your café revenue and staff data with Google Authenticator or Authy</p>
+              <h3 className="font-display text-lg font-bold text-theme-text-primary">Two-Factor Authentication (2FA)</h3>
+              <p className="text-xs text-theme-text-secondary">Protect your café revenue and staff data with Google Authenticator or Authy</p>
             </div>
           </div>
           <span
             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold border ${
               twoFactorStatus === 'enabled'
-                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                ? 'bg-theme-success-bg text-theme-success-text border-theme-success-border'
                 : twoFactorStatus === 'disabled'
-                ? 'bg-amber-50 text-amber-700 border-amber-200'
-                : 'bg-[#F1F5F3] text-[#64748B] border-[#E5E7EB]'
+                ? 'bg-theme-warning-bg text-theme-warning-text border-theme-warning-border'
+                : 'bg-theme-surface-muted text-theme-text-secondary border-theme-border'
             }`}
           >
             <span
               className={`h-1.5 w-1.5 rounded-full ${
                 twoFactorStatus === 'enabled'
-                  ? 'bg-emerald-500'
+                  ? 'bg-[var(--theme-success)]'
                   : twoFactorStatus === 'disabled'
-                  ? 'bg-amber-500'
-                  : 'bg-stone-400'
+                  ? 'bg-[var(--theme-warning)]'
+                  : 'bg-theme-text-muted'
               }`}
             />
             {twoFactorStatus === 'enabled' ? 'Configured' : twoFactorStatus === 'disabled' ? 'Disabled' : 'Not Configured'}
@@ -590,8 +590,8 @@ export default function ProfilePage() {
 
         {/* State A: Not Configured */}
         {twoFactorStatus === 'not_configured' && !twoFactorSetup && (
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-[#F8FAF9] border border-[#E5E7EB]/80">
-            <p className="text-xs text-[#64748B] max-w-lg">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-theme-surface-elevated border border-theme-border">
+            <p className="text-xs text-theme-text-secondary max-w-lg">
               Add a second verification code during login. Recommended for Owner and Manager accounts to prevent unauthorized access to payouts and billing.
             </p>
             <button
@@ -607,33 +607,33 @@ export default function ProfilePage() {
 
         {/* Setup flow in progress */}
         {twoFactorSetup && twoFactorStatus === 'not_configured' && (
-          <div className="space-y-4 rounded-2xl bg-[#F8FAF9] border border-[#E5E7EB]/80 p-5 animate-in fade-in duration-200">
-            <p className="text-xs text-[#334155] font-medium">
+          <div className="space-y-4 rounded-2xl bg-theme-surface-elevated border border-theme-border p-5 animate-in fade-in duration-200">
+            <p className="text-xs text-theme-text-secondary font-medium">
               1. Scan this QR code in Google Authenticator or Authy, then enter the generated 6-digit verification code below:
             </p>
             <div className="flex flex-col sm:flex-row items-center gap-6">
               <img
                 src={twoFactorSetup.qrCode}
                 alt="Authenticator QR code"
-                className="h-44 w-44 rounded-2xl border border-[#E5E7EB] bg-white p-2 shadow-xs"
+                className="h-44 w-44 rounded-2xl border border-theme-border bg-white p-2 shadow-xs"
               />
               <div className="space-y-3 flex-1 w-full">
                 <div>
-                  <span className="text-[11px] font-semibold text-[#64748B] uppercase tracking-wider">Manual Secret Key:</span>
-                  <div className="mt-1 flex items-center justify-between gap-2 rounded-xl bg-white p-2.5 font-mono text-xs text-[#111827] border border-[#E5E7EB]">
+                  <span className="text-[11px] font-semibold text-theme-text-secondary uppercase tracking-wider">Manual Secret Key:</span>
+                  <div className="mt-1 flex items-center justify-between gap-2 rounded-xl bg-theme-surface p-2.5 font-mono text-xs text-theme-text-primary border border-theme-border">
                     <span className="break-all">{twoFactorSetup.secret}</span>
                     <button
                       type="button"
                       onClick={() => copySecretToClipboard(twoFactorSetup.secret)}
-                      className="shrink-0 p-1 rounded-md text-[#94A3B8] hover:text-[#334155] hover:bg-[#F1F5F3] transition"
+                      className="shrink-0 p-1 rounded-md text-theme-text-muted hover:text-theme-text-primary hover:bg-theme-surface-muted transition"
                       title="Copy Secret"
                     >
-                      {copiedSecret ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} />}
+                      {copiedSecret ? <Check size={14} className="text-theme-success-text" /> : <Copy size={14} />}
                     </button>
                   </div>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#334155] mb-1">
+                  <label className="block text-xs font-semibold text-theme-text-secondary mb-1">
                     Enter 6-digit Code:
                   </label>
                   <input
@@ -642,7 +642,7 @@ export default function ProfilePage() {
                     value={twoFactorCode}
                     onChange={(e) => setTwoFactorCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                     placeholder="000000"
-                    className="w-full max-w-xs rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-sm font-mono tracking-widest focus:outline-none focus:border-brew-500"
+                    className="w-full max-w-xs rounded-xl border border-theme-input-border bg-theme-input-bg text-theme-text-primary px-3 py-2 text-sm font-mono tracking-widest focus:outline-none focus:border-theme-primary"
                     maxLength={6}
                   />
                 </div>
@@ -674,14 +674,14 @@ export default function ProfilePage() {
 
         {/* State B: Configured / Enabled */}
         {twoFactorStatus === 'enabled' && (
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-emerald-50/50 border border-emerald-200/80">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-theme-success-bg border border-theme-success-border">
             <div className="flex items-center gap-3">
-              <CheckCircle2 size={18} className="text-emerald-600 shrink-0" />
+              <CheckCircle2 size={18} className="text-theme-success-text shrink-0" />
               <div>
-                <p className="text-xs text-emerald-950 font-bold">
+                <p className="text-xs text-theme-success-text font-bold">
                   Authenticator configured successfully.
                 </p>
-                <p className="text-xs text-emerald-800">
+                <p className="text-xs text-theme-success-text opacity-90">
                   Your account is protected with TOTP Two-Factor Authentication. A code is required on every login.
                 </p>
               </div>
@@ -690,14 +690,14 @@ export default function ProfilePage() {
               <button
                 type="button"
                 onClick={() => openActionModal('disable')}
-                className="rounded-xl border border-amber-200 bg-white px-3.5 py-2 text-xs font-semibold text-amber-800 hover:bg-amber-50 transition cursor-pointer shadow-2xs"
+                className="rounded-xl border border-theme-warning-border bg-theme-surface px-3.5 py-2 text-xs font-semibold text-theme-warning-text hover:bg-theme-warning-bg transition cursor-pointer shadow-2xs"
               >
                 Disable 2FA
               </button>
               <button
                 type="button"
                 onClick={() => openActionModal('remove')}
-                className="rounded-xl border border-red-200 bg-white px-3.5 py-2 text-xs font-semibold text-red-700 hover:bg-red-50 transition cursor-pointer shadow-2xs"
+                className="rounded-xl border border-theme-danger-border bg-theme-surface px-3.5 py-2 text-xs font-semibold text-theme-danger-text hover:bg-theme-danger-bg transition cursor-pointer shadow-2xs"
               >
                 Remove Authenticator
               </button>
@@ -707,14 +707,14 @@ export default function ProfilePage() {
 
         {/* State C: Disabled */}
         {twoFactorStatus === 'disabled' && (
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-amber-50/50 border border-amber-200/80">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-theme-warning-bg border border-theme-warning-border">
             <div className="flex items-center gap-3">
-              <AlertTriangle size={18} className="text-amber-600 shrink-0" />
+              <AlertTriangle size={18} className="text-theme-warning-text shrink-0" />
               <div>
-                <p className="text-xs text-amber-950 font-bold">
+                <p className="text-xs text-theme-warning-text font-bold">
                   Two-factor authentication is currently disabled.
                 </p>
-                <p className="text-xs text-amber-800">
+                <p className="text-xs text-theme-warning-text opacity-90">
                   You can re-enable 2FA using your existing authenticator app or remove it to configure a new one.
                 </p>
               </div>
@@ -730,7 +730,7 @@ export default function ProfilePage() {
               <button
                 type="button"
                 onClick={() => openActionModal('remove')}
-                className="rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2 text-xs font-semibold text-[#334155] hover:bg-[#F8FAF9] transition cursor-pointer shadow-2xs"
+                className="rounded-xl border border-theme-border bg-theme-surface px-3.5 py-2 text-xs font-semibold text-theme-text-secondary hover:bg-theme-surface-elevated transition cursor-pointer shadow-2xs"
               >
                 Remove Authenticator
               </button>
@@ -742,27 +742,27 @@ export default function ProfilePage() {
       {/* ── 2FA Action Confirmation Modal (Disable / Remove / Enable) ──────── */}
       {modalType && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="w-full max-w-md rounded-2xl border border-[#E5E7EB] bg-white p-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-md rounded-2xl border border-theme-border bg-theme-surface p-6 shadow-2xl space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
                 <div
                   className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
                     modalType === 'remove'
-                      ? 'bg-red-100 text-red-600'
+                      ? 'bg-theme-danger-bg text-theme-danger-text'
                       : modalType === 'disable'
-                      ? 'bg-amber-100 text-amber-600'
-                      : 'bg-emerald-100 text-emerald-700'
+                      ? 'bg-theme-warning-bg text-theme-warning-text'
+                      : 'bg-theme-success-bg text-theme-success-text'
                   }`}
                 >
                   {modalType === 'remove' ? <Trash2 size={20} /> : modalType === 'disable' ? <AlertTriangle size={20} /> : <ShieldCheck size={20} />}
                 </div>
                 <div>
-                  <h3 className="font-display text-base sm:text-lg font-bold text-[#111827]">
+                  <h3 className="font-display text-base sm:text-lg font-bold text-theme-text-primary">
                     {modalType === 'disable' && 'Disable Two-Factor Authentication'}
                     {modalType === 'remove' && 'Remove Authenticator'}
                     {modalType === 'enable' && 'Enable Two-Factor Authentication'}
                   </h3>
-                  <p className="text-xs text-[#64748B] mt-0.5">
+                  <p className="text-xs text-theme-text-secondary mt-0.5">
                     {modalType === 'disable' && 'Enter your password and current 6-digit code to turn off 2FA.'}
                     {modalType === 'remove' && 'Detaches authenticator, wipes stored secret, and invalidates recovery codes.'}
                     {modalType === 'enable' && 'Enter your password and current 6-digit code to reactivate 2FA.'}
@@ -771,21 +771,21 @@ export default function ProfilePage() {
               </div>
               <button
                 onClick={closeActionModal}
-                className="p-1 rounded-md text-[#94A3B8] hover:bg-[#F1F5F3] hover:text-[#334155] transition"
+                className="p-1 rounded-md text-theme-text-muted hover:bg-theme-surface-muted hover:text-theme-text-primary transition"
               >
                 <X size={18} />
               </button>
             </div>
 
             {modalError && (
-              <div className="p-3 rounded-xl border border-red-200 bg-red-50 text-red-700 text-xs font-medium">
+              <div className="p-3 rounded-xl border border-theme-danger-border bg-theme-danger-bg text-theme-danger-text text-xs font-medium">
                 {modalError}
               </div>
             )}
 
             <form onSubmit={handleModalSubmit} className="space-y-3.5 pt-1">
               <div>
-                <label className="block text-xs font-semibold text-[#334155] mb-1">
+                <label className="block text-xs font-semibold text-theme-text-secondary mb-1">
                   Account Password:
                 </label>
                 <input
@@ -793,14 +793,14 @@ export default function ProfilePage() {
                   value={modalPassword}
                   onChange={(e) => setModalPassword(e.target.value)}
                   placeholder="Enter your current password"
-                  className="w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAF9] px-3.5 py-2 text-sm text-[#111827] outline-none focus:border-brew-500 focus:bg-white"
+                  className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-3.5 py-2 text-sm text-theme-text-primary outline-none focus:border-theme-primary"
                   autoFocus
                 />
               </div>
 
               {(modalType === 'disable' || modalType === 'enable' || modalType === 'remove') && (
                 <div>
-                  <label className="block text-xs font-semibold text-[#334155] mb-1">
+                  <label className="block text-xs font-semibold text-theme-text-secondary mb-1">
                     6-digit Authenticator Code:
                   </label>
                   <input
@@ -810,29 +810,29 @@ export default function ProfilePage() {
                     value={modalCode}
                     onChange={(e) => setModalCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                     placeholder="000000"
-                    className="w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAF9] px-3.5 py-2 text-sm font-mono tracking-widest text-center text-[#111827] outline-none focus:border-brew-500 focus:bg-white"
+                    className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-3.5 py-2 text-sm font-mono tracking-widest text-center text-theme-text-primary outline-none focus:border-theme-primary"
                   />
                 </div>
               )}
 
-              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#F1F5F9]">
+              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-theme-divider">
                 <button
                   type="button"
                   onClick={closeActionModal}
                   disabled={modalBusy}
-                  className="rounded-xl border border-[#E5E7EB] px-4 py-2 text-xs font-semibold text-[#334155] hover:bg-[#F8FAF9] transition cursor-pointer"
+                  className="rounded-xl border border-theme-border px-4 py-2 text-xs font-semibold text-theme-text-secondary hover:bg-theme-surface-elevated transition cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={modalBusy}
-                  className={`rounded-xl px-4 py-2 text-xs font-semibold text-white shadow-2xs transition disabled:opacity-50 cursor-pointer ${
+                  className={`rounded-xl px-4 py-2 text-xs font-semibold shadow-2xs transition disabled:opacity-50 cursor-pointer ${
                     modalType === 'remove'
-                      ? 'bg-red-600 hover:bg-red-700'
+                      ? 'bg-[var(--theme-danger)] text-white hover:opacity-90'
                       : modalType === 'disable'
-                      ? 'bg-amber-600 hover:bg-amber-700'
-                      : 'bg-[#047857] hover:bg-[#065F46]'
+                      ? 'bg-theme-warning-bg text-theme-warning-text border border-theme-warning-border hover:opacity-90'
+                      : 'bg-theme-primary text-theme-primary-foreground hover:bg-theme-primary-hover'
                   }`}
                 >
                   {modalBusy
@@ -852,32 +852,32 @@ export default function ProfilePage() {
       {/* ── Recovery Codes Modal (After Initial Setup) ─────────────── */}
       {recoveryCodes && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="w-full max-w-md rounded-2xl border border-[#E5E7EB] bg-white p-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-md rounded-2xl border border-theme-border bg-theme-surface p-6 shadow-2xl space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-theme-success-bg text-theme-success-text">
                   <KeyRound size={20} />
                 </div>
                 <div>
-                  <h3 className="font-display text-base sm:text-lg font-bold text-[#111827]">
+                  <h3 className="font-display text-base sm:text-lg font-bold text-theme-text-primary">
                     Save Your Recovery Codes
                   </h3>
-                  <p className="text-xs text-[#64748B] mt-0.5">
+                  <p className="text-xs text-theme-text-secondary mt-0.5">
                     Store these emergency backup codes in a safe place. Each code can be used once if you lose access to your authenticator app.
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setRecoveryCodes(null)}
-                className="p-1 rounded-md text-[#94A3B8] hover:bg-[#F1F5F3] hover:text-[#334155] transition"
+                className="p-1 rounded-md text-theme-text-muted hover:bg-theme-surface-muted hover:text-theme-text-primary transition"
               >
                 <X size={18} />
               </button>
             </div>
 
-            <div className="grid grid-cols-2 gap-2 p-3 rounded-xl bg-[#F8FAF9] border border-[#E5E7EB]">
+            <div className="grid grid-cols-2 gap-2 p-3 rounded-xl bg-theme-surface-elevated border border-theme-border">
               {recoveryCodes.map((c, i) => (
-                <div key={i} className="font-mono text-xs font-bold text-[#111827] bg-white p-2 rounded-lg border border-[#E5E7EB]/80 text-center select-all">
+                <div key={i} className="font-mono text-xs font-bold text-theme-text-primary bg-theme-surface p-2 rounded-lg border border-theme-border text-center select-all">
                   {c}
                 </div>
               ))}
@@ -887,9 +887,9 @@ export default function ProfilePage() {
               <button
                 type="button"
                 onClick={() => copyRecoveryCodes(recoveryCodes)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5E7EB] px-3.5 py-2 text-xs font-semibold text-[#334155] hover:bg-[#F8FAF9] transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-theme-border px-3.5 py-2 text-xs font-semibold text-theme-text-secondary hover:bg-theme-surface-elevated transition cursor-pointer"
               >
-                {copiedRecovery ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} />}
+                {copiedRecovery ? <Check size={14} className="text-theme-success-text" /> : <Copy size={14} />}
                 <span>{copiedRecovery ? 'Copied!' : 'Copy Codes'}</span>
               </button>
               <button
@@ -909,16 +909,16 @@ export default function ProfilePage() {
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.2 }}
-        className="rounded-2xl border border-[#E5E7EB]/80 bg-white p-4 shadow-soft sm:rounded-3xl sm:p-6 lg:p-7"
+        className="rounded-2xl border border-theme-border bg-theme-surface p-4 shadow-soft sm:rounded-3xl sm:p-6 lg:p-7"
       >
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-sky-50 text-sky-600">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-theme-info-bg text-theme-info-text">
               <Laptop size={20} />
             </div>
             <div>
-              <h3 className="font-display text-lg font-bold text-espresso-950">Active Sessions & Devices</h3>
-              <p className="text-xs text-[#64748B]">Currently authenticated terminals, cashier tablets, and web sessions</p>
+              <h3 className="font-display text-lg font-bold text-theme-text-primary">Active Sessions & Devices</h3>
+              <p className="text-xs text-theme-text-secondary">Currently authenticated terminals, cashier tablets, and web sessions</p>
             </div>
           </div>
 
@@ -926,7 +926,7 @@ export default function ProfilePage() {
             <button
               onClick={handleRevokeOtherSessions}
               disabled={revokingSessions}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50/60 px-3.5 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 transition shadow-2xs"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-theme-danger-border bg-theme-danger-bg px-3.5 py-1.5 text-xs font-semibold text-theme-danger-text hover:opacity-90 transition shadow-2xs"
             >
               <LogOut size={13} />
               <span>{revokingSessions ? 'Revoking…' : 'Sign Out Other Devices'}</span>
@@ -934,36 +934,36 @@ export default function ProfilePage() {
           )}
         </div>
 
-        <div className="divide-y divide-[#F1F5F9] border border-[#E5E7EB]/80 rounded-2xl overflow-hidden bg-white">
+        <div className="divide-y divide-theme-divider border border-theme-border rounded-2xl overflow-hidden bg-theme-surface">
           {sessions.map((sess) => {
             const IconComponent = sess.icon;
             return (
-              <div key={sess.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 hover:bg-[#F8FAF9] transition">
+              <div key={sess.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 hover:bg-theme-surface-elevated transition">
                 <div className="flex items-center gap-3.5">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F1F5F3] text-[#64748B]">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-theme-surface-muted text-theme-text-secondary">
                     <IconComponent size={18} />
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-[#111827]">{sess.device}</span>
+                      <span className="text-xs font-bold text-theme-text-primary">{sess.device}</span>
                       {sess.isCurrent && (
-                        <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 border border-emerald-200">
-                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                        <span className="inline-flex items-center gap-1 rounded-md bg-theme-success-bg px-2 py-0.5 text-[10px] font-semibold text-theme-success-text border border-theme-success-border">
+                          <span className="h-1.5 w-1.5 rounded-full bg-[var(--theme-success)] animate-pulse" />
                           This Device
                         </span>
                       )}
                     </div>
-                    <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#64748B] mt-0.5">
+                    <div className="flex flex-wrap items-center gap-3 text-[11px] text-theme-text-secondary mt-0.5">
                       <span>{sess.location}</span>
                       <span>•</span>
-                      <span className="font-mono text-[#94A3B8]">IP: {sess.ip}</span>
+                      <span className="font-mono text-theme-text-muted">IP: {sess.ip}</span>
                     </div>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2 self-end sm:self-center">
-                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#64748B]">
-                    <Clock size={12} className="text-[#94A3B8]" />
+                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-theme-text-secondary">
+                    <Clock size={12} className="text-theme-text-muted" />
                     {sess.lastActive}
                   </span>
                 </div>
@@ -978,15 +978,15 @@ export default function ProfilePage() {
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.25 }}
-        className="rounded-2xl border border-[#E5E7EB]/80 bg-white p-4 shadow-soft sm:rounded-3xl sm:p-6 lg:p-7"
+        className="rounded-2xl border border-theme-border bg-theme-surface p-4 shadow-soft sm:rounded-3xl sm:p-6 lg:p-7"
       >
         <div className="mb-5 flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-violet-50 text-violet-600">
+          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-theme-primary-subtle text-theme-primary-text">
             <Shield size={20} />
           </div>
           <div>
-            <h3 className="font-display text-lg font-bold text-espresso-950">Tenant Metadata</h3>
-            <p className="text-xs text-[#64748B]">Read-only account and subscription identifier references</p>
+            <h3 className="font-display text-lg font-bold text-theme-text-primary">Tenant Metadata</h3>
+            <p className="text-xs text-theme-text-secondary">Read-only account and subscription identifier references</p>
           </div>
         </div>
 
@@ -997,9 +997,9 @@ export default function ProfilePage() {
             { label: 'Primary Contact Email', value: user?.email || '—' },
             { label: 'Platform Registration Date', value: memberSince },
           ].map(({ label, value }) => (
-            <div key={label} className="rounded-2xl bg-[#F8FAF9] p-4 border border-[#E5E7EB]/60">
-              <dt className="text-[10px] font-bold uppercase tracking-wider text-[#94A3B8]">{label}</dt>
-              <dd className="mt-1 break-all text-xs font-semibold text-espresso-950 font-mono">{value}</dd>
+            <div key={label} className="rounded-2xl bg-theme-surface-elevated p-4 border border-theme-border">
+              <dt className="text-[10px] font-bold uppercase tracking-wider text-theme-text-muted">{label}</dt>
+              <dd className="mt-1 break-all text-xs font-semibold text-theme-text-primary font-mono">{value}</dd>
             </div>
           ))}
         </dl>

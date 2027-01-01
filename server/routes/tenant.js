@@ -157,26 +157,48 @@ const updateTenantSettings = async (req, res, next, { isPartial = false } = {}) 
       patch['settings.taxRate'] = taxRate;
     }
 
-    if (input.primaryColor !== undefined || (!isPartial && hasSettingsPayload)) {
-      const primaryColor = String(input.primaryColor || '');
-      if (!/^#[0-9a-f]{6}$/i.test(primaryColor)) {
-        return res.status(400).json({ error: 'Brand colors must be six-digit hex colors.', field: 'primaryColor' });
-      }
-      patch['settings.primaryColor'] = primaryColor;
-      patch['branding.primaryColor'] = primaryColor;
-    }
-
+    let normalizedTheme;
     if (input.theme !== undefined) {
-      const normalizedTheme = normalizeThemeInput(input.theme);
-      if (VALID_THEMES.includes(normalizedTheme)) {
+      normalizedTheme = normalizeThemeInput(input.theme);
+      if (!VALID_THEMES.includes(normalizedTheme)) {
+        return res.status(400).json({ error: `Theme must be one of: ${VALID_THEMES.join(', ')}`, field: 'theme' });
+      }
+      patch['branding.theme'] = normalizedTheme;
+      if (normalizedTheme === 'custom') {
+        patch['branding.useCustomPrimary'] = true;
+      } else {
         const palette = BACKEND_THEME_PALETTES[normalizedTheme];
-        patch['branding.theme'] = normalizedTheme;
         patch['branding.primaryColor'] = palette.primaryColor;
         patch['settings.primaryColor'] = palette.primaryColor;
         patch['settings.secondaryColor'] = palette.secondaryColor;
         patch['settings.backgroundColor'] = palette.backgroundColor;
         patch['settings.accentColor'] = palette.accentColor;
+        patch['branding.useCustomPrimary'] = false;
       }
+    }
+
+    if (input.primaryColor !== undefined || (!isPartial && hasSettingsPayload)) {
+      const primaryColor = String(input.primaryColor || '').trim().toUpperCase();
+      if (!/^#[0-9a-f]{6}$/i.test(primaryColor)) {
+        return res.status(400).json({ error: 'Brand colors must be six-digit hex colors.', field: 'primaryColor' });
+      }
+      patch['settings.primaryColor'] = primaryColor;
+      patch['branding.primaryColor'] = primaryColor;
+      if (normalizedTheme === 'custom') {
+        patch['branding.useCustomPrimary'] = true;
+      } else if (normalizedTheme && BACKEND_THEME_PALETTES[normalizedTheme]) {
+        const presetHex = BACKEND_THEME_PALETTES[normalizedTheme].primaryColor.toUpperCase();
+        if (input.useCustomPrimary === undefined) {
+          patch['branding.useCustomPrimary'] = primaryColor !== presetHex;
+        }
+      } else if (input.useCustomPrimary === undefined) {
+        patch['branding.useCustomPrimary'] = true;
+      }
+    }
+
+    if (input.useCustomPrimary !== undefined) {
+      patch['branding.useCustomPrimary'] =
+        normalizedTheme === 'custom' ? true : Boolean(input.useCustomPrimary);
     }
 
     if (input.secondaryColor !== undefined) {
@@ -313,7 +335,15 @@ const updateTenantSettings = async (req, res, next, { isPartial = false } = {}) 
     ]);
 
     const serialized = publicTenantSettings(tenant);
-    if (patch['branding.theme'] || patch['branding.cafeDisplayName'] || patch['branding.logo'] || patch['branding.primaryColor'] || patch['branding.appearance'] || patch['branding.tagline']) {
+    if (
+      patch['branding.theme'] ||
+      patch['branding.cafeDisplayName'] ||
+      patch['branding.logo'] ||
+      patch['branding.primaryColor'] ||
+      patch['branding.useCustomPrimary'] !== undefined ||
+      patch['branding.appearance'] ||
+      patch['branding.tagline']
+    ) {
       emitCafeBrandingUpdated(req.tenantId, serialized.branding);
     }
 

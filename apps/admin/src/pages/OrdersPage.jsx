@@ -343,10 +343,10 @@ export default function OrdersPage() {
 
   // Group orders for board view
   const boardColumns = useMemo(() => [
-    { id: 'pending', title: 'Received', color: 'border-amber-400 bg-amber-50/50', items: filteredOrders.filter(o => o.orderStatus === 'pending') },
-    { id: 'preparing', title: 'Preparing', color: 'border-purple-400 bg-purple-50/50', items: filteredOrders.filter(o => ['confirmed', 'preparing'].includes(o.orderStatus)) },
-    { id: 'ready', title: 'Ready to Serve', color: 'border-emerald-400 bg-emerald-50/50', items: filteredOrders.filter(o => o.orderStatus === 'ready') },
-    { id: 'completed', title: 'Completed Today', color: 'border-[#D1D5DB] bg-[#F8FAF9]', items: filteredOrders.filter(o => o.orderStatus === 'completed') }
+    { id: 'pending', title: 'Received', color: 'border-theme-warning-border bg-theme-warning-bg', items: filteredOrders.filter(o => o.orderStatus === 'pending') },
+    { id: 'preparing', title: 'Preparing', color: 'border-theme-warning-border bg-theme-warning-bg', items: filteredOrders.filter(o => ['confirmed', 'preparing'].includes(o.orderStatus)) },
+    { id: 'ready', title: 'Ready to Serve', color: 'border-theme-success-border bg-theme-success-bg', items: filteredOrders.filter(o => o.orderStatus === 'ready') },
+    { id: 'completed', title: 'Completed Today', color: 'border-theme-border-strong bg-theme-surface-muted', items: filteredOrders.filter(o => o.orderStatus === 'completed') }
   ], [filteredOrders]);
 
   return (
@@ -374,12 +374,12 @@ export default function OrdersPage() {
               }}
               className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold shadow-xs transition ${
                 audioEnabled
-                  ? 'border-emerald-300 bg-emerald-50 text-emerald-900'
-                  : 'border-[#E5E7EB] bg-white text-[#64748B] hover:bg-[#F8FAF9]'
+                  ? 'border-theme-primary-border bg-theme-primary-subtle text-theme-primary-text'
+                  : 'border-theme-border bg-theme-surface text-theme-text-secondary hover:bg-theme-surface-elevated'
               }`}
               title={audioEnabled ? 'Audio alerts active' : 'Audio alerts muted'}
             >
-              {audioEnabled ? <Volume2 size={15} className="text-[#047857] animate-pulse" /> : <VolumeX size={15} />}
+              {audioEnabled ? <Volume2 size={15} className="text-theme-primary animate-pulse" /> : <VolumeX size={15} />}
               <span>{audioEnabled ? 'Sound On' : 'Sound Off'}</span>
             </button>
 
@@ -388,9 +388,9 @@ export default function OrdersPage() {
               href={getAccessToken() ? `${env.kdsUrl}?sso=${encodeURIComponent(getAccessToken())}` : env.kdsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs font-semibold text-[#334155] hover:bg-[#F8FAF9] shadow-xs transition"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-theme-border bg-theme-surface px-3 py-2 text-xs font-semibold text-theme-text-primary hover:bg-theme-surface-elevated shadow-xs transition"
             >
-              <ExternalLink size={14} className="text-[#94A3B8]" />
+              <ExternalLink size={14} className="text-theme-text-muted" />
               <span>Full KDS Screen</span>
             </a>
 
@@ -398,7 +398,7 @@ export default function OrdersPage() {
             <button
               type="button"
               onClick={() => { fetchOrders(); loadServiceRequests(); }}
-              className="inline-flex items-center justify-center rounded-xl border border-[#E5E7EB] bg-white p-2 text-[#64748B] hover:bg-[#F8FAF9] shadow-xs transition"
+              className="inline-flex items-center justify-center rounded-xl border border-theme-border bg-theme-surface p-2 text-theme-text-secondary hover:bg-theme-surface-elevated shadow-xs transition"
               title="Refresh orders"
             >
               <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
@@ -409,17 +409,17 @@ export default function OrdersPage() {
 
       {/* Table Service Requests Alert Banner */}
       {serviceRequests.length > 0 && (
-        <section className="rounded-2xl border border-emerald-300 bg-emerald-50/90 p-4 shadow-sm animate-in slide-in-from-top-2">
+        <section className="rounded-2xl border border-theme-primary-border bg-theme-primary-subtle p-4 shadow-sm animate-in slide-in-from-top-2">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-200 text-[#047857]">
+              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-theme-primary-light text-theme-primary-text">
                 <BellRing size={16} className="animate-bounce" />
               </span>
-              <h2 className="text-sm font-bold text-emerald-950">
+              <h2 className="text-sm font-bold text-theme-primary-text">
                 {serviceRequests.length} Live Table Service {serviceRequests.length === 1 ? 'Request' : 'Requests'}
               </h2>
             </div>
-            <span className="text-[11px] font-semibold text-emerald-800 uppercase tracking-wider">
+            <span className="text-[11px] font-semibold text-theme-primary-text uppercase tracking-wider">
               Immediate Attention
             </span>
           </div>
@@ -428,25 +428,25 @@ export default function OrdersPage() {
             {serviceRequests.map((request) => (
               <div
                 key={request._id}
-                className="flex items-center justify-between gap-3 rounded-xl border border-emerald-200/90 bg-white p-3 shadow-xs"
+                className="flex items-center justify-between gap-3 rounded-xl border border-theme-primary-border bg-theme-surface p-3 shadow-xs"
               >
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[#047857] text-[11px] font-bold text-white">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-md bg-theme-primary text-[11px] font-bold text-theme-primary-foreground">
                       T{request.tableNumber}
                     </span>
-                    <span className="text-xs font-bold text-[#111827]">
+                    <span className="text-xs font-bold text-theme-text-primary">
                       {request.type === 'bill' ? 'Bill Requested' : 'Waiter Summoned'}
                     </span>
                   </div>
-                  <p className="mt-0.5 text-[11px] text-[#94A3B8] flex items-center gap-1">
+                  <p className="mt-0.5 text-[11px] text-theme-text-muted flex items-center gap-1">
                     <Clock size={11} /> {new Date(request.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => serveRequest(request._id)}
-                  className="rounded-lg bg-[#047857] hover:bg-[#065F46] px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition"
+                  className="rounded-lg bg-theme-primary hover:bg-theme-primary-hover px-3 py-1.5 text-xs font-semibold text-theme-primary-foreground shadow-xs transition"
                 >
                   Mark Served
                 </button>
@@ -457,7 +457,7 @@ export default function OrdersPage() {
       )}
 
       {/* Search & Filter Bar */}
-      <div className="rounded-2xl border border-[#E5E7EB]/80 bg-white p-3.5 shadow-xs space-y-3">
+      <div className="rounded-2xl border border-theme-border bg-theme-surface p-3.5 shadow-xs space-y-3">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           {/* Search */}
           <div className="flex-1 max-w-md">
@@ -471,14 +471,14 @@ export default function OrdersPage() {
 
           {/* View mode toggle (List vs Board) */}
           <div className="flex items-center gap-1.5 self-end md:self-auto">
-            <div className="inline-flex rounded-xl border border-[#E5E7EB] bg-[#F8FAF9] p-1">
+            <div className="inline-flex rounded-xl border border-theme-border bg-theme-surface-elevated p-1">
               <button
                 type="button"
                 onClick={() => setLayoutMode('list')}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                   layoutMode === 'list'
-                    ? 'bg-white text-[#047857] font-bold shadow-xs'
-                    : 'text-[#64748B] hover:text-[#111827]'
+                    ? 'bg-theme-surface text-theme-primary-text font-bold shadow-xs'
+                    : 'text-theme-text-secondary hover:text-theme-text-primary'
                 }`}
               >
                 <List size={14} /> List
@@ -488,8 +488,8 @@ export default function OrdersPage() {
                 onClick={() => setLayoutMode('board')}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                   layoutMode === 'board'
-                    ? 'bg-white text-[#047857] font-bold shadow-xs'
-                    : 'text-[#64748B] hover:text-[#111827]'
+                    ? 'bg-theme-surface text-theme-primary-text font-bold shadow-xs'
+                    : 'text-theme-text-secondary hover:text-theme-text-primary'
                 }`}
               >
                 <Kanban size={14} /> Board
@@ -499,10 +499,10 @@ export default function OrdersPage() {
         </div>
 
         {/* Date Filter & Status Filter Chips */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2 border-t border-[#F1F5F9]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2 border-t border-theme-divider">
           {/* Date Chips */}
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
-            <span className="text-[11px] font-semibold text-[#94A3B8] uppercase tracking-wider mr-1">Period:</span>
+            <span className="text-[11px] font-semibold text-theme-text-muted uppercase tracking-wider mr-1">Period:</span>
             {DATE_FILTERS.map(({ value, label }) => (
               <button
                 key={value}
@@ -510,8 +510,8 @@ export default function OrdersPage() {
                 onClick={() => setDateFilter(value)}
                 className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                   dateFilter === value
-                    ? 'bg-[#047857] text-white shadow-xs'
-                    : 'bg-[#F1F5F3] text-[#64748B] hover:bg-stone-200/80 hover:text-[#111827]'
+                    ? 'bg-theme-primary text-theme-primary-foreground shadow-xs'
+                    : 'bg-theme-surface-muted text-theme-text-secondary hover:bg-theme-surface-elevated hover:text-theme-text-primary'
                 }`}
               >
                 {label}
@@ -521,14 +521,14 @@ export default function OrdersPage() {
 
           {/* Status Chips */}
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
-            <span className="text-[11px] font-semibold text-[#94A3B8] uppercase tracking-wider mr-1">Status:</span>
+            <span className="text-[11px] font-semibold text-theme-text-muted uppercase tracking-wider mr-1">Status:</span>
             <button
               type="button"
               onClick={() => setStatus('')}
               className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                 status === ''
-                  ? 'bg-[#047857] text-white shadow-xs'
-                  : 'bg-[#F1F5F3] text-[#64748B] hover:bg-stone-200/80 hover:text-[#111827]'
+                  ? 'bg-theme-primary text-theme-primary-foreground shadow-xs'
+                  : 'bg-theme-surface-muted text-theme-text-secondary hover:bg-theme-surface-elevated hover:text-theme-text-primary'
               }`}
             >
               All ({totalOrders})
@@ -540,8 +540,8 @@ export default function OrdersPage() {
                 onClick={() => setStatus(val)}
                 className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                   status === val
-                    ? 'bg-[#047857] text-white shadow-xs'
-                    : 'bg-[#F1F5F3] text-[#64748B] hover:bg-stone-200/80 hover:text-[#111827]'
+                    ? 'bg-theme-primary text-theme-primary-foreground shadow-xs'
+                    : 'bg-theme-surface-muted text-theme-text-secondary hover:bg-theme-surface-elevated hover:text-theme-text-primary'
                 }`}
               >
                 {STATUS_LABELS[val] || val}
@@ -555,7 +555,7 @@ export default function OrdersPage() {
       {loading ? (
         <div className="space-y-3">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-20 w-full animate-pulse rounded-2xl bg-[#F1F5F3] border border-[#E5E7EB]/60" />
+            <div key={i} className="h-20 w-full animate-pulse rounded-2xl bg-theme-surface-muted border border-theme-border" />
           ))}
         </div>
       ) : filteredOrders.length === 0 ? (
@@ -570,13 +570,13 @@ export default function OrdersPage() {
         /* KANBAN BOARD VIEW */
         <div className="grid gap-4 lg:grid-cols-4 items-start">
           {boardColumns.map((col) => (
-            <div key={col.id} className="rounded-2xl border border-[#E5E7EB]/80 bg-[#F8FAF9] p-3 space-y-3">
-              <div className="flex items-center justify-between pb-2 border-b border-[#E5E7EB]">
+            <div key={col.id} className={`rounded-2xl border p-3 space-y-3 ${col.color}`}>
+              <div className="flex items-center justify-between pb-2 border-b border-theme-border">
                 <div className="flex items-center gap-2">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#334155]">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-theme-text-primary">
                     {col.title}
                   </h3>
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-stone-200 text-[10px] font-bold text-[#334155]">
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-theme-surface text-[10px] font-bold text-theme-text-primary border border-theme-border">
                     {col.items.length}
                   </span>
                 </div>
@@ -584,26 +584,26 @@ export default function OrdersPage() {
 
               <div className="space-y-2.5 min-h-[300px]">
                 {col.items.length === 0 ? (
-                  <div className="flex h-32 items-center justify-center rounded-xl border border-dashed border-[#E5E7EB] text-[11px] text-[#94A3B8]">
+                  <div className="flex h-32 items-center justify-center rounded-xl border border-dashed border-theme-border-strong text-[11px] text-theme-text-muted">
                     No tickets
                   </div>
                 ) : (
                   col.items.map((order) => (
                     <div
                       key={order._id}
-                      className="rounded-xl border border-[#E5E7EB]/90 bg-white p-3 shadow-xs hover:shadow-md transition space-y-2.5"
+                      className="rounded-xl border border-theme-border bg-theme-surface p-3 shadow-xs hover:shadow-md transition space-y-2.5"
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           <div className="flex items-center gap-1.5">
-                            <span className="rounded bg-stone-900 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                            <span className="rounded bg-theme-primary px-1.5 py-0.5 text-[10px] font-bold text-theme-primary-foreground">
                               T{order.tableNumber}
                             </span>
-                            <span className="text-xs font-bold text-[#111827]">
+                            <span className="text-xs font-bold text-theme-text-primary">
                               {order.orderNumber}
                             </span>
                           </div>
-                          <p className="mt-0.5 text-[10px] text-[#94A3B8] flex items-center gap-1">
+                          <p className="mt-0.5 text-[10px] text-theme-text-muted flex items-center gap-1">
                             <Clock size={10} /> {new Date(order.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                           </p>
                         </div>
@@ -611,13 +611,13 @@ export default function OrdersPage() {
                       </div>
 
                       {/* Items */}
-                      <div className="space-y-1 border-t border-[#F1F5F9] pt-2 text-xs text-[#64748B]">
+                      <div className="space-y-1 border-t border-theme-divider pt-2 text-xs text-theme-text-secondary">
                         {order.items?.map((item, idx) => (
                           <div key={idx} className="flex justify-between items-center text-[11px]">
-                            <span className="truncate max-w-[150px] font-medium text-[#111827]">
+                            <span className="truncate max-w-[150px] font-medium text-theme-text-primary">
                               {item.quantity}× {item.name}
                             </span>
-                            <span className="tabular-nums text-[#64748B] font-mono">
+                            <span className="tabular-nums text-theme-text-secondary font-mono">
                               {formatMoney(item.itemTotal, currency)}
                             </span>
                           </div>
@@ -625,8 +625,8 @@ export default function OrdersPage() {
                       </div>
 
                       {/* Footer & Next action */}
-                      <div className="flex items-center justify-between border-t border-[#F1F5F9] pt-2">
-                        <span className="text-xs font-bold text-[#111827] tabular-nums">
+                      <div className="flex items-center justify-between border-t border-theme-divider pt-2">
+                        <span className="text-xs font-bold text-theme-text-primary tabular-nums">
                           {formatMoney(order.total, currency)}
                         </span>
                         {NEXT_STATUS[order.orderStatus] && (
@@ -655,7 +655,7 @@ export default function OrdersPage() {
             return (
               <div
                 key={order._id}
-                className="overflow-hidden rounded-2xl border border-[#E5E7EB]/90 bg-white shadow-xs transition-all hover:border-[#D1D5DB]"
+                className="overflow-hidden rounded-2xl border border-theme-border bg-theme-surface shadow-xs transition-all hover:border-theme-border-strong"
               >
                 {/* Order Row Bar */}
                 <div
@@ -664,44 +664,44 @@ export default function OrdersPage() {
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     {/* Table Badge */}
-                    <div className="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-xl bg-[#047857] text-white shadow-xs">
-                      <span className="text-[9px] font-semibold uppercase tracking-wider text-emerald-200 leading-none">Table</span>
+                    <div className="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-xl bg-theme-primary text-theme-primary-foreground shadow-xs">
+                      <span className="text-[9px] font-semibold uppercase tracking-wider opacity-80 leading-none">Table</span>
                       <span className="font-display text-sm font-bold leading-none mt-0.5">{order.tableNumber}</span>
                     </div>
 
                     {/* Order Details */}
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-bold text-[#111827] tracking-tight">
+                        <span className="text-sm font-bold text-theme-text-primary tracking-tight">
                           {order.orderNumber}
                         </span>
                         <StatusPill status={order.orderStatus} size="sm" pulse={order.orderStatus === 'preparing'} />
 
                         {/* Payment badge */}
                         {order.paymentStatus === 'paid' ? (
-                          <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 border border-emerald-200/60">
+                          <span className="inline-flex items-center gap-1 rounded-md bg-theme-success-bg px-2 py-0.5 text-[10px] font-semibold text-theme-success-text border border-theme-success-border">
                             <CheckCircle2 size={10} /> PAID · {order.paymentMethod === 'razorpay' ? 'ONLINE' : String(order.paymentMethod || 'CASH').toUpperCase()}
                           </span>
                         ) : order.paymentMethod === 'cash' && order.cashVerificationStatus === 'pending' && order.orderStatus === 'pending' ? (
-                          <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800 border border-amber-200/80">
+                          <span className="inline-flex items-center gap-1 rounded-md bg-theme-warning-bg px-2 py-0.5 text-[10px] font-semibold text-theme-warning-text border border-theme-warning-border">
                             <AlertCircle size={10} /> CASH · PENDING (Verify)
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 rounded-md bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800 border border-amber-200/80">
+                          <span className="inline-flex items-center gap-1 rounded-md bg-theme-warning-bg px-2 py-0.5 text-[10px] font-semibold text-theme-warning-text border border-theme-warning-border">
                             {order.paymentMethod === 'cash' ? 'CASH' : String(order.paymentMethod || 'Counter').toUpperCase()} · {String(order.paymentStatus || 'PENDING').toUpperCase()}
                           </span>
                         )}
                       </div>
 
-                      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#64748B]">
-                        <span className="font-medium text-[#334155]">
+                      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-theme-text-secondary">
+                        <span className="font-medium text-theme-text-primary">
                           {order.customer?.name || 'Walk-in Guest'}
                           {order.customer?.phone && ` (${order.customer.phone})`}
                         </span>
                         <span>•</span>
                         <span>{order.items?.length || 0} {order.items?.length === 1 ? 'item' : 'items'}</span>
                         <span>•</span>
-                        <span className="font-semibold text-[#111827] tabular-nums font-mono">
+                        <span className="font-semibold text-theme-text-primary tabular-nums font-mono">
                           {formatMoney(order.total, currency)}
                         </span>
                       </div>
@@ -711,15 +711,15 @@ export default function OrdersPage() {
                   {/* Right side info & Expand icon */}
                   <div className="flex items-center gap-3 shrink-0">
                     <div className="text-right hidden sm:block">
-                      <p className="text-xs font-semibold text-[#334155]">
+                      <p className="text-xs font-semibold text-theme-text-primary">
                         {new Date(order.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                       </p>
-                      <p className="text-[10px] text-[#94A3B8]">
+                      <p className="text-[10px] text-theme-text-muted">
                         {new Date(order.createdAt).toLocaleDateString([], { month: 'short', day: 'numeric' })}
                       </p>
                     </div>
 
-                    <div className={`flex h-8 w-8 items-center justify-center rounded-lg text-[#94A3B8] transition-transform ${isExpanded ? 'rotate-180 bg-[#F1F5F3] text-[#334155]' : ''}`}>
+                    <div className={`flex h-8 w-8 items-center justify-center rounded-lg text-theme-text-muted transition-transform ${isExpanded ? 'rotate-180 bg-theme-surface-muted text-theme-text-primary' : ''}`}>
                       <ChevronDown size={16} />
                     </div>
                   </div>
@@ -733,36 +733,36 @@ export default function OrdersPage() {
                       animate={{ height: 'auto', opacity: 1 }}
                       exit={{ height: 0, opacity: 0 }}
                       transition={{ duration: 0.18 }}
-                      className="border-t border-[#E5E7EB] bg-[#F8FAF9] p-4 space-y-4"
+                      className="border-t border-theme-border bg-theme-surface-elevated p-4 space-y-4"
                     >
                       {/* Items table */}
-                      <div className="rounded-xl border border-[#E5E7EB]/90 bg-white p-3.5 shadow-2xs">
-                        <h4 className="text-[11px] font-bold uppercase tracking-wider text-[#94A3B8] mb-2.5">
+                      <div className="rounded-xl border border-theme-border bg-theme-surface p-3.5 shadow-2xs">
+                        <h4 className="text-[11px] font-bold uppercase tracking-wider text-theme-text-muted mb-2.5">
                           Order Breakdown
                         </h4>
-                        <div className="divide-y divide-[#F1F5F9]">
+                        <div className="divide-y divide-theme-divider">
                           {order.items?.map((item, idx) => (
                             <div key={idx} className="py-2 flex items-start justify-between gap-3 text-xs">
                               <div>
-                                <p className="font-semibold text-[#111827]">
+                                <p className="font-semibold text-theme-text-primary">
                                   {item.quantity}× {item.name}
-                                  {item.variant?.name && <span className="ml-1 text-[#64748B] font-normal">({item.variant.name})</span>}
-                                  <span className="ml-2 text-[11px] font-normal text-[#64748B] tabular-nums">
+                                  {item.variant?.name && <span className="ml-1 text-theme-text-secondary font-normal">({item.variant.name})</span>}
+                                  <span className="ml-2 text-[11px] font-normal text-theme-text-secondary tabular-nums">
                                     @ {formatMoney(item.price, currency)}
                                   </span>
                                 </p>
                                 {item.addons?.length > 0 && (
-                                  <p className="text-[11px] text-[#94A3B8] mt-0.5">
+                                  <p className="text-[11px] text-theme-text-muted mt-0.5">
                                     Add-ons: {item.addons.map((a) => a.name).join(', ')}
                                   </p>
                                 )}
                                 {item.specialInstructions && (
-                                  <p className="text-[11px] font-medium text-amber-700 mt-0.5">
+                                  <p className="text-[11px] font-medium text-theme-warning-text mt-0.5">
                                     Note: {item.specialInstructions}
                                   </p>
                                 )}
                               </div>
-                              <span className="font-bold text-[#111827] tabular-nums">
+                              <span className="font-bold text-theme-text-primary tabular-nums">
                                 {formatMoney(item.itemTotal, currency)}
                               </span>
                             </div>
@@ -770,9 +770,9 @@ export default function OrdersPage() {
                         </div>
 
                         {/* Totals */}
-                        <div className="border-t border-[#E5E7EB] mt-2.5 pt-2.5 flex items-center justify-between text-sm font-bold text-[#111827]">
+                        <div className="border-t border-theme-border mt-2.5 pt-2.5 flex items-center justify-between text-sm font-bold text-theme-text-primary">
                           <span>Total Amount</span>
-                          <span className="tabular-nums font-mono text-base text-espresso-950">
+                          <span className="tabular-nums font-mono text-base text-theme-text-primary">
                             {formatMoney(order.total, currency)}
                           </span>
                         </div>
@@ -784,16 +784,16 @@ export default function OrdersPage() {
                           <button
                             type="button"
                             onClick={(e) => { e.stopPropagation(); printReceipt(order._id); }}
-                            className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs font-semibold text-[#334155] hover:bg-[#F8FAF9] shadow-xs transition"
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-theme-border bg-theme-surface px-3 py-2 text-xs font-semibold text-theme-text-primary hover:bg-theme-surface-elevated shadow-xs transition"
                           >
-                            <Printer size={13} className="text-[#64748B]" /> Print Bill
+                            <Printer size={13} className="text-theme-text-secondary" /> Print Bill
                           </button>
 
                           {canEditOrRefund && order.orderStatus === 'pending' && order.paymentStatus === 'pending' && !order.razorpayOrderId && (
                             <button
                               type="button"
                               onClick={(e) => { e.stopPropagation(); openEdit(order); }}
-                              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs font-semibold text-[#334155] hover:bg-[#F8FAF9] shadow-xs transition"
+                              className="inline-flex items-center gap-1.5 rounded-xl border border-theme-border bg-theme-surface px-3 py-2 text-xs font-semibold text-theme-text-primary hover:bg-theme-surface-elevated shadow-xs transition"
                             >
                               Edit Items
                             </button>
@@ -803,7 +803,7 @@ export default function OrdersPage() {
                             <button
                               type="button"
                               onClick={(e) => { e.stopPropagation(); promptRefund(order); }}
-                              className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 shadow-xs transition"
+                              className="inline-flex items-center gap-1.5 rounded-xl border border-theme-danger-border bg-theme-danger-bg px-3 py-2 text-xs font-semibold text-theme-danger-text hover:opacity-90 shadow-xs transition"
                             >
                               Refund
                             </button>
@@ -813,7 +813,7 @@ export default function OrdersPage() {
                             <button
                               type="button"
                               onClick={(e) => { e.stopPropagation(); promptCancel(order); }}
-                              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs font-semibold text-[#64748B] hover:bg-red-50 hover:text-red-700 hover:border-red-200 shadow-xs transition"
+                              className="inline-flex items-center gap-1.5 rounded-xl border border-theme-border bg-theme-surface px-3 py-2 text-xs font-semibold text-theme-text-secondary hover:bg-theme-danger-bg hover:text-theme-danger-text hover:border-theme-danger-border shadow-xs transition"
                             >
                               Cancel Order
                             </button>
@@ -836,7 +836,7 @@ export default function OrdersPage() {
                                 type="button"
                                 onClick={(e) => { e.stopPropagation(); verifyCashOrder(order._id, 'reject'); }}
                                 disabled={updating[order._id]}
-                                className="rounded-xl border border-rose-200 bg-white px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50 transition"
+                                className="rounded-xl border border-theme-danger-border bg-theme-surface px-3 py-2 text-xs font-semibold text-theme-danger-text hover:bg-theme-danger-bg transition"
                               >
                                 Reject
                               </button>
@@ -881,8 +881,8 @@ export default function OrdersPage() {
 
       {/* Pagination Bar */}
       {!loading && totalPages > 1 && (
-        <nav aria-label="Order pagination" className="flex items-center justify-between rounded-2xl border border-[#E5E7EB] bg-white p-3.5 shadow-xs">
-          <p className="text-xs text-[#64748B] font-medium">
+        <nav aria-label="Order pagination" className="flex items-center justify-between rounded-2xl border border-theme-border bg-theme-surface p-3.5 shadow-xs">
+          <p className="text-xs text-theme-text-secondary font-medium">
             Showing {filteredOrders.length} of {totalOrders} orders · Page {page} of {totalPages}
           </p>
           <div className="flex gap-2">
@@ -890,7 +890,7 @@ export default function OrdersPage() {
               type="button"
               onClick={() => setPage((current) => Math.max(1, current - 1))}
               disabled={page <= 1}
-              className="rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#334155] hover:bg-[#F8FAF9] disabled:opacity-40 transition"
+              className="rounded-xl border border-theme-border bg-theme-surface px-3.5 py-1.5 text-xs font-semibold text-theme-text-primary hover:bg-theme-surface-elevated disabled:opacity-40 transition"
             >
               Previous
             </button>
@@ -898,7 +898,7 @@ export default function OrdersPage() {
               type="button"
               onClick={() => setPage((current) => Math.min(totalPages, current + 1))}
               disabled={page >= totalPages}
-              className="rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#334155] hover:bg-[#F8FAF9] disabled:opacity-40 transition"
+              className="rounded-xl border border-theme-border bg-theme-surface px-3.5 py-1.5 text-xs font-semibold text-theme-text-primary hover:bg-theme-surface-elevated disabled:opacity-40 transition"
             >
               Next
             </button>
@@ -909,20 +909,20 @@ export default function OrdersPage() {
       {/* Edit Order Modal */}
       {editingOrder && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <section role="dialog" aria-modal="true" className="max-h-[90vh] w-full max-w-xl space-y-4 overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl">
+          <section role="dialog" aria-modal="true" className="max-h-[90vh] w-full max-w-xl space-y-4 overflow-y-auto rounded-3xl border border-theme-border bg-theme-surface p-6 shadow-2xl">
             <div className="flex items-start justify-between">
               <div>
-                <h2 className="font-display text-xl font-bold text-espresso-950">
+                <h2 className="font-display text-xl font-bold text-theme-text-primary">
                   Edit Order {editingOrder.orderNumber}
                 </h2>
-                <p className="mt-0.5 text-xs text-[#64748B]">
+                <p className="mt-0.5 text-xs text-theme-text-secondary">
                   Update quantities or cooking instructions before the kitchen begins preparation.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setEditingOrder(null)}
-                className="rounded-xl p-1 text-[#94A3B8] hover:bg-[#F1F5F3] hover:text-[#334155]"
+                className="rounded-xl p-1 text-theme-text-muted hover:bg-theme-surface-muted hover:text-theme-text-primary"
               >
                 <X size={18} />
               </button>
@@ -930,17 +930,17 @@ export default function OrdersPage() {
 
             <div className="space-y-2.5 max-h-[50vh] overflow-y-auto pr-1">
               {editItems.map((item, index) => (
-                <div key={index} className="rounded-xl border border-[#E5E7EB] p-3 bg-[#F8FAF9] space-y-2">
+                <div key={index} className="rounded-xl border border-theme-border p-3 bg-theme-surface-elevated space-y-2">
                   <div className="flex items-center justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="truncate text-xs font-bold text-[#111827]">
+                      <p className="truncate text-xs font-bold text-theme-text-primary">
                         {editingOrder.items[index]?.name}
                       </p>
-                      <p className="text-[11px] text-[#64748B]">
+                      <p className="text-[11px] text-theme-text-secondary">
                         {formatMoney(editingOrder.items[index]?.price, currency)} each
                       </p>
                     </div>
-                    <label className="flex items-center gap-1.5 text-xs font-semibold text-[#334155]">
+                    <label className="flex items-center gap-1.5 text-xs font-semibold text-theme-text-primary">
                       Qty:
                       <input
                         type="number"
@@ -948,7 +948,7 @@ export default function OrdersPage() {
                         max="99"
                         value={item.quantity}
                         onChange={(e) => setEditItems((cur) => cur.map((v, i) => i === index ? { ...v, quantity: Number(e.target.value) } : v))}
-                        className="w-16 rounded-lg border border-[#E5E7EB] bg-white px-2 py-1 text-center font-bold text-[#111827] focus:border-[#047857] focus:outline-none focus:ring-1 focus:ring-[#047857]"
+                        className="w-16 rounded-lg border border-theme-input-border bg-theme-input-bg px-2 py-1 text-center font-bold text-theme-text-primary focus:border-theme-primary focus:outline-none focus:ring-1 focus:ring-theme-primary"
                       />
                     </label>
                   </div>
@@ -959,18 +959,18 @@ export default function OrdersPage() {
                       maxLength={120}
                       value={item.specialInstructions}
                       onChange={(e) => setEditItems((cur) => cur.map((v, i) => i === index ? { ...v, specialInstructions: e.target.value } : v))}
-                      className="w-full rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-xs text-[#111827] focus:border-[#047857] focus:outline-none focus:ring-1 focus:ring-[#047857]"
+                      className="w-full rounded-lg border border-theme-input-border bg-theme-input-bg px-2.5 py-1.5 text-xs text-theme-text-primary focus:border-theme-primary focus:outline-none focus:ring-1 focus:ring-theme-primary"
                     />
                   </div>
                 </div>
               ))}
             </div>
 
-            <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#F1F5F9]">
+            <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-theme-divider">
               <button
                 type="button"
                 onClick={() => setEditingOrder(null)}
-                className="rounded-xl border border-[#E5E7EB] px-4 py-2 text-xs font-semibold text-[#64748B] hover:bg-[#F8FAF9] transition"
+                className="rounded-xl border border-theme-border px-4 py-2 text-xs font-semibold text-theme-text-secondary hover:bg-theme-surface-elevated transition"
               >
                 Cancel
               </button>

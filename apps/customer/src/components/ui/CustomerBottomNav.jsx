@@ -161,7 +161,7 @@ export default function CustomerBottomNav() {
             type="button"
             onClick={() => go('/cart')}
             aria-label={`View order, ${itemCount} ${itemCount === 1 ? 'item' : 'items'}, subtotal ${formatMoney(subtotal, tenant.currency)}`}
-            className="flex min-h-[52px] w-full items-center justify-between gap-3 rounded-xl bg-[var(--primary)] px-4 py-3 text-[var(--primary-foreground)] shadow-[0_8px_24px_rgba(7,91,67,0.28)] transition-all hover:bg-[var(--primary-hover)] active:scale-[0.98]"
+            className="flex min-h-[52px] w-full items-center justify-between gap-3 rounded-xl bg-[var(--primary)] px-4 py-3 text-[var(--primary-foreground)] shadow-[0_8px_24px_rgb(var(--theme-primary-rgb)/0.28)] transition-all hover:bg-[var(--primary-hover)] active:scale-[0.98]"
           >
             <div className="flex items-center gap-2.5">
               <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/15 text-xs font-bold tabular-nums">
@@ -223,7 +223,7 @@ export default function CustomerBottomNav() {
             <div className="relative">
               <QrCode size={18} strokeWidth={1.75} />
               {tableNumber ? (
-                <span className="absolute -right-1.5 -top-1 h-2 w-2 rounded-full bg-[var(--success,#16A34A)] ring-2 ring-[var(--surface)]" />
+                <span className="absolute -right-1.5 -top-1 h-2 w-2 rounded-full bg-theme-success ring-2 ring-[var(--surface)]" />
               ) : null}
             </div>
             <span className="text-[11px] font-medium leading-none">

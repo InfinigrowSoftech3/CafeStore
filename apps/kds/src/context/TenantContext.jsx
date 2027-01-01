@@ -31,6 +31,7 @@ const fallback = {
     theme: 'emerald',
     appearance: 'light',
     primaryColor: '#075B43',
+    useCustomPrimary: false,
   },
   settings: { taxRate: 5, currency: '₹' },
 };
@@ -58,6 +59,7 @@ export function TenantProvider({ children }) {
             ...(incoming.theme ? { theme: incoming.theme } : {}),
             ...(incoming.appearance ? { appearance: incoming.appearance } : {}),
             ...(incoming.primaryColor ? { primaryColor: incoming.primaryColor } : {}),
+            ...(incoming.useCustomPrimary !== undefined ? { useCustomPrimary: incoming.useCustomPrimary } : {}),
           };
       const merged = {
         ...prev,
@@ -186,15 +188,15 @@ export function TenantProvider({ children }) {
 
   if (tenantError) {
     return (
-      <main className="flex min-h-screen flex-col items-center justify-center bg-[var(--color-background,#F8FAF9)] px-6 text-center text-[var(--color-text-primary,#111827)]">
+      <main className="flex min-h-screen flex-col items-center justify-center bg-[var(--theme-background,#F5F8F5)] px-6 text-center text-[var(--theme-text-primary,#17251F)]">
         <h1 className="font-display text-2xl font-bold">{tenantError.title}</h1>
-        <p className="mt-2 max-w-md text-sm text-[var(--color-text-secondary,#64748B)]">{tenantError.message}</p>
+        <p className="mt-2 max-w-md text-sm text-[var(--theme-text-secondary,#4B5E55)]">{tenantError.message}</p>
         <div className="mt-6 flex gap-3">
-          <button type="button" onClick={() => window.location.reload()} className="rounded-full bg-[var(--color-primary,#047857)] px-5 py-2 text-xs font-semibold text-[var(--color-primary-foreground,#FFFFFF)] cursor-pointer hover:bg-[var(--color-primary-hover,#065F46)] transition">
+          <button type="button" onClick={() => window.location.reload()} className="rounded-full bg-[var(--theme-primary,#075B43)] px-5 py-2 text-xs font-semibold text-[var(--theme-primary-foreground,#FFFFFF)] cursor-pointer hover:bg-[var(--theme-primary-hover,#064A37)] transition">
             Refresh
           </button>
           {user && (
-            <button type="button" onClick={() => logout()} className="rounded-full border border-[var(--color-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)] px-5 py-2 text-xs font-semibold text-[var(--color-text-primary,#111827)] cursor-pointer">
+            <button type="button" onClick={() => logout()} className="rounded-full border border-[var(--theme-border,#D7E3DC)] bg-[var(--theme-surface,#FFFFFF)] px-5 py-2 text-xs font-semibold text-[var(--theme-text-primary,#17251F)] cursor-pointer hover:bg-[var(--theme-hover-bg,#EEF4F0)] transition">
               Sign Out
             </button>
           )}

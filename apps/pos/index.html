@@ -3,7 +3,32 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <meta name="theme-color" content="#047857" />
+    <meta name="theme-color" content="#075B43" />
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem('cafe_theme_boot_v1');
+          if (!raw) return;
+          var snap = JSON.parse(raw);
+          var root = document.documentElement;
+          var appearance = snap.appearance === 'dark' ? 'dark' : 'light';
+          if (snap.theme) root.setAttribute('data-cafe-theme', snap.theme);
+          root.setAttribute('data-theme', appearance);
+          root.classList.toggle('dark', appearance === 'dark');
+          root.classList.toggle('light', appearance !== 'dark');
+          root.style.colorScheme = appearance;
+          if (snap.vars && typeof snap.vars === 'object') {
+            Object.keys(snap.vars).forEach(function (k) {
+              root.style.setProperty(k, snap.vars[k]);
+            });
+          }
+          if (snap.primaryColor) {
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', snap.primaryColor);
+          }
+        } catch (e) {}
+      })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="/app-icon.svg" />
     <meta name="description" content="Café POS Counter Terminal — Touch Register & Offline Order Processing" />
     <meta name="robots" content="noindex, nofollow" />
@@ -13,7 +38,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   </head>
-  <body class="bg-[#F8FAF9] text-[#111827] select-none antialiased">
+  <body class="bg-[var(--theme-background,#F5F8F5)] text-[var(--theme-text-primary,#17251F)] select-none antialiased">
     <div id="root">
       <!-- High-fidelity Instant Loading Shell (displayed until React mounts) -->
       <div style="min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; background-color: #F8FAF9; color: #111827; font-family: 'Inter', system-ui, -apple-system, sans-serif; text-align: center; padding: 24px;">

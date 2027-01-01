@@ -91,12 +91,12 @@ export default function CashPaymentModal({
         <div
           className={`p-3.5 rounded-xl border flex items-center justify-between ${
             isSufficient
-              ? 'bg-emerald-50 border-emerald-300 text-[#059669]'
-              : 'bg-amber-50 border-amber-300 text-amber-800'
+              ? 'bg-theme-success-bg border-theme-success-border text-theme-success-text'
+              : 'bg-theme-warning-bg border-theme-warning-border text-theme-warning-text'
           }`}
         >
           <div className="flex items-center gap-2">
-            {isSufficient && <CheckCircle2 size={16} className="text-[#059669]" />}
+            {isSufficient && <CheckCircle2 size={16} className="text-theme-success-text" />}
             <span className="font-bold text-xs uppercase tracking-wider">
               {isSufficient ? 'Change to Return' : 'Shortfall Amount'}
             </span>
@@ -115,7 +115,7 @@ export default function CashPaymentModal({
             <button
               type="button"
               onClick={() => setCashTendered(String(totalAmount))}
-              className="py-2.5 px-2 rounded-xl bg-white hover:bg-pos-raised border border-pos-border hover:border-pos-accent text-pos-text font-bold text-xs touch-press min-h-[44px]"
+              className="py-2.5 px-2 rounded-xl bg-theme-surface hover:bg-pos-raised border border-pos-border hover:border-pos-accent text-pos-text font-bold text-xs touch-press min-h-[44px]"
             >
               Exact
             </button>
@@ -124,7 +124,7 @@ export default function CashPaymentModal({
                 key={amt}
                 type="button"
                 onClick={() => setCashTendered(String(amt))}
-                className="py-2.5 px-2 rounded-xl bg-white hover:bg-pos-raised border border-pos-border hover:border-pos-accent text-pos-text font-bold text-xs touch-press min-h-[44px]"
+                className="py-2.5 px-2 rounded-xl bg-theme-surface hover:bg-pos-raised border border-pos-border hover:border-pos-accent text-pos-text font-bold text-xs touch-press min-h-[44px]"
               >
                 {currency}{amt}
               </button>
@@ -139,7 +139,7 @@ export default function CashPaymentModal({
               key={key}
               type="button"
               onClick={() => handleKeypadPress(key)}
-              className="py-3.5 rounded-xl bg-white hover:bg-pos-raised border border-pos-border text-pos-text font-bold text-lg touch-press min-h-[48px] flex items-center justify-center transition-colors shadow-xs"
+              className="py-3.5 rounded-xl bg-theme-surface hover:bg-pos-raised border border-pos-border text-pos-text font-bold text-lg touch-press min-h-[48px] flex items-center justify-center transition-colors shadow-xs"
             >
               {key === 'BACK' ? <Delete size={20} className="text-pos-muted" /> : key}
             </button>

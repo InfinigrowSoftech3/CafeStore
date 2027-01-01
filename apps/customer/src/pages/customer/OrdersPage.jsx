@@ -10,12 +10,12 @@ import { useTenant } from '../../context/TenantContext';
 import usePageMeta from '../../hooks/usePageMeta';
 
 const STATUS = {
-  pending: { label: 'Order received', detail: 'Waiting for the cafe to confirm your order.', tone: 'border-[var(--warning-border,#FDE68A)] bg-[var(--warning-bg,rgba(217,119,6,0.12))] text-[var(--warning-text,#92400E)]' },
-  confirmed: { label: 'Confirmed', detail: 'Your order is confirmed and queued for preparation.', tone: 'border-[var(--border)] bg-[var(--soft-bg)] text-[var(--primary)]' },
-  preparing: { label: 'Being prepared', detail: 'The kitchen is preparing your order now.', tone: 'border-[var(--border)] bg-[var(--surface-elevated)] text-[var(--primary)]' },
-  ready: { label: 'Ready to serve', detail: 'Your order is ready and coming to your table.', tone: 'border-[var(--success-border,#86EFAC)] bg-[var(--success-bg,rgba(22,163,74,0.12))] text-[var(--success-text,#166534)]' },
-  completed: { label: 'Served', detail: 'This order has been served.', tone: 'border-[var(--border)] bg-[var(--surface-elevated)] text-[var(--text-primary)]' },
-  cancelled: { label: 'Cancelled', detail: 'This order was cancelled.', tone: 'border-[var(--danger-border,#FECACA)] bg-[var(--danger-bg,rgba(220,38,38,0.12))] text-[var(--danger-text,#991B1B)]' },
+  pending: { label: 'Order received', detail: 'Waiting for the cafe to confirm your order.', tone: 'border-theme-warning-border bg-theme-warning-bg text-theme-warning-text' },
+  confirmed: { label: 'Confirmed', detail: 'Your order is confirmed and queued for preparation.', tone: 'border-theme-primary-border bg-theme-primary-subtle text-theme-primary-text' },
+  preparing: { label: 'Being prepared', detail: 'The kitchen is preparing your order now.', tone: 'border-theme-border bg-theme-surface-elevated text-theme-primary-text' },
+  ready: { label: 'Ready to serve', detail: 'Your order is ready and coming to your table.', tone: 'border-theme-success-border bg-theme-success-bg text-theme-success-text' },
+  completed: { label: 'Served', detail: 'This order has been served.', tone: 'border-theme-border bg-theme-surface-elevated text-theme-text-primary' },
+  cancelled: { label: 'Cancelled', detail: 'This order was cancelled.', tone: 'border-theme-danger-border bg-theme-danger-bg text-theme-danger-text' },
 };
 
 const PAYMENT = {
@@ -119,32 +119,32 @@ export default function OrdersPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-[60vh] items-center justify-center bg-[#FBF6EF]">
-        <Loader2 className="h-8 w-8 animate-spin text-[#2B1810]" />
+      <div className="flex min-h-[60vh] items-center justify-center bg-theme-background">
+        <Loader2 className="h-8 w-8 animate-spin text-theme-primary-text" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-[100dvh] bg-[#FBF6EF] pb-20">
-      <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-[#EFE4D6] bg-[#FFFDF9]/95 px-4 py-3 backdrop-blur">
+    <div className="min-h-[100dvh] bg-theme-background text-theme-text-primary pb-20">
+      <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-theme-border bg-theme-surface/95 px-4 py-3 backdrop-blur">
         <Link
           to="/menu"
-          className="flex min-h-[38px] min-w-[38px] items-center justify-center rounded-full border border-[#EFE4D6] text-stone-700 hover:bg-[#FBF6EF] transition-colors"
+          className="flex min-h-[38px] min-w-[38px] items-center justify-center rounded-full border border-theme-border text-theme-text-primary hover:bg-theme-surface-elevated transition-colors"
           title="Back to menu"
           aria-label="Back to menu"
         >
           <ArrowLeft size={18} />
         </Link>
         <div className="min-w-0">
-          <h1 className="font-display text-xl font-bold text-[#2B1810]">My Orders</h1>
-          <p className="text-xs text-stone-500">Table {String(tableNumber || bill?.tableNumber || '-').padStart(2, '0')} · Live status</p>
+          <h1 className="font-display text-xl font-bold text-theme-text-primary">My Orders</h1>
+          <p className="text-xs text-theme-text-secondary">Table {String(tableNumber || bill?.tableNumber || '-').padStart(2, '0')} · Live status</p>
         </div>
         <button
           type="button"
           onClick={() => loadOrders(true)}
           disabled={refreshing}
-          className="ml-auto flex min-h-[38px] min-w-[38px] items-center justify-center rounded-full border border-[#EFE4D6] text-stone-700 hover:bg-[#FBF6EF] transition-colors"
+          className="ml-auto flex min-h-[38px] min-w-[38px] items-center justify-center rounded-full border border-theme-border text-theme-text-primary hover:bg-theme-surface-elevated transition-colors"
           title="Refresh orders"
           aria-label="Refresh orders"
         >
@@ -153,15 +153,15 @@ export default function OrdersPage() {
       </header>
 
       <main className="mx-auto max-w-2xl space-y-4 p-4 pb-10">
-        <div className="flex items-center justify-between rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 text-[var(--text-primary)] shadow-2xs">
+        <div className="flex items-center justify-between rounded-2xl border border-theme-border bg-theme-surface p-4 text-theme-text-primary shadow-2xs">
           <div className="flex items-center gap-3">
-            <Clock3 size={20} className="text-[var(--primary)]" />
+            <Clock3 size={20} className="text-theme-primary-text" />
             <div>
               <p className="font-semibold">Kitchen updates are live</p>
-              <p className="text-xs text-[var(--text-secondary)]">This page refreshes automatically every 10 seconds.</p>
+              <p className="text-xs text-theme-text-secondary">This page refreshes automatically every 10 seconds.</p>
             </div>
           </div>
-          <Link to="/menu" className="inline-flex items-center gap-1 text-xs font-bold text-[var(--primary)] hover:underline">
+          <Link to="/menu" className="inline-flex items-center gap-1 text-xs font-bold text-theme-primary-text hover:underline">
             <UtensilsCrossed size={14} /> Order more
           </Link>
         </div>
@@ -170,17 +170,17 @@ export default function OrdersPage() {
         <CustomerNotificationStatus />
 
         {orders.length === 0 ? (
-          <div className="rounded-2xl border border-[#EFE4D6] bg-[#FFFDF9] p-10 text-center shadow-2xs">
-            <ChefHat size={32} className="mx-auto text-[#2B1810]" />
-            <p className="mt-3 font-display text-lg font-bold text-[#2B1810]">No orders yet</p>
-            <p className="mt-1 text-sm text-stone-500">Scan a table QR code or order items from our menu.</p>
+          <div className="rounded-2xl border border-theme-border bg-theme-surface p-10 text-center shadow-2xs">
+            <ChefHat size={32} className="mx-auto text-theme-primary-text" />
+            <p className="mt-3 font-display text-lg font-bold text-theme-text-primary">No orders yet</p>
+            <p className="mt-1 text-sm text-theme-text-secondary">Scan a table QR code or order items from our menu.</p>
             <Link to="/menu" className="btn-primary mt-4 inline-flex rounded-full shadow-2xs">Browse Menu</Link>
           </div>
         ) : (
           <>
             {diningSessionToken && (
               <div className="flex flex-wrap gap-2">
-                <Link to="/receipt" className="btn-secondary inline-flex items-center justify-center py-2 px-4 text-xs font-bold uppercase tracking-wider rounded-full border border-[#EFE4D6]">
+                <Link to="/receipt" className="btn-secondary inline-flex items-center justify-center py-2 px-4 text-xs font-bold uppercase tracking-wider rounded-full border border-theme-border">
                   View Session Receipt
                 </Link>
                 <button
@@ -200,39 +200,39 @@ export default function OrdersPage() {
               const orderToken = order.accessToken || recentOrders.find(r => r.orderId === order._id)?.accessToken;
 
               return (
-                <article key={order._id} className={`rounded-2xl border border-[#EFE4D6] bg-[#FFFDF9] p-4 shadow-2xs ${order.orderStatus === 'cancelled' ? 'opacity-75' : ''}`}>
+                <article key={order._id} className={`rounded-2xl border border-theme-border bg-theme-surface p-4 shadow-2xs ${order.orderStatus === 'cancelled' ? 'opacity-75' : ''}`}>
                   <div className="flex items-start gap-3">
-                    <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#EFE4D6] ${order.orderStatus === 'ready' ? 'bg-emerald-100 text-[#2B1810]' : 'bg-[#7A3316] text-white'}`}>
+                    <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${order.orderStatus === 'ready' ? 'border-theme-success-border bg-theme-success-bg text-theme-success-text' : 'border-transparent bg-theme-primary text-theme-primary-foreground'}`}>
                       <ChefHat size={18} />
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="font-bold text-[#2B1810]">{order.orderNumber}</h2>
+                        <h2 className="font-bold text-theme-text-primary">{order.orderNumber}</h2>
                         <span className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${status.tone}`}>
                           {status.label}
                         </span>
                       </div>
-                      <p className="mt-1 text-xs text-stone-500">
+                      <p className="mt-1 text-xs text-theme-text-secondary">
                         {new Date(order.createdAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })} · Table {String(order.tableNumber).padStart(2, '0')}
                       </p>
                     </div>
-                    <span className="price-tag text-sm font-bold text-[#2B1810]">₹{Number(order.total || 0).toFixed(2)}</span>
+                    <span className="price-tag text-sm font-bold text-theme-text-primary">₹{Number(order.total || 0).toFixed(2)}</span>
                   </div>
 
                   <p className={`mt-3 rounded-xl border p-2.5 text-xs font-medium ${status.tone}`}>
                     {cashPending ? 'Cash payment pending verification at counter before preparation can begin.' : status.detail}
                   </p>
 
-                  <div className="mt-3 flex items-center justify-between gap-3 border-t border-[#EFE4D6] pt-3 text-xs text-stone-500">
+                  <div className="mt-3 flex items-center justify-between gap-3 border-t border-theme-divider pt-3 text-xs text-theme-text-secondary">
                     <span className="truncate">{order.items?.map((item) => `${item.name} ×${item.quantity}`).join(', ')}</span>
-                    <span className="shrink-0 font-medium text-stone-700">{PAYMENT[order.paymentStatus] || order.paymentStatus}</span>
+                    <span className="shrink-0 font-medium text-theme-text-primary">{PAYMENT[order.paymentStatus] || order.paymentStatus}</span>
                   </div>
 
                   {orderToken && (
-                    <div className="mt-3 flex items-center justify-end gap-2 border-t border-[#EFE4D6] pt-2">
+                    <div className="mt-3 flex items-center justify-end gap-2 border-t border-theme-divider pt-2">
                       <Link
                         to={`/track/${order._id}?token=${encodeURIComponent(orderToken)}`}
-                        className="inline-flex min-h-[38px] items-center px-3 py-1.5 text-xs font-bold text-[#2B1810] hover:underline focus:outline-none rounded-full"
+                        className="inline-flex min-h-[38px] items-center px-3 py-1.5 text-xs font-bold text-theme-primary-text hover:underline focus:outline-none rounded-full"
                       >
                         Track Status
                       </Link>
@@ -240,7 +240,7 @@ export default function OrdersPage() {
                         type="button"
                         onClick={() => downloadReceipt(order._id, orderToken)}
                         disabled={downloadingId === order._id}
-                        className="inline-flex min-h-[38px] items-center px-3 py-1.5 text-xs font-medium text-stone-600 hover:text-[#2B1810] disabled:opacity-50 focus:outline-none rounded-full border border-[#EFE4D6]"
+                        className="inline-flex min-h-[38px] items-center px-3 py-1.5 text-xs font-medium text-theme-text-secondary hover:text-theme-text-primary disabled:opacity-50 focus:outline-none rounded-full border border-theme-border"
                         aria-label={`Download receipt for order ${order._id.slice(-6).toUpperCase()}`}
                       >
                         <Download size={14} className="mr-1.5" aria-hidden="true" />
@@ -249,9 +249,9 @@ export default function OrdersPage() {
                     </div>
                   )}
                   {order.orderStatus === 'completed' && order.paymentStatus === 'paid' && (
-                    <div className="mt-3 border-t border-[#EFE4D6] pt-3">
+                    <div className="mt-3 border-t border-theme-divider pt-3">
                       {order.rating?.submittedAt ? (
-                        <p className="text-xs font-medium text-[#2B1810]">You rated this order {order.rating.score}/5{order.rating.comment ? ` — ${order.rating.comment}` : ''}</p>
+                        <p className="text-xs font-medium text-theme-text-primary">You rated this order {order.rating.score}/5{order.rating.comment ? ` — ${order.rating.comment}` : ''}</p>
                       ) : orderToken ? (
                         ratingOrder === order._id ? (
                           <div className="space-y-2">
@@ -261,7 +261,7 @@ export default function OrdersPage() {
                                   key={score}
                                   type="button"
                                   onClick={() => setRatingScore(score)}
-                                  className={`flex min-h-[38px] min-w-[38px] items-center justify-center text-2xl transition-transform active:scale-95 ${score <= ratingScore ? 'text-amber-500' : 'text-stone-300'}`}
+                                  className={`flex min-h-[38px] min-w-[38px] items-center justify-center text-2xl transition-transform active:scale-95 ${score <= ratingScore ? 'text-theme-warning' : 'text-theme-border-strong'}`}
                                   aria-label={`${score} star${score > 1 ? 's' : ''}`}
                                 >
                                   ★
@@ -282,7 +282,7 @@ export default function OrdersPage() {
                               <button
                                 type="button"
                                 onClick={() => setRatingOrder(null)}
-                                className="btn-secondary min-h-[38px] px-4 py-2 text-xs font-medium rounded-full border border-[#EFE4D6]"
+                                className="btn-secondary min-h-[38px] px-4 py-2 text-xs font-medium rounded-full border border-theme-border"
                               >
                                 Cancel
                               </button>
@@ -292,12 +292,12 @@ export default function OrdersPage() {
                           <button
                             type="button"
                             onClick={() => { setRatingOrder(order._id); setRatingScore(5); }}
-                            className="inline-flex min-h-[38px] items-center px-3 py-1.5 text-xs font-semibold text-[#2B1810] hover:underline focus:outline-none rounded-full"
+                            className="inline-flex min-h-[38px] items-center px-3 py-1.5 text-xs font-semibold text-theme-primary-text hover:underline focus:outline-none rounded-full"
                           >
                             Rate your order
                           </button>
                         )
-                      ) : <p className="text-xs text-stone-500">Reopen this order from this device to submit a rating.</p>}
+                      ) : <p className="text-xs text-theme-text-secondary">Reopen this order from this device to submit a rating.</p>}
                     </div>
                   )}
                 </article>

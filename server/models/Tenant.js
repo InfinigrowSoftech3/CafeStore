@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { bumpCacheVersion } from '../utils/cache.js';
+import { VALID_THEMES } from '../config/themes.js';
 
 const tenantSchema = new mongoose.Schema({
   name: { type: String, required: true, trim: true },
@@ -121,9 +122,10 @@ const tenantSchema = new mongoose.Schema({
     cafeDisplayName: { type: String, trim: true, maxlength: 100, default: '' },
     tagline: { type: String, trim: true, maxlength: 200, default: '' },
     primaryColor: { type: String, match: /^#[0-9a-fA-F]{6}$/, default: '#075B43' },
+    useCustomPrimary: { type: Boolean, default: false },
     theme: {
       type: String,
-      enum: ['emerald', 'ocean', 'purple', 'sunset', 'rose', 'stone'],
+      enum: VALID_THEMES,
       default: 'emerald',
     },
     appearance: {
@@ -171,6 +173,9 @@ tenantSchema.pre('validate', function syncDefaultBranding(next) {
   if (!this.branding.theme) this.branding.theme = 'emerald';
   if (!this.branding.appearance) this.branding.appearance = 'light';
   if (!this.branding.primaryColor) this.branding.primaryColor = '#075B43';
+  if (this.branding.useCustomPrimary === undefined) {
+    this.branding.useCustomPrimary = this.branding.theme === 'custom';
+  }
   next();
 });
 

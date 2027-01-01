@@ -9,14 +9,6 @@ export default function HeroSection() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
           {/* Left Column: Copy & CTAs */}
           <div className="lg:col-span-5 space-y-6">
-            {/* Eyebrow */}
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#193C32]/8 border border-[#193C32]/15 text-[#193C32]">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#C47B51]" />
-              <span className="text-[11px] sm:text-xs font-semibold tracking-wider uppercase font-inter">
-                THE OPERATING SYSTEM FOR MODERN CAFÉS
-              </span>
-            </div>
-
             {/* Headline */}
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-sora font-extrabold text-[#193C32] tracking-tight leading-[1.12]">
               Your entire café.<br />

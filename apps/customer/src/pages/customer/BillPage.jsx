@@ -106,19 +106,19 @@ export default function BillPage() {
 
   if (loading) {
     return (
-      <div className="min-h-[100dvh] bg-[#FBF6EF] flex items-center justify-center">
-        <Loader2 className="animate-spin text-[#7A3316]" size={32} />
+      <div className="min-h-[100dvh] bg-theme-background flex items-center justify-center">
+        <Loader2 className="animate-spin text-theme-primary-text" size={32} />
       </div>
     );
   }
 
   if (!diningSessionToken || !bill) {
     return (
-      <div className="min-h-[100dvh] bg-[#FBF6EF] flex flex-col items-center justify-center gap-4 p-8 text-center">
-        <p className="font-display text-2xl font-bold text-[#7A3316]">
+      <div className="min-h-[100dvh] bg-theme-background flex flex-col items-center justify-center gap-4 p-8 text-center">
+        <p className="font-display text-2xl font-bold text-theme-primary-text">
           Scan your table QR code to view your bill.
         </p>
-        <p className="text-sm text-stone-600 max-w-sm">
+        <p className="text-sm text-theme-text-secondary max-w-sm">
           Your dining session starts automatically when you scan the QR code located on your table.
         </p>
         <Link to="/menu" className="btn-primary min-h-[44px] inline-flex items-center justify-center mt-2 px-6 rounded-full shadow-sm">
@@ -129,21 +129,21 @@ export default function BillPage() {
   }
 
   return (
-    <div className="min-h-[100dvh] bg-[#FBF6EF]">
-      <header className="flex items-center gap-3 border-b border-[#EFE4D6] bg-[#FFFDF9] p-4">
+    <div className="min-h-[100dvh] bg-theme-background text-theme-text-primary">
+      <header className="flex items-center gap-3 border-b border-theme-border bg-theme-surface p-4">
         <Link
           to="/menu"
           aria-label="Back to menu"
-          className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[#EFE4D6] text-stone-700 hover:bg-[#FBF6EF] transition-colors"
+          className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-theme-border text-theme-text-primary hover:bg-theme-surface-elevated transition-colors"
         >
           <ArrowLeft size={18} />
         </Link>
-        <h1 className="font-display text-xl font-bold text-[#7A3316]">My Table Bill</h1>
+        <h1 className="font-display text-xl font-bold text-theme-primary-text">My Table Bill</h1>
         <button
           type="button"
           onClick={loadBill}
           aria-label="Refresh bill"
-          className="ml-auto flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-[#EFE4D6] text-stone-700 hover:bg-[#FBF6EF] transition-colors"
+          className="ml-auto flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-theme-border text-theme-text-primary hover:bg-theme-surface-elevated transition-colors"
           title="Refresh bill"
         >
           <RefreshCw size={16} />
@@ -152,20 +152,20 @@ export default function BillPage() {
 
       <main className="mx-auto max-w-2xl space-y-4 p-4 pb-12">
         <TableServiceActions />
-        <section className="card space-y-3 p-5 bg-[#FFFDF9] border border-[#EFE4D6] rounded-2xl shadow-2xs">
+        <section className="card space-y-3 p-5 bg-theme-surface border border-theme-border rounded-2xl shadow-2xs">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-semibold text-stone-700">Table {bill.tableNumber || ''}</span>
-            <span className="rounded-full bg-[var(--soft-bg)] border border-[var(--border)] px-3 py-1 text-xs font-bold uppercase tracking-wider text-[var(--primary)]">
+            <span className="text-sm font-semibold text-theme-text-primary">Table {bill.tableNumber || ''}</span>
+            <span className="rounded-full bg-theme-primary-subtle border border-theme-primary-border px-3 py-1 text-xs font-bold uppercase tracking-wider text-theme-primary-text">
               {bill.status}
             </span>
           </div>
 
-          <div className="divide-y divide-[#EFE4D6]">
+          <div className="divide-y divide-theme-divider">
             {orders.map((order) => (
               <div key={order._id} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
                 <div className="min-w-0">
-                  <span className="font-semibold text-[#2B1810]">{order.orderNumber}</span>
-                  <p className="text-xs text-stone-400">
+                  <span className="font-semibold text-theme-text-primary">{order.orderNumber}</span>
+                  <p className="text-xs text-theme-text-secondary">
                     {order.paymentStatus === 'paid'
                       ? 'Paid'
                       : order.paymentMethod === 'cash' && order.cashVerificationStatus === 'pending'
@@ -173,25 +173,25 @@ export default function BillPage() {
                       : 'Payment due'}
                   </p>
                 </div>
-                <span className="font-mono font-bold text-[#7A3316]">₹{order.total}</span>
+                <span className="font-mono font-bold text-theme-primary-text">₹{order.total}</span>
               </div>
             ))}
           </div>
 
-          <div className="space-y-1.5 border-t border-[#EFE4D6] pt-3 text-sm">
-            <div className="flex justify-between text-stone-600">
+          <div className="space-y-1.5 border-t border-theme-divider pt-3 text-sm">
+            <div className="flex justify-between text-theme-text-secondary">
               <span>Subtotal</span>
               <span>₹{bill.subtotal}</span>
             </div>
-            <div className="flex justify-between text-stone-600">
+            <div className="flex justify-between text-theme-text-secondary">
               <span>GST</span>
               <span>₹{bill.taxTotal}</span>
             </div>
-            <div className="flex justify-between font-display text-lg font-bold text-[#7A3316] pt-1">
+            <div className="flex justify-between font-display text-lg font-bold text-theme-primary-text pt-1">
               <span>Total Bill</span>
               <span>₹{bill.grandTotal}</span>
             </div>
-            <div className="flex justify-between font-bold text-amber-800">
+            <div className="flex justify-between font-bold text-theme-warning-text">
               <span>Amount Due</span>
               <span>₹{bill.dueAmount}</span>
             </div>
@@ -199,11 +199,11 @@ export default function BillPage() {
         </section>
 
         {bill.status === 'CASH_PENDING' ? (
-          <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 leading-relaxed shadow-2xs">
+          <div className="rounded-2xl border border-theme-warning-border bg-theme-warning-bg p-4 text-sm text-theme-warning-text leading-relaxed shadow-2xs">
             Cash payment requested. Please see the cashier at the counter. Your bill will close after staff confirms payment.
           </div>
         ) : bill.status === 'PAYMENT_PENDING' ? (
-          <div className="rounded-2xl border border-[var(--border)] bg-[var(--soft-bg)] p-4 text-sm text-[var(--primary)] leading-relaxed shadow-2xs">
+          <div className="rounded-2xl border border-theme-primary-border bg-theme-primary-subtle p-4 text-sm text-theme-primary-text leading-relaxed shadow-2xs">
             Online payment submitted. Waiting for secure payment provider confirmation…
           </div>
         ) : bill.dueAmount > 0 ? (
@@ -228,7 +228,7 @@ export default function BillPage() {
             </button>
           </div>
         ) : (
-          <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-center text-sm font-semibold text-emerald-800 shadow-2xs">
+          <div className="rounded-2xl border border-theme-success-border bg-theme-success-bg p-4 text-center text-sm font-semibold text-theme-success-text shadow-2xs">
             Bill fully settled. Thank you for dining with us!
           </div>
         )}

@@ -76,21 +76,21 @@ export default function InventoryReportsPage() {
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="font-display text-2xl font-bold text-espresso-900">Inventory Consumption Reports</h2>
-          <p className="mt-1 text-xs text-[#64748B]">
+          <h2 className="font-display text-2xl font-bold text-theme-text-primary">Inventory Consumption Reports</h2>
+          <p className="mt-1 text-xs text-theme-text-secondary">
             Track ingredients and packaging consumed through customer sales and calculate raw material COGS.
           </p>
         </div>
         <div className="flex items-center gap-2">
           <button
             onClick={handleExportCSV}
-            className="flex items-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2 text-xs font-semibold text-[#334155] shadow-sm hover:bg-[#F8FAF9]"
+            className="flex items-center gap-1.5 rounded-xl border border-theme-border bg-theme-surface px-3.5 py-2 text-xs font-semibold text-theme-text-secondary shadow-sm hover:bg-theme-surface-elevated"
           >
             <Download size={14} /> Export CSV
           </button>
           <button
             onClick={fetchReport}
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E5E7EB] bg-white text-[#64748B] hover:bg-[#F8FAF9]"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-theme-border bg-theme-surface text-theme-text-secondary hover:bg-theme-surface-elevated"
           >
             <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
           </button>
@@ -98,7 +98,7 @@ export default function InventoryReportsPage() {
       </div>
 
       {/* Period Filter Selector */}
-      <div className="rounded-2xl border border-[#E5E7EB] bg-white p-4 shadow-soft">
+      <div className="rounded-2xl border border-theme-border bg-theme-surface p-4 shadow-soft">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap gap-2">
             {[
@@ -116,8 +116,8 @@ export default function InventoryReportsPage() {
                 }}
                 className={`rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
                   period === p.key && !fromDate
-                    ? 'bg-espresso-900 text-white shadow-sm'
-                    : 'bg-[#F1F5F3] text-[#64748B] hover:bg-stone-200'
+                    ? 'bg-theme-primary text-theme-primary-foreground shadow-sm'
+                    : 'bg-theme-surface-muted text-theme-text-secondary hover:bg-theme-surface-elevated hover:text-theme-text-primary'
                 }`}
               >
                 {p.label}
@@ -130,21 +130,21 @@ export default function InventoryReportsPage() {
               type="date"
               value={fromDate}
               onChange={(e) => setFromDate(e.target.value)}
-              className="rounded-xl border border-[#E5E7EB] px-3 py-1.5 text-xs focus:border-brew-500 focus:outline-none"
+              className="rounded-xl border border-theme-input-border bg-theme-input-bg text-theme-text-primary px-3 py-1.5 text-xs focus:border-theme-primary focus:outline-none"
             />
-            <span className="text-xs text-[#94A3B8]">to</span>
+            <span className="text-xs text-theme-text-muted">to</span>
             <input
               type="date"
               value={toDate}
               onChange={(e) => setToDate(e.target.value)}
-              className="rounded-xl border border-[#E5E7EB] px-3 py-1.5 text-xs focus:border-brew-500 focus:outline-none"
+              className="rounded-xl border border-theme-input-border bg-theme-input-bg text-theme-text-primary px-3 py-1.5 text-xs focus:border-theme-primary focus:outline-none"
             />
             <button
               onClick={() => {
                 if (fromDate && toDate) fetchReport();
                 else toast.error('Please choose both from and to dates');
               }}
-              className="rounded-xl bg-brew-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-brew-700"
+              className="rounded-xl bg-theme-primary px-3 py-1.5 text-xs font-semibold text-theme-primary-foreground hover:bg-theme-primary-hover"
             >
               Apply
             </button>
@@ -154,35 +154,35 @@ export default function InventoryReportsPage() {
 
       {/* KPI Cards */}
       <div className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-soft">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Total Items Consumed</div>
-          <div className="mt-2 text-3xl font-bold text-[#111827]">{data.length} distinct items</div>
-          <div className="mt-1 text-xs text-[#94A3B8]">Tracked in completed orders</div>
+        <div className="rounded-2xl border border-theme-border bg-theme-surface p-5 shadow-soft">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-theme-text-secondary">Total Items Consumed</div>
+          <div className="mt-2 text-3xl font-bold text-theme-text-primary">{data.length} distinct items</div>
+          <div className="mt-1 text-xs text-theme-text-muted">Tracked in completed orders</div>
         </div>
 
-        <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-soft">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Estimated Raw Material Cost</div>
-          <div className="mt-2 text-3xl font-bold text-emerald-600">{formatMoney(totalCost, tenant.currency)}</div>
-          <div className="mt-1 text-xs text-[#94A3B8]">Calculated from purchase cost per unit</div>
+        <div className="rounded-2xl border border-theme-border bg-theme-surface p-5 shadow-soft">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-theme-text-secondary">Estimated Raw Material Cost</div>
+          <div className="mt-2 text-3xl font-bold text-theme-success-text">{formatMoney(totalCost, tenant.currency)}</div>
+          <div className="mt-1 text-xs text-theme-text-muted">Calculated from purchase cost per unit</div>
         </div>
 
-        <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-soft">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Active Period</div>
-          <div className="mt-2 text-2xl font-bold text-[#111827] capitalize">{fromDate ? `${fromDate} to ${toDate}` : period}</div>
-          <div className="mt-1 text-xs text-[#94A3B8]">Consumption timeframe</div>
+        <div className="rounded-2xl border border-theme-border bg-theme-surface p-5 shadow-soft">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-theme-text-secondary">Active Period</div>
+          <div className="mt-2 text-2xl font-bold text-theme-text-primary capitalize">{fromDate ? `${fromDate} to ${toDate}` : period}</div>
+          <div className="mt-1 text-xs text-theme-text-muted">Consumption timeframe</div>
         </div>
       </div>
 
       {/* Report Table */}
-      <div className="rounded-2xl border border-[#E5E7EB] bg-white shadow-soft overflow-hidden">
-        <div className="border-b border-[#E5E7EB] px-6 py-4 flex items-center justify-between">
-          <h3 className="font-display text-base font-bold text-espresso-900">Consumption Breakdown</h3>
-          <span className="text-xs text-[#94A3B8]">{data.length} items consumed</span>
+      <div className="rounded-2xl border border-theme-border bg-theme-surface shadow-soft overflow-hidden">
+        <div className="border-b border-theme-border px-6 py-4 flex items-center justify-between">
+          <h3 className="font-display text-base font-bold text-theme-text-primary">Consumption Breakdown</h3>
+          <span className="text-xs text-theme-text-muted">{data.length} items consumed</span>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-[#F8FAF9] text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+            <thead className="bg-theme-surface-elevated text-[11px] font-semibold uppercase tracking-wider text-theme-text-secondary">
               <tr>
                 <th className="px-6 py-3.5">Inventory Item</th>
                 <th className="px-4 py-3.5">Category</th>
@@ -192,17 +192,17 @@ export default function InventoryReportsPage() {
                 <th className="px-6 py-3.5 text-right">Order Txns</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#F1F5F9] font-sans">
+            <tbody className="divide-y divide-theme-divider font-sans">
               {loading ? (
                 <tr>
-                  <td colSpan={6} className="py-12 text-center text-[#94A3B8]">
-                    <Loader2 size={24} className="mx-auto animate-spin text-espresso-600 mb-2" />
+                  <td colSpan={6} className="py-12 text-center text-theme-text-muted">
+                    <Loader2 size={24} className="mx-auto animate-spin text-theme-primary mb-2" />
                     Calculating consumption data...
                   </td>
                 </tr>
               ) : data.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-12 text-center text-xs text-[#94A3B8]">
+                  <td colSpan={6} className="py-12 text-center text-xs text-theme-text-muted">
                     No consumption recorded for this time period.
                   </td>
                 </tr>
@@ -210,19 +210,19 @@ export default function InventoryReportsPage() {
                 data.map((row) => {
                   const unitLabel = UNIT_LABELS[row.unit] || row.unit;
                   return (
-                    <tr key={row._id} className="hover:bg-[#F8FAF9] transition-colors">
-                      <td className="px-6 py-3.5 font-medium text-[#111827]">{row.name}</td>
-                      <td className="px-4 py-3.5 text-xs text-[#64748B]">{row.category || 'General'}</td>
-                      <td className="whitespace-nowrap px-4 py-3.5 text-right font-mono font-semibold text-red-600">
-                        -{row.totalConsumed.toFixed(2)} <span className="text-xs font-normal text-[#94A3B8]">{unitLabel}</span>
+                    <tr key={row._id} className="hover:bg-theme-surface-elevated transition-colors">
+                      <td className="px-6 py-3.5 font-medium text-theme-text-primary">{row.name}</td>
+                      <td className="px-4 py-3.5 text-xs text-theme-text-secondary">{row.category || 'General'}</td>
+                      <td className="whitespace-nowrap px-4 py-3.5 text-right font-mono font-semibold text-theme-danger-text">
+                        -{row.totalConsumed.toFixed(2)} <span className="text-xs font-normal text-theme-text-muted">{unitLabel}</span>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3.5 text-right font-mono text-xs text-[#64748B]">
+                      <td className="whitespace-nowrap px-4 py-3.5 text-right font-mono text-xs text-theme-text-secondary">
                         {formatMoney(row.costPerUnit, tenant.currency)}
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3.5 text-right font-mono font-semibold text-[#111827]">
+                      <td className="whitespace-nowrap px-4 py-3.5 text-right font-mono font-semibold text-theme-text-primary">
                         {formatMoney(row.estimatedCost, tenant.currency)}
                       </td>
-                      <td className="whitespace-nowrap px-6 py-3.5 text-right font-mono text-xs text-[#64748B]">
+                      <td className="whitespace-nowrap px-6 py-3.5 text-right font-mono text-xs text-theme-text-secondary">
                         {row.txnCount}
                       </td>
                     </tr>

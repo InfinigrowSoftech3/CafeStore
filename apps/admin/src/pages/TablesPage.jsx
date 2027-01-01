@@ -22,39 +22,39 @@ import { subscribeToLiveStream } from '../utils/liveStream';
 const STATUS_CONFIG = {
   AVAILABLE: {
     label: 'Available',
-    bg: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    dot: 'bg-emerald-500',
-    color: '#10b981',
+    bg: 'bg-theme-success-bg text-theme-success-text border-theme-success-border',
+    dot: 'bg-theme-success',
+    color: 'var(--theme-success)',
   },
   OCCUPIED: {
     label: 'Occupied',
-    bg: 'bg-blue-50 text-blue-700 border-blue-200',
-    dot: 'bg-blue-500',
-    color: '#3b82f6',
+    bg: 'bg-theme-info-bg text-theme-info-text border-theme-info-border',
+    dot: 'bg-theme-info',
+    color: 'var(--theme-info)',
   },
   WAITING_PAYMENT: {
     label: 'Bill Waiting',
-    bg: 'bg-amber-50 text-amber-700 border-amber-200',
-    dot: 'bg-amber-500',
-    color: '#f59e0b',
+    bg: 'bg-theme-warning-bg text-theme-warning-text border-theme-warning-border',
+    dot: 'bg-theme-warning',
+    color: 'var(--theme-warning)',
   },
   RESERVED: {
     label: 'Reserved',
-    bg: 'bg-purple-50 text-purple-700 border-purple-200',
-    dot: 'bg-purple-500',
-    color: '#8b5cf6',
+    bg: 'bg-theme-primary-subtle text-theme-primary-text border-theme-primary-border',
+    dot: 'bg-theme-primary',
+    color: 'var(--theme-primary)',
   },
   CLEANING: {
     label: 'Cleaning',
-    bg: 'bg-orange-50 text-orange-700 border-orange-200',
-    dot: 'bg-orange-500',
-    color: '#f97316',
+    bg: 'bg-theme-danger-bg text-theme-danger-text border-theme-danger-border',
+    dot: 'bg-theme-danger',
+    color: 'var(--theme-danger)',
   },
   DISABLED: {
     label: 'Disabled',
-    bg: 'bg-[#F1F5F3] text-[#64748B] border-[#E5E7EB]',
-    dot: 'bg-stone-400',
-    color: '#a8a29e',
+    bg: 'bg-theme-surface-muted text-theme-text-secondary border-theme-border',
+    dot: 'bg-theme-text-muted',
+    color: 'var(--theme-text-muted)',
   },
 };
 
@@ -385,9 +385,9 @@ export default function TablesPage() {
             <button
               type="button"
               onClick={printAllQrCodes}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2 text-xs font-semibold text-[#334155] hover:bg-[#F8FAF9] shadow-xs transition"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-theme-border bg-theme-surface px-3.5 py-2 text-xs font-semibold text-theme-text-primary hover:bg-theme-surface-elevated shadow-xs transition"
             >
-              <Printer size={14} className="text-[#64748B]" />
+              <Printer size={14} className="text-theme-text-secondary" />
               <span>Print All Standees</span>
             </button>
 
@@ -407,17 +407,17 @@ export default function TablesPage() {
             <button
               type="button"
               onClick={handleReconcileTables}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2 text-xs font-semibold text-[#334155] hover:bg-[#F8FAF9] shadow-xs transition"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-theme-border bg-theme-surface px-3.5 py-2 text-xs font-semibold text-theme-text-primary hover:bg-theme-surface-elevated shadow-xs transition"
               title="Auto-heal and sync stuck tables"
             >
-              <Sparkles size={14} className="text-amber-500" />
+              <Sparkles size={14} className="text-theme-warning" />
               <span>Sync & Reconcile</span>
             </button>
 
             <button
               type="button"
               onClick={fetchFloorPlan}
-              className="inline-flex items-center justify-center rounded-xl border border-[#E5E7EB] bg-white p-2 text-[#64748B] hover:bg-[#F8FAF9] shadow-xs transition"
+              className="inline-flex items-center justify-center rounded-xl border border-theme-border bg-theme-surface p-2 text-theme-text-secondary hover:bg-theme-surface-elevated shadow-xs transition"
               title="Refresh floor status"
             >
               <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
@@ -428,85 +428,85 @@ export default function TablesPage() {
 
       {/* Floor Metrics Row */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
-        <div className="rounded-2xl border border-[#E5E7EB]/80 bg-white p-4 shadow-xs">
-          <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-[#94A3B8]">
+        <div className="rounded-2xl border border-theme-border bg-theme-surface p-4 shadow-xs">
+          <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-theme-text-muted">
             <span>Total Tables</span>
-            <Layers size={15} className="text-[#94A3B8]" />
+            <Layers size={15} className="text-theme-text-muted" />
           </div>
-          <div className="mt-2 text-2xl font-bold font-display text-[#111827]">
+          <div className="mt-2 text-2xl font-bold font-display text-theme-text-primary">
             {metrics.total}
           </div>
-          <p className="mt-0.5 text-[11px] text-[#94A3B8]">
+          <p className="mt-0.5 text-[11px] text-theme-text-muted">
             {floors.length} floor section{floors.length === 1 ? '' : 's'}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-emerald-200/80 bg-emerald-50/40 p-4 shadow-xs">
-          <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-emerald-800">
+        <div className="rounded-2xl border border-theme-success-border bg-theme-success-bg p-4 shadow-xs">
+          <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-theme-success-text">
             <span>Available</span>
-            <span className="h-2 w-2 rounded-full bg-emerald-500" />
+            <span className="h-2 w-2 rounded-full bg-theme-success" />
           </div>
-          <div className="mt-2 text-2xl font-bold font-display text-emerald-900">
+          <div className="mt-2 text-2xl font-bold font-display text-theme-success-text">
             {metrics.available}
           </div>
-          <p className="mt-0.5 text-[11px] text-emerald-700">
+          <p className="mt-0.5 text-[11px] text-theme-success-text opacity-85">
             Ready for guests
           </p>
         </div>
 
-        <div className="rounded-2xl border border-blue-200/80 bg-blue-50/40 p-4 shadow-xs">
-          <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-blue-800">
+        <div className="rounded-2xl border border-theme-info-border bg-theme-info-bg p-4 shadow-xs">
+          <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-theme-info-text">
             <span>Occupied</span>
-            <span className="h-2 w-2 rounded-full bg-blue-500 animate-pulse" />
+            <span className="h-2 w-2 rounded-full bg-theme-info animate-pulse" />
           </div>
-          <div className="mt-2 text-2xl font-bold font-display text-blue-900">
+          <div className="mt-2 text-2xl font-bold font-display text-theme-info-text">
             {metrics.occupied}
           </div>
-          <p className="mt-0.5 text-[11px] text-blue-700">
+          <p className="mt-0.5 text-[11px] text-theme-info-text opacity-85">
             Dining in session
           </p>
         </div>
 
-        <div className="rounded-2xl border border-amber-200/80 bg-amber-50/40 p-4 shadow-xs">
-          <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-amber-800">
+        <div className="rounded-2xl border border-theme-warning-border bg-theme-warning-bg p-4 shadow-xs">
+          <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-theme-warning-text">
             <span>Bill Waiting</span>
-            <span className="h-2 w-2 rounded-full bg-amber-500" />
+            <span className="h-2 w-2 rounded-full bg-theme-warning" />
           </div>
-          <div className="mt-2 text-2xl font-bold font-display text-amber-900">
+          <div className="mt-2 text-2xl font-bold font-display text-theme-warning-text">
             {metrics.waiting}
           </div>
-          <p className="mt-0.5 text-[11px] text-amber-700">
+          <p className="mt-0.5 text-[11px] text-theme-warning-text opacity-85">
             Checkout requested
           </p>
         </div>
 
-        <div className="rounded-2xl border border-[#E5E7EB]/80 bg-[#F8FAF9] p-4 shadow-xs col-span-2 sm:col-span-1">
-          <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-[#334155]">
+        <div className="rounded-2xl border border-theme-border bg-theme-surface-elevated p-4 shadow-xs col-span-2 sm:col-span-1">
+          <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-theme-text-secondary">
             <span>Active Bill Value</span>
-            <DollarSign size={15} className="text-emerald-700" />
+            <DollarSign size={15} className="text-theme-primary" />
           </div>
-          <div className="mt-2 text-2xl font-bold font-display text-[#111827] tabular-nums">
+          <div className="mt-2 text-2xl font-bold font-display text-theme-text-primary tabular-nums">
             {formatMoney(metrics.liveRevenue, currency)}
           </div>
-          <p className="mt-0.5 text-[11px] text-[#64748B]">
+          <p className="mt-0.5 text-[11px] text-theme-text-secondary">
             Open table tabs
           </p>
         </div>
       </div>
 
       {/* Control Bar: Floor Filters, View Toggle, Status Chips */}
-      <div className="rounded-2xl border border-[#E5E7EB]/80 bg-white p-3.5 shadow-xs space-y-3">
+      <div className="rounded-2xl border border-theme-border bg-theme-surface p-3.5 shadow-xs space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           {/* Floor Selection */}
           <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar touch-scroll pb-1 sm:pb-0">
-            <span className="text-[11px] font-bold text-[#94A3B8] uppercase tracking-wider mr-1">Floor:</span>
+            <span className="text-[11px] font-bold text-theme-text-muted uppercase tracking-wider mr-1">Floor:</span>
             <button
               type="button"
               onClick={() => setSelectedFloor('ALL')}
               className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition whitespace-nowrap ${
                 selectedFloor === 'ALL'
-                  ? 'bg-[#047857] text-white shadow-xs'
-                  : 'bg-[#F1F5F3] text-[#64748B] hover:bg-stone-200/80 hover:text-[#111827]'
+                  ? 'bg-theme-primary text-theme-primary-foreground shadow-xs'
+                  : 'bg-theme-surface-muted text-theme-text-secondary hover:bg-theme-surface-elevated hover:text-theme-text-primary'
               }`}
             >
               All Floors ({tables.length})
@@ -520,8 +520,8 @@ export default function TablesPage() {
                   onClick={() => setSelectedFloor(fl)}
                   className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition whitespace-nowrap ${
                     selectedFloor === fl
-                      ? 'bg-[#047857] text-white shadow-xs'
-                      : 'bg-[#F1F5F3] text-[#64748B] hover:bg-stone-200/80 hover:text-[#111827]'
+                      ? 'bg-theme-primary text-theme-primary-foreground shadow-xs'
+                      : 'bg-theme-surface-muted text-theme-text-secondary hover:bg-theme-surface-elevated hover:text-theme-text-primary'
                   }`}
                 >
                   {fl} ({count})
@@ -531,14 +531,14 @@ export default function TablesPage() {
           </div>
 
           {/* View Mode Switcher */}
-          <div className="flex items-center w-full sm:w-auto overflow-x-auto no-scrollbar touch-scroll rounded-xl border border-[#E5E7EB] bg-[#F8FAF9] p-1">
+          <div className="flex items-center w-full sm:w-auto overflow-x-auto no-scrollbar touch-scroll rounded-xl border border-theme-border bg-theme-surface-elevated p-1">
             <button
               type="button"
               onClick={() => setViewMode('canvas')}
               className={`rounded-lg px-3 py-1 text-xs font-semibold transition flex-1 sm:flex-initial justify-center flex items-center gap-1.5 ${
                 viewMode === 'canvas'
-                  ? 'bg-white text-[#047857] font-bold shadow-xs'
-                  : 'text-[#64748B] hover:text-[#111827]'
+                  ? 'bg-theme-surface text-theme-primary-text font-bold shadow-xs'
+                  : 'text-theme-text-secondary hover:text-theme-text-primary'
               }`}
             >
               <Move size={13} /> Floor Canvas
@@ -548,8 +548,8 @@ export default function TablesPage() {
               onClick={() => setViewMode('cards')}
               className={`rounded-lg px-3 py-1 text-xs font-semibold transition flex-1 sm:flex-initial justify-center flex items-center gap-1.5 ${
                 viewMode === 'cards'
-                  ? 'bg-white text-[#047857] font-bold shadow-xs'
-                  : 'text-[#64748B] hover:text-[#111827]'
+                  ? 'bg-theme-surface text-theme-primary-text font-bold shadow-xs'
+                  : 'text-theme-text-secondary hover:text-theme-text-primary'
               }`}
             >
               <Grid size={13} /> Cards
@@ -559,8 +559,8 @@ export default function TablesPage() {
               onClick={() => setViewMode('qr')}
               className={`rounded-lg px-3 py-1 text-xs font-semibold transition flex-1 sm:flex-initial justify-center flex items-center gap-1.5 ${
                 viewMode === 'qr'
-                  ? 'bg-white text-[#047857] font-bold shadow-xs'
-                  : 'text-[#64748B] hover:text-[#111827]'
+                  ? 'bg-theme-surface text-theme-primary-text font-bold shadow-xs'
+                  : 'text-theme-text-secondary hover:text-theme-text-primary'
               }`}
             >
               <QrCode size={13} /> QR Standees
@@ -569,8 +569,8 @@ export default function TablesPage() {
         </div>
 
         {/* Status Filters */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar touch-scroll pt-2 border-t border-[#F1F5F9]">
-          <span className="text-[11px] font-bold text-[#94A3B8] uppercase tracking-wider mr-1">Status:</span>
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar touch-scroll pt-2 border-t border-theme-divider">
+          <span className="text-[11px] font-bold text-theme-text-muted uppercase tracking-wider mr-1">Status:</span>
           {['ALL', 'AVAILABLE', 'OCCUPIED', 'WAITING_PAYMENT', 'RESERVED', 'CLEANING', 'DISABLED'].map(st => {
             const isAll = st === 'ALL';
             const count = isAll ? tables.length : tables.filter(t => t.effectiveStatus === st).length;
@@ -582,11 +582,11 @@ export default function TablesPage() {
                 onClick={() => setSelectedStatus(st)}
                 className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition flex items-center gap-1.5 whitespace-nowrap ${
                   selectedStatus === st
-                    ? 'bg-[#047857] text-white shadow-xs'
-                    : 'bg-[#F1F5F3] text-[#64748B] hover:bg-stone-200/80 hover:text-[#111827]'
+                    ? 'bg-theme-primary text-theme-primary-foreground shadow-xs'
+                    : 'bg-theme-surface-muted text-theme-text-secondary hover:bg-theme-surface-elevated hover:text-theme-text-primary'
                 }`}
               >
-                {!isAll && <span className={`h-1.5 w-1.5 rounded-full ${config.dot || 'bg-stone-400'}`} />}
+                {!isAll && <span className={`h-1.5 w-1.5 rounded-full ${config.dot || 'bg-theme-text-muted'}`} />}
                 <span>{isAll ? 'All Status' : config.label || st}</span>
                 <span className="text-[10px] opacity-75">({count})</span>
               </button>
@@ -597,8 +597,8 @@ export default function TablesPage() {
 
       {/* Main View Area */}
       {loading && tables.length === 0 ? (
-        <div className="flex min-h-[300px] items-center justify-center text-[#94A3B8]">
-          <Loader2 className="animate-spin text-[#047857]" size={32} />
+        <div className="flex min-h-[300px] items-center justify-center text-theme-text-muted">
+          <Loader2 className="animate-spin text-theme-primary" size={32} />
         </div>
       ) : filteredTables.length === 0 ? (
         <EmptyState
@@ -610,21 +610,21 @@ export default function TablesPage() {
         />
       ) : viewMode === 'canvas' ? (
         /* INTERACTIVE 2D FLOOR CANVAS VIEW */
-        <div className="rounded-3xl border border-[#E5E7EB]/90 bg-[#F1F5F3] p-6 shadow-inner relative min-h-[500px]">
+        <div className="rounded-3xl border border-theme-border bg-theme-surface-muted p-6 shadow-inner relative min-h-[500px]">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-ping" />
-              <span className="text-xs font-bold text-[#334155] uppercase tracking-wider">
+              <span className="h-2 w-2 rounded-full bg-theme-success animate-ping" />
+              <span className="text-xs font-bold text-theme-text-primary uppercase tracking-wider">
                 Live Floor Plan: {selectedFloor === 'ALL' ? 'Main Dining Room' : selectedFloor}
               </span>
             </div>
-            <p className="text-[11px] text-[#64748B]">
+            <p className="text-[11px] text-theme-text-secondary">
               Click any table to open current order, billing, or QR actions.
             </p>
           </div>
 
           {/* Spatial Grid representation of the café floor */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-5 p-4 rounded-2xl bg-white/60 border border-[#E5E7EB]/60 backdrop-blur-xs">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-5 p-4 rounded-2xl bg-theme-surface/70 border border-theme-border backdrop-blur-xs">
             {filteredTables.map((table) => {
               const statusCfg = STATUS_CONFIG[table.effectiveStatus] || STATUS_CONFIG.AVAILABLE;
               const isOccupied = table.effectiveStatus === 'OCCUPIED' || table.effectiveStatus === 'WAITING_PAYMENT';
@@ -641,22 +641,22 @@ export default function TablesPage() {
                       : isRect
                       ? 'rounded-2xl aspect-[4/3]'
                       : 'rounded-2xl aspect-square'
-                  } bg-white border-2 shadow-sm hover:shadow-lg ${
+                  } bg-theme-surface border-2 shadow-sm hover:shadow-lg ${
                     table.effectiveStatus === 'OCCUPIED'
-                      ? 'border-blue-400 ring-4 ring-blue-500/10'
+                      ? 'border-theme-info-border ring-4 ring-[var(--theme-info-bg)]'
                       : table.effectiveStatus === 'WAITING_PAYMENT'
-                      ? 'border-amber-400 ring-4 ring-amber-500/15'
+                      ? 'border-theme-warning-border ring-4 ring-[var(--theme-warning-bg)]'
                       : table.effectiveStatus === 'CLEANING'
-                      ? 'border-orange-300 bg-orange-50/20'
+                      ? 'border-theme-danger-border bg-theme-danger-bg'
                       : table.effectiveStatus === 'RESERVED'
-                      ? 'border-purple-300'
-                      : 'border-emerald-300 hover:border-emerald-500'
+                      ? 'border-theme-primary-border ring-2 ring-theme-primary/15'
+                      : 'border-theme-success-border hover:border-theme-primary'
                   }`}
                 >
                   {/* Chairs Indicator Around Table */}
                   <div className="absolute -top-1.5 left-1/2 -translate-x-1/2 flex gap-1">
                     {Array.from({ length: Math.min(table.seats, 4) }).map((_, i) => (
-                      <span key={i} className="h-1 w-3 rounded-full bg-stone-300" />
+                      <span key={i} className="h-1 w-3 rounded-full bg-theme-border-strong" />
                     ))}
                   </div>
 
@@ -664,18 +664,18 @@ export default function TablesPage() {
                   <span className={`absolute top-2.5 right-2.5 h-2 w-2 rounded-full ${statusCfg.dot}`} />
 
                   {/* Table Number */}
-                  <span className="font-display text-xl font-bold text-[#111827]">
+                  <span className="font-display text-xl font-bold text-theme-text-primary">
                     T{table.tableNumber}
                   </span>
 
                   {/* Seat count & Status */}
-                  <span className="text-[10px] font-semibold text-[#64748B] mt-0.5">
+                  <span className="text-[10px] font-semibold text-theme-text-secondary mt-0.5">
                     {table.seats} seats
                   </span>
 
                   {/* Live order amount badge */}
                   {isOccupied && table.currentBillAmount > 0 && (
-                    <span className="mt-1 rounded-md bg-blue-50 px-1.5 py-0.5 text-[10px] font-bold text-blue-700 border border-blue-200">
+                    <span className="mt-1 rounded-md bg-theme-info-bg px-1.5 py-0.5 text-[10px] font-bold text-theme-info-text border border-theme-info-border">
                       {formatMoney(table.currentBillAmount, currency)}
                     </span>
                   )}
@@ -685,7 +685,7 @@ export default function TablesPage() {
                       type="button"
                       onClick={(e) => handleMarkAvailable(table._id, e)}
                       title="Click to mark clean and available"
-                      className="mt-1 inline-flex items-center gap-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white px-2 py-0.5 text-[9px] font-bold shadow-xs transition z-10"
+                      className="mt-1 inline-flex items-center gap-1 rounded-md bg-theme-success hover:opacity-90 text-white px-2 py-0.5 text-[9px] font-bold shadow-xs transition z-10"
                     >
                       <CheckCircle2 size={10} /> Mark Clean
                     </button>
@@ -706,37 +706,37 @@ export default function TablesPage() {
             return (
               <div
                 key={table._id}
-                className={`flex flex-col justify-between rounded-3xl border bg-white p-5 shadow-xs hover:shadow-md transition duration-200 ${
+                className={`flex flex-col justify-between rounded-3xl border bg-theme-surface p-5 shadow-xs hover:shadow-md transition duration-200 ${
                   isOccupied
-                    ? 'border-blue-300 ring-2 ring-blue-500/10'
+                    ? 'border-theme-info-border ring-2 ring-[var(--theme-info-bg)]'
                     : table.effectiveStatus === 'CLEANING'
-                    ? 'border-orange-200 bg-orange-50/10'
-                    : 'border-[#E5E7EB]/90'
+                    ? 'border-theme-danger-border bg-theme-danger-bg'
+                    : 'border-theme-border'
                 }`}
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2.5">
-                      <div className={`flex h-11 w-11 items-center justify-center font-display text-lg font-bold text-white shadow-xs ${shapeClass} ${
+                      <div className={`flex h-11 w-11 items-center justify-center font-display text-lg font-bold shadow-xs ${shapeClass} ${
                         table.effectiveStatus === 'OCCUPIED'
-                          ? 'bg-blue-600'
+                          ? 'bg-theme-info text-white'
                           : table.effectiveStatus === 'WAITING_PAYMENT'
-                          ? 'bg-amber-600'
+                          ? 'bg-theme-warning text-white'
                           : table.effectiveStatus === 'CLEANING'
-                          ? 'bg-orange-500'
+                          ? 'bg-theme-danger text-white'
                           : table.effectiveStatus === 'RESERVED'
-                          ? 'bg-purple-600'
+                          ? 'bg-theme-primary text-theme-primary-foreground'
                           : table.effectiveStatus === 'DISABLED'
-                          ? 'bg-stone-400'
-                          : 'bg-emerald-600'
+                          ? 'bg-theme-surface-muted text-theme-text-muted border border-theme-border'
+                          : 'bg-theme-success text-white'
                       }`}>
                         {table.tableNumber}
                       </div>
                       <div>
-                        <div className="font-display font-bold text-[#111827] text-sm">
+                        <div className="font-display font-bold text-theme-text-primary text-sm">
                           Table {String(table.tableNumber).padStart(2, '0')}
                         </div>
-                        <div className="text-[11px] text-[#94A3B8] flex items-center gap-1">
+                        <div className="text-[11px] text-theme-text-muted flex items-center gap-1">
                           <Users size={11} /> {table.seats} seats · {table.floor || 'Ground'}
                         </div>
                       </div>
@@ -749,15 +749,15 @@ export default function TablesPage() {
                   </div>
 
                   {isOccupied && (
-                    <div className="mt-3.5 bg-blue-50/70 border border-blue-200/60 rounded-2xl p-2.5 space-y-1">
-                      <div className="flex items-center justify-between text-xs font-bold text-blue-900">
+                    <div className="mt-3.5 bg-theme-info-bg border border-theme-info-border rounded-2xl p-2.5 space-y-1">
+                      <div className="flex items-center justify-between text-xs font-bold text-theme-info-text">
                         <span>Current Bill:</span>
-                        <span className="text-sm font-display text-blue-700">{formatMoney(table.currentBillAmount, currency)}</span>
+                        <span className="text-sm font-display text-theme-info-text">{formatMoney(table.currentBillAmount, currency)}</span>
                       </div>
-                      <div className="flex items-center justify-between text-[11px] text-blue-700">
+                      <div className="flex items-center justify-between text-[11px] text-theme-info-text opacity-90">
                         <span>{table.activeOrdersCount || 0} order(s)</span>
                         {table.occupiedSince && (
-                          <span className="flex items-center gap-0.5 text-[#64748B]">
+                          <span className="flex items-center gap-0.5 text-theme-text-secondary">
                             <Clock size={11} />
                             {Math.max(1, Math.round((Date.now() - new Date(table.occupiedSince).getTime()) / 60000))}m ago
                           </span>
@@ -767,13 +767,13 @@ export default function TablesPage() {
                   )}
 
                   {table.label && (
-                    <p className="mt-2 text-xs text-[#64748B] italic truncate">
+                    <p className="mt-2 text-xs text-theme-text-secondary italic truncate">
                       "{table.label}"
                     </p>
                   )}
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-[#F1F5F9] space-y-2">
+                <div className="mt-4 pt-3 border-t border-theme-divider space-y-2">
                   <div className="grid grid-cols-2 gap-1.5">
                     <button
                       type="button"
@@ -782,14 +782,14 @@ export default function TablesPage() {
                         const ssoQuery = token ? `&sso=${encodeURIComponent(token)}` : '';
                         window.open(`${env.posUrl}?table=${table.tableNumber}${ssoQuery}`, '_blank');
                       }}
-                      className="px-2.5 py-1.5 bg-stone-900 hover:bg-stone-800 text-white rounded-xl text-xs font-semibold flex items-center justify-center gap-1 transition"
+                      className="px-2.5 py-1.5 bg-theme-primary hover:bg-theme-primary-hover text-theme-primary-foreground rounded-xl text-xs font-semibold flex items-center justify-center gap-1 transition"
                     >
                       <Monitor size={12} /> Fast POS
                     </button>
                     <button
                       type="button"
                       onClick={() => setActiveDrawerTable(table)}
-                      className="px-2.5 py-1.5 bg-[#F1F5F3] hover:bg-stone-200 text-[#334155] rounded-xl text-xs font-semibold flex items-center justify-center gap-1 transition border border-[#E5E7EB]"
+                      className="px-2.5 py-1.5 bg-theme-surface-muted hover:bg-theme-surface-elevated text-theme-text-primary rounded-xl text-xs font-semibold flex items-center justify-center gap-1 transition border border-theme-border"
                     >
                       <Eye size={12} /> Details
                     </button>
@@ -800,7 +800,7 @@ export default function TablesPage() {
                       <button
                         type="button"
                         onClick={() => handleStatusChange(table._id, 'RESERVED')}
-                        className="text-purple-600 hover:text-purple-800 font-semibold"
+                        className="text-theme-primary-text hover:text-theme-primary font-semibold"
                       >
                         Reserve
                       </button>
@@ -809,7 +809,7 @@ export default function TablesPage() {
                       <button
                         type="button"
                         onClick={() => handleStatusChange(table._id, 'AVAILABLE')}
-                        className="text-emerald-600 hover:text-emerald-800 font-semibold"
+                        className="text-theme-success-text hover:opacity-80 font-semibold"
                       >
                         Release
                       </button>
@@ -818,7 +818,7 @@ export default function TablesPage() {
                       <button
                         type="button"
                         onClick={(e) => handleMarkAvailable(table._id, e)}
-                        className="text-emerald-700 hover:text-emerald-900 font-bold flex items-center gap-0.5 bg-emerald-100/80 px-2 py-0.5 rounded-md"
+                        className="text-theme-success-text hover:opacity-90 font-bold flex items-center gap-0.5 bg-theme-success-bg border border-theme-success-border px-2 py-0.5 rounded-md"
                       >
                         <CheckCircle2 size={11} /> Mark Clean
                       </button>
@@ -827,7 +827,7 @@ export default function TablesPage() {
                       <button
                         type="button"
                         onClick={() => setTransferModalData(table)}
-                        className="text-blue-600 hover:text-blue-800 font-medium flex items-center gap-0.5"
+                        className="text-theme-info-text hover:opacity-80 font-medium flex items-center gap-0.5"
                       >
                         <ArrowRightLeft size={11} /> Transfer
                       </button>
@@ -837,7 +837,7 @@ export default function TablesPage() {
                       <button
                         type="button"
                         onClick={() => handleEditClick(table)}
-                        className="text-[#94A3B8] hover:text-[#334155] p-1"
+                        className="text-theme-text-muted hover:text-theme-text-primary p-1"
                         title="Edit Table"
                       >
                         <Edit size={12} />
@@ -845,7 +845,7 @@ export default function TablesPage() {
                       <button
                         type="button"
                         onClick={() => setDeleteConfirm({ isOpen: true, table })}
-                        className="text-[#94A3B8] hover:text-red-500 p-1"
+                        className="text-theme-text-muted hover:text-theme-danger p-1"
                         title="Delete Table"
                       >
                         <Trash2 size={12} />
@@ -861,8 +861,8 @@ export default function TablesPage() {
         /* QR DIRECTORY VIEW */
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           {filteredTables.map((table) => (
-            <div key={table._id} className="overflow-hidden rounded-3xl border border-[#E5E7EB]/90 bg-white shadow-xs p-4 flex flex-col items-center text-center">
-              <div className="rounded-2xl border border-[#E5E7EB] bg-[#F8FAF9] p-3 mb-3">
+            <div key={table._id} className="overflow-hidden rounded-3xl border border-theme-border bg-theme-surface shadow-xs p-4 flex flex-col items-center text-center">
+              <div className="rounded-2xl border border-theme-border bg-white p-3 mb-3">
                 {table.qrCode ? (
                   <img
                     src={table.qrCode}
@@ -870,14 +870,14 @@ export default function TablesPage() {
                     className="h-36 w-36 object-contain"
                   />
                 ) : (
-                  <QrCode size={64} className="text-[#94A3B8]" />
+                  <QrCode size={64} className="text-theme-text-muted" />
                 )}
               </div>
 
-              <h3 className="font-display text-lg font-bold text-[#111827]">
+              <h3 className="font-display text-lg font-bold text-theme-text-primary">
                 Table {String(table.tableNumber).padStart(2, '0')}
               </h3>
-              <p className="text-xs text-[#64748B] mt-0.5">
+              <p className="text-xs text-theme-text-secondary mt-0.5">
                 {table.seats} seats · {table.floor || 'Ground'} {table.label ? `· ${table.label}` : ''}
               </p>
 
@@ -885,14 +885,14 @@ export default function TablesPage() {
                 <button
                   type="button"
                   onClick={() => downloadQr(table)}
-                  className="rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs font-semibold text-[#334155] hover:bg-[#F8FAF9] transition flex items-center justify-center gap-1"
+                  className="rounded-xl border border-theme-border px-3 py-2 text-xs font-semibold text-theme-text-primary hover:bg-theme-surface-elevated transition flex items-center justify-center gap-1"
                 >
                   <Download size={13} /> PNG
                 </button>
                 <button
                   type="button"
                   onClick={() => handleRegenerateQr(table)}
-                  className="rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs font-semibold text-[#334155] hover:bg-[#F8FAF9] transition flex items-center justify-center gap-1"
+                  className="rounded-xl border border-theme-border px-3 py-2 text-xs font-semibold text-theme-text-primary hover:bg-theme-surface-elevated transition flex items-center justify-center gap-1"
                 >
                   <RefreshCw size={13} /> New QR
                 </button>
@@ -932,15 +932,15 @@ export default function TablesPage() {
       {/* ADD / EDIT TABLE MODAL */}
       {showAddModal && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <section role="dialog" aria-modal="true" data-table-modal="true" className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl space-y-4">
+          <section role="dialog" aria-modal="true" data-table-modal="true" className="w-full max-w-md rounded-3xl border border-theme-border bg-theme-surface p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="font-display text-lg font-bold text-[#111827]">
+              <h3 className="font-display text-lg font-bold text-theme-text-primary">
                 {editingTable ? `Edit Table ${editingTable.tableNumber}` : 'Add New Table'}
               </h3>
               <button
                 type="button"
                 onClick={() => setShowAddModal(false)}
-                className="p-1 rounded-xl text-[#94A3B8] hover:bg-[#F1F5F3]"
+                className="p-1 rounded-xl text-theme-text-muted hover:bg-theme-surface-muted"
               >
                 <X size={18} />
               </button>
@@ -949,7 +949,7 @@ export default function TablesPage() {
             <form onSubmit={handleSaveTable} className="space-y-4">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-[#334155] mb-1">
+                  <label className="block text-xs font-semibold text-theme-text-primary mb-1">
                     Table Number *
                   </label>
                   <input
@@ -959,11 +959,11 @@ export default function TablesPage() {
                     value={tableNumber}
                     onChange={(e) => setTableNumber(e.target.value)}
                     placeholder="1, 2, 14..."
-                    className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-sm focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none"
+                    className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-3 py-2 text-sm text-theme-text-primary focus:border-theme-primary focus:ring-1 focus:ring-theme-primary focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#334155] mb-1">
+                  <label className="block text-xs font-semibold text-theme-text-primary mb-1">
                     Seats
                   </label>
                   <input
@@ -972,13 +972,13 @@ export default function TablesPage() {
                     max="30"
                     value={seats}
                     onChange={(e) => setSeats(Number(e.target.value))}
-                    className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-sm focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none"
+                    className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-3 py-2 text-sm text-theme-text-primary focus:border-theme-primary focus:ring-1 focus:ring-theme-primary focus:outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#334155] mb-1">
+                <label className="block text-xs font-semibold text-theme-text-primary mb-1">
                   Floor / Zone
                 </label>
                 <input
@@ -986,12 +986,12 @@ export default function TablesPage() {
                   value={floor}
                   onChange={(e) => setFloor(e.target.value)}
                   placeholder="Ground Floor, Rooftop, Patio..."
-                  className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-sm focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none"
+                  className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-3 py-2 text-sm text-theme-text-primary focus:border-theme-primary focus:ring-1 focus:ring-theme-primary focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#334155] mb-1">
+                <label className="block text-xs font-semibold text-theme-text-primary mb-1">
                   Table Shape
                 </label>
                 <div className="grid grid-cols-3 gap-2">
@@ -1002,8 +1002,8 @@ export default function TablesPage() {
                       onClick={() => setShape(s)}
                       className={`rounded-xl border py-2 text-xs font-semibold capitalize transition ${
                         shape === s
-                          ? 'border-[#047857] bg-emerald-50 text-[#047857]'
-                          : 'border-[#E5E7EB] bg-white text-[#64748B] hover:bg-[#F8FAF9]'
+                          ? 'border-theme-primary bg-theme-primary-subtle text-theme-primary-text'
+                          : 'border-theme-border bg-theme-surface text-theme-text-secondary hover:bg-theme-surface-elevated'
                       }`}
                     >
                       {s}
@@ -1013,7 +1013,7 @@ export default function TablesPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-[#334155] mb-1">
+                <label className="block text-xs font-semibold text-theme-text-primary mb-1">
                   Label / Note (Optional)
                 </label>
                 <input
@@ -1021,15 +1021,15 @@ export default function TablesPage() {
                   value={label}
                   onChange={(e) => setLabel(e.target.value)}
                   placeholder="Window corner, Booth A..."
-                  className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-sm focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none"
+                  className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-3 py-2 text-sm text-theme-text-primary focus:border-theme-primary focus:ring-1 focus:ring-theme-primary focus:outline-none"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#F1F5F9]">
+              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-theme-divider">
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="rounded-xl border border-[#E5E7EB] px-4 py-2 text-xs font-semibold text-[#64748B] hover:bg-[#F8FAF9] transition"
+                  className="rounded-xl border border-theme-border px-4 py-2 text-xs font-semibold text-theme-text-secondary hover:bg-theme-surface-elevated transition"
                 >
                   Cancel
                 </button>
@@ -1049,31 +1049,31 @@ export default function TablesPage() {
       {/* TRANSFER TABLE MODAL */}
       {transferModalData && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <section role="dialog" aria-modal="true" className="w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl space-y-4">
+          <section role="dialog" aria-modal="true" className="w-full max-w-sm rounded-3xl border border-theme-border bg-theme-surface p-6 shadow-2xl space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="font-display text-lg font-bold text-[#111827]">
+              <h3 className="font-display text-lg font-bold text-theme-text-primary">
                 Transfer Table {transferModalData.tableNumber}
               </h3>
               <button
                 type="button"
                 onClick={() => setTransferModalData(null)}
-                className="p-1 rounded-xl text-[#94A3B8] hover:bg-[#F1F5F3]"
+                className="p-1 rounded-xl text-theme-text-muted hover:bg-theme-surface-muted"
               >
                 <X size={18} />
               </button>
             </div>
-            <p className="text-xs text-[#64748B]">
+            <p className="text-xs text-theme-text-secondary">
               Move all active orders and guest tab from Table {transferModalData.tableNumber} to another available table.
             </p>
 
             <div>
-              <label className="block text-xs font-semibold text-[#334155] mb-1">
+              <label className="block text-xs font-semibold text-theme-text-primary mb-1">
                 Destination Table
               </label>
               <select
                 value={targetTableNumber}
                 onChange={(e) => setTargetTableNumber(e.target.value)}
-                className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-sm focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none"
+                className="w-full rounded-xl border border-theme-input-border bg-theme-input-bg px-3 py-2 text-sm text-theme-text-primary focus:border-theme-primary focus:ring-1 focus:ring-theme-primary focus:outline-none"
               >
                 <option value="">Select available table...</option>
                 {tables
@@ -1086,11 +1086,11 @@ export default function TablesPage() {
               </select>
             </div>
 
-            <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#F1F5F9]">
+            <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-theme-divider">
               <button
                 type="button"
                 onClick={() => setTransferModalData(null)}
-                className="rounded-xl border border-[#E5E7EB] px-4 py-2 text-xs font-semibold text-[#64748B] hover:bg-[#F8FAF9] transition"
+                className="rounded-xl border border-theme-border px-4 py-2 text-xs font-semibold text-theme-text-secondary hover:bg-theme-surface-elevated transition"
               >
                 Cancel
               </button>

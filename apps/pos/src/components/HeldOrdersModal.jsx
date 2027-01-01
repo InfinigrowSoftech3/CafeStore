@@ -53,7 +53,7 @@ export default function HeldOrdersModal({
                   <button
                     type="button"
                     onClick={() => onDiscard(held._id)}
-                    className="p-2 text-pos-muted hover:text-pos-danger rounded-xl hover:bg-white touch-press"
+                    className="p-2 text-pos-muted hover:text-theme-danger-text rounded-xl hover:bg-theme-surface touch-press"
                     title="Discard held order"
                   >
                     <Trash2 size={16} />

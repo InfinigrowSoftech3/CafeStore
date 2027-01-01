@@ -118,15 +118,15 @@ export default function WebPushPrompt() {
           role="dialog"
           aria-live="polite"
           aria-label="Stay updated with website notifications"
-          className="fixed bottom-20 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-[448px] rounded-2xl border border-[#EFE4D6] bg-[#FFFDF9]/95 p-4 shadow-lg backdrop-blur"
+          className="fixed bottom-20 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-[448px] rounded-2xl border border-theme-border bg-theme-surface/95 p-4 shadow-lg backdrop-blur"
         >
           <div className="flex items-start gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F3E9DC] text-[#7A3316]" aria-hidden="true">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-theme-primary-subtle text-theme-primary-text" aria-hidden="true">
               <Bell size={17} />
             </div>
             <div className="min-w-0">
-              <p className="font-display text-sm font-semibold text-[#2B1810]">Stay updated</p>
-              <p className="mt-0.5 text-xs leading-relaxed text-stone-500">
+              <p className="font-display text-sm font-semibold text-theme-text-primary">Stay updated</p>
+              <p className="mt-0.5 text-xs leading-relaxed text-theme-text-secondary">
                 Get important updates and offers directly from our website.
               </p>
             </div>

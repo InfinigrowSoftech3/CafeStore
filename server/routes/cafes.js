@@ -151,7 +151,16 @@ router.patch('/current/branding/theme', protect, canEditBranding, async (req, re
     if (!req.tenantId) {
       return sendApiError(res, 404, 'TENANT_NOT_FOUND', 'Café context not found.');
     }
-    const { theme, appearance, appearanceMode } = req.body || {};
+    const {
+      theme,
+      appearance,
+      appearanceMode,
+      primaryColor,
+      useCustomPrimary,
+      secondaryColor,
+      backgroundColor,
+      accentColor,
+    } = req.body || {};
     if (!theme) {
       return sendApiError(res, 400, 'INVALID_THEME', `Theme must be one of: ${VALID_THEMES.join(', ')}`);
     }
@@ -161,6 +170,11 @@ router.patch('/current/branding/theme', protect, canEditBranding, async (req, re
         theme,
         ...(appearance !== undefined ? { appearance } : {}),
         ...(appearanceMode !== undefined ? { appearanceMode } : {}),
+        ...(primaryColor !== undefined ? { primaryColor } : {}),
+        ...(useCustomPrimary !== undefined ? { useCustomPrimary } : {}),
+        ...(secondaryColor !== undefined ? { secondaryColor } : {}),
+        ...(backgroundColor !== undefined ? { backgroundColor } : {}),
+        ...(accentColor !== undefined ? { accentColor } : {}),
       },
     });
     return res.json(result);
@@ -451,6 +465,9 @@ router.delete('/current/logo', protect, canEditBranding, async (req, res, next) 
 
     const currentNormalized = normalizeCafeBranding(existingTenant);
     const themePalette = BACKEND_THEME_PALETTES[currentNormalized.theme] || BACKEND_THEME_PALETTES.emerald;
+    const resolvedBgColor = currentNormalized.useCustomPrimary && currentNormalized.primaryColor
+      ? currentNormalized.primaryColor
+      : themePalette.primaryColor;
     const oldImageUrl = currentNormalized.logoConfig.type === 'custom' ? currentNormalized.logoConfig.imageUrl : '';
     const supersededPrevUrl = existingTenant?.branding?.previousLogo?.imageUrl || '';
 
@@ -462,7 +479,7 @@ router.delete('/current/logo', protect, canEditBranding, async (req, res, next) 
       customization: {
         cafeName: currentNormalized.cafeDisplayName,
         initials: deriveCafeInitials(currentNormalized.cafeDisplayName),
-        backgroundColor: themePalette.primaryColor,
+        backgroundColor: resolvedBgColor,
         symbolColor: '#FFFFFF',
         textColor: '#FFFFFF',
         typography: 'display',
@@ -561,15 +578,15 @@ router.get('/', async (req, res, next) => {
         status: t.status,
         plan: t.plan,
         branding: {
-          primaryColor: t.settings?.primaryColor || '#c96b18',
-          secondaryColor: t.settings?.accentColor || '#1a0f08',
+          primaryColor: t.settings?.primaryColor || '#075B43',
+          secondaryColor: t.settings?.accentColor || '#D6AE63',
         },
         settings: {
           cafeName: t.settings?.cafeName || t.name,
           logoUrl: t.settings?.logoUrl || '',
           tagline: t.settings?.tagline || '',
-          primaryColor: t.settings?.primaryColor || '#c96b18',
-          accentColor: t.settings?.accentColor || '#1a0f08',
+          primaryColor: t.settings?.primaryColor || '#075B43',
+          accentColor: t.settings?.accentColor || '#D6AE63',
           currency: t.settings?.currency || 'INR',
           taxRate: Number(t.settings?.taxRate ?? 5),
           address: t.settings?.address || '',

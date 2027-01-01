@@ -86,21 +86,14 @@ export default function CommandPaletteModal({ isOpen, onClose }) {
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-10 sm:pt-20 p-3 sm:p-4"
-      style={{ backgroundColor: 'var(--modal-backdrop)', backdropFilter: 'blur(4px)' }}
+    <div
+      className="fixed inset-0 z-50 flex items-start justify-center pt-10 sm:pt-20 p-3 sm:p-4 backdrop-blur-xs"
+      style={{ backgroundColor: 'var(--theme-modal-overlay)' }}
     >
-      <div className="w-full max-w-xl rounded-3xl border shadow-2xl overflow-hidden custom-scrollbar"
-        style={{
-          backgroundColor: 'var(--bg-card)',
-          borderColor: 'var(--border-primary)',
-          color: 'var(--text-primary)',
-        }}
-      >
+      <div className="w-full max-w-xl rounded-3xl border border-theme-border bg-theme-modal-background text-theme-text-primary shadow-2xl overflow-hidden custom-scrollbar">
         {/* Search Input Bar */}
-        <div className="flex items-center gap-3 px-4 py-3.5 border-b"
-          style={{ borderColor: 'var(--border-primary)', backgroundColor: 'var(--hover-bg)/50' }}
-        >
-          <Search size={18} className="text-[var(--color-primary,#047857)] shrink-0" />
+        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-theme-border bg-theme-surface-elevated/60">
+          <Search size={18} className="text-theme-primary-text shrink-0" />
           <input
             ref={inputRef}
             type="text"
@@ -110,17 +103,15 @@ export default function CommandPaletteModal({ isOpen, onClose }) {
               setQuery(e.target.value);
               setSelectedIndex(0);
             }}
-            className="w-full bg-transparent text-sm font-medium text-[var(--text-primary)] placeholder-[var(--text-muted)] focus:outline-none"
+            className="w-full bg-transparent text-sm font-medium text-theme-text-primary placeholder:text-[var(--theme-input-placeholder)] focus:outline-none"
           />
-          <kbd className="hidden sm:inline-block rounded-md px-2 py-0.5 text-[10px] font-bold text-[var(--text-muted)]"
-            style={{ backgroundColor: 'var(--border-primary)/80' }}
-          >
+          <kbd className="hidden sm:inline-block rounded-md px-2 py-0.5 text-[10px] font-bold text-theme-text-muted bg-theme-surface-muted border border-theme-border">
             ESC
           </kbd>
           <button
             type="button"
             onClick={onClose}
-            className="sm:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
+            className="sm:hidden p-1.5 rounded-lg text-theme-text-muted hover:text-theme-text-primary hover:bg-theme-hover transition"
             aria-label="Close command palette"
           >
             <X size={18} />
@@ -130,7 +121,7 @@ export default function CommandPaletteModal({ isOpen, onClose }) {
         {/* Results List */}
         <div className="max-h-[360px] overflow-y-auto p-2 space-y-1 custom-scrollbar">
           {filtered.length === 0 ? (
-            <div className="py-12 text-center text-xs text-[var(--text-muted)]">
+            <div className="py-12 text-center text-xs text-theme-text-muted">
               No matching pages or actions found for "{query}".
             </div>
           ) : (
@@ -144,29 +135,27 @@ export default function CommandPaletteModal({ isOpen, onClose }) {
                   onMouseEnter={() => setSelectedIndex(idx)}
                   className={`w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-2xl text-left transition ${
                     isSelected
-                      ? 'bg-[var(--color-primary-soft)] text-[var(--color-primary)] shadow-2xs font-semibold'
-                      : 'hover:bg-[var(--hover-bg)] text-[var(--text-secondary)]'
+                      ? 'bg-theme-primary-subtle text-theme-primary-text shadow-2xs font-semibold'
+                      : 'hover:bg-theme-hover text-theme-text-secondary'
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
-                      isSelected ? 'bg-[var(--color-primary)] text-[var(--color-primary-foreground,#FFFFFF)] shadow-sm' : 'bg-[var(--hover-bg)] text-[var(--text-muted)]'
+                      isSelected ? 'bg-theme-primary text-theme-primary-foreground shadow-sm' : 'bg-theme-surface-muted text-theme-text-muted'
                     }`}>
                       <Icon size={16} />
                     </div>
                     <div className="min-w-0">
-                      <div className="text-xs font-semibold text-[var(--text-primary)] truncate">{action.title}</div>
-                      <div className="text-[11px] text-[var(--text-muted)] truncate">{action.subtitle}</div>
+                      <div className="text-xs font-semibold text-theme-text-primary truncate">{action.title}</div>
+                      <div className="text-[11px] text-theme-text-muted truncate">{action.subtitle}</div>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] px-2 py-0.5 rounded-full"
-                      style={{ backgroundColor: 'var(--hover-bg)' }}
-                    >
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-theme-text-muted px-2 py-0.5 rounded-full bg-theme-surface-muted">
                       {action.category}
                     </span>
-                    <ArrowRight size={13} className={`transition ${isSelected ? 'text-[var(--color-primary)] translate-x-0.5' : 'text-[var(--text-muted)]'}`} />
+                    <ArrowRight size={13} className={`transition ${isSelected ? 'text-theme-primary-text translate-x-0.5' : 'text-theme-text-muted'}`} />
                   </div>
                 </button>
               );
@@ -175,14 +164,12 @@ export default function CommandPaletteModal({ isOpen, onClose }) {
         </div>
 
         {/* Footer Hints */}
-        <div className="flex items-center justify-between px-4 py-2.5 border-t text-[11px] text-[var(--text-muted)]"
-          style={{ borderColor: 'var(--border-primary)', backgroundColor: 'var(--hover-bg)' }}
-        >
+        <div className="flex items-center justify-between px-4 py-2.5 border-t border-theme-border bg-theme-surface-elevated/60 text-[11px] text-theme-text-muted">
           <div className="flex items-center gap-3">
-            <span><kbd className="font-mono font-bold px-1.5 py-0.5 rounded border text-[10px]" style={{ borderColor: 'var(--border-primary)', backgroundColor: 'var(--bg-surface)', color: 'var(--text-secondary)' }}>↑↓</kbd> Navigate</span>
-            <span><kbd className="font-mono font-bold px-1.5 py-0.5 rounded border text-[10px]" style={{ borderColor: 'var(--border-primary)', backgroundColor: 'var(--bg-surface)', color: 'var(--text-secondary)' }}>↵</kbd> Select</span>
+            <span><kbd className="font-mono font-bold px-1.5 py-0.5 rounded border border-theme-border bg-theme-surface text-theme-text-secondary text-[10px]">↑↓</kbd> Navigate</span>
+            <span><kbd className="font-mono font-bold px-1.5 py-0.5 rounded border border-theme-border bg-theme-surface text-theme-text-secondary text-[10px]">↵</kbd> Select</span>
           </div>
-          <span className="text-[var(--color-primary)] font-mono font-bold">⌘K / Ctrl+K</span>
+          <span className="text-theme-primary-text font-mono font-bold">⌘K / Ctrl+K</span>
         </div>
       </div>
     </div>

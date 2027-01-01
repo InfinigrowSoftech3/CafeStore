@@ -24,7 +24,7 @@ export default function CheckoutActions({
           type="button"
           onClick={onPrimaryCharge}
           disabled={isDisabled}
-          className="inline-flex shrink-0 items-center justify-center rounded-xl border border-[var(--color-primary-border)] bg-[var(--color-primary-soft)] px-3.5 py-3 text-xs font-bold uppercase tracking-wider text-[var(--color-primary)] transition-all duration-150 hover:brightness-95 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-[var(--button-disabled-background,#F1F5F9)] disabled:text-[var(--color-text-secondary,#64748B)] disabled:border-[var(--color-border,#E5E7EB)] cursor-pointer"
+          className="inline-flex shrink-0 items-center justify-center rounded-xl border border-theme-primary-border bg-theme-primary-subtle px-3.5 py-3 text-xs font-bold uppercase tracking-wider text-theme-primary-text transition-all duration-150 hover:brightness-95 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-theme-surface-muted disabled:text-theme-text-muted disabled:border-theme-border cursor-pointer"
         >
           PAY NOW
         </button>
@@ -33,11 +33,11 @@ export default function CheckoutActions({
           type="button"
           onClick={onPrimaryCharge}
           disabled={isDisabled}
-          className="flex flex-1 min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] px-4 py-3 text-sm font-bold text-[var(--color-primary-foreground,#FFFFFF)] shadow-xs transition-colors duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-[var(--button-disabled-background,#F1F5F9)] disabled:text-[var(--color-text-secondary,#64748B)] disabled:shadow-none cursor-pointer"
+          className="flex flex-1 min-h-[48px] items-center justify-center gap-2 rounded-xl bg-theme-primary hover:bg-theme-primary-hover px-4 py-3 text-sm font-bold text-theme-primary-foreground shadow-xs transition-colors duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-theme-surface-muted disabled:text-theme-text-muted disabled:shadow-none cursor-pointer"
         >
           {processing ? (
             <>
-              <Loader2 size={16} className="animate-spin text-white" />
+              <Loader2 size={16} className="animate-spin text-theme-primary-foreground" />
               <span>Processing...</span>
             </>
           ) : (
@@ -62,9 +62,9 @@ export default function CheckoutActions({
             type="button"
             onClick={onSendToKitchen}
             disabled={isDisabled}
-            className="flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-[var(--color-primary-border)] bg-[var(--color-surface,#FFFFFF)] px-3 py-2 text-xs font-semibold text-[var(--color-primary)] transition-colors duration-150 hover:bg-[var(--color-primary-soft)] hover:border-[var(--color-primary)] disabled:cursor-not-allowed disabled:bg-[var(--button-disabled-background,#F1F5F9)] disabled:text-[var(--color-text-secondary,#64748B)] disabled:border-[var(--color-border,#E5E7EB)] cursor-pointer"
+            className="flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-theme-primary-border bg-theme-surface px-3 py-2 text-xs font-semibold text-theme-primary-text transition-colors duration-150 hover:bg-theme-primary-subtle hover:border-theme-primary disabled:cursor-not-allowed disabled:bg-theme-surface-muted disabled:text-theme-text-muted disabled:border-theme-border cursor-pointer"
           >
-            <ChefHat size={15} className={isDisabled ? 'text-[var(--color-text-secondary,#64748B)]' : 'text-[var(--color-primary)]'} />
+            <ChefHat size={15} className={isDisabled ? 'text-theme-text-muted' : 'text-theme-primary-text'} />
             <span>Send to Kitchen</span>
           </button>
         )}
@@ -73,11 +73,11 @@ export default function CheckoutActions({
           type="button"
           onClick={onHoldOrder}
           disabled={isDisabled}
-          className={`flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-[var(--color-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)] px-3 py-2 text-xs font-semibold text-[var(--color-text-primary,#111827)] transition-colors duration-150 hover:border-[var(--color-primary-border)] hover:bg-[var(--color-primary-soft)] hover:text-[var(--color-primary)] disabled:cursor-not-allowed disabled:bg-[var(--button-disabled-background,#F1F5F9)] disabled:text-[var(--color-text-secondary,#64748B)] disabled:border-[var(--color-border,#E5E7EB)] cursor-pointer ${
+          className={`flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-theme-border bg-theme-surface px-3 py-2 text-xs font-semibold text-theme-text-primary transition-colors duration-150 hover:border-theme-primary-border hover:bg-theme-primary-subtle hover:text-theme-primary-text disabled:cursor-not-allowed disabled:bg-theme-surface-muted disabled:text-theme-text-muted disabled:border-theme-border cursor-pointer ${
             onSendToKitchen ? '' : 'col-span-2'
           }`}
         >
-          <PauseCircle size={15} className={isDisabled ? 'text-[var(--color-text-secondary,#64748B)]' : 'text-[var(--color-primary)]'} />
+          <PauseCircle size={15} className={isDisabled ? 'text-theme-text-muted' : 'text-theme-primary-text'} />
           <span>Hold Order</span>
         </button>
       </div>

@@ -3,6 +3,7 @@ import Tenant from '../models/Tenant.js';
 import Branch from '../models/Branch.js';
 import {
   BACKEND_THEME_PALETTES,
+  THEME_ALIASES,
   VALID_APPEARANCES,
   VALID_THEMES,
 } from '../config/themes.js';
@@ -25,6 +26,9 @@ export const normalizeThemeInput = (rawTheme) => {
   const normalized = String(rawTheme).trim().toLowerCase();
   if (normalized === 'stone-grey' || normalized === 'stone_grey' || normalized === 'stone-slate') {
     return 'stone';
+  }
+  if (THEME_ALIASES[normalized]) {
+    return THEME_ALIASES[normalized];
   }
   return normalized;
 };
@@ -116,27 +120,48 @@ export const applyAppearanceSettings = async ({ cafeId, payload = {} }) => {
     }
   }
 
+  let normalizedTheme;
   if (payload.theme !== undefined) {
-    const normalizedTheme = normalizeThemeInput(payload.theme);
+    normalizedTheme = normalizeThemeInput(payload.theme);
     if (!VALID_THEMES.includes(normalizedTheme)) {
       throw createValidationError(400, 'INVALID_THEME', `Theme must be one of: ${VALID_THEMES.join(', ')}`, 'theme');
     }
-    const palette = BACKEND_THEME_PALETTES[normalizedTheme];
     patch['branding.theme'] = normalizedTheme;
-    patch['branding.primaryColor'] = palette.primaryColor;
-    patch['settings.primaryColor'] = palette.primaryColor;
-    patch['settings.secondaryColor'] = palette.secondaryColor;
-    patch['settings.backgroundColor'] = palette.backgroundColor;
-    patch['settings.accentColor'] = palette.accentColor;
+    if (normalizedTheme === 'custom') {
+      patch['branding.useCustomPrimary'] = true;
+    } else {
+      const palette = BACKEND_THEME_PALETTES[normalizedTheme];
+      patch['branding.primaryColor'] = palette.primaryColor;
+      patch['settings.primaryColor'] = palette.primaryColor;
+      patch['settings.secondaryColor'] = palette.secondaryColor;
+      patch['settings.backgroundColor'] = palette.backgroundColor;
+      patch['settings.accentColor'] = palette.accentColor;
+      patch['branding.useCustomPrimary'] = false;
+    }
   }
 
   if (payload.primaryColor !== undefined) {
-    const hex = String(payload.primaryColor || '').trim();
+    const hex = String(payload.primaryColor || '').trim().toUpperCase();
     if (!HEX_COLOR_RE.test(hex)) {
       throw createValidationError(400, 'VALIDATION_ERROR', 'Primary color must be a six-digit hex color.', 'primaryColor');
     }
     patch['branding.primaryColor'] = hex;
     patch['settings.primaryColor'] = hex;
+    if (normalizedTheme === 'custom') {
+      patch['branding.useCustomPrimary'] = true;
+    } else if (normalizedTheme && BACKEND_THEME_PALETTES[normalizedTheme]) {
+      const presetHex = BACKEND_THEME_PALETTES[normalizedTheme].primaryColor.toUpperCase();
+      if (payload.useCustomPrimary === undefined) {
+        patch['branding.useCustomPrimary'] = hex !== presetHex;
+      }
+    } else if (payload.useCustomPrimary === undefined) {
+      patch['branding.useCustomPrimary'] = true;
+    }
+  }
+
+  if (payload.useCustomPrimary !== undefined) {
+    patch['branding.useCustomPrimary'] =
+      normalizedTheme === 'custom' ? true : Boolean(payload.useCustomPrimary);
   }
 
   if (payload.secondaryColor !== undefined) {
@@ -236,12 +261,13 @@ export const buildPaymentCredentialPatch = ({ existingEncrypted, paymentInput })
     return {};
   }
 
-  let existingCredentials = {};
+  let existingCredentials;
   try {
     existingCredentials = decryptTenantCredentials(existingEncrypted) || {};
   } catch {
-    existingCredentials = {};
+    // Ignore an invalid or missing encrypted value and treat it as unconfigured.
   }
+  existingCredentials ||= {};
 
   const rawKeyId = paymentInput.keyId !== undefined ? String(paymentInput.keyId).trim() : undefined;
   const trimmedSecret = paymentInput.keySecret !== undefined ? String(paymentInput.keySecret).trim() : undefined;

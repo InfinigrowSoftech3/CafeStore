@@ -121,12 +121,12 @@ export default function CheckoutPage() {
 
   if (items.length === 0) {
     return (
-      <div className="min-h-[100dvh] bg-[#FBF6EF] flex items-center justify-center flex-col gap-4 p-6 text-center">
-        <div className="w-16 h-16 rounded-2xl bg-[#F3E9DC] border border-[#EFE4D6] flex items-center justify-center text-3xl mb-2 shadow-2xs">
+      <div className="min-h-[100dvh] bg-theme-background flex items-center justify-center flex-col gap-4 p-6 text-center">
+        <div className="w-16 h-16 rounded-2xl bg-theme-surface-elevated border border-theme-border flex items-center justify-center text-3xl mb-2 shadow-2xs">
           🛒
         </div>
-        <h1 className="font-sora text-2xl font-extrabold text-[#2B1810]">Your cart is empty</h1>
-        <p className="text-[#7B6B5F] text-sm max-w-sm">
+        <h1 className="font-sora text-2xl font-extrabold text-theme-text-primary">Your cart is empty</h1>
+        <p className="text-theme-text-secondary text-sm max-w-sm">
           Please add items to your cart before proceeding to checkout.
         </p>
         <Link to={`/menu${currentSearch}`} className="btn-primary min-h-[46px] px-8 text-xs font-sora font-bold tracking-wider mt-2 rounded-full shadow-xs">
@@ -335,7 +335,7 @@ export default function CheckoutPage() {
         description: `Order ${order.orderNumber} · Table ${tableNumber}`,
         order_id: razorpayOrderId,
         prefill: { name: name.trim(), contact: phone.trim(), email: email.trim() },
-        theme: { color: tenant.primaryColor || '#C8963E' },
+        theme: { color: (typeof document !== 'undefined' && getComputedStyle(document.documentElement).getPropertyValue('--theme-primary').trim()) || tenant.primaryColor || '#075B43' },
         modal: {
           ondismiss: async () => {
             if (paymentSucceededRef.current) return;
@@ -470,28 +470,28 @@ export default function CheckoutPage() {
   };
 
   return (
-    <div className="min-h-[100dvh] bg-[#FBF6EF] flex flex-col">
+    <div className="min-h-[100dvh] bg-theme-background text-theme-text-primary flex flex-col">
       {/* Top Header */}
-      <header className="sticky top-0 z-30 flex items-center justify-between px-4 py-3.5 border-b border-[#EFE4D6] bg-[#FFFDF9]/95 backdrop-blur-md shadow-2xs">
+      <header className="sticky top-0 z-30 flex items-center justify-between px-4 py-3.5 border-b border-theme-border bg-theme-surface/95 backdrop-blur-md shadow-2xs">
         <div className="flex items-center gap-3">
           <Link
             to={`/cart${currentSearch}`}
             aria-label="Back to Cart"
-            className="min-h-[44px] min-w-[44px] rounded-full border border-[#EFE4D6] flex items-center justify-center text-[#2B1810] hover:bg-[#F3E9DC]/40 transition active:scale-95"
+            className="min-h-[44px] min-w-[44px] rounded-full border border-theme-border flex items-center justify-center text-theme-text-primary hover:bg-theme-surface-elevated transition active:scale-95"
           >
             <ArrowLeft size={18} />
           </Link>
           <div>
-            <h1 className="font-sora text-lg font-bold text-[#2B1810] leading-none">
+            <h1 className="font-sora text-lg font-bold text-theme-text-primary leading-none">
               Checkout
             </h1>
-            <p className="text-[11px] text-[#7B6B5F] mt-0.5">{tenant.name}</p>
+            <p className="text-[11px] text-theme-text-secondary mt-0.5">{tenant.name}</p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1.5 text-xs text-emerald-800 bg-emerald-50 px-3 py-1.5 rounded-full border border-emerald-300">
-            <ShieldCheck size={14} className="text-[#16A34A]" />
+          <div className="flex items-center gap-1.5 text-xs text-theme-success-text bg-theme-success-bg px-3 py-1.5 rounded-full border border-theme-success-border">
+            <ShieldCheck size={14} className="text-theme-success" />
             <span className="font-semibold">Secure Checkout</span>
           </div>
         </div>
@@ -503,37 +503,37 @@ export default function CheckoutPage() {
           {/* Left Column: Table Details + Customer Details + Payment Method */}
           <div className="space-y-4">
             {/* Table Badge Card */}
-            <div className="p-4 bg-[#FFFDF9] border border-[#EFE4D6] flex items-center justify-between gap-3 shadow-2xs rounded-2xl">
+            <div className="p-4 bg-theme-surface border border-theme-border flex items-center justify-between gap-3 shadow-2xs rounded-2xl">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-[#7A3316] text-white font-sora font-bold text-sm shadow-2xs">
+                <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-theme-primary text-theme-primary-foreground font-sora font-bold text-sm shadow-2xs">
                   {String(tableNumber || '—').padStart(2, '0')}
                 </div>
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-[#7B6B5F]">Dine-In Table</p>
-                  <p className="font-sora text-base font-bold text-[#2B1810]">
+                  <p className="text-xs font-bold uppercase tracking-wider text-theme-text-secondary">Dine-In Table</p>
+                  <p className="font-sora text-base font-bold text-theme-text-primary">
                     {tableNumber ? `Table ${String(tableNumber).padStart(2, '0')}` : 'Table not selected'}
                   </p>
                 </div>
               </div>
 
               {tableNumber ? (
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-300">
-                  <CheckCircle2 size={13} className="text-[#16A34A]" />
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-theme-success-text bg-theme-success-bg px-2.5 py-1 rounded-full border border-theme-success-border">
+                  <CheckCircle2 size={13} className="text-theme-success" />
                   <span>Verified</span>
                 </div>
               ) : (
-                <Link to={`/menu${currentSearch}`} className="text-xs font-bold text-[#7A3316] underline">
+                <Link to={`/menu${currentSearch}`} className="text-xs font-bold text-theme-primary-text underline">
                   Scan Table QR
                 </Link>
               )}
             </div>
 
             {/* Customer Details Card */}
-            <div className="p-5 bg-[#FFFDF9] border border-[#EFE4D6] space-y-4 shadow-2xs rounded-2xl">
-              <div className="flex items-center justify-between border-b border-[#EFE4D6] pb-3">
+            <div className="p-5 bg-theme-surface border border-theme-border space-y-4 shadow-2xs rounded-2xl">
+              <div className="flex items-center justify-between border-b border-theme-divider pb-3">
                 <div className="flex items-center gap-2">
-                  <User size={18} className="text-[#2B1810]" />
-                  <h2 className="font-sora text-base font-bold text-[#2B1810]">
+                  <User size={18} className="text-theme-primary-text" />
+                  <h2 className="font-sora text-base font-bold text-theme-text-primary">
                     Customer Information
                   </h2>
                 </div>
@@ -541,17 +541,17 @@ export default function CheckoutPage() {
 
               {/* Name Input */}
               <div>
-                <label className="text-xs font-bold text-[#2B1810] mb-1.5 block">
-                  Your Name <span className="text-red-500">*</span>
+                <label className="text-xs font-bold text-theme-text-primary mb-1.5 block">
+                  Your Name <span className="text-theme-danger">*</span>
                 </label>
                 <div className="relative">
-                  <User size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7B6B5F]/70 pointer-events-none" />
+                  <User size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-theme-text-muted pointer-events-none" />
                   <input
                     type="text"
                     value={name}
                     onChange={e => setName(e.target.value)}
                     placeholder="Enter your full name"
-                    className="w-full h-11 pl-10 pr-4 rounded-full border border-[#EFE4D6] bg-[#FFFDF9] text-sm font-jakarta text-[#2B1810] focus:outline-none focus:border-[#7A3316] focus:ring-1 focus:ring-[#7A3316] transition"
+                    className="w-full h-11 pl-10 pr-4 rounded-full border border-theme-border bg-theme-input-bg text-sm font-jakarta text-theme-text-primary placeholder:text-theme-text-muted focus:outline-none focus:border-theme-primary focus:ring-1 focus:ring-theme-primary transition"
                     autoComplete="name"
                   />
                 </div>
@@ -559,11 +559,11 @@ export default function CheckoutPage() {
 
               {/* Mobile Phone Input */}
               <div>
-                <label className="text-xs font-bold text-[#2B1810] mb-1.5 block">
-                  Mobile Number <span className="text-red-500">*</span>
+                <label className="text-xs font-bold text-theme-text-primary mb-1.5 block">
+                  Mobile Number <span className="text-theme-danger">*</span>
                 </label>
                 <div className="relative flex items-center">
-                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-[#7B6B5F]">
+                  <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-theme-text-muted">
                     +91
                   </span>
                   <input
@@ -571,44 +571,44 @@ export default function CheckoutPage() {
                     value={phone}
                     onChange={e => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
                     placeholder="10-digit mobile number"
-                    className="w-full h-11 pl-12 pr-4 rounded-full border border-[#EFE4D6] bg-[#FFFDF9] text-sm font-jakarta text-[#2B1810] focus:outline-none focus:border-[#7A3316] focus:ring-1 focus:ring-[#7A3316] transition"
+                    className="w-full h-11 pl-12 pr-4 rounded-full border border-theme-border bg-theme-input-bg text-sm font-jakarta text-theme-text-primary placeholder:text-theme-text-muted focus:outline-none focus:border-theme-primary focus:ring-1 focus:ring-theme-primary transition"
                     autoComplete="tel"
                     inputMode="numeric"
                   />
                 </div>
-                <p className="text-[11px] text-[#7B6B5F] mt-1">
+                <p className="text-[11px] text-theme-text-secondary mt-1">
                   We will send order confirmation and kitchen updates via SMS/WhatsApp.
                 </p>
               </div>
 
               {/* Email (Optional) */}
               <div>
-                <label className="text-xs font-bold text-[#2B1810] mb-1.5 block">
-                  Email Address <span className="text-[#7B6B5F]/70 font-normal">(Optional for invoice)</span>
+                <label className="text-xs font-bold text-theme-text-primary mb-1.5 block">
+                  Email Address <span className="text-theme-text-muted font-normal">(Optional for invoice)</span>
                 </label>
                 <div className="relative">
-                  <Mail size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7B6B5F]/70 pointer-events-none" />
+                  <Mail size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-theme-text-muted pointer-events-none" />
                   <input
                     type="email"
                     value={email}
                     onChange={e => setEmail(e.target.value)}
                     placeholder="you@domain.com"
-                    className="w-full h-11 pl-10 pr-4 rounded-full border border-[#EFE4D6] bg-[#FFFDF9] text-sm font-jakarta text-[#2B1810] focus:outline-none focus:border-[#7A3316] focus:ring-1 focus:ring-[#7A3316] transition"
+                    className="w-full h-11 pl-10 pr-4 rounded-full border border-theme-border bg-theme-input-bg text-sm font-jakarta text-theme-text-primary placeholder:text-theme-text-muted focus:outline-none focus:border-theme-primary focus:ring-1 focus:ring-theme-primary transition"
                     autoComplete="email"
                   />
                 </div>
               </div>
 
               {/* Marketing Consent */}
-              <div className="pt-2 border-t border-[#EFE4D6]">
-                <label className="flex items-start gap-2.5 cursor-pointer text-[#2B1810] select-none group">
+              <div className="pt-2 border-t border-theme-divider">
+                <label className="flex items-start gap-2.5 cursor-pointer text-theme-text-primary select-none group">
                   <input
                     type="checkbox"
                     checked={marketingConsent}
                     onChange={e => setMarketingConsent(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 rounded-md border-[var(--border)] text-[var(--primary)] focus:ring-[var(--focus-ring)] cursor-pointer transition accent-[var(--primary)]"
+                    className="mt-0.5 h-4 w-4 rounded-md border-theme-border text-theme-primary-text focus:ring-theme-primary/30 cursor-pointer transition accent-[var(--theme-primary)]"
                   />
-                  <span className="text-xs leading-relaxed text-[#7B6B5F] group-hover:text-[#2B1810] transition">
+                  <span className="text-xs leading-relaxed text-theme-text-secondary group-hover:text-theme-text-primary transition">
                     Keep me updated with chef specials, seasonal brews, and promotions from {tenant.name}.
                   </span>
                 </label>
@@ -616,10 +616,10 @@ export default function CheckoutPage() {
             </div>
 
             {/* Payment Method Card */}
-            <div className="p-5 bg-[#FFFDF9] border border-[#EFE4D6] space-y-4 shadow-2xs rounded-2xl">
-              <div className="flex items-center gap-2 border-b border-[#EFE4D6] pb-3">
-                <CreditCard size={18} className="text-[#2B1810]" />
-                <h2 className="font-sora text-base font-bold text-[#2B1810]">
+            <div className="p-5 bg-theme-surface border border-theme-border space-y-4 shadow-2xs rounded-2xl">
+              <div className="flex items-center gap-2 border-b border-theme-divider pb-3">
+                <CreditCard size={18} className="text-theme-primary-text" />
+                <h2 className="font-sora text-base font-bold text-theme-text-primary">
                   Select Payment Method
                 </h2>
               </div>
@@ -631,26 +631,26 @@ export default function CheckoutPage() {
                   onClick={() => setPaymentMethod('razorpay')}
                   className={`p-4 rounded-2xl border transition-all text-left flex flex-col justify-between min-h-[92px] ${
                     paymentMethod === 'razorpay'
-                      ? 'border-[var(--primary)] bg-[var(--soft-bg)] ring-1 ring-[var(--focus-ring)] shadow-2xs'
-                      : 'border-[var(--border)] bg-[var(--surface)] hover:border-[var(--primary)]'
+                      ? 'border-theme-primary bg-theme-primary-subtle ring-1 ring-theme-primary/30 shadow-2xs'
+                      : 'border-theme-border bg-theme-surface hover:border-theme-primary'
                   }`}
                 >
                   <div className="flex items-center justify-between w-full">
                     <div className="flex items-center gap-2.5">
-                      <div className={`p-2 rounded-xl ${paymentMethod === 'razorpay' ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--surface-elevated)] text-[var(--text-primary)]'}`}>
+                      <div className={`p-2 rounded-xl ${paymentMethod === 'razorpay' ? 'bg-theme-primary text-theme-primary-foreground' : 'bg-theme-surface-elevated text-theme-text-primary'}`}>
                         <CreditCard size={18} />
                       </div>
-                      <span className="font-sora font-bold text-sm text-[var(--text-primary)]">
+                      <span className="font-sora font-bold text-sm text-theme-text-primary">
                         Online Payment
                       </span>
                     </div>
                     <div className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${
-                      paymentMethod === 'razorpay' ? 'border-[var(--primary)] bg-[var(--primary)]' : 'border-[var(--border)]'
+                      paymentMethod === 'razorpay' ? 'border-theme-primary bg-theme-primary' : 'border-theme-border'
                     }`}>
-                      {paymentMethod === 'razorpay' && <span className="w-1.5 h-1.5 rounded-full bg-[var(--primary-foreground)]" />}
+                      {paymentMethod === 'razorpay' && <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-primary-foreground)]" />}
                     </div>
                   </div>
-                  <p className="text-[11px] text-[var(--text-secondary)] mt-2">
+                  <p className="text-[11px] text-theme-text-secondary mt-2">
                     Instant UPI (GPay, PhonePe), Cards & Net Banking
                   </p>
                 </button>
@@ -661,26 +661,26 @@ export default function CheckoutPage() {
                   onClick={() => setPaymentMethod('cash')}
                   className={`p-4 rounded-2xl border transition-all text-left flex flex-col justify-between min-h-[92px] ${
                     paymentMethod === 'cash'
-                      ? 'border-[var(--primary)] bg-[var(--soft-bg)] ring-1 ring-[var(--focus-ring)] shadow-2xs'
-                      : 'border-[var(--border)] bg-[var(--surface)] hover:border-[var(--primary)]'
+                      ? 'border-theme-primary bg-theme-primary-subtle ring-1 ring-theme-primary/30 shadow-2xs'
+                      : 'border-theme-border bg-theme-surface hover:border-theme-primary'
                   }`}
                 >
                   <div className="flex items-center justify-between w-full">
                     <div className="flex items-center gap-2.5">
-                      <div className={`p-2 rounded-xl ${paymentMethod === 'cash' ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--surface-elevated)] text-[var(--text-primary)]'}`}>
+                      <div className={`p-2 rounded-xl ${paymentMethod === 'cash' ? 'bg-theme-primary text-theme-primary-foreground' : 'bg-theme-surface-elevated text-theme-text-primary'}`}>
                         <Banknote size={18} />
                       </div>
-                      <span className="font-sora font-bold text-sm text-[var(--text-primary)]">
+                      <span className="font-sora font-bold text-sm text-theme-text-primary">
                         Cash at Counter
                       </span>
                     </div>
                     <div className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${
-                      paymentMethod === 'cash' ? 'border-[var(--primary)] bg-[var(--primary)]' : 'border-[var(--border)]'
+                      paymentMethod === 'cash' ? 'border-theme-primary bg-theme-primary' : 'border-theme-border'
                     }`}>
-                      {paymentMethod === 'cash' && <span className="w-1.5 h-1.5 rounded-full bg-[var(--primary-foreground)]" />}
+                      {paymentMethod === 'cash' && <span className="w-1.5 h-1.5 rounded-full bg-[var(--theme-primary-foreground)]" />}
                     </div>
                   </div>
-                  <p className="text-[11px] text-[var(--text-secondary)] mt-2">
+                  <p className="text-[11px] text-theme-text-secondary mt-2">
                     Pay at the billing counter when leaving
                   </p>
                 </button>
@@ -694,11 +694,11 @@ export default function CheckoutPage() {
                 animate={{ opacity: 1, y: 0 }}
                 role="alert"
                 aria-live="polite"
-                className="flex flex-col gap-3 bg-red-50 border border-red-200 rounded-2xl p-4 shadow-2xs"
+                className="flex flex-col gap-3 bg-theme-danger-bg border border-theme-danger-border rounded-2xl p-4 shadow-2xs"
               >
                 <div className="flex items-start gap-2.5">
-                  <AlertCircle size={18} className="text-red-600 flex-shrink-0 mt-0.5" />
-                  <p className="text-red-800 text-xs font-semibold">{error}</p>
+                  <AlertCircle size={18} className="text-theme-danger flex-shrink-0 mt-0.5" />
+                  <p className="text-theme-danger-text text-xs font-semibold">{error}</p>
                 </div>
                 {paymentFailedState && (
                   <div className="flex flex-wrap gap-2 pl-6">
@@ -709,7 +709,7 @@ export default function CheckoutPage() {
                         handleRazorpayOrder();
                       }}
                       disabled={loading}
-                      className="px-3.5 py-2 rounded-full bg-[#7A3316] text-white text-xs font-bold hover:bg-[#5E2610] transition disabled:opacity-50"
+                      className="px-3.5 py-2 rounded-full bg-theme-primary text-theme-primary-foreground text-xs font-bold hover:bg-theme-primary-hover transition disabled:opacity-50"
                     >
                       Retry Online Payment
                     </button>
@@ -721,7 +721,7 @@ export default function CheckoutPage() {
                         setPaymentFailedState(false);
                         toast('Cash Payment selected. Click "Confirm Cash Payment" below to place your order.');
                       }}
-                      className="px-3.5 py-2 rounded-full bg-white border border-[#7A3316] text-[#7A3316] text-xs font-bold hover:bg-[#F3E9DC]/50 transition"
+                      className="px-3.5 py-2 rounded-full bg-theme-surface border border-theme-primary text-theme-primary-text text-xs font-bold hover:bg-theme-surface-elevated transition"
                     >
                       Choose Cash Payment
                     </button>
@@ -733,27 +733,27 @@ export default function CheckoutPage() {
 
           {/* Right Column: Order Summary & Coupon Code & Pay Button */}
           <div>
-            <div className="p-5 bg-[#FFFDF9] border border-[#EFE4D6] space-y-5 shadow-2xs rounded-2xl">
-              <h2 className="font-sora text-lg font-bold text-[#2B1810] border-b border-[#EFE4D6] pb-3">
+            <div className="p-5 bg-theme-surface border border-theme-border space-y-5 shadow-2xs rounded-2xl">
+              <h2 className="font-sora text-lg font-bold text-theme-text-primary border-b border-theme-divider pb-3">
                 Order Summary ({items.length} items)
               </h2>
 
               {/* Items List Snapshot */}
-              <div className="space-y-2.5 max-h-56 overflow-y-auto pr-1 divide-y divide-[#EFE4D6]">
+              <div className="space-y-2.5 max-h-56 overflow-y-auto pr-1 divide-y divide-theme-divider">
                 {items.map(item => (
                   <div key={item.key} className="pt-2 first:pt-0 flex justify-between items-baseline text-xs font-jakarta">
                     <div className="pr-2 min-w-0">
-                      <p className="font-semibold text-[#2B1810] truncate">
+                      <p className="font-semibold text-theme-text-primary truncate">
                         {item.name} × {item.quantity}
                       </p>
                       {item.variant && (
-                        <p className="text-[10px] text-[#7B6B5F]">{item.variant.name}</p>
+                        <p className="text-[10px] text-theme-text-secondary">{item.variant.name}</p>
                       )}
                       {item.addons?.length > 0 && (
-                        <p className="text-[10px] text-[#7B6B5F]/70">+{item.addons.map(a => a.name).join(', ')}</p>
+                        <p className="text-[10px] text-theme-text-muted">+{item.addons.map(a => a.name).join(', ')}</p>
                       )}
                     </div>
-                    <span className="font-sora text-xs font-bold text-[#2B1810] flex-shrink-0">
+                    <span className="font-sora text-xs font-bold text-theme-text-primary flex-shrink-0">
                       {formatMoney(item.itemTotal, tenant.currency)}
                     </span>
                   </div>
@@ -761,20 +761,20 @@ export default function CheckoutPage() {
               </div>
 
               {/* Coupon Code Input */}
-              <div className="border-t border-[#EFE4D6] pt-3">
-                <label className="text-xs font-bold uppercase tracking-wider text-[#7B6B5F] mb-1.5 block">
+              <div className="border-t border-theme-divider pt-3">
+                <label className="text-xs font-bold uppercase tracking-wider text-theme-text-secondary mb-1.5 block">
                   Have a Coupon?
                 </label>
                 <div className="flex gap-2">
                   <div className="relative flex-1">
-                    <Tag size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7B6B5F]/70 pointer-events-none" />
+                    <Tag size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-theme-text-muted pointer-events-none" />
                     <input
                       value={couponInput}
                       onChange={(e) => {
                         setCouponInput(e.target.value.toUpperCase());
                         setAppliedCoupon(null);
                       }}
-                      className="w-full h-10 pl-9 pr-3 rounded-full border border-[#EFE4D6] bg-[#FFFDF9] text-xs uppercase font-mono tracking-wider text-[#2B1810] focus:outline-none focus:border-[#7A3316] focus:ring-1 focus:ring-[#7A3316]"
+                      className="w-full h-10 pl-9 pr-3 rounded-full border border-theme-border bg-theme-input-bg text-xs uppercase font-mono tracking-wider text-theme-text-primary placeholder:text-theme-text-muted focus:outline-none focus:border-theme-primary focus:ring-1 focus:ring-theme-primary"
                       placeholder="ENTER CODE"
                       maxLength={32}
                     />
@@ -785,42 +785,42 @@ export default function CheckoutPage() {
                     disabled={couponLoading || !couponInput.trim()}
                     className={`px-5 py-2 text-xs font-sora font-bold shrink-0 rounded-full transition active:scale-95 ${
                       appliedCoupon
-                        ? 'bg-[#16A34A] text-white'
+                        ? 'bg-theme-success text-white'
                         : couponInput.trim()
-                          ? 'bg-[var(--primary,#075B43)] text-[var(--primary-foreground,#FFFFFF)] hover:bg-[var(--primary-hover,#065F46)]'
-                          : 'bg-[var(--surface-elevated,#F3E9DC)] text-[var(--text-secondary,#7B6B5F)] border border-[var(--border,#EFE4D6)] cursor-not-allowed'
+                          ? 'bg-theme-primary text-theme-primary-foreground hover:bg-theme-primary-hover'
+                          : 'bg-theme-surface-elevated text-theme-text-secondary border border-theme-border cursor-not-allowed'
                     }`}
                   >
                     {couponLoading ? 'Checking...' : appliedCoupon ? 'Applied ✓' : 'Apply'}
                   </button>
                 </div>
                 {appliedCoupon && (
-                  <p className="mt-2 text-xs font-semibold text-emerald-800 flex items-center gap-1">
-                    <CheckCircle2 size={13} className="text-[#16A34A]" />
+                  <p className="mt-2 text-xs font-semibold text-theme-success-text flex items-center gap-1">
+                    <CheckCircle2 size={13} className="text-theme-success" />
                     <span>{appliedCoupon.code} applied — saving {formatMoney(discount, tenant.currency)}</span>
                   </p>
                 )}
               </div>
 
               {/* Bill Details */}
-              <div className="border-t border-[#EFE4D6] pt-3 space-y-2 text-xs font-jakarta">
-                <div className="flex justify-between text-[#7B6B5F]">
+              <div className="border-t border-theme-divider pt-3 space-y-2 text-xs font-jakarta">
+                <div className="flex justify-between text-theme-text-secondary">
                   <span>Subtotal</span>
-                  <span className="font-sora font-semibold text-[#2B1810]">{formatMoney(subtotal, tenant.currency)}</span>
+                  <span className="font-sora font-semibold text-theme-text-primary">{formatMoney(subtotal, tenant.currency)}</span>
                 </div>
                 {discount > 0 && (
-                  <div className="flex justify-between text-emerald-800 font-semibold">
+                  <div className="flex justify-between text-theme-success-text font-semibold">
                     <span>Coupon Savings</span>
                     <span>−{formatMoney(discount, tenant.currency)}</span>
                   </div>
                 )}
-                <div className="flex justify-between text-[#7B6B5F]">
+                <div className="flex justify-between text-theme-text-secondary">
                   <span>GST &amp; Taxes ({tenant.taxRate}%)</span>
-                  <span className="font-sora font-semibold text-[#2B1810]">{formatMoney(tax, tenant.currency)}</span>
+                  <span className="font-sora font-semibold text-theme-text-primary">{formatMoney(tax, tenant.currency)}</span>
                 </div>
-                <div className="flex justify-between border-t border-dashed border-[#EFE4D6] pt-2.5 text-base font-bold text-[#2B1810]">
+                <div className="flex justify-between border-t border-dashed border-theme-border pt-2.5 text-base font-bold text-theme-text-primary">
                   <span>Final Total</span>
-                  <span className="font-sora text-xl font-extrabold text-[#2B1810]">{formatMoney(total, tenant.currency)}</span>
+                  <span className="font-sora text-xl font-extrabold text-theme-text-primary">{formatMoney(total, tenant.currency)}</span>
                 </div>
               </div>
 
@@ -830,17 +830,17 @@ export default function CheckoutPage() {
       </main>
 
       {/* Floating Bottom Pay Bar for Mobile */}
-      <div className="bottom-safe fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] p-3.5 bg-[#FFFDF9] border-t border-[#EFE4D6] shadow-xl z-20">
+      <div className="bottom-safe fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] p-3.5 bg-theme-surface border-t border-theme-border shadow-xl z-20">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <p className="text-[11px] text-[#7B6B5F] uppercase tracking-wider font-semibold">Amount to Pay</p>
-            <p className="font-sora text-lg font-extrabold text-[#2B1810]">{formatMoney(total, tenant.currency)}</p>
+            <p className="text-[11px] text-theme-text-secondary uppercase tracking-wider font-semibold">Amount to Pay</p>
+            <p className="font-sora text-lg font-extrabold text-theme-text-primary">{formatMoney(total, tenant.currency)}</p>
           </div>
           <motion.button
             whileTap={{ scale: 0.98 }}
             onClick={handleSubmit}
             disabled={loading}
-            className="flex-1 min-h-[46px] bg-[var(--primary,#075B43)] hover:bg-[var(--primary-hover,#064A37)] text-[var(--primary-foreground,#FFFFFF)] flex items-center justify-center gap-2 text-xs font-sora font-bold uppercase tracking-wider rounded-full shadow-2xs transition active:scale-98 disabled:opacity-50"
+            className="flex-1 min-h-[46px] bg-theme-primary hover:bg-theme-primary-hover text-theme-primary-foreground flex items-center justify-center gap-2 text-xs font-sora font-bold uppercase tracking-wider rounded-full shadow-2xs transition active:scale-98 disabled:opacity-50"
           >
             {loading ? (
               <>

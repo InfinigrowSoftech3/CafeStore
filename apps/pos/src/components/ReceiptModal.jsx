@@ -50,7 +50,7 @@ export default function ReceiptModal({
     >
       <div className="text-center space-y-4 py-1">
         {/* Success checkmark */}
-        <div className="flex items-center justify-center w-14 h-14 rounded-full mx-auto border bg-emerald-500/10 text-[#059669] border-emerald-500/30">
+        <div className="flex items-center justify-center w-14 h-14 rounded-full mx-auto border bg-theme-success-bg text-theme-success-text border-theme-success-border">
           <CheckCircle2 size={32} />
         </div>
 
@@ -143,7 +143,7 @@ export default function ReceiptModal({
               </span>
             </div>
             {Number(order.discountAmount || order.discount || 0) > 0 && (
-              <div className="flex justify-between text-[#059669] font-semibold">
+              <div className="flex justify-between text-theme-success-text font-semibold">
                 <span>Discount:</span>
                 <span className="font-mono tabular-nums">
                   -{formatMoney(order.discountAmount || order.discount || 0, currency)}

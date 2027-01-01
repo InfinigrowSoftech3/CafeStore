@@ -10,16 +10,16 @@ export default function EmptyState({
 }) {
   const ctaLabel = actionLabel || actionText;
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-[var(--border-primary)] bg-[var(--bg-card)] py-12 px-6 text-center">
+    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-theme-border bg-theme-card py-12 px-6 text-center">
       {Icon && (
-        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[var(--bg-elevated)] text-[var(--text-secondary)] border border-[var(--border-primary)]">
+        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-theme-surface-elevated text-theme-text-secondary border border-theme-border">
           <Icon size={22} strokeWidth={1.75} />
         </div>
       )}
-      <h3 className="text-base font-semibold text-[var(--text-primary)]">
+      <h3 className="text-base font-semibold text-theme-text-primary">
         {title}
       </h3>
-      <p className="mt-1.5 max-w-sm text-sm text-[var(--text-secondary)] leading-relaxed">
+      <p className="mt-1.5 max-w-sm text-sm text-theme-text-secondary leading-relaxed">
         {description}
       </p>
       {(action || (ctaLabel && onAction)) && (
@@ -30,7 +30,7 @@ export default function EmptyState({
             <button
               type="button"
               onClick={onAction}
-              className="inline-flex items-center gap-2 rounded-xl bg-[var(--brand-primary)] text-white hover:bg-[var(--brand-primary-hover)] px-4 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--focus-ring)]"
+              className="inline-flex items-center gap-2 rounded-xl bg-theme-primary text-theme-primary-foreground hover:bg-theme-primary-hover px-4 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--theme-focus-ring)]"
             >
               {ctaLabel}
             </button>

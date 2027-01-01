@@ -151,10 +151,6 @@ export default function PricingPage() {
       {/* Hero Section */}
       <section className="pt-32 pb-16 px-6 lg:px-8 border-b border-[#252A27]/10 bg-white">
         <div className="max-w-site mx-auto text-center">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#193C32]/5 border border-[#193C32]/10 mb-6">
-            <span className="w-2 h-2 rounded-full bg-[#C47B51]" />
-            <span className="text-xs font-semibold tracking-wider uppercase text-[#193C32]">Transparent Subscription Plans</span>
-          </div>
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-sora font-bold text-[#193C32] tracking-tight max-w-3xl mx-auto leading-[1.15]">
             Simple, honest pricing. Zero order commissions.
           </h1>

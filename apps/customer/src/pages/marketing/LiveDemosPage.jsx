@@ -7,7 +7,6 @@ import {
   LayoutDashboard,
   CheckCircle2,
   KeyRound,
-  Sparkles,
   ArrowRight,
   ShieldCheck,
   Zap
@@ -110,10 +109,6 @@ export default function LiveDemosPage() {
       {/* Hero Header */}
       <section className="pt-32 pb-16 px-6 lg:px-8 border-b border-[#252A27]/10 bg-white">
         <div className="max-w-site mx-auto text-center">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#193C32]/5 border border-[#193C32]/10 mb-6">
-            <span className="w-2 h-2 rounded-full bg-[#C47B51]" />
-            <span className="text-xs font-semibold tracking-wider uppercase text-[#193C32]">Interactive Product Demos</span>
-          </div>
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-sora font-bold text-[#193C32] tracking-tight max-w-3xl mx-auto leading-[1.15]">
             Test the real applications. Live in your browser.
           </h1>
@@ -226,10 +221,6 @@ export default function LiveDemosPage() {
       <section className="py-20 px-6 lg:px-8 border-t border-[#252A27]/10 bg-white">
         <div className="max-w-site mx-auto rounded-2xl bg-[#193C32] text-white p-8 md:p-12 flex flex-col lg:flex-row items-center justify-between gap-8 shadow-sm">
           <div className="max-w-xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 text-[#A7B6A6] text-xs font-semibold mb-4">
-              <Sparkles className="w-3.5 h-3.5 text-[#C47B51]" />
-              <span>Tailored Consultation</span>
-            </div>
             <h2 className="text-3xl font-sora font-bold tracking-tight">
               Prefer a guided demo with our hospitality specialist?
             </h2>

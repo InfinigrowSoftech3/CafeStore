@@ -5,6 +5,7 @@ export * from './phoneNormalizer.js';
 export * from './download.js';
 export * from './liveStream.js';
 export * from './socketClient.js';
+export * from './themeColorUtils.js';
 export * from './themes.js';
 export * from './branding/LogoTemplates.jsx';
 export * from './branding/CafeBranding.jsx';

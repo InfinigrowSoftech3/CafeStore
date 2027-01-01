@@ -11,7 +11,6 @@ import {
   Globe,
   Eye,
   EyeOff,
-  Sparkles,
   KeyRound,
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -201,8 +200,8 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center px-3.5 py-8 sm:px-6 sm:py-10 lg:px-8 bg-[#F8FAF9] font-body text-[#111827] overflow-x-hidden">
-      {/* Top-Left Decorative Forest-Green & Champagne-Gold Curves */}
+    <div className="relative min-h-screen flex items-center justify-center px-3.5 py-8 sm:px-6 sm:py-10 lg:px-8 bg-theme-background font-body text-theme-text-primary overflow-x-hidden">
+      {/* Top-Left Decorative Theme Curves */}
       <svg
         aria-hidden="true"
         viewBox="0 0 420 420"
@@ -212,31 +211,31 @@ export default function SignupPage() {
       >
         <path
           d="M0 0 H370 C325 78, 250 118, 178 168 C108 216, 78 292, 0 365 Z"
-          fill="#065F46"
+          fill="var(--theme-primary-hover)"
           opacity="0.96"
         />
         <path
           d="M0 0 H285 C245 68, 182 104, 125 148 C68 192, 46 254, 0 305 Z"
-          fill="#047857"
+          fill="var(--theme-primary)"
           opacity="0.92"
         />
         <path
           d="M392 0 C342 86, 266 132, 190 184 C118 234, 86 314, 0 390"
-          stroke="#D9B76E"
+          stroke="var(--theme-accent)"
           strokeWidth="1.6"
           strokeOpacity="0.85"
           strokeLinecap="round"
         />
         <path
           d="M332 0 C288 74, 222 115, 155 162 C92 206, 65 276, 0 338"
-          stroke="#D9B76E"
+          stroke="var(--theme-accent)"
           strokeWidth="0.95"
           strokeOpacity="0.5"
           strokeLinecap="round"
         />
       </svg>
 
-      {/* Bottom-Right Decorative Forest-Green & Champagne-Gold Curves */}
+      {/* Bottom-Right Decorative Theme Curves */}
       <svg
         aria-hidden="true"
         viewBox="0 0 420 420"
@@ -246,24 +245,24 @@ export default function SignupPage() {
       >
         <path
           d="M420 420 H50 C95 342, 170 302, 242 252 C312 204, 342 128, 420 55 Z"
-          fill="#065F46"
+          fill="var(--theme-primary-hover)"
           opacity="0.96"
         />
         <path
           d="M420 420 H135 C175 352, 238 316, 295 272 C352 228, 374 166, 420 115 Z"
-          fill="#047857"
+          fill="var(--theme-primary)"
           opacity="0.92"
         />
         <path
           d="M28 420 C78 334, 154 288, 230 236 C302 186, 334 106, 420 30"
-          stroke="#D9B76E"
+          stroke="var(--theme-accent)"
           strokeWidth="1.6"
           strokeOpacity="0.85"
           strokeLinecap="round"
         />
         <path
           d="M88 420 C132 346, 198 305, 265 258 C328 214, 355 144, 420 82"
-          stroke="#D9B76E"
+          stroke="var(--theme-accent)"
           strokeWidth="0.95"
           strokeOpacity="0.5"
           strokeLinecap="round"
@@ -279,33 +278,33 @@ export default function SignupPage() {
       >
         <path
           d="M175 28 C142 62, 126 108, 120 165"
-          stroke="#047857"
+          stroke="var(--theme-primary)"
           strokeWidth="1.6"
           strokeLinecap="round"
         />
         <path
           d="M148 56 C122 46, 98 54, 88 74 C112 82, 134 74, 148 56 Z"
-          stroke="#047857"
+          stroke="var(--theme-primary)"
           strokeWidth="1.3"
-          fill="#059669"
+          fill="var(--theme-secondary)"
           fillOpacity="0.14"
         />
         <path
           d="M135 94 C162 84, 186 92, 196 112 C172 120, 150 112, 135 94 Z"
-          stroke="#047857"
+          stroke="var(--theme-primary)"
           strokeWidth="1.3"
-          fill="#D9B76E"
+          fill="var(--theme-accent)"
           fillOpacity="0.2"
         />
         <path
           d="M126 128 C100 120, 78 130, 70 150 C92 156, 114 146, 126 128 Z"
-          stroke="#047857"
+          stroke="var(--theme-primary)"
           strokeWidth="1.3"
-          fill="#059669"
+          fill="var(--theme-secondary)"
           fillOpacity="0.12"
         />
-        <ellipse cx="64" cy="48" rx="13" ry="18" transform="rotate(-24 64 48)" stroke="#D9B76E" strokeWidth="1.4" />
-        <path d="M58 34 C65 44, 63 54, 70 62" stroke="#D9B76E" strokeWidth="1.2" strokeLinecap="round" />
+        <ellipse cx="64" cy="48" rx="13" ry="18" transform="rotate(-24 64 48)" stroke="var(--theme-accent)" strokeWidth="1.4" />
+        <path d="M58 34 C65 44, 63 54, 70 62" stroke="var(--theme-accent)" strokeWidth="1.2" strokeLinecap="round" />
       </svg>
 
       <svg
@@ -316,40 +315,40 @@ export default function SignupPage() {
       >
         <path
           d="M52 192 C74 150, 96 112, 112 62"
-          stroke="#047857"
+          stroke="var(--theme-primary)"
           strokeWidth="1.6"
           strokeLinecap="round"
         />
         <path
           d="M78 148 C50 142, 32 122, 34 98 C58 106, 72 124, 78 148 Z"
-          stroke="#047857"
+          stroke="var(--theme-primary)"
           strokeWidth="1.3"
-          fill="#059669"
+          fill="var(--theme-secondary)"
           fillOpacity="0.14"
         />
         <path
           d="M95 112 C122 118, 144 106, 152 84 C128 80, 108 92, 95 112 Z"
-          stroke="#047857"
+          stroke="var(--theme-primary)"
           strokeWidth="1.3"
-          fill="#D9B76E"
+          fill="var(--theme-accent)"
           fillOpacity="0.2"
         />
-        <ellipse cx="158" cy="164" rx="14" ry="19" transform="rotate(28 158 164)" stroke="#047857" strokeWidth="1.4" />
-        <path d="M164 149 C155 160, 160 170, 152 179" stroke="#047857" strokeWidth="1.2" strokeLinecap="round" />
+        <ellipse cx="158" cy="164" rx="14" ry="19" transform="rotate(28 158 164)" stroke="var(--theme-primary)" strokeWidth="1.4" />
+        <path d="M164 149 C155 160, 160 170, 152 179" stroke="var(--theme-primary)" strokeWidth="1.2" strokeLinecap="round" />
       </svg>
 
-      {/* Subtle warm champagne-gold radial glow behind card */}
+      {/* Subtle warm radial glow behind card */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(circle_at_center,rgba(217,183,110,0.14)_0%,transparent_62%)]"
+        className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(circle_at_center,rgba(var(--theme-accent-rgb),0.14)_0%,transparent_62%)]"
       />
 
-      {/* Main Centered White Registration Card */}
+      {/* Main Centered Registration Card */}
       <motion.div
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-        className="relative z-10 w-full max-w-[520px] overflow-hidden rounded-3xl border border-[#047857]/12 bg-[#FFFFFF] p-6 sm:p-9 lg:p-10 shadow-[0_24px_60px_-18px_rgba(6,78,59,0.18),0_4px_20px_-6px_rgba(23,43,39,0.06)]"
+        className="relative z-10 w-full max-w-[520px] overflow-hidden rounded-3xl border border-theme-primary/15 bg-theme-surface p-6 sm:p-9 lg:p-10 shadow-[0_24px_60px_-18px_rgba(var(--theme-primary-rgb),0.18),0_4px_20px_-6px_rgba(0,0,0,0.08)]"
       >
         {/* Subtle interior corner filigree */}
         <svg
@@ -358,43 +357,37 @@ export default function SignupPage() {
           fill="none"
           className="pointer-events-none absolute -top-3 -right-3 h-24 w-24 opacity-[0.07]"
         >
-          <circle cx="96" cy="24" r="56" stroke="#047857" strokeWidth="1.5" />
-          <circle cx="96" cy="24" r="38" stroke="#D9B76E" strokeWidth="1.2" strokeDasharray="4 4" />
+          <circle cx="96" cy="24" r="56" stroke="var(--theme-primary)" strokeWidth="1.5" />
+          <circle cx="96" cy="24" r="38" stroke="var(--theme-accent)" strokeWidth="1.2" strokeDasharray="4 4" />
         </svg>
 
-        {/* Subtle top Champagne-Gold hairline accent */}
+        {/* Subtle top accent hairline */}
         <div
           aria-hidden="true"
-          className="mx-auto mb-5 h-[2px] w-14 rounded-full bg-gradient-to-r from-transparent via-[#D9B76E] to-transparent"
+          className="mx-auto mb-5 h-[2px] w-14 rounded-full bg-gradient-to-r from-transparent via-[var(--theme-accent)] to-transparent"
         />
 
         {/* Header */}
         <div className="mb-7 sm:mb-8 text-center">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#059669]/25 bg-[#059669]/[0.08] px-3.5 py-1 text-[11px] font-semibold tracking-wide text-[#047857]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#059669] animate-pulse" />
-            <span>14-Day Free Trial</span>
-            <Sparkles size={12} className="text-[#D9B76E]" />
-          </div>
-
           <div className="mx-auto mb-4 flex flex-col items-center">
-            <div className="h-14 w-14 overflow-hidden rounded-2xl border border-[#D9B76E]/55 bg-gradient-to-br from-[#047857] to-[#065F46] shadow-[0_10px_24px_-8px_rgba(6,78,59,0.45)]">
+            <div className="h-14 w-14 overflow-hidden rounded-2xl border border-theme-accent/60 bg-gradient-to-br from-theme-primary to-theme-primary-hover shadow-[0_10px_24px_-8px_rgba(var(--theme-primary-rgb),0.45)]">
               <BuiltInLogoSvg
                 templateId="classic-coffee-cup"
                 cafeName="CafeStore"
-                backgroundColor="#065F46"
-                symbolColor="#F8FAF9"
+                backgroundColor="var(--theme-primary-hover)"
+                symbolColor="var(--theme-primary-foreground)"
                 title="CafeStore logo"
               />
             </div>
-            <span className="mt-2 text-[11px] font-bold uppercase tracking-[0.2em] text-[#047857]/80">
+            <span className="mt-2 text-[11px] font-bold uppercase tracking-[0.2em] text-theme-primary-text">
               CafeStore
             </span>
           </div>
 
-          <h1 className="font-display text-2xl sm:text-[30px] font-bold tracking-tight text-[#111827]">
+          <h1 className="font-display text-2xl sm:text-[30px] font-bold tracking-tight text-theme-text-primary">
             {step === 'form' ? 'Launch Your Café' : 'Verify Your Email'}
           </h1>
-          <p className="mx-auto mt-1.5 max-w-sm text-xs sm:text-[13px] leading-relaxed text-[#64748B]">
+          <p className="mx-auto mt-1.5 max-w-sm text-xs sm:text-[13px] leading-relaxed text-theme-text-secondary">
             {step === 'form'
               ? 'Complete onboarding to generate table QR codes and activate POS.'
               : `We sent a 6-digit confirmation code to ${trimmedEmail}`}
@@ -405,9 +398,9 @@ export default function SignupPage() {
         {error && (
           <div
             role="alert"
-            className="mb-5 flex items-start gap-2.5 rounded-xl border border-rose-200 bg-rose-50/90 p-3.5 text-xs font-medium text-rose-900"
+            className="mb-5 flex items-start gap-2.5 rounded-xl border border-theme-danger-border bg-theme-danger-bg p-3.5 text-xs font-medium text-theme-danger-text"
           >
-            <AlertCircle size={16} className="mt-0.5 shrink-0 text-rose-600" />
+            <AlertCircle size={16} className="mt-0.5 shrink-0 text-theme-danger" />
             <span>{error}</span>
           </div>
         )}
@@ -428,16 +421,16 @@ export default function SignupPage() {
               <div className="group relative">
                 <label
                   htmlFor="signup-cafe-name"
-                  className="mb-1 flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#111827]/80"
+                  className="mb-1 flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-theme-text-primary"
                 >
                   <span>Café Name</span>
-                  <span className="text-[#059669]" aria-hidden="true">*</span>
+                  <span className="text-theme-primary" aria-hidden="true">*</span>
                 </label>
                 <div
                   className={`relative flex items-center border-b transition-colors duration-200 ${
                     nameError
-                      ? 'border-rose-400 focus-within:border-rose-600'
-                      : 'border-[#059669]/35 focus-within:border-[#047857]'
+                      ? 'border-theme-danger focus-within:border-theme-danger'
+                      : 'border-theme-primary/35 focus-within:border-theme-primary'
                   }`}
                 >
                   <Store
@@ -445,8 +438,8 @@ export default function SignupPage() {
                     strokeWidth={1.8}
                     className={`shrink-0 transition-colors duration-200 ${
                       nameError
-                        ? 'text-rose-500'
-                        : 'text-[#64748B] group-focus-within:text-[#047857]'
+                        ? 'text-theme-danger'
+                        : 'text-theme-text-secondary group-focus-within:text-theme-primary'
                     }`}
                   />
                   <input
@@ -460,17 +453,17 @@ export default function SignupPage() {
                     onBlur={() => markTouched('cafeName')}
                     disabled={loading}
                     placeholder="e.g. Velvet Roast Artisan Coffee"
-                    className="admin-login-input w-full border-0 bg-transparent py-2.5 pl-3 pr-2 text-sm text-[#111827] placeholder:text-[#64748B]/75 focus:outline-none focus:ring-0 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="admin-login-input w-full border-0 bg-transparent py-2.5 pl-3 pr-2 text-sm text-theme-text-primary placeholder:text-theme-text-muted focus:outline-none focus:ring-0 disabled:cursor-not-allowed disabled:opacity-60"
                   />
                   <span
                     aria-hidden="true"
                     className={`pointer-events-none absolute -bottom-px left-0 h-[2px] w-full origin-center scale-x-0 transition-transform duration-200 group-focus-within:scale-x-100 ${
-                      nameError ? 'bg-rose-500' : 'bg-gradient-to-r from-[#047857] via-[#059669] to-[#047857]'
+                      nameError ? 'bg-theme-danger' : 'bg-theme-primary'
                     }`}
                   />
                 </div>
                 {nameError && (
-                  <p className="mt-1.5 text-[11px] font-medium text-rose-600">{nameError}</p>
+                  <p className="mt-1.5 text-[11px] font-medium text-theme-danger-text">{nameError}</p>
                 )}
               </div>
 
@@ -479,15 +472,15 @@ export default function SignupPage() {
                 <div className="mb-1 flex items-center justify-between gap-2">
                   <label
                     htmlFor="signup-subdomain-slug"
-                    className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#111827]/80"
+                    className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-theme-text-primary"
                   >
                     <span>Subdomain Slug</span>
-                    <span className="text-[#059669]" aria-hidden="true">*</span>
+                    <span className="text-theme-primary" aria-hidden="true">*</span>
                   </label>
                   {slug && (
                     <span
                       className={`text-[10px] font-semibold ${
-                        slugIsReserved || !isSlugFormatValid ? 'text-rose-600' : 'text-[#059669]'
+                        slugIsReserved || !isSlugFormatValid ? 'text-theme-danger-text' : 'text-theme-primary-text'
                       }`}
                     >
                       {slugIsReserved
@@ -501,8 +494,8 @@ export default function SignupPage() {
                 <div
                   className={`relative flex items-center border-b transition-colors duration-200 ${
                     slugError
-                      ? 'border-rose-400 focus-within:border-rose-600'
-                      : 'border-[#059669]/35 focus-within:border-[#047857]'
+                      ? 'border-theme-danger focus-within:border-theme-danger'
+                      : 'border-theme-primary/35 focus-within:border-theme-primary'
                   }`}
                 >
                   <Globe
@@ -510,8 +503,8 @@ export default function SignupPage() {
                     strokeWidth={1.8}
                     className={`shrink-0 transition-colors duration-200 ${
                       slugError
-                        ? 'text-rose-500'
-                        : 'text-[#64748B] group-focus-within:text-[#047857]'
+                        ? 'text-theme-danger'
+                        : 'text-theme-text-secondary group-focus-within:text-theme-primary'
                     }`}
                   />
                   <input
@@ -524,23 +517,23 @@ export default function SignupPage() {
                     onBlur={() => markTouched('slug')}
                     disabled={loading}
                     placeholder="velvet-roast"
-                    className="admin-login-input w-full border-0 bg-transparent py-2.5 pl-3 pr-2 font-mono text-sm text-[#111827] placeholder:font-body placeholder:text-[#64748B]/75 focus:outline-none focus:ring-0 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="admin-login-input w-full border-0 bg-transparent py-2.5 pl-3 pr-2 font-mono text-sm text-theme-text-primary placeholder:font-body placeholder:text-theme-text-muted focus:outline-none focus:ring-0 disabled:cursor-not-allowed disabled:opacity-60"
                   />
                   <span
                     aria-hidden="true"
                     className={`pointer-events-none absolute -bottom-px left-0 h-[2px] w-full origin-center scale-x-0 transition-transform duration-200 group-focus-within:scale-x-100 ${
-                      slugError ? 'bg-rose-500' : 'bg-gradient-to-r from-[#047857] via-[#059669] to-[#047857]'
+                      slugError ? 'bg-theme-danger' : 'bg-theme-primary'
                     }`}
                   />
                 </div>
 
-                {/* Subtle Light-Green Storefront URL Preview Container */}
-                <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl border border-[#059669]/20 bg-[#059669]/[0.07] px-3.5 py-2 text-[11px] sm:text-xs">
+                {/* Subtle Storefront URL Preview Container */}
+                <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl border border-theme-primary-border bg-theme-primary-subtle px-3.5 py-2 text-[11px] sm:text-xs">
                   <div className="flex min-w-0 items-center gap-2">
-                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#059669]" />
-                    <span className="truncate sm:whitespace-normal sm:break-all text-[#64748B]">
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-theme-primary" />
+                    <span className="truncate sm:whitespace-normal sm:break-all text-theme-text-secondary">
                       Storefront:{' '}
-                      <span className="font-semibold text-[#047857]">
+                      <span className="font-semibold text-theme-primary-text">
                         {slug
                           ? `cafestore-customer.vercel.app/menu?cafe=${slug}`
                           : 'cafestore-customer.vercel.app/menu'}
@@ -549,7 +542,7 @@ export default function SignupPage() {
                   </div>
                 </div>
                 {slugError && (
-                  <p className="mt-1.5 text-[11px] font-medium text-rose-600">{slugError}</p>
+                  <p className="mt-1.5 text-[11px] font-medium text-theme-danger-text">{slugError}</p>
                 )}
               </div>
 
@@ -557,16 +550,16 @@ export default function SignupPage() {
               <div className="group relative">
                 <label
                   htmlFor="signup-owner-email"
-                  className="mb-1 flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#111827]/80"
+                  className="mb-1 flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-theme-text-primary"
                 >
                   <span>Owner Email</span>
-                  <span className="text-[#059669]" aria-hidden="true">*</span>
+                  <span className="text-theme-primary" aria-hidden="true">*</span>
                 </label>
                 <div
                   className={`relative flex items-center border-b transition-colors duration-200 ${
                     emailError
-                      ? 'border-rose-400 focus-within:border-rose-600'
-                      : 'border-[#059669]/35 focus-within:border-[#047857]'
+                      ? 'border-theme-danger focus-within:border-theme-danger'
+                      : 'border-theme-primary/35 focus-within:border-theme-primary'
                   }`}
                 >
                   <Mail
@@ -574,8 +567,8 @@ export default function SignupPage() {
                     strokeWidth={1.8}
                     className={`shrink-0 transition-colors duration-200 ${
                       emailError
-                        ? 'text-rose-500'
-                        : 'text-[#64748B] group-focus-within:text-[#047857]'
+                        ? 'text-theme-danger'
+                        : 'text-theme-text-secondary group-focus-within:text-theme-primary'
                     }`}
                   />
                   <input
@@ -588,17 +581,17 @@ export default function SignupPage() {
                     onBlur={() => markTouched('email')}
                     disabled={loading}
                     placeholder="owner@yourcafe.com"
-                    className="admin-login-input w-full border-0 bg-transparent py-2.5 pl-3 pr-2 text-sm text-[#111827] placeholder:text-[#64748B]/75 focus:outline-none focus:ring-0 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="admin-login-input w-full border-0 bg-transparent py-2.5 pl-3 pr-2 text-sm text-theme-text-primary placeholder:text-theme-text-muted focus:outline-none focus:ring-0 disabled:cursor-not-allowed disabled:opacity-60"
                   />
                   <span
                     aria-hidden="true"
                     className={`pointer-events-none absolute -bottom-px left-0 h-[2px] w-full origin-center scale-x-0 transition-transform duration-200 group-focus-within:scale-x-100 ${
-                      emailError ? 'bg-rose-500' : 'bg-gradient-to-r from-[#047857] via-[#059669] to-[#047857]'
+                      emailError ? 'bg-theme-danger' : 'bg-theme-primary'
                     }`}
                   />
                 </div>
                 {emailError && (
-                  <p className="mt-1.5 text-[11px] font-medium text-rose-600">{emailError}</p>
+                  <p className="mt-1.5 text-[11px] font-medium text-theme-danger-text">{emailError}</p>
                 )}
               </div>
 
@@ -607,14 +600,14 @@ export default function SignupPage() {
                 <div className="mb-1 flex items-center justify-between gap-2">
                   <label
                     htmlFor="signup-password"
-                    className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#111827]/80"
+                    className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-theme-text-primary"
                   >
                     <span>Password</span>
-                    <span className="text-[#059669]" aria-hidden="true">*</span>
+                    <span className="text-theme-primary" aria-hidden="true">*</span>
                   </label>
                   <span
                     className={`text-[11px] font-medium transition-colors ${
-                      isPasswordValid ? 'text-[#059669]' : 'text-[#64748B]'
+                      isPasswordValid ? 'text-theme-primary-text' : 'text-theme-text-secondary'
                     }`}
                   >
                     {isPasswordValid ? '8+ characters ✓' : 'Min. 8 characters'}
@@ -623,8 +616,8 @@ export default function SignupPage() {
                 <div
                   className={`relative flex items-center border-b transition-colors duration-200 ${
                     passwordError
-                      ? 'border-rose-400 focus-within:border-rose-600'
-                      : 'border-[#059669]/35 focus-within:border-[#047857]'
+                      ? 'border-theme-danger focus-within:border-theme-danger'
+                      : 'border-theme-primary/35 focus-within:border-theme-primary'
                   }`}
                 >
                   <Lock
@@ -632,8 +625,8 @@ export default function SignupPage() {
                     strokeWidth={1.8}
                     className={`shrink-0 transition-colors duration-200 ${
                       passwordError
-                        ? 'text-rose-500'
-                        : 'text-[#64748B] group-focus-within:text-[#047857]'
+                        ? 'text-theme-danger'
+                        : 'text-theme-text-secondary group-focus-within:text-theme-primary'
                     }`}
                   />
                   <input
@@ -647,12 +640,12 @@ export default function SignupPage() {
                     onBlur={() => markTouched('password')}
                     disabled={loading}
                     placeholder="Minimum 8 characters"
-                    className="admin-login-input w-full border-0 bg-transparent py-2.5 pl-3 pr-9 text-sm text-[#111827] placeholder:text-[#64748B]/75 focus:outline-none focus:ring-0 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="admin-login-input w-full border-0 bg-transparent py-2.5 pl-3 pr-9 text-sm text-theme-text-primary placeholder:text-theme-text-muted focus:outline-none focus:ring-0 disabled:cursor-not-allowed disabled:opacity-60"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
-                    className="absolute right-0 top-1/2 -translate-y-1/2 p-1.5 text-[#64748B] hover:text-[#047857] focus-visible:outline-none focus-visible:text-[#047857] transition-colors"
+                    className="absolute right-0 top-1/2 -translate-y-1/2 p-1.5 text-theme-text-secondary hover:text-theme-primary focus-visible:outline-none focus-visible:text-theme-primary transition-colors"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
                     {showPassword ? <EyeOff size={17} strokeWidth={1.8} /> : <Eye size={17} strokeWidth={1.8} />}
@@ -660,12 +653,12 @@ export default function SignupPage() {
                   <span
                     aria-hidden="true"
                     className={`pointer-events-none absolute -bottom-px left-0 h-[2px] w-full origin-center scale-x-0 transition-transform duration-200 group-focus-within:scale-x-100 ${
-                      passwordError ? 'bg-rose-500' : 'bg-gradient-to-r from-[#047857] via-[#059669] to-[#047857]'
+                      passwordError ? 'bg-theme-danger' : 'bg-theme-primary'
                     }`}
                   />
                 </div>
                 {passwordError && (
-                  <p className="mt-1.5 text-[11px] font-medium text-rose-600">{passwordError}</p>
+                  <p className="mt-1.5 text-[11px] font-medium text-theme-danger-text">{passwordError}</p>
                 )}
               </div>
 
@@ -674,7 +667,7 @@ export default function SignupPage() {
                 <button
                   type="submit"
                   disabled={loading || !isFormValid}
-                  className="group flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#065F46] via-[#047857] to-[#0B5D46] hover:from-[#022E23] hover:via-[#065F46] hover:to-[#059669] px-5 py-3.5 text-xs sm:text-[13px] font-bold uppercase tracking-wider text-white shadow-[0_10px_24px_-8px_rgba(6,78,59,0.45)] hover:-translate-y-0.5 hover:shadow-[0_16px_30px_-8px_rgba(6,78,59,0.55)] active:translate-y-0 transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-[0_10px_24px_-8px_rgba(6,78,59,0.45)] cursor-pointer"
+                  className="group flex w-full items-center justify-center gap-2 rounded-xl bg-theme-primary hover:bg-theme-primary-hover px-5 py-3.5 text-xs sm:text-[13px] font-bold uppercase tracking-wider text-theme-primary-foreground shadow-[0_10px_24px_-8px_rgba(var(--theme-primary-rgb),0.45)] hover:-translate-y-0.5 hover:shadow-[0_16px_30px_-8px_rgba(var(--theme-primary-rgb),0.55)] active:translate-y-0 transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 cursor-pointer"
                 >
                   {loading ? (
                     <>
@@ -697,11 +690,11 @@ export default function SignupPage() {
               </div>
 
               {/* Footer */}
-              <div className="pt-2 border-t border-slate-100 text-center text-xs text-[#64748B] font-normal">
+              <div className="pt-2 border-t border-theme-divider text-center text-xs text-theme-text-secondary font-normal">
                 Already have a café account?{' '}
                 <Link
                   to="/login"
-                  className="font-semibold text-[#047857] hover:text-[#059669] hover:underline underline-offset-4 transition-colors"
+                  className="font-semibold text-theme-primary-text hover:text-theme-primary hover:underline underline-offset-4 transition-colors"
                 >
                   Sign in here
                 </Link>
@@ -717,23 +710,23 @@ export default function SignupPage() {
               onSubmit={handleVerifySubmit}
               className="space-y-6"
             >
-              <p className="text-center text-xs leading-relaxed text-[#64748B]">
+              <p className="text-center text-xs leading-relaxed text-theme-text-secondary">
                 Enter the 6-digit verification code sent to{' '}
-                <strong className="font-semibold text-[#111827]">{trimmedEmail}</strong>. Check your inbox and spam folder.
+                <strong className="font-semibold text-theme-text-primary">{trimmedEmail}</strong>. Check your inbox and spam folder.
               </p>
 
               <div className="group relative">
                 <label
                   htmlFor="signup-verify-code"
-                  className="mb-1.5 block text-center text-[11px] font-semibold uppercase tracking-[0.08em] text-[#111827]/80"
+                  className="mb-1.5 block text-center text-[11px] font-semibold uppercase tracking-[0.08em] text-theme-text-primary"
                 >
                   Enter 6-Digit Code
                 </label>
-                <div className="relative flex items-center border-b border-[#059669]/35 transition-colors duration-200 focus-within:border-[#047857]">
+                <div className="relative flex items-center border-b border-theme-primary/35 transition-colors duration-200 focus-within:border-theme-primary">
                   <KeyRound
                     size={17}
                     strokeWidth={1.8}
-                    className="shrink-0 text-[#64748B] transition-colors duration-200 group-focus-within:text-[#047857]"
+                    className="shrink-0 text-theme-text-secondary transition-colors duration-200 group-focus-within:text-theme-primary"
                   />
                   <input
                     id="signup-verify-code"
@@ -745,12 +738,12 @@ export default function SignupPage() {
                     value={verificationCode}
                     onChange={(e) => setVerificationCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                     disabled={loading}
-                    className="admin-login-input w-full border-0 bg-transparent py-3 pr-6 text-center font-mono text-2xl font-bold tracking-[0.45em] text-[#111827] placeholder:text-[#64748B]/50 focus:outline-none focus:ring-0 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="admin-login-input w-full border-0 bg-transparent py-3 pr-6 text-center font-mono text-2xl font-bold tracking-[0.45em] text-theme-text-primary placeholder:text-theme-text-muted focus:outline-none focus:ring-0 disabled:cursor-not-allowed disabled:opacity-60"
                     placeholder="000000"
                   />
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute -bottom-px left-0 h-[2px] w-full origin-center scale-x-0 bg-gradient-to-r from-[#047857] via-[#059669] to-[#047857] transition-transform duration-200 group-focus-within:scale-x-100"
+                    className="pointer-events-none absolute -bottom-px left-0 h-[2px] w-full origin-center scale-x-0 bg-theme-primary transition-transform duration-200 group-focus-within:scale-x-100"
                   />
                 </div>
               </div>
@@ -758,7 +751,7 @@ export default function SignupPage() {
               <button
                 type="submit"
                 disabled={loading || verificationCode.length < 6}
-                className="group flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#065F46] via-[#047857] to-[#0B5D46] hover:from-[#022E23] hover:via-[#065F46] hover:to-[#059669] px-5 py-3.5 text-xs sm:text-[13px] font-bold uppercase tracking-wider text-white shadow-[0_10px_24px_-8px_rgba(6,78,59,0.45)] hover:-translate-y-0.5 hover:shadow-[0_16px_30px_-8px_rgba(6,78,59,0.55)] active:translate-y-0 transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 cursor-pointer"
+                className="group flex w-full items-center justify-center gap-2 rounded-xl bg-theme-primary hover:bg-theme-primary-hover px-5 py-3.5 text-xs sm:text-[13px] font-bold uppercase tracking-wider text-theme-primary-foreground shadow-[0_10px_24px_-8px_rgba(var(--theme-primary-rgb),0.45)] hover:-translate-y-0.5 hover:shadow-[0_16px_30px_-8px_rgba(var(--theme-primary-rgb),0.55)] active:translate-y-0 transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 cursor-pointer"
               >
                 {loading ? (
                   <>
@@ -776,19 +769,19 @@ export default function SignupPage() {
               </button>
 
               {resendSuccess && (
-                <div className="rounded-xl border border-[#059669]/25 bg-[#059669]/[0.08] p-3 text-center text-xs font-semibold text-[#047857]">
+                <div className="rounded-xl border border-theme-success-border bg-theme-success-bg p-3 text-center text-xs font-semibold text-theme-success-text">
                   {resendSuccess}
                 </div>
               )}
 
-              <div className="flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
+              <div className="flex items-center justify-between border-t border-theme-divider pt-3 text-xs">
                 <button
                   type="button"
                   onClick={() => {
                     setError('');
                     setStep('form');
                   }}
-                  className="font-semibold text-[#64748B] hover:text-[#111827] hover:underline underline-offset-4 transition-colors cursor-pointer"
+                  className="font-semibold text-theme-text-secondary hover:text-theme-text-primary hover:underline underline-offset-4 transition-colors cursor-pointer"
                 >
                   ← Back to details
                 </button>
@@ -796,7 +789,7 @@ export default function SignupPage() {
                   type="button"
                   disabled={resendLoading}
                   onClick={handleResendCode}
-                  className="font-semibold text-[#047857] hover:text-[#059669] hover:underline underline-offset-4 disabled:opacity-50 transition-colors cursor-pointer"
+                  className="font-semibold text-theme-primary-text hover:text-theme-primary hover:underline underline-offset-4 disabled:opacity-50 transition-colors cursor-pointer"
                 >
                   {resendLoading ? 'Sending new code...' : 'Resend code'}
                 </button>

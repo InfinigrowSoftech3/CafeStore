@@ -8,7 +8,8 @@
 .pageWrapper {
   --espresso: #140d09;
   --roast: #3a281c;
-  --crema: #e0a458;
+  --crema: var(--theme-accent, #e0a458);
+  --crema-fg: var(--theme-accent-foreground, #140d09);
   --porcelain: #f4ede2;
   --steam: #bdb0a0;
   --display: "Young Serif", Georgia, "Times New Roman", serif;
@@ -182,16 +183,16 @@
   padding: 0.95rem 1.6rem;
   border-radius: 999px;
   background: var(--crema);
-  color: var(--espresso);
+  color: var(--crema-fg);
   font-weight: 600;
   font-size: 1rem;
   text-decoration: none;
-  transition: transform 0.2s, background-color 0.2s;
+  transition: transform 0.2s, filter 0.2s;
   pointer-events: auto;
 }
 
 .cta:hover {
-  background: #ecb870;
+  filter: brightness(1.08);
   transform: translateY(-1px);
 }
 

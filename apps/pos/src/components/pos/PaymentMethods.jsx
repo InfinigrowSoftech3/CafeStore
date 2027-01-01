@@ -16,15 +16,15 @@ export function PaymentMethodButton({ id, label, icon: Icon, isSelected, disable
       onClick={onClick}
       disabled={disabled}
       aria-pressed={isSelected}
-      className={`touch-press flex min-h-[52px] flex-col items-center justify-center rounded-xl border p-2 transition-colors duration-150 cursor-pointer disabled:cursor-not-allowed disabled:bg-[var(--button-disabled-background,#F1F5F9)] disabled:text-[var(--color-text-secondary,#64748B)] disabled:border-[var(--color-border,#E5E7EB)] ${
+      className={`touch-press flex min-h-[52px] flex-col items-center justify-center rounded-xl border p-2 transition-colors duration-150 cursor-pointer disabled:cursor-not-allowed disabled:bg-theme-surface-muted disabled:text-theme-text-muted disabled:border-theme-border ${
         isSelected
-          ? 'border-[var(--color-primary)] bg-[var(--color-primary-soft)] text-[var(--color-primary)] shadow-2xs'
-          : 'border-[var(--color-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)] text-[var(--color-text-secondary,#64748B)] hover:border-[var(--color-primary-border)] hover:bg-[var(--color-primary-soft)] hover:text-[var(--color-primary)]'
+          ? 'border-theme-primary bg-theme-primary-subtle text-theme-primary-text shadow-2xs'
+          : 'border-theme-border bg-theme-surface text-theme-text-secondary hover:border-theme-primary-border hover:bg-theme-primary-subtle hover:text-theme-primary-text'
       }`}
     >
       <Icon
         size={17}
-        className={isSelected ? 'text-[var(--color-primary)]' : 'text-[var(--color-text-secondary,#64748B)]'}
+        className={isSelected ? 'text-theme-primary-text' : 'text-theme-text-secondary'}
       />
       <span className="mt-1 text-[11px] font-semibold">{label}</span>
     </button>

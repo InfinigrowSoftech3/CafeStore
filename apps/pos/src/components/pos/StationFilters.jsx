@@ -33,13 +33,13 @@ export default function StationFilters({
             aria-pressed={isSelected}
             className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-all duration-150 touch-press min-h-[40px] cursor-pointer ${
               isSelected
-                ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-primary-foreground,#FFFFFF)] shadow-xs'
-                : 'border-[var(--color-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)] text-[var(--color-text-primary,#111827)] hover:border-[var(--color-primary-border)] hover:bg-[var(--color-primary-soft)] hover:text-[var(--color-primary)]'
+                ? 'border-theme-primary bg-theme-primary text-theme-primary-foreground shadow-xs'
+                : 'border-theme-border bg-theme-surface text-theme-text-primary hover:border-theme-primary-border hover:bg-theme-primary-subtle hover:text-theme-primary-text'
             }`}
           >
             <Icon
               size={14}
-              className={isSelected ? 'text-[var(--color-primary-foreground,#FFFFFF)]' : 'text-[var(--sidebar-icon,#334155)]'}
+              className={isSelected ? 'text-theme-primary-foreground' : 'text-theme-text-secondary'}
             />
             <span>{meta.label}</span>
           </button>

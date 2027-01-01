@@ -17,7 +17,7 @@ export default function DiscountSelector({
 
   return (
     <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 pos-scrollbar">
-      <span className="shrink-0 text-[11px] font-bold uppercase tracking-wider text-[#64748B]">
+      <span className="shrink-0 text-[11px] font-bold uppercase tracking-wider text-theme-text-secondary">
         Discount:
       </span>
 
@@ -30,10 +30,10 @@ export default function DiscountSelector({
             disabled={subtotal <= 0}
             onClick={() => onSetDiscount(isSelected ? '' : String(preset.val))}
             aria-pressed={isSelected}
-            className={`min-h-[30px] shrink-0 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors duration-150 cursor-pointer disabled:cursor-not-allowed disabled:bg-[var(--button-disabled-background,#F1F5F9)] disabled:text-[var(--color-text-secondary,#64748B)] disabled:border-[var(--color-border,#E5E7EB)] ${
+            className={`min-h-[30px] shrink-0 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors duration-150 cursor-pointer disabled:cursor-not-allowed disabled:bg-theme-surface-muted disabled:text-theme-text-muted disabled:border-theme-border ${
               isSelected
-                ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-primary-foreground,#FFFFFF)] shadow-2xs'
-                : 'border-[var(--color-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)] text-[var(--color-text-primary,#111827)] hover:border-[var(--color-primary-border)] hover:bg-[var(--color-primary-soft)] hover:text-[var(--color-primary)]'
+                ? 'border-theme-primary bg-theme-primary text-theme-primary-foreground shadow-2xs'
+                : 'border-theme-border bg-theme-surface text-theme-text-primary hover:border-theme-primary-border hover:bg-theme-primary-subtle hover:text-theme-primary-text'
             }`}
           >
             {preset.label}
@@ -45,7 +45,7 @@ export default function DiscountSelector({
         <button
           type="button"
           onClick={() => onSetDiscount('')}
-          className="ml-auto shrink-0 text-[11px] font-bold text-[#EF4444] hover:underline cursor-pointer"
+          className="ml-auto shrink-0 text-[11px] font-bold text-theme-danger-text hover:underline cursor-pointer"
         >
           Reset
         </button>

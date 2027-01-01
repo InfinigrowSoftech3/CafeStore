@@ -3,23 +3,82 @@
 @tailwind utilities;
 
 :root {
-  --primary: #075B43;
-  --primary-hover: #064A37;
-  --primary-foreground: #FFFFFF;
-  --secondary: #12A878;
-  --secondary-foreground: #FFFFFF;
-  --accent: #D6AE63;
-  --accent-foreground: #17251F;
-  --background: #F5F8F5;
-  --surface: #FFFFFF;
-  --surface-elevated: #EEF4F0;
-  --text-primary: #17251F;
-  --text-secondary: #718078;
-  --text-muted: #718078;
-  --border: #E2EAE5;
-  --soft-bg: #DCFCE7;
-  --soft-text: #075B43;
-  --focus-ring: rgba(7, 91, 67, 0.24);
+  /* Canonical Theme Defaults (Emerald Green Light — overridden inline on StorefrontLayout only) */
+  --theme-primary: #075B43;
+  --theme-primary-rgb: 7 91 67;
+  --theme-primary-hover: #064A37;
+  --theme-primary-active: #053D2D;
+  --theme-primary-subtle: #DCFCE7;
+  --theme-primary-light: #DCFCE7;
+  --theme-primary-border: #A7D7C5;
+  --theme-primary-foreground: #FFFFFF;
+  --theme-primary-text: #065F46;
+  --theme-secondary: #0D7A56;
+  --theme-secondary-rgb: 13 122 86;
+  --theme-secondary-hover: #0A6345;
+  --theme-secondary-foreground: #FFFFFF;
+  --theme-accent: #D6AE63;
+  --theme-accent-rgb: 214 174 99;
+  --theme-accent-foreground: #17251F;
+  --theme-background: #F5F8F5;
+  --theme-background-rgb: 245 248 245;
+  --theme-surface: #FFFFFF;
+  --theme-surface-rgb: 255 255 255;
+  --theme-surface-elevated: #EEF4F0;
+  --theme-surface-elevated-rgb: 238 244 240;
+  --theme-surface-muted: #F1F5F3;
+  --theme-card: #FFFFFF;
+  --theme-card-border: #D7E3DC;
+  --theme-card-hover: #EEF4F0;
+  --theme-text-primary: #17251F;
+  --theme-text-primary-rgb: 23 37 31;
+  --theme-text-secondary: #4B5E55;
+  --theme-text-secondary-rgb: 75 94 85;
+  --theme-text-muted: #556860;
+  --theme-text-inverse: #FFFFFF;
+  --theme-border: #D7E3DC;
+  --theme-border-rgb: 215 227 220;
+  --theme-border-strong: #B1C4BA;
+  --theme-divider: #E3ECE7;
+  --theme-input-background: #FFFFFF;
+  --theme-input-border: #D7E3DC;
+  --theme-focus-ring: rgba(7, 91, 67, 0.24);
+  --theme-hover-bg: #DCFCE7;
+  --theme-active-bg: #DCFCE7;
+  --theme-success: #16A34A;
+  --theme-success-bg: #DCFCE7;
+  --theme-success-border: #86EFAC;
+  --theme-success-text: #166534;
+  --theme-warning: #D97706;
+  --theme-warning-bg: #FEF3C7;
+  --theme-warning-border: #FCD34D;
+  --theme-warning-text: #92400E;
+  --theme-danger: #DC2626;
+  --theme-danger-bg: #FEE2E2;
+  --theme-danger-border: #FCA5A5;
+  --theme-danger-text: #991B1B;
+  --theme-info: #0284C7;
+  --theme-info-bg: #E0F2FE;
+  --theme-info-border: #7DD3FC;
+  --theme-info-text: #075985;
+
+  --primary: var(--theme-primary);
+  --primary-hover: var(--theme-primary-hover);
+  --primary-foreground: var(--theme-primary-foreground);
+  --secondary: var(--theme-secondary);
+  --secondary-foreground: var(--theme-secondary-foreground);
+  --accent: var(--theme-accent);
+  --accent-foreground: var(--theme-accent-foreground);
+  --background: var(--theme-background);
+  --surface: var(--theme-surface);
+  --surface-elevated: var(--theme-surface-elevated);
+  --text-primary: var(--theme-text-primary);
+  --text-secondary: var(--theme-text-secondary);
+  --text-muted: var(--theme-text-muted);
+  --border: var(--theme-border);
+  --soft-bg: var(--theme-primary-subtle);
+  --soft-text: var(--theme-primary-text);
+  --focus-ring: var(--theme-focus-ring);
 
   --bg-cream: var(--background);
   --text-espresso: var(--text-primary);
@@ -443,7 +502,7 @@ canvas {
   font-variant-numeric: tabular-nums;
   font-weight: 700;
   letter-spacing: -0.02em;
-  color: var(--tenant-primary, #7A3316);
+  color: var(--theme-primary-text, var(--primary));
   line-height: 1;
 }
 
@@ -455,7 +514,8 @@ canvas {
 .status-completed  { @apply bg-sand-200 text-espresso-700 border border-sand-300; }
 .status-cancelled  { @apply bg-rose-100 text-rose-800 border border-rose-200; }
 
-/* Dynamic tenant-configurable brand accents & typography */
+/* Dynamic tenant-configurable brand accents — STRICTLY scoped to StorefrontLayout (html[data-cafe-theme])
+   so the Infinidine SaaS marketing site (SaaSLayout) keeps its own brand identity! */
 .font-display {
   font-family: 'Playfair Display', 'Cormorant Garamond', Georgia, serif !important;
 }
@@ -464,96 +524,94 @@ canvas {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
 }
 
-.btn-primary {
-  background-color: var(--primary, #075B43) !important;
-  color: var(--primary-foreground, #FFFFFF) !important;
+html[data-cafe-theme] .btn-primary {
+  background-color: var(--theme-primary, #075B43) !important;
+  color: var(--theme-primary-foreground, #FFFFFF) !important;
 }
-.btn-primary:hover {
-  background-color: var(--primary-hover, #064A37) !important;
-  color: var(--primary-foreground, #FFFFFF) !important;
+html[data-cafe-theme] .btn-primary:hover {
+  background-color: var(--theme-primary-hover, #064A37) !important;
+  color: var(--theme-primary-foreground, #FFFFFF) !important;
 }
-.btn-primary svg {
+html[data-cafe-theme] .btn-primary svg {
   stroke: currentColor !important;
-  color: var(--primary-foreground, #FFFFFF) !important;
+  color: var(--theme-primary-foreground, #FFFFFF) !important;
 }
-.btn-accent {
-  background-color: var(--primary, #075B43) !important;
-  color: var(--primary-foreground, #FFFFFF) !important;
+html[data-cafe-theme] .btn-accent {
+  background-color: var(--theme-primary, #075B43) !important;
+  color: var(--theme-primary-foreground, #FFFFFF) !important;
 }
-.btn-accent:hover {
-  background-color: var(--primary-hover, #064A37) !important;
-  color: var(--primary-foreground, #FFFFFF) !important;
+html[data-cafe-theme] .btn-accent:hover {
+  background-color: var(--theme-primary-hover, #064A37) !important;
+  color: var(--theme-primary-foreground, #FFFFFF) !important;
 }
-.btn-accent svg {
+html[data-cafe-theme] .btn-accent svg {
   stroke: currentColor !important;
-  color: var(--primary-foreground, #FFFFFF) !important;
+  color: var(--theme-primary-foreground, #FFFFFF) !important;
 }
-.text-brew-500, .text-brand {
-  color: var(--primary, #075B43) !important;
+html[data-cafe-theme] .text-brew-500, html[data-cafe-theme] .text-brand {
+  color: var(--theme-primary-text, #065F46) !important;
 }
-.text-brew-600, .text-brand-strong {
-  color: var(--primary-hover, #064A37) !important;
+html[data-cafe-theme] .text-brew-600, html[data-cafe-theme] .text-brand-strong {
+  color: var(--theme-primary-hover, #064A37) !important;
 }
-.text-brew-700 {
-  color: var(--primary-hover, #064A37) !important;
+html[data-cafe-theme] .text-brew-700 {
+  color: var(--theme-primary-hover, #064A37) !important;
 }
-.text-brew-400 {
-  color: var(--secondary, #12A878) !important;
+html[data-cafe-theme] .text-brew-400 {
+  color: var(--theme-secondary, #0D7A56) !important;
 }
-.bg-brew-600, .bg-brand-strong {
-  background-color: var(--primary-hover, #064A37) !important;
-  color: var(--primary-foreground, #FFFFFF) !important;
+html[data-cafe-theme] .bg-brew-600, html[data-cafe-theme] .bg-brand-strong {
+  background-color: var(--theme-primary-hover, #064A37) !important;
+  color: var(--theme-primary-foreground, #FFFFFF) !important;
 }
-.bg-brew-400 {
-  background-color: var(--secondary, #12A878) !important;
+html[data-cafe-theme] .bg-brew-400 {
+  background-color: var(--theme-secondary, #0D7A56) !important;
 }
-.bg-brew-100, .bg-brand-soft {
-  background-color: var(--soft-bg, #DCFCE7) !important;
+html[data-cafe-theme] .bg-brew-100, html[data-cafe-theme] .bg-brand-soft {
+  background-color: var(--theme-primary-subtle, #DCFCE7) !important;
 }
-.bg-brew-50 {
-  background-color: var(--surface-elevated, #EEF4F0) !important;
+html[data-cafe-theme] .bg-brew-50 {
+  background-color: var(--theme-surface-elevated, #EEF4F0) !important;
 }
-.border-brew-500, .border-brand {
-  border-color: var(--primary, #075B43) !important;
+html[data-cafe-theme] .border-brew-500, html[data-cafe-theme] .border-brand {
+  border-color: var(--theme-primary, #075B43) !important;
 }
-.border-brew-400 {
-  border-color: var(--accent, #D6AE63) !important;
+html[data-cafe-theme] .border-brew-400 {
+  border-color: var(--theme-accent, #D6AE63) !important;
 }
-.border-brew-300 {
-  border-color: var(--border, #E2EAE5) !important;
-}
-.border-brew-200 {
-  border-color: var(--border, #E2EAE5) !important;
+html[data-cafe-theme] .border-brew-300,
+html[data-cafe-theme] .border-brew-200 {
+  border-color: var(--theme-border, #D7E3DC) !important;
 }
 
-/* Gradient stops override for brew/brand */
-.from-brew-500 {
-  --tw-gradient-from: var(--primary, #075B43) var(--tw-gradient-from-position) !important;
+/* Gradient stops override for brew/brand inside storefront */
+html[data-cafe-theme] .from-brew-500 {
+  --tw-gradient-from: var(--theme-primary, #075B43) var(--tw-gradient-from-position) !important;
   --tw-gradient-to: rgb(0 0 0 / 0) var(--tw-gradient-to-position) !important;
   --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
 }
-.via-brew-400 {
+html[data-cafe-theme] .via-brew-400 {
   --tw-gradient-to: rgb(0 0 0 / 0) var(--tw-gradient-to-position) !important;
-  --tw-gradient-stops: var(--tw-gradient-from), var(--secondary, #12A878) var(--tw-gradient-via-position), var(--tw-gradient-to) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), var(--theme-secondary, #0D7A56) var(--tw-gradient-via-position), var(--tw-gradient-to) !important;
 }
-.to-brew-500 {
-  --tw-gradient-to: var(--primary, #075B43) var(--tw-gradient-to-position) !important;
+html[data-cafe-theme] .to-brew-500 {
+  --tw-gradient-to: var(--theme-primary, #075B43) var(--tw-gradient-to-position) !important;
 }
-.to-brew-600 {
-  --tw-gradient-to: var(--primary-hover, #064A37) var(--tw-gradient-to-position) !important;
+html[data-cafe-theme] .to-brew-600 {
+  --tw-gradient-to: var(--theme-primary-hover, #064A37) var(--tw-gradient-to-position) !important;
 }
 
-.badge-popular {
-  background: linear-gradient(135deg, var(--primary, #075B43) 0%, var(--primary-hover, #064A37) 100%) !important;
-  color: var(--primary-foreground, #FFFFFF) !important;
-  border: 1px solid var(--border, #E2EAE5) !important;
+html[data-cafe-theme] .badge-popular {
+  background: linear-gradient(135deg, var(--theme-primary, #075B43) 0%, var(--theme-primary-hover, #064A37) 100%) !important;
+  color: var(--theme-primary-foreground, #FFFFFF) !important;
+  border: 1px solid var(--theme-border, #D7E3DC) !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12) !important;
 }
 
-.btn-hero-cta {
-  background: linear-gradient(135deg, var(--primary, #075B43) 0%, var(--primary-hover, #064A37) 100%) !important;
-  color: var(--primary-foreground, #FFFFFF) !important;
-  border: 1px solid var(--border, #E2EAE5) !important;
+html[data-cafe-theme] .btn-hero-cta {
+  background: linear-gradient(135deg, var(--theme-primary, #075B43) 0%, var(--theme-primary-hover, #064A37) 100%) !important;
+  color: var(--theme-primary-foreground, #FFFFFF) !important;
+  border: 1px solid var(--theme-border, #D7E3DC) !important;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.16) !important;
 }
 
@@ -644,11 +702,12 @@ canvas {
 }
 
 /* ============================================================
-   DYNAMIC MULTI-THEME VARIABLE OVERRIDES (Customer Panel)
+   DYNAMIC MULTI-THEME VARIABLE OVERRIDES (Storefront Only — html[data-cafe-theme])
    ============================================================ */
 html[data-cafe-theme] body {
-  background-color: var(--background) !important;
-  color: var(--text-primary) !important;
+  background-color: var(--theme-background) !important;
+  color: var(--theme-text-primary) !important;
+  transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1), color 150ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 html[data-cafe-theme] .bg-\[\#7A3316\],
@@ -657,20 +716,22 @@ html[data-cafe-theme] .bg-\[\#064E35\],
 html[data-cafe-theme] .bg-\[\#047857\],
 html[data-cafe-theme] .bg-\[\#075B43\],
 html[data-cafe-theme] .bg-\[\#7A3316\]\/80 {
-  background-color: var(--color-primary, var(--primary)) !important;
+  background-color: var(--theme-primary) !important;
 }
 
 html[data-cafe-theme] .bg-\[\#7A3316\]\/5,
 html[data-cafe-theme] .bg-\[\#7A3316\]\/10,
 html[data-cafe-theme] .bg-\[\#ECFDF5\],
+html[data-cafe-theme] .bg-\[\#DCFCE7\],
 html[data-cafe-theme] .hover\:bg-\[\#ECFDF5\]:hover {
-  background-color: var(--color-primary-soft, var(--soft-bg)) !important;
+  background-color: var(--theme-primary-subtle) !important;
 }
 
 html[data-cafe-theme] .hover\:bg-\[\#5E2610\]:hover,
 html[data-cafe-theme] .hover\:bg-\[\#065F46\]:hover,
+html[data-cafe-theme] .hover\:bg-\[\#064A37\]:hover,
 html[data-cafe-theme] .hover\:bg-\[\#193C32\]\/90:hover {
-  background-color: var(--color-primary-hover, var(--primary-hover)) !important;
+  background-color: var(--theme-primary-hover) !important;
 }
 
 html[data-cafe-theme] .text-\[\#7A3316\],
@@ -682,79 +743,79 @@ html[data-cafe-theme] .hover\:text-\[\#7A3316\]:hover,
 html[data-cafe-theme] .hover\:text-\[\#047857\]:hover,
 html[data-cafe-theme] .group:hover .group-hover\:text-\[\#7A3316\],
 html[data-cafe-theme] .hover\:text-\[\#5E2610\]:hover {
-  color: var(--color-primary, var(--primary)) !important;
+  color: var(--theme-primary-text) !important;
 }
 
 html[data-cafe-theme] .bg-\[\#FBF6EF\],
 html[data-cafe-theme] .bg-\[\#FAFAF8\] {
-  background-color: var(--background) !important;
+  background-color: var(--theme-background) !important;
 }
 
 html[data-cafe-theme] .bg-\[\#F3E9DC\],
 html[data-cafe-theme] .bg-\[\#F3E9DC\]\/60,
 html[data-cafe-theme] .hover\:bg-\[\#F3E9DC\]:hover,
 html[data-cafe-theme] .hover\:bg-\[\#FBF6EF\]:hover {
-  background-color: var(--surface-elevated) !important;
+  background-color: var(--theme-surface-elevated) !important;
 }
 
 html[data-cafe-theme] .bg-\[\#FFFDF9\],
 html[data-cafe-theme] .hover\:bg-\[\#FFFDF9\]:hover {
-  background-color: var(--surface) !important;
+  background-color: var(--theme-surface) !important;
 }
 
 html[data-cafe-theme] .text-\[\#2B1810\],
 html[data-cafe-theme] .hover\:text-\[\#2B1810\]:hover {
-  color: var(--text-primary) !important;
+  color: var(--theme-text-primary) !important;
 }
 
 html[data-cafe-theme] .text-\[\#FFFDF9\] {
-  color: var(--primary-foreground) !important;
+  color: var(--theme-primary-foreground) !important;
 }
 
 html[data-cafe-theme] .text-\[\#7B6B5F\] {
-  color: var(--text-secondary) !important;
+  color: var(--theme-text-secondary) !important;
 }
 
 html[data-cafe-theme] .border-\[\#EFE4D6\],
 html[data-cafe-theme] .border-\[\#EFE4D6\]\/60,
 html[data-cafe-theme] .hover\:border-\[\#EFE4D6\]:hover {
-  border-color: var(--border) !important;
+  border-color: var(--theme-border) !important;
 }
 
 html[data-cafe-theme] .border-\[\#7A3316\],
 html[data-cafe-theme] .hover\:border-\[\#7A3316\]:hover,
 html[data-cafe-theme] .focus\:border-\[\#7A3316\]:focus {
-  border-color: var(--primary) !important;
+  border-color: var(--theme-primary) !important;
 }
 
 html[data-cafe-theme] .focus\:ring-\[\#7A3316\]:focus,
 html[data-cafe-theme] .focus-visible\:ring-\[\#7A3316\]:focus-visible {
-  --tw-ring-color: var(--focus-ring) !important;
+  --tw-ring-color: var(--theme-focus-ring) !important;
 }
 
-html[data-theme="dark"] .bg-white {
-  background-color: var(--surface) !important;
+html[data-cafe-theme][data-theme="dark"] .bg-white {
+  background-color: var(--theme-surface) !important;
 }
 
-html[data-theme="dark"] .bg-stone-50,
-html[data-theme="dark"] .bg-stone-100,
-html[data-theme="dark"] .bg-stone-200 {
-  background-color: var(--surface-elevated) !important;
+html[data-cafe-theme][data-theme="dark"] .bg-stone-50,
+html[data-cafe-theme][data-theme="dark"] .bg-stone-100,
+html[data-cafe-theme][data-theme="dark"] .bg-stone-200 {
+  background-color: var(--theme-surface-elevated) !important;
 }
 
-html[data-theme="dark"] .text-stone-700,
-html[data-theme="dark"] .text-stone-800,
-html[data-theme="dark"] .text-stone-900 {
-  color: var(--text-primary) !important;
+html[data-cafe-theme][data-theme="dark"] .text-stone-700,
+html[data-cafe-theme][data-theme="dark"] .text-stone-800,
+html[data-cafe-theme][data-theme="dark"] .text-stone-900 {
+  color: var(--theme-text-primary) !important;
 }
 
-html[data-theme="dark"] .text-stone-400,
-html[data-theme="dark"] .text-stone-500,
-html[data-theme="dark"] .text-stone-600 {
-  color: var(--text-secondary) !important;
+html[data-cafe-theme][data-theme="dark"] .text-stone-400,
+html[data-cafe-theme][data-theme="dark"] .text-stone-500,
+html[data-cafe-theme][data-theme="dark"] .text-stone-600 {
+  color: var(--theme-text-secondary) !important;
 }
 
-html[data-theme="dark"] .border-stone-200,
-html[data-theme="dark"] .border-stone-300 {
-  border-color: var(--border) !important;
+html[data-cafe-theme][data-theme="dark"] .border-stone-200,
+html[data-cafe-theme][data-theme="dark"] .border-stone-300 {
+  border-color: var(--theme-border) !important;
 }
