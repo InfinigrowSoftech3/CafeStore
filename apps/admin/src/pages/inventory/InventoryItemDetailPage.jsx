@@ -24,7 +24,7 @@ const TYPE_CONFIG = {
   waste: { label: 'Waste', bg: 'bg-red-50 text-red-700 border-red-200' },
   damaged: { label: 'Damaged', bg: 'bg-rose-50 text-rose-700 border-rose-200' },
   adjustment: { label: 'Adjustment', bg: 'bg-amber-50 text-amber-700 border-amber-200' },
-  return: { label: 'Return', bg: 'bg-stone-100 text-stone-700 border-stone-200' },
+  return: { label: 'Return', bg: 'bg-[#F1F5F3] text-[#334155] border-[#E5E7EB]' },
   correction: { label: 'Correction', bg: 'bg-cyan-50 text-cyan-700 border-cyan-200' },
 };
 
@@ -174,8 +174,8 @@ export default function InventoryItemDetailPage() {
 
   if (!data?.item) {
     return (
-      <div className="rounded-2xl border border-stone-200 bg-white p-12 text-center">
-        <p className="text-stone-500">Item not found.</p>
+      <div className="rounded-2xl border border-[#E5E7EB] bg-white p-12 text-center">
+        <p className="text-[#64748B]">Item not found.</p>
         <Link to="/inventory/items" className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-brew-600 hover:underline">
           <ArrowLeft size={16} /> Back to inventory
         </Link>
@@ -194,7 +194,7 @@ export default function InventoryItemDetailPage() {
         <div className="flex items-center gap-3">
           <Link
             to="/inventory/items"
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-stone-200 bg-white text-stone-600 transition hover:bg-stone-50"
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#E5E7EB] bg-white text-[#64748B] transition hover:bg-[#F8FAF9]"
           >
             <ArrowLeft size={18} />
           </Link>
@@ -204,10 +204,10 @@ export default function InventoryItemDetailPage() {
               <h2 className="font-display text-2xl font-bold text-espresso-900">{item.name}</h2>
               <StatusBadge item={item} />
             </div>
-            <div className="flex items-center gap-3 text-xs text-stone-500 mt-1">
-              <span>Category: <strong className="text-stone-700">{item.category?.name || 'Uncategorized'}</strong></span>
+            <div className="flex items-center gap-3 text-xs text-[#64748B] mt-1">
+              <span>Category: <strong className="text-[#334155]">{item.category?.name || 'Uncategorized'}</strong></span>
               {item.sku && <span>• SKU: <span className="font-mono">{item.sku}</span></span>}
-              {item.supplier && <span>• Supplier: <span className="text-stone-700">{item.supplier}</span></span>}
+              {item.supplier && <span>• Supplier: <span className="text-[#334155]">{item.supplier}</span></span>}
             </div>
           </div>
         </div>
@@ -225,7 +225,7 @@ export default function InventoryItemDetailPage() {
           </button>
           <button
             onClick={() => setShowAdjustModal(true)}
-            className="flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-xs font-semibold text-stone-700 shadow-sm hover:bg-stone-50 transition"
+            className="flex items-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2 text-xs font-semibold text-[#334155] shadow-sm hover:bg-[#F8FAF9] transition"
           >
             <SlidersHorizontal size={15} /> Adjust
           </button>
@@ -237,7 +237,7 @@ export default function InventoryItemDetailPage() {
           </button>
           <button
             onClick={fetchDetail}
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-stone-200 bg-white text-stone-500 hover:bg-stone-50"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E5E7EB] bg-white text-[#64748B] hover:bg-[#F8FAF9]"
             title="Refresh"
           >
             <RefreshCw size={15} />
@@ -247,54 +247,54 @@ export default function InventoryItemDetailPage() {
 
       {/* Main Stock & Inventory KPIs */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-soft">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-stone-500">Current Stock</div>
+        <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-soft">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Current Stock</div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-display text-3xl font-extrabold text-stone-900">
+            <span className="font-display text-3xl font-extrabold text-[#111827]">
               {item.currentQuantity}
             </span>
-            <span className="text-sm font-medium text-stone-500">{unitLabel}</span>
+            <span className="text-sm font-medium text-[#64748B]">{unitLabel}</span>
           </div>
-          <div className="mt-2 text-xs text-stone-400">
+          <div className="mt-2 text-xs text-[#94A3B8]">
             Min: {item.minimumStock || 0} {unitLabel} {item.maximumStock ? `• Max: ${item.maximumStock} ${unitLabel}` : ''}
           </div>
         </div>
 
-        <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-soft">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-stone-500">Cost & Value</div>
+        <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-soft">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Cost & Value</div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="font-display text-3xl font-extrabold text-stone-900">
+            <span className="font-display text-3xl font-extrabold text-[#111827]">
               {formatMoney(stockValue, tenant.currency)}
             </span>
           </div>
-          <div className="mt-2 text-xs text-stone-400">
+          <div className="mt-2 text-xs text-[#94A3B8]">
             Unit Cost: {formatMoney(item.costPerUnit, tenant.currency)} / {unitLabel}
           </div>
         </div>
 
-        <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-soft">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-stone-500">Reorder Threshold</div>
+        <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-soft">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Reorder Threshold</div>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="font-display text-3xl font-extrabold text-amber-600">
               {item.reorderLevel || item.minimumStock || 0}
             </span>
-            <span className="text-sm font-medium text-stone-500">{unitLabel}</span>
+            <span className="text-sm font-medium text-[#64748B]">{unitLabel}</span>
           </div>
-          <div className="mt-2 text-xs text-stone-400">
+          <div className="mt-2 text-xs text-[#94A3B8]">
             Triggers low-stock alert when quantity reaches this
           </div>
         </div>
 
-        <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-soft">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-stone-500">Consumption (Today)</div>
+        <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-soft">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Consumption (Today)</div>
           <div className="mt-2 flex items-baseline gap-2 text-red-600">
             <TrendingDown size={24} />
             <span className="font-display text-3xl font-extrabold">
               {consumption?.today?.toFixed(1) || 0}
             </span>
-            <span className="text-sm font-medium text-stone-500">{unitLabel}</span>
+            <span className="text-sm font-medium text-[#64748B]">{unitLabel}</span>
           </div>
-          <div className="mt-2 text-xs text-stone-400">
+          <div className="mt-2 text-xs text-[#94A3B8]">
             This Week: {consumption?.thisWeek?.toFixed(1) || 0} • This Month: {consumption?.thisMonth?.toFixed(1) || 0} {unitLabel}
           </div>
         </div>
@@ -302,25 +302,25 @@ export default function InventoryItemDetailPage() {
 
       {/* Description & Additional Info */}
       {item.description && (
-        <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-soft">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-stone-500">Item Notes & Description</h3>
-          <p className="mt-2 text-sm text-stone-700 whitespace-pre-wrap">{item.description}</p>
+        <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-soft">
+          <h3 className="text-xs font-semibold uppercase tracking-wider text-[#64748B]">Item Notes & Description</h3>
+          <p className="mt-2 text-sm text-[#334155] whitespace-pre-wrap">{item.description}</p>
         </div>
       )}
 
       {/* Transactions History Table */}
-      <div className="rounded-2xl border border-stone-200 bg-white shadow-soft overflow-hidden">
-        <div className="flex items-center justify-between border-b border-stone-200 px-6 py-4">
+      <div className="rounded-2xl border border-[#E5E7EB] bg-white shadow-soft overflow-hidden">
+        <div className="flex items-center justify-between border-b border-[#E5E7EB] px-6 py-4">
           <div>
             <h3 className="font-display text-base font-bold text-espresso-900">Transaction History</h3>
-            <p className="text-xs text-stone-500">Recent audit log of stock movements for this item</p>
+            <p className="text-xs text-[#64748B]">Recent audit log of stock movements for this item</p>
           </div>
-          <span className="text-xs font-semibold text-stone-400">{transactions?.length || 0} records</span>
+          <span className="text-xs font-semibold text-[#94A3B8]">{transactions?.length || 0} records</span>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-stone-50 text-[11px] font-semibold uppercase tracking-wider text-stone-500">
+            <thead className="bg-[#F8FAF9] text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
               <tr>
                 <th className="px-6 py-3">Date & Time</th>
                 <th className="px-4 py-3">Type</th>
@@ -330,24 +330,24 @@ export default function InventoryItemDetailPage() {
                 <th className="px-4 py-3">User</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-stone-100 font-sans">
+            <tbody className="divide-y divide-[#F1F5F9] font-sans">
               {!transactions?.length ? (
                 <tr>
-                  <td colSpan={6} className="py-10 text-center text-sm text-stone-400">
+                  <td colSpan={6} className="py-10 text-center text-sm text-[#94A3B8]">
                     No transactions recorded for this item yet.
                   </td>
                 </tr>
               ) : (
                 transactions.map((tx) => {
                   const isPositive = tx.quantity > 0;
-                  const cfg = TYPE_CONFIG[tx.type] || { label: tx.type, bg: 'bg-stone-100 text-stone-700 border-stone-200' };
+                  const cfg = TYPE_CONFIG[tx.type] || { label: tx.type, bg: 'bg-[#F1F5F3] text-[#334155] border-[#E5E7EB]' };
                   const txDate = new Date(tx.createdAt);
 
                   return (
-                    <tr key={tx._id} className="hover:bg-stone-50/70 transition-colors">
-                      <td className="whitespace-nowrap px-6 py-3.5 text-xs text-stone-600">
-                        <div className="font-medium text-stone-900">{txDate.toLocaleDateString()}</div>
-                        <div className="text-[10px] text-stone-400">{txDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
+                    <tr key={tx._id} className="hover:bg-[#F8FAF9] transition-colors">
+                      <td className="whitespace-nowrap px-6 py-3.5 text-xs text-[#64748B]">
+                        <div className="font-medium text-[#111827]">{txDate.toLocaleDateString()}</div>
+                        <div className="text-[10px] text-[#94A3B8]">{txDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
                       </td>
                       <td className="whitespace-nowrap px-4 py-3.5">
                         <span className={`inline-flex rounded-md border px-2 py-0.5 text-[11px] font-medium ${cfg.bg}`}>
@@ -359,20 +359,20 @@ export default function InventoryItemDetailPage() {
                           {isPositive ? `+${tx.quantity}` : tx.quantity} {unitLabel}
                         </span>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3.5 text-right font-mono text-xs text-stone-600">
-                        {tx.balanceBefore} → <strong className="text-stone-900">{tx.balanceAfter}</strong>
+                      <td className="whitespace-nowrap px-4 py-3.5 text-right font-mono text-xs text-[#64748B]">
+                        {tx.balanceBefore} → <strong className="text-[#111827]">{tx.balanceAfter}</strong>
                       </td>
-                      <td className="px-6 py-3.5 text-xs text-stone-700">
+                      <td className="px-6 py-3.5 text-xs text-[#334155]">
                         {tx.reference && <span className="font-mono font-medium text-indigo-700 mr-2">[{tx.reference}]</span>}
                         <span>{tx.reason || tx.notes || '—'}</span>
                       </td>
-                      <td className="whitespace-nowrap px-4 py-3.5 text-xs text-stone-500">
+                      <td className="whitespace-nowrap px-4 py-3.5 text-xs text-[#64748B]">
                         {tx.performedBy?.name ? (
                           <span className="inline-flex items-center gap-1">
                             <User size={12} /> {tx.performedBy.name}
                           </span>
                         ) : (
-                          <span className="text-stone-400 italic">System</span>
+                          <span className="text-[#94A3B8] italic">System</span>
                         )}
                       </td>
                     </tr>
@@ -388,11 +388,11 @@ export default function InventoryItemDetailPage() {
       {showStockModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl animate-in fade-in zoom-in-95">
-            <h3 className="font-display text-lg font-bold text-stone-900">Add Stock Purchase</h3>
-            <p className="mt-1 text-xs text-stone-500">Receiving stock for <strong>{item.name}</strong></p>
+            <h3 className="font-display text-lg font-bold text-[#111827]">Add Stock Purchase</h3>
+            <p className="mt-1 text-xs text-[#64748B]">Receiving stock for <strong>{item.name}</strong></p>
             <form onSubmit={handleAddStock} className="mt-4 space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-stone-600">Quantity Added ({unitLabel}) *</label>
+                <label className="block text-xs font-semibold text-[#64748B]">Quantity Added ({unitLabel}) *</label>
                 <input
                   type="number"
                   step="any"
@@ -401,47 +401,47 @@ export default function InventoryItemDetailPage() {
                   value={stockForm.quantity}
                   onChange={(e) => setStockForm({ ...stockForm, quantity: e.target.value })}
                   placeholder="e.g. 50"
-                  className="mt-1 w-full rounded-xl border border-stone-200 px-3.5 py-2 text-sm focus:border-brew-500 focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-[#E5E7EB] px-3.5 py-2 text-sm focus:border-brew-500 focus:outline-none"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-stone-600">Cost Per Unit ({tenant.currency})</label>
+                  <label className="block text-xs font-semibold text-[#64748B]">Cost Per Unit ({tenant.currency})</label>
                   <input
                     type="number"
                     step="any"
                     value={stockForm.costPerUnit}
                     onChange={(e) => setStockForm({ ...stockForm, costPerUnit: e.target.value })}
                     placeholder={String(item.costPerUnit || '0')}
-                    className="mt-1 w-full rounded-xl border border-stone-200 px-3.5 py-2 text-sm focus:border-brew-500 focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-[#E5E7EB] px-3.5 py-2 text-sm focus:border-brew-500 focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-stone-600">Supplier</label>
+                  <label className="block text-xs font-semibold text-[#64748B]">Supplier</label>
                   <input
                     type="text"
                     value={stockForm.supplier}
                     onChange={(e) => setStockForm({ ...stockForm, supplier: e.target.value })}
                     placeholder={item.supplier || 'Supplier name'}
-                    className="mt-1 w-full rounded-xl border border-stone-200 px-3.5 py-2 text-sm focus:border-brew-500 focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-[#E5E7EB] px-3.5 py-2 text-sm focus:border-brew-500 focus:outline-none"
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-stone-600">Notes / Invoice #</label>
+                <label className="block text-xs font-semibold text-[#64748B]">Notes / Invoice #</label>
                 <input
                   type="text"
                   value={stockForm.notes}
                   onChange={(e) => setStockForm({ ...stockForm, notes: e.target.value })}
                   placeholder="Optional PO/Invoice reference"
-                  className="mt-1 w-full rounded-xl border border-stone-200 px-3.5 py-2 text-sm focus:border-brew-500 focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-[#E5E7EB] px-3.5 py-2 text-sm focus:border-brew-500 focus:outline-none"
                 />
               </div>
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setShowStockModal(false)}
-                  className="rounded-xl border border-stone-200 px-4 py-2 text-xs font-semibold text-stone-600 hover:bg-stone-50"
+                  className="rounded-xl border border-[#E5E7EB] px-4 py-2 text-xs font-semibold text-[#64748B] hover:bg-[#F8FAF9]"
                 >
                   Cancel
                 </button>
@@ -463,13 +463,13 @@ export default function InventoryItemDetailPage() {
       {showAdjustModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl animate-in fade-in zoom-in-95">
-            <h3 className="font-display text-lg font-bold text-stone-900">Manual Stock Adjustment</h3>
-            <p className="mt-1 text-xs text-stone-500">
+            <h3 className="font-display text-lg font-bold text-[#111827]">Manual Stock Adjustment</h3>
+            <p className="mt-1 text-xs text-[#64748B]">
               Current quantity is <strong>{item.currentQuantity} {unitLabel}</strong>
             </p>
             <form onSubmit={handleAdjustStock} className="mt-4 space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-stone-600">Adjustment Amount ({unitLabel}) *</label>
+                <label className="block text-xs font-semibold text-[#64748B]">Adjustment Amount ({unitLabel}) *</label>
                 <input
                   type="number"
                   step="any"
@@ -477,36 +477,36 @@ export default function InventoryItemDetailPage() {
                   value={adjustForm.adjustment}
                   onChange={(e) => setAdjustForm({ ...adjustForm, adjustment: e.target.value })}
                   placeholder="e.g. +5 or -3"
-                  className="mt-1 w-full rounded-xl border border-stone-200 px-3.5 py-2 text-sm focus:border-brew-500 focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-[#E5E7EB] px-3.5 py-2 text-sm focus:border-brew-500 focus:outline-none"
                 />
-                <p className="mt-1 text-[11px] text-stone-400">Use positive numbers to add, negative numbers to reduce.</p>
+                <p className="mt-1 text-[11px] text-[#94A3B8]">Use positive numbers to add, negative numbers to reduce.</p>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-stone-600">Reason for Adjustment *</label>
+                <label className="block text-xs font-semibold text-[#64748B]">Reason for Adjustment *</label>
                 <input
                   type="text"
                   required
                   value={adjustForm.reason}
                   onChange={(e) => setAdjustForm({ ...adjustForm, reason: e.target.value })}
                   placeholder="e.g. Monthly stock audit discrepancy"
-                  className="mt-1 w-full rounded-xl border border-stone-200 px-3.5 py-2 text-sm focus:border-brew-500 focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-[#E5E7EB] px-3.5 py-2 text-sm focus:border-brew-500 focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-stone-600">Additional Notes</label>
+                <label className="block text-xs font-semibold text-[#64748B]">Additional Notes</label>
                 <input
                   type="text"
                   value={adjustForm.notes}
                   onChange={(e) => setAdjustForm({ ...adjustForm, notes: e.target.value })}
                   placeholder="Optional details"
-                  className="mt-1 w-full rounded-xl border border-stone-200 px-3.5 py-2 text-sm focus:border-brew-500 focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-[#E5E7EB] px-3.5 py-2 text-sm focus:border-brew-500 focus:outline-none"
                 />
               </div>
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setShowAdjustModal(false)}
-                  className="rounded-xl border border-stone-200 px-4 py-2 text-xs font-semibold text-stone-600 hover:bg-stone-50"
+                  className="rounded-xl border border-[#E5E7EB] px-4 py-2 text-xs font-semibold text-[#64748B] hover:bg-[#F8FAF9]"
                 >
                   Cancel
                 </button>
@@ -529,10 +529,10 @@ export default function InventoryItemDetailPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl animate-in fade-in zoom-in-95">
             <h3 className="font-display text-lg font-bold text-red-600">Record Spoilage / Waste</h3>
-            <p className="mt-1 text-xs text-stone-500">Deducts stock due to damage, expiration, or spoilage</p>
+            <p className="mt-1 text-xs text-[#64748B]">Deducts stock due to damage, expiration, or spoilage</p>
             <form onSubmit={handleRecordWaste} className="mt-4 space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-stone-600">Quantity Wasted ({unitLabel}) *</label>
+                <label className="block text-xs font-semibold text-[#64748B]">Quantity Wasted ({unitLabel}) *</label>
                 <input
                   type="number"
                   step="any"
@@ -541,47 +541,47 @@ export default function InventoryItemDetailPage() {
                   value={wasteForm.quantity}
                   onChange={(e) => setWasteForm({ ...wasteForm, quantity: e.target.value })}
                   placeholder="e.g. 2"
-                  className="mt-1 w-full rounded-xl border border-stone-200 px-3.5 py-2 text-sm focus:border-red-500 focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-[#E5E7EB] px-3.5 py-2 text-sm focus:border-red-500 focus:outline-none"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-stone-600">Classification</label>
+                  <label className="block text-xs font-semibold text-[#64748B]">Classification</label>
                   <select
                     value={wasteForm.type}
                     onChange={(e) => setWasteForm({ ...wasteForm, type: e.target.value })}
-                    className="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2 text-sm focus:border-red-500 focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-sm focus:border-red-500 focus:outline-none"
                   >
                     <option value="waste">Waste</option>
                     <option value="damaged">Damaged</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-stone-600">Reason</label>
+                  <label className="block text-xs font-semibold text-[#64748B]">Reason</label>
                   <select
                     value={wasteForm.reason}
                     onChange={(e) => setWasteForm({ ...wasteForm, reason: e.target.value })}
-                    className="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2 text-sm focus:border-red-500 focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-sm focus:border-red-500 focus:outline-none"
                   >
                     {WASTE_REASONS.map(r => <option key={r} value={r}>{r}</option>)}
                   </select>
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-stone-600">Notes / Details</label>
+                <label className="block text-xs font-semibold text-[#64748B]">Notes / Details</label>
                 <input
                   type="text"
                   value={wasteForm.notes}
                   onChange={(e) => setWasteForm({ ...wasteForm, notes: e.target.value })}
                   placeholder="e.g. Dropped jar / expired on 05/09"
-                  className="mt-1 w-full rounded-xl border border-stone-200 px-3.5 py-2 text-sm focus:border-red-500 focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-[#E5E7EB] px-3.5 py-2 text-sm focus:border-red-500 focus:outline-none"
                 />
               </div>
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setShowWasteModal(false)}
-                  className="rounded-xl border border-stone-200 px-4 py-2 text-xs font-semibold text-stone-600 hover:bg-stone-50"
+                  className="rounded-xl border border-[#E5E7EB] px-4 py-2 text-xs font-semibold text-[#64748B] hover:bg-[#F8FAF9]"
                 >
                   Cancel
                 </button>

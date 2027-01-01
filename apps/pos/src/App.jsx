@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
+import { Route, Routes } from 'react-router-dom';
 import { useAuth } from './context/AuthContext';
 import { useTenant } from './context/TenantContext';
-import { canAccessPos, UnauthorizedScreen } from '@cafe/shared';
+import { canAccessPos, CafeThemeProvider, UnauthorizedScreen } from '@cafe/shared';
 import { wakeServer } from './services/api';
 import LoginPage from './pages/LoginPage';
 import POSPage from './pages/POSPage';
@@ -20,10 +21,10 @@ export default function App() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F4F8F5] text-[#102A20]">
+      <div className="pos-theme flex min-h-screen items-center justify-center bg-[var(--color-background,#F8FAF9)] text-[var(--color-text-primary,#111827)]">
         <div className="flex flex-col items-center gap-3">
-          <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#064E35] border-t-transparent" />
-          <span className="text-xs font-bold text-[#64748B] tracking-wider uppercase font-mono">
+          <div className="h-10 w-10 animate-spin rounded-full border-4 border-[var(--color-primary)] border-t-transparent" />
+          <span className="text-xs font-bold text-[var(--color-text-secondary,#64748B)] tracking-wider uppercase font-mono">
             Connecting Station...
           </span>
         </div>
@@ -32,7 +33,11 @@ export default function App() {
   }
 
   if (!isAuthenticated) {
-    return <LoginPage />;
+    return (
+      <div className="pos-theme min-h-screen bg-[var(--color-background,#F8FAF9)]">
+        <LoginPage />
+      </div>
+    );
   }
 
   // Role & permission gate check
@@ -47,18 +52,40 @@ export default function App() {
     );
   }
 
+  const posScreen = (
+    <ErrorBoundary>
+      <POSPage onLogout={logout} user={user} tenant={tenant} />
+    </ErrorBoundary>
+  );
+
   return (
-    <div className="flex flex-col h-screen w-screen overflow-hidden bg-[#F4F8F5] text-[#102A20] font-sans select-none">
+    <CafeThemeProvider
+      branding={tenant?.branding}
+      cacheKey={tenant?.id || tenant?.slug || 'default'}
+      userId={user?.id || ''}
+    >
+      <div className="pos-theme flex flex-col h-screen w-screen overflow-hidden bg-[var(--color-background,#F8FAF9)] text-[var(--color-text-primary,#111827)] font-sans select-none">
       <Analytics />
       <SpeedInsights dsn="CmYU8C4o7QrHziabP83DyQ2CEd" />
       <PosToaster />
 
       {/* ── Main POS Terminal Interface ────────────────────────────── */}
       <main className="flex-1 min-h-0 overflow-hidden flex flex-col">
-        <ErrorBoundary>
-          <POSPage onLogout={logout} user={user} tenant={tenant} />
-        </ErrorBoundary>
+        <Routes>
+          <Route path="/" element={posScreen} />
+          <Route path="/counter/*" element={posScreen} />
+          <Route path="/dine-in/*" element={posScreen} />
+          <Route path="/takeaway/*" element={posScreen} />
+          <Route path="/delivery/*" element={posScreen} />
+          <Route path="/orders/*" element={posScreen} />
+          <Route path="/customers/*" element={posScreen} />
+          <Route path="/tables/*" element={posScreen} />
+          <Route path="/reports/*" element={posScreen} />
+          <Route path="/settings/*" element={posScreen} />
+          <Route path="*" element={posScreen} />
+        </Routes>
       </main>
     </div>
+    </CafeThemeProvider>
   );
 }

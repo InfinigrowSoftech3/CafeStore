@@ -38,8 +38,8 @@ export default class ErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-[100dvh] bg-[#F4F8F5] text-[#102A20] flex items-center justify-center p-4 sm:p-6 font-sans">
-          <div className="w-full max-w-lg rounded-2xl border border-[#DCE8DF] bg-white p-6 sm:p-8 shadow-sm text-center">
+        <div className="min-h-[100dvh] bg-[#F8FAF9] text-[#111827] flex items-center justify-center p-4 sm:p-6 font-sans">
+          <div className="w-full max-w-lg rounded-2xl border border-[#E5E7EB] bg-white p-6 sm:p-8 shadow-sm text-center">
             <div className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-amber-50 border border-amber-200 px-3 py-1 text-xs font-semibold text-amber-700">
               <AlertTriangle size={14} className="text-amber-600" />
               <span>Kitchen Display Recovery</span>
@@ -49,7 +49,7 @@ export default class ErrorBoundary extends React.Component {
               <AlertTriangle size={28} />
             </div>
 
-            <h1 className="text-xl font-semibold tracking-tight text-[#102A20] mb-2">
+            <h1 className="text-xl font-semibold tracking-tight text-[#111827] mb-2">
               Kitchen Display Needs Attention
             </h1>
             <p className="text-sm text-[#64748B] mb-6 max-w-sm mx-auto leading-relaxed">

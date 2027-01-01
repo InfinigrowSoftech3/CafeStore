@@ -34,7 +34,7 @@ const PAYMENT_METHOD_LABELS = {
   upi: { label: 'UPI / QR', color: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
   bank_transfer: { label: 'Bank Transfer', color: 'bg-blue-50 text-blue-700 border-blue-200' },
   card: { label: 'Card', color: 'bg-purple-50 text-purple-700 border-purple-200' },
-  other: { label: 'Other', color: 'bg-stone-100 text-stone-700 border-stone-200' },
+  other: { label: 'Other', color: 'bg-[#F1F5F3] text-[#334155] border-[#E5E7EB]' },
 };
 
 export default function ExpensesPage() {
@@ -283,7 +283,7 @@ export default function ExpensesPage() {
 
       {/* Donut Chart & Breakdown Card */}
       {categoryChartData.length > 0 && (
-        <div className="bg-white rounded-2xl border border-stone-200/80 p-5 shadow-soft">
+        <div className="bg-white rounded-2xl border border-[#E5E7EB]/80 p-5 shadow-soft">
           <div className="flex flex-col md:flex-row items-center gap-6">
             {/* Donut */}
             <div className="relative w-full md:w-64 h-56 flex items-center justify-center shrink-0">
@@ -321,7 +321,7 @@ export default function ExpensesPage() {
 
             {/* Category Bars / Chips */}
             <div className="flex-1 w-full space-y-2.5">
-              <div className="flex items-center justify-between text-xs font-semibold text-stone-500 uppercase tracking-wider mb-2">
+              <div className="flex items-center justify-between text-xs font-semibold text-[#64748B] uppercase tracking-wider mb-2">
                 <span>Category Distribution</span>
                 <span>Share of Spend</span>
               </div>
@@ -331,15 +331,15 @@ export default function ExpensesPage() {
                   return (
                     <div
                       key={cat.key}
-                      className="flex items-center justify-between p-2 rounded-xl border border-stone-100 bg-stone-50/60 text-xs"
+                      className="flex items-center justify-between p-2 rounded-xl border border-[#F1F5F9] bg-[#F8FAF9] text-xs"
                     >
                       <div className="flex items-center gap-2 truncate">
                         <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: cat.color }} />
-                        <span className="font-medium text-stone-800 truncate">{cat.name}</span>
+                        <span className="font-medium text-[#111827] truncate">{cat.name}</span>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
-                        <span className="font-mono font-semibold text-stone-900">{formatMoney(cat.value)}</span>
-                        <span className="text-[10px] text-stone-400 w-8 text-right font-medium">{pct}%</span>
+                        <span className="font-mono font-semibold text-[#111827]">{formatMoney(cat.value)}</span>
+                        <span className="text-[10px] text-[#94A3B8] w-8 text-right font-medium">{pct}%</span>
                       </div>
                     </div>
                   );
@@ -351,15 +351,15 @@ export default function ExpensesPage() {
       )}
 
       {/* Filter and Search Bar */}
-      <div className="bg-white p-4 rounded-2xl border border-stone-200/80 shadow-soft flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-white p-4 rounded-2xl border border-[#E5E7EB]/80 shadow-soft flex flex-wrap items-center justify-between gap-3">
         {/* Date presets & category */}
         <div className="flex flex-wrap items-center gap-2">
           {/* Preset Buttons */}
-          <div className="inline-flex rounded-xl bg-stone-100 p-0.5 text-xs font-medium text-stone-600">
+          <div className="inline-flex rounded-xl bg-[#F1F5F3] p-0.5 text-xs font-medium text-[#64748B]">
             <button
               onClick={() => applyPreset('ALL')}
               className={`px-3 py-1 rounded-lg transition ${
-                dateFilterPreset === 'ALL' ? 'bg-white text-[#0F3D2E] font-bold shadow-xs' : 'hover:text-stone-900'
+                dateFilterPreset === 'ALL' ? 'bg-white text-[#047857] font-bold shadow-xs' : 'hover:text-[#111827]'
               }`}
             >
               All Time
@@ -367,7 +367,7 @@ export default function ExpensesPage() {
             <button
               onClick={() => applyPreset('TODAY')}
               className={`px-3 py-1 rounded-lg transition ${
-                dateFilterPreset === 'TODAY' ? 'bg-white text-[#0F3D2E] font-bold shadow-xs' : 'hover:text-stone-900'
+                dateFilterPreset === 'TODAY' ? 'bg-white text-[#047857] font-bold shadow-xs' : 'hover:text-[#111827]'
               }`}
             >
               Today
@@ -375,7 +375,7 @@ export default function ExpensesPage() {
             <button
               onClick={() => applyPreset('WEEK')}
               className={`px-3 py-1 rounded-lg transition ${
-                dateFilterPreset === 'WEEK' ? 'bg-white text-[#0F3D2E] font-bold shadow-xs' : 'hover:text-stone-900'
+                dateFilterPreset === 'WEEK' ? 'bg-white text-[#047857] font-bold shadow-xs' : 'hover:text-[#111827]'
               }`}
             >
               Last 7 Days
@@ -383,7 +383,7 @@ export default function ExpensesPage() {
             <button
               onClick={() => applyPreset('MONTH')}
               className={`px-3 py-1 rounded-lg transition ${
-                dateFilterPreset === 'MONTH' ? 'bg-white text-[#0F3D2E] font-bold shadow-xs' : 'hover:text-stone-900'
+                dateFilterPreset === 'MONTH' ? 'bg-white text-[#047857] font-bold shadow-xs' : 'hover:text-[#111827]'
               }`}
             >
               This Month
@@ -394,7 +394,7 @@ export default function ExpensesPage() {
           <select
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
-            className="rounded-xl border border-stone-200 px-3 py-1.5 text-xs font-medium text-stone-700 bg-white focus:outline-none focus:border-[#0F3D2E] focus:ring-1 focus:ring-[#0F3D2E]"
+            className="rounded-xl border border-[#E5E7EB] px-3 py-1.5 text-xs font-medium text-[#334155] bg-white focus:outline-none focus:border-[#047857] focus:ring-1 focus:ring-[#047857]"
           >
             <option value="ALL">All Categories</option>
             {categories.map((cat) => (
@@ -405,8 +405,8 @@ export default function ExpensesPage() {
           </select>
 
           {/* Custom Date Inputs */}
-          <div className="flex items-center gap-1.5 bg-stone-50 border border-stone-200 rounded-xl px-2.5 py-1 text-xs">
-            <Calendar size={13} className="text-stone-400" />
+          <div className="flex items-center gap-1.5 bg-[#F8FAF9] border border-[#E5E7EB] rounded-xl px-2.5 py-1 text-xs">
+            <Calendar size={13} className="text-[#94A3B8]" />
             <input
               type="date"
               value={startDate}
@@ -414,10 +414,10 @@ export default function ExpensesPage() {
                 setDateFilterPreset('CUSTOM');
                 setStartDate(e.target.value);
               }}
-              className="bg-transparent text-xs text-stone-700 focus:outline-none"
+              className="bg-transparent text-xs text-[#334155] focus:outline-none"
               title="Start Date"
             />
-            <span className="text-stone-400 text-[10px]">to</span>
+            <span className="text-[#94A3B8] text-[10px]">to</span>
             <input
               type="date"
               value={endDate}
@@ -425,7 +425,7 @@ export default function ExpensesPage() {
                 setDateFilterPreset('CUSTOM');
                 setEndDate(e.target.value);
               }}
-              className="bg-transparent text-xs text-stone-700 focus:outline-none"
+              className="bg-transparent text-xs text-[#334155] focus:outline-none"
               title="End Date"
             />
             {(startDate || endDate) && (
@@ -453,7 +453,7 @@ export default function ExpensesPage() {
           </div>
           <button
             type="submit"
-            className="rounded-xl bg-[#0F3D2E] hover:bg-[#16503D] text-white px-3.5 py-1.5 text-xs font-semibold shadow-xs transition"
+            className="rounded-xl bg-[#047857] hover:bg-[#16503D] text-white px-3.5 py-1.5 text-xs font-semibold shadow-xs transition"
           >
             Search
           </button>
@@ -461,10 +461,10 @@ export default function ExpensesPage() {
       </div>
 
       {/* Expenses List Table */}
-      <div className="bg-white rounded-2xl border border-stone-200/80 shadow-soft overflow-hidden">
+      <div className="bg-white rounded-2xl border border-[#E5E7EB]/80 shadow-soft overflow-hidden">
         {loading ? (
-          <div className="flex min-h-[260px] flex-col items-center justify-center text-stone-400 gap-2">
-            <Loader2 className="animate-spin text-[#0F3D2E]" size={28} />
+          <div className="flex min-h-[260px] flex-col items-center justify-center text-[#94A3B8] gap-2">
+            <Loader2 className="animate-spin text-[#047857]" size={28} />
             <span className="text-xs">Loading operating expense records...</span>
           </div>
         ) : expenses.length === 0 ? (
@@ -483,7 +483,7 @@ export default function ExpensesPage() {
           <div className="overflow-x-auto touch-scroll">
             <table className="w-full text-left border-collapse text-xs min-w-[650px]">
               <thead>
-                <tr className="bg-stone-50/80 border-b border-stone-200 text-stone-500 uppercase tracking-wider font-semibold">
+                <tr className="bg-[#F8FAF9] border-b border-[#E5E7EB] text-[#64748B] uppercase tracking-wider font-semibold">
                   <th className="py-3 px-4">Date</th>
                   <th className="py-3 px-4">Category</th>
                   <th className="py-3 px-4">Description / Vendor</th>
@@ -493,17 +493,17 @@ export default function ExpensesPage() {
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone-100 font-sans">
+              <tbody className="divide-y divide-[#F1F5F9] font-sans">
                 {expenses.map((exp) => {
                   const catMeta = CATEGORY_META[exp.category] || { label: exp.category, color: '#71717A' };
                   const methodMeta = PAYMENT_METHOD_LABELS[exp.paymentMethod] || {
                     label: exp.paymentMethod || 'Cash',
-                    color: 'bg-stone-100 text-stone-700 border-stone-200',
+                    color: 'bg-[#F1F5F3] text-[#334155] border-[#E5E7EB]',
                   };
 
                   return (
-                    <tr key={exp._id} className="hover:bg-stone-50/60 transition">
-                      <td className="py-3 px-4 text-stone-600 whitespace-nowrap font-medium">
+                    <tr key={exp._id} className="hover:bg-[#F8FAF9] transition">
+                      <td className="py-3 px-4 text-[#64748B] whitespace-nowrap font-medium">
                         {new Date(exp.date).toLocaleDateString('en-IN', {
                           day: '2-digit',
                           month: 'short',
@@ -511,12 +511,12 @@ export default function ExpensesPage() {
                         })}
                       </td>
                       <td className="py-3 px-4 whitespace-nowrap">
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-[11px] font-semibold bg-stone-100 text-stone-800 border border-stone-200/80">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-[11px] font-semibold bg-[#F1F5F3] text-[#111827] border border-[#E5E7EB]/80">
                           <span className="w-2 h-2 rounded-full" style={{ backgroundColor: catMeta.color }} />
                           {catMeta.label}
                         </span>
                       </td>
-                      <td className="py-3 px-4 text-stone-800 font-medium max-w-xs truncate">
+                      <td className="py-3 px-4 text-[#111827] font-medium max-w-xs truncate">
                         {exp.description || '—'}
                       </td>
                       <td className="py-3 px-4 whitespace-nowrap">
@@ -532,7 +532,7 @@ export default function ExpensesPage() {
                             href={exp.receiptUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0F3D2E] hover:text-brew-700 hover:underline"
+                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#047857] hover:text-brew-700 hover:underline"
                           >
                             <span>View</span>
                             <ExternalLink size={11} />
@@ -548,14 +548,14 @@ export default function ExpensesPage() {
                         <div className="flex items-center justify-end gap-1">
                           <button
                             onClick={() => handleEditClick(exp)}
-                            className="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition"
+                            className="p-1.5 rounded-lg text-[#94A3B8] hover:text-[#334155] hover:bg-[#F1F5F3] transition"
                             title="Edit Expense"
                           >
                             <Edit size={13} />
                           </button>
                           <button
                             onClick={() => setExpenseToDelete(exp)}
-                            className="p-1.5 rounded-lg text-stone-400 hover:text-red-600 hover:bg-red-50 transition"
+                            className="p-1.5 rounded-lg text-[#94A3B8] hover:text-red-600 hover:bg-red-50 transition"
                             title="Delete Expense"
                           >
                             <Trash2 size={13} />
@@ -601,13 +601,13 @@ export default function ExpensesPage() {
       >
         <form id="expense-form" onSubmit={handleSaveExpense} className="space-y-4 text-xs">
           <div>
-            <label className="mb-1 block font-semibold text-stone-700 uppercase tracking-wider">
+            <label className="mb-1 block font-semibold text-[#334155] uppercase tracking-wider">
               Category *
             </label>
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="w-full rounded-xl border border-stone-200 px-3 py-2 text-xs focus:border-[#0F3D2E] focus:ring-1 focus:ring-[#0F3D2E] focus:outline-none bg-stone-50"
+              className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none bg-[#F8FAF9]"
             >
               {categories.map((cat) => (
                 <option key={cat} value={cat}>
@@ -619,7 +619,7 @@ export default function ExpensesPage() {
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="mb-1 block font-semibold text-stone-700 uppercase tracking-wider">
+              <label className="mb-1 block font-semibold text-[#334155] uppercase tracking-wider">
                 Amount ({currency}) *
               </label>
               <input
@@ -630,18 +630,18 @@ export default function ExpensesPage() {
                 placeholder="0.00"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
-                className="w-full rounded-xl border border-stone-200 px-3 py-2 text-xs focus:border-[#0F3D2E] focus:ring-1 focus:ring-[#0F3D2E] focus:outline-none font-mono"
+                className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none font-mono"
               />
             </div>
 
             <div>
-              <label className="mb-1 block font-semibold text-stone-700 uppercase tracking-wider">
+              <label className="mb-1 block font-semibold text-[#334155] uppercase tracking-wider">
                 Payment Method
               </label>
               <select
                 value={paymentMethod}
                 onChange={(e) => setPaymentMethod(e.target.value)}
-                className="w-full rounded-xl border border-stone-200 px-3 py-2 text-xs focus:border-[#0F3D2E] focus:ring-1 focus:ring-[#0F3D2E] focus:outline-none bg-stone-50"
+                className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none bg-[#F8FAF9]"
               >
                 <option value="cash">Cash</option>
                 <option value="upi">UPI / QR</option>
@@ -653,7 +653,7 @@ export default function ExpensesPage() {
           </div>
 
           <div>
-            <label className="mb-1 block font-semibold text-stone-700 uppercase tracking-wider">
+            <label className="mb-1 block font-semibold text-[#334155] uppercase tracking-wider">
               Date *
             </label>
             <input
@@ -661,12 +661,12 @@ export default function ExpensesPage() {
               required
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="w-full rounded-xl border border-stone-200 px-3 py-2 text-xs focus:border-[#0F3D2E] focus:ring-1 focus:ring-[#0F3D2E] focus:outline-none"
+              className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="mb-1 block font-semibold text-stone-700 uppercase tracking-wider">
+            <label className="mb-1 block font-semibold text-[#334155] uppercase tracking-wider">
               Description / Vendor Details
             </label>
             <textarea
@@ -674,12 +674,12 @@ export default function ExpensesPage() {
               placeholder="e.g. Milk & dairy weekly bill (Amul 20L), Electricity meter recharge"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full rounded-xl border border-stone-200 px-3 py-2 text-xs focus:border-[#0F3D2E] focus:ring-1 focus:ring-[#0F3D2E] focus:outline-none resize-none"
+              className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none resize-none"
             />
           </div>
 
           <div>
-            <label className="mb-1 block font-semibold text-stone-700 uppercase tracking-wider">
+            <label className="mb-1 block font-semibold text-[#334155] uppercase tracking-wider">
               Receipt / Invoice URL (Optional)
             </label>
             <input
@@ -687,9 +687,9 @@ export default function ExpensesPage() {
               placeholder="https://drive.google.com/... or image link"
               value={receiptUrl}
               onChange={(e) => setReceiptUrl(e.target.value)}
-              className="w-full rounded-xl border border-stone-200 px-3 py-2 text-xs focus:border-[#0F3D2E] focus:ring-1 focus:ring-[#0F3D2E] focus:outline-none"
+              className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none"
             />
-            <p className="mt-1 text-[11px] text-stone-400">
+            <p className="mt-1 text-[11px] text-[#94A3B8]">
               Attach bill image or GST invoice link for accountant reconciliation.
             </p>
           </div>

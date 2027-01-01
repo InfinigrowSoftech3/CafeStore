@@ -360,7 +360,7 @@ export const getThemeTokens = (themeId = 'emerald', appearance = 'light') => {
 
 export const buildCssVariablesFromBranding = (branding = {}) => {
   const themeId = branding?.theme || 'emerald';
-  const appearance = branding?.appearance || 'light';
+  const appearance = branding?.appearance === 'dark' ? 'dark' : 'light';
   const { palette } = getThemeTokens(themeId, appearance);
 
   const customPrimary = /^#[0-9a-fA-F]{6}$/.test(branding?.primaryColor || '')
@@ -368,8 +368,78 @@ export const buildCssVariablesFromBranding = (branding = {}) => {
     ? branding.primaryColor
     : palette.primary;
 
+  const isDark = appearance === 'dark';
+  const sidebarBackground = isDark ? palette.surface : '#FFFFFF';
+  const sidebarText = palette.textPrimary;
+  const sidebarIcon = isDark ? palette.textSecondary : '#334155';
+  const sidebarActiveBg = `linear-gradient(135deg, ${customPrimary}, ${palette.primaryHover})`;
+  const sidebarActiveBorder = palette.secondary || palette.accent;
+  const sidebarHoverBg = palette.softBg;
+  const sidebarHoverText = isDark ? palette.softText : customPrimary;
+  const cardBorder = isDark ? palette.border : '#E5E7EB';
+  const shadowColor = isDark ? 'rgba(0, 0, 0, 0.45)' : palette.ring;
+
   return {
-    // Canonical Five-Color Theme Tokens
+    // ── Complete Global Theme Tokens (--color-*) ─────────────────
+    '--color-primary': customPrimary,
+    '--color-primary-hover': palette.primaryHover,
+    '--color-primary-active': palette.primaryHover,
+    '--color-primary-foreground': palette.primaryForeground,
+    '--color-primary-soft': palette.softBg,
+    '--color-primary-border': palette.border,
+    '--color-primary-shadow': palette.ring,
+
+    '--color-secondary': palette.secondary,
+    '--color-secondary-hover': palette.primaryHover,
+    '--color-secondary-foreground': palette.secondaryForeground,
+
+    '--color-background': palette.background,
+    '--color-surface': palette.surface,
+    '--color-surface-secondary': palette.surfaceElevated,
+    '--color-card': palette.surface,
+    '--color-card-hover': palette.surfaceElevated,
+
+    '--color-text-primary': palette.textPrimary,
+    '--color-text-secondary': palette.textSecondary,
+    '--color-text-muted': palette.textSecondary,
+    '--color-text-inverse': '#FFFFFF',
+
+    '--color-border': cardBorder,
+    '--color-border-strong': palette.border,
+    '--color-divider': cardBorder,
+    '--color-input-border': cardBorder,
+
+    // Navigation / Sidebar Tokens
+    '--sidebar-background': sidebarBackground,
+    '--sidebar-text': sidebarText,
+    '--sidebar-icon': sidebarIcon,
+    '--sidebar-active-background': sidebarActiveBg,
+    '--sidebar-active-text': '#FFFFFF',
+    '--sidebar-active-border': sidebarActiveBorder,
+    '--sidebar-hover-background': sidebarHoverBg,
+    '--sidebar-hover-text': sidebarHoverText,
+
+    // Button Tokens
+    '--button-primary-background': customPrimary,
+    '--button-primary-text': palette.primaryForeground,
+    '--button-secondary-background': palette.surface,
+    '--button-secondary-text': palette.textPrimary,
+    '--button-hover-background': palette.primaryHover,
+    '--button-disabled-background': palette.surfaceElevated,
+
+    // Miscellaneous Tokens
+    '--color-focus-ring': palette.ring,
+    '--color-shadow': shadowColor,
+    '--color-link': customPrimary,
+    '--color-accent': palette.accent,
+    '--color-accent-foreground': palette.accentForeground,
+
+    // Cafe Scope Aliases
+    '--cafe-primary': customPrimary,
+    '--cafe-secondary': palette.secondary,
+    '--cafe-background': palette.background,
+
+    // ── Canonical Five-Color Theme Tokens (Legacy + Direct) ───────
     '--primary': customPrimary,
     '--primary-hover': palette.primaryHover,
     '--primary-foreground': palette.primaryForeground,
@@ -383,10 +453,13 @@ export const buildCssVariablesFromBranding = (branding = {}) => {
     '--text-primary': palette.textPrimary,
     '--text-secondary': palette.textSecondary,
     '--text-muted': palette.textSecondary,
-    '--border': palette.border,
-    '--border-primary': palette.border,
+    '--text-inverse': '#FFFFFF',
+    '--border': cardBorder,
+    '--border-primary': cardBorder,
+    '--border-subtle': isDark ? palette.surfaceElevated : '#F1F5F9',
+    '--border-focus': customPrimary,
     '--soft-bg': palette.softBg,
-    '--soft-text': palette.softText,
+    '--soft-text': isDark ? palette.softText : customPrimary,
     '--focus-ring': palette.ring,
 
     // Unified App Shell & Sidebar Variables
@@ -394,24 +467,26 @@ export const buildCssVariablesFromBranding = (branding = {}) => {
     '--bg-surface': palette.surface,
     '--bg-elevated': palette.surfaceElevated,
     '--bg-card': palette.surface,
-    '--header-bg': appearance === 'dark' ? palette.surface : `${palette.surface}f2`,
-    '--header-border': palette.border,
+    '--bg-overlay': isDark ? 'rgba(0, 0, 0, 0.7)' : 'rgba(17, 24, 39, 0.5)',
+    '--header-bg': palette.surface,
+    '--header-border': cardBorder,
     '--header-text': palette.textPrimary,
     '--header-text-muted': palette.textSecondary,
-    '--sidebar-bg': palette.sidebarBg,
-    '--sidebar-secondary-bg': palette.sidebarSecondaryBg,
-    '--sidebar-active-bg': palette.sidebarActiveBg,
-    '--sidebar-active-text': palette.sidebarActiveText,
-    '--sidebar-active-border': palette.secondary,
-    '--sidebar-text': palette.sidebarText,
-    '--sidebar-text-muted': palette.sidebarTextMuted,
-    '--sidebar-icons': palette.sidebarTextMuted,
-    '--sidebar-icons-active': palette.sidebarActiveText,
-    '--sidebar-heading': palette.sidebarTextMuted,
-    '--sidebar-hover-bg': palette.sidebarHoverBg,
-    '--sidebar-border': palette.sidebarBorder,
-    '--sidebar-profile-avatar': palette.secondary,
-    '--sidebar-signout-border': palette.sidebarBorder,
+    '--sidebar-bg': sidebarBackground,
+    '--sidebar-secondary-bg': isDark ? palette.surfaceElevated : palette.softBg,
+    '--sidebar-active-bg': sidebarActiveBg,
+    '--sidebar-active-text': '#FFFFFF',
+    '--sidebar-active-border': sidebarActiveBorder,
+    '--sidebar-inactive': sidebarIcon,
+    '--sidebar-text-muted': palette.textSecondary,
+    '--sidebar-icons': sidebarIcon,
+    '--sidebar-icons-active': '#FFFFFF',
+    '--sidebar-heading': palette.textSecondary,
+    '--sidebar-hover-bg': sidebarHoverBg,
+    '--sidebar-hover-text': sidebarHoverText,
+    '--sidebar-border': cardBorder,
+    '--sidebar-profile-avatar': customPrimary,
+    '--sidebar-signout-border': customPrimary,
 
     // Legacy & App-Specific Bridge Tokens (Admin / POS / KDS / Customer)
     '--brand-primary': customPrimary,
@@ -419,6 +494,9 @@ export const buildCssVariablesFromBranding = (branding = {}) => {
     '--brand-primary-subtle': palette.softBg,
     '--brand-primary-border': palette.border,
     '--brand-accent': palette.accent,
+    '--brand-accent-hover': palette.primaryHover,
+    '--brand-accent-subtle': palette.softBg,
+    '--brand-active-text': isDark ? palette.softText : customPrimary,
     '--tenant-primary': customPrimary,
     '--tenant-accent': palette.accent,
     '--tenant-primary-subtle': palette.softBg,
@@ -426,12 +504,19 @@ export const buildCssVariablesFromBranding = (branding = {}) => {
     '--tenant-primary-hover': palette.primaryHover,
     '--selected-bg': palette.softBg,
     '--active-bg': palette.softBg,
-    '--hover-bg': palette.surfaceElevated,
+    '--hover-bg': palette.softBg,
     '--input-bg': palette.surface,
-    '--input-border': palette.border,
+    '--input-border': cardBorder,
     '--input-text': palette.textPrimary,
+    '--input-placeholder': isDark ? palette.textSecondary : '#94A3B8',
     '--input-focus-border': customPrimary,
     '--input-focus-ring': palette.ring,
+    '--table-header-bg': palette.background,
+    '--table-row-bg': palette.surface,
+    '--table-row-hover': palette.softBg,
+    '--table-border': cardBorder,
+    '--popover-bg': palette.surface,
+    '--popover-border': cardBorder,
 
     // Customer Menu Bridge Tokens
     '--bg-cream': palette.background,
@@ -439,7 +524,7 @@ export const buildCssVariablesFromBranding = (branding = {}) => {
     '--primary-rust': customPrimary,
     '--primary-pressed': palette.primaryHover,
     '--caramel': palette.secondary,
-    '--divider': palette.border,
+    '--divider': cardBorder,
     '--inactive-chip': palette.surfaceElevated,
     '--bg': palette.background,
     '--surface-clean': palette.surface,
@@ -459,28 +544,37 @@ export const buildCssVariablesFromBranding = (branding = {}) => {
     // POS Bridge Tokens
     '--pos-bg': palette.background,
     '--pos-surface': palette.surface,
+    '--pos-raised': palette.surfaceElevated,
     '--pos-text': palette.textPrimary,
     '--pos-muted': palette.textSecondary,
     '--pos-accent': customPrimary,
-    '--pos-border': palette.border,
+    '--pos-accent-hover': palette.primaryHover,
+    '--pos-border': cardBorder,
+    '--pos-border-focus': customPrimary,
+    '--pos-dark': customPrimary,
+    '--pos-dark-secondary': palette.primaryHover,
+    '--pos-dark-active': customPrimary,
+    '--pos-dark-accent': palette.secondary,
+    '--pos-dark-border': cardBorder,
+    '--pos-dark-hover': palette.softBg,
 
-    // Semantically consistent Status Colors across all 5 themes
+    // Semantically consistent Status Colors across all 6 themes
     '--success': '#16A34A',
-    '--success-bg': 'rgba(22, 163, 74, 0.12)',
-    '--success-border': '#86EFAC',
-    '--success-text': '#166534',
+    '--success-bg': isDark ? 'rgba(22, 163, 74, 0.18)' : '#DCFCE7',
+    '--success-border': isDark ? 'rgba(134, 239, 172, 0.35)' : '#86EFAC',
+    '--success-text': isDark ? '#86EFAC' : '#166534',
     '--warning': '#D97706',
-    '--warning-bg': 'rgba(217, 119, 6, 0.12)',
-    '--warning-border': '#FDE68A',
-    '--warning-text': '#92400E',
+    '--warning-bg': isDark ? 'rgba(217, 119, 6, 0.18)' : 'rgba(217, 119, 6, 0.12)',
+    '--warning-border': isDark ? 'rgba(253, 230, 138, 0.35)' : '#FDE68A',
+    '--warning-text': isDark ? '#FDE68A' : '#92400E',
     '--danger': '#DC2626',
-    '--danger-bg': 'rgba(220, 38, 38, 0.12)',
-    '--danger-border': '#FECACA',
-    '--danger-text': '#991B1B',
+    '--danger-bg': isDark ? 'rgba(220, 38, 38, 0.18)' : 'rgba(220, 38, 38, 0.12)',
+    '--danger-border': isDark ? 'rgba(254, 202, 202, 0.35)' : '#FECACA',
+    '--danger-text': isDark ? '#FCA5A5' : '#991B1B',
     '--info': '#0284C7',
-    '--info-bg': 'rgba(2, 132, 199, 0.12)',
-    '--info-border': '#BAE6FD',
-    '--info-text': '#075985',
+    '--info-bg': isDark ? 'rgba(2, 132, 199, 0.18)' : 'rgba(2, 132, 199, 0.12)',
+    '--info-border': isDark ? 'rgba(186, 230, 253, 0.35)' : '#BAE6FD',
+    '--info-text': isDark ? '#7DD3FC' : '#075985',
   };
 };
 
@@ -508,23 +602,95 @@ export const applyThemeToDocument = (branding = {}) => {
   }
 };
 
-export const getCachedThemeKey = (identifier = 'default') =>
-  `cafe_branding_cache:${String(identifier || 'default').toLowerCase()}`;
+export const getCachedThemeKey = (identifier = 'default', userId = '') => {
+  const safeId = String(identifier || 'default').toLowerCase().trim();
+  const safeUser = String(userId || '').toLowerCase().trim();
+  return safeUser
+    ? `cafe_branding_cache:u:${safeUser}:c:${safeId}`
+    : `cafe_branding_cache:${safeId}`;
+};
 
-export const readCachedBranding = (identifier = 'default') => {
+export const readCachedBranding = (identifier = 'default', userId = '') => {
   try {
-    const raw = localStorage.getItem(getCachedThemeKey(identifier));
+    const key = getCachedThemeKey(identifier, userId);
+    if (userId) {
+      const rawSession = sessionStorage.getItem(key);
+      return rawSession ? JSON.parse(rawSession) : null;
+    }
+    const raw = sessionStorage.getItem(key) || localStorage.getItem(key);
     return raw ? JSON.parse(raw) : null;
   } catch {
     return null;
   }
 };
 
-export const writeCachedBranding = (identifier, branding) => {
+export const writeCachedBranding = (identifier, branding, userId = '') => {
   if (!identifier || !branding) return;
   try {
-    localStorage.setItem(getCachedThemeKey(identifier), JSON.stringify(branding));
+    const key = getCachedThemeKey(identifier, userId);
+    const payload = JSON.stringify(branding);
+    sessionStorage.setItem(key, payload);
+    if (!userId) {
+      localStorage.setItem(key, payload);
+    }
   } catch {
     // ignore storage limits
   }
+};
+
+export const clearAllBrandingCaches = () => {
+  try {
+    if (typeof window === 'undefined') return;
+    for (const storage of [sessionStorage, localStorage]) {
+      for (let i = storage.length - 1; i >= 0; i--) {
+        const k = storage.key(i);
+        if (
+          k &&
+          (k.startsWith('cafe_branding_cache:') ||
+            k === 'admin:lastTenantId' ||
+            k === 'pos:lastTenantId' ||
+            k === 'kds:lastTenantId')
+        ) {
+          storage.removeItem(k);
+        }
+      }
+    }
+  } catch {
+    // ignore
+  }
+};
+
+const THEME_BROADCAST_CHANNEL = 'cafe_theme_sync_v1';
+
+export const broadcastBrandingUpdate = (cafeKey, branding) => {
+  if (typeof BroadcastChannel === 'undefined' || !cafeKey || !branding) return;
+  try {
+    const channel = new BroadcastChannel(THEME_BROADCAST_CHANNEL);
+    channel.postMessage({ cafeKey: String(cafeKey), branding });
+    channel.close();
+  } catch {
+    // BroadcastChannel unavailable
+  }
+};
+
+export const subscribeBrandingBroadcast = (cafeKey, onUpdate) => {
+  if (typeof BroadcastChannel === 'undefined' || !cafeKey || typeof onUpdate !== 'function') {
+    return () => {};
+  }
+  let channel;
+  try {
+    channel = new BroadcastChannel(THEME_BROADCAST_CHANNEL);
+    channel.onmessage = (event) => {
+      const msg = event?.data;
+      if (!msg || String(msg.cafeKey) !== String(cafeKey) || !msg.branding) return;
+      onUpdate(msg.branding);
+    };
+  } catch {
+    return () => {};
+  }
+  return () => {
+    try {
+      channel?.close();
+    } catch { /* ignore */ }
+  };
 };

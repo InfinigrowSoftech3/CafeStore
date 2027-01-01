@@ -50,6 +50,8 @@ export default function SetupWizardPage() {
 
   // Payments State
   const [keyId, setKeyId] = useState('');
+  const [savedKeyId, setSavedKeyId] = useState('');
+  const [paymentConfigured, setPaymentConfigured] = useState(false);
   const [keySecret, setKeySecret] = useState('');
   const [webhookSecret, setWebhookSecret] = useState('');
 
@@ -88,7 +90,11 @@ export default function SetupWizardPage() {
         setPrimaryColor(restored.primaryColor);
         setAccentColor(restored.accentColor);
         setAddress(restored.address);
-        if (restored.keyId) setKeyId(restored.keyId);
+        if (restored.keyId) {
+          setKeyId(restored.keyId);
+          setSavedKeyId(restored.keyId);
+        }
+        setPaymentConfigured(Boolean(paymentData.configured));
 
         setProducts(prods);
         setCategories(categoriesRes.data?.categories || []);
@@ -183,7 +189,13 @@ export default function SetupWizardPage() {
       }
       setSaving(false);
     } else if (step === 'payments') {
-      const validation = validatePayments({ keyId, keySecret, webhookSecret });
+      const validation = validatePayments({
+        keyId,
+        keySecret,
+        webhookSecret,
+        alreadyConfigured: paymentConfigured,
+        savedKeyId,
+      });
       if (!validation.valid) {
         setFieldErrors(validation.errors);
         return;
@@ -196,9 +208,13 @@ export default function SetupWizardPage() {
           keySecret,
           webhookSecret,
           completedSteps: Array.from(completedSteps),
+          alreadyConfigured: paymentConfigured,
+          savedKeyId,
         });
 
         await api.patch('/tenant/settings', payload);
+        setSavedKeyId(String(keyId || '').trim());
+        setPaymentConfigured(Boolean(keyId && (keySecret || paymentConfigured)));
         const updatedDone = new Set([...completedSteps, 'payments']);
         setCompletedSteps(updatedDone);
       } catch (err) {
@@ -245,7 +261,7 @@ export default function SetupWizardPage() {
       <header className="border-b border-slate-200 bg-white sticky top-0 z-30">
         <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="h-9 w-9 rounded-none bg-[#0F3D2E] flex items-center justify-center text-white font-bold shadow-sm">
+            <div className="h-9 w-9 rounded-none bg-[#047857] flex items-center justify-center text-white font-bold shadow-sm">
               <Sparkles size={18} />
             </div>
             <div>
@@ -282,7 +298,7 @@ export default function SetupWizardPage() {
                     canClick ? 'cursor-pointer hover:border-emerald-300' : 'cursor-default'
                   } ${
                     isCurrent
-                      ? 'border-[#0F3D2E] bg-emerald-50/50 shadow-sm'
+                      ? 'border-[#047857] bg-emerald-50/50 shadow-sm'
                       : isDone
                       ? 'border-emerald-300 bg-emerald-50/30'
                       : 'border-transparent text-slate-400'
@@ -293,13 +309,13 @@ export default function SetupWizardPage() {
                       isDone
                         ? 'bg-emerald-600 text-white'
                         : isCurrent
-                        ? 'bg-[#0F3D2E] text-white'
+                        ? 'bg-[#047857] text-white'
                         : 'bg-slate-100 text-slate-400'
                     }`}
                   >
                     {isDone ? <CheckCircle2 size={18} /> : <Icon size={16} />}
                   </div>
-                  <span className={`text-xs font-semibold hidden sm:block ${isCurrent ? 'text-[#0F3D2E]' : 'text-slate-600'}`}>
+                  <span className={`text-xs font-semibold hidden sm:block ${isCurrent ? 'text-[#047857]' : 'text-slate-600'}`}>
                     {s.label}
                   </span>
                 </button>
@@ -319,7 +335,7 @@ export default function SetupWizardPage() {
         <div className="rounded-none border border-slate-200 bg-white p-6 sm:p-10 shadow-xl">
           {loading ? (
             <div className="py-20 flex flex-col items-center justify-center text-slate-400">
-              <Loader2 size={32} className="animate-spin text-[#0F3D2E] mb-3" />
+              <Loader2 size={32} className="animate-spin text-[#047857] mb-3" />
               <p className="text-sm">Loading your starter configuration...</p>
             </div>
           ) : (
@@ -334,15 +350,15 @@ export default function SetupWizardPage() {
                   className="space-y-6"
                 >
                   <div>
-                    <h2 className="text-2xl font-bold font-display text-stone-900">Customize Your Brand</h2>
-                    <p className="text-sm text-stone-500 mt-1">
+                    <h2 className="text-2xl font-bold font-display text-[#111827]">Customize Your Brand</h2>
+                    <p className="text-sm text-[#64748B] mt-1">
                       Choose the visual style your customers will see when scanning table QR codes.
                     </p>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
                     <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-2">
+                      <label className="block text-xs font-bold uppercase tracking-wider text-[#64748B] mb-2">
                         Display Café Name
                       </label>
                       <input
@@ -358,7 +374,7 @@ export default function SetupWizardPage() {
                         className={`w-full rounded-2xl border px-4 py-3 text-sm focus:outline-none focus:ring-4 ${
                           fieldErrors.cafeName
                             ? 'border-red-400 bg-red-50/20 focus:border-red-500 focus:ring-red-500/10'
-                            : 'border-stone-200 focus:border-amber-500 focus:ring-amber-500/10'
+                            : 'border-[#E5E7EB] focus:border-amber-500 focus:ring-amber-500/10'
                         }`}
                       />
                       {fieldErrors.cafeName && (
@@ -370,7 +386,7 @@ export default function SetupWizardPage() {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-2">
+                      <label className="block text-xs font-bold uppercase tracking-wider text-[#64748B] mb-2">
                         Café Address / Location
                       </label>
                       <input
@@ -378,12 +394,12 @@ export default function SetupWizardPage() {
                         value={address}
                         onChange={(e) => setAddress(e.target.value)}
                         placeholder="124 Coffee Lane, Downtown"
-                        className="w-full rounded-2xl border border-stone-200 px-4 py-3 text-sm focus:border-amber-500 focus:outline-none focus:ring-4 focus:ring-amber-500/10"
+                        className="w-full rounded-2xl border border-[#E5E7EB] px-4 py-3 text-sm focus:border-amber-500 focus:outline-none focus:ring-4 focus:ring-amber-500/10"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-2">
+                      <label className="block text-xs font-bold uppercase tracking-wider text-[#64748B] mb-2">
                         Primary Theme Color
                       </label>
                       <div className="flex items-center gap-3">
@@ -391,19 +407,19 @@ export default function SetupWizardPage() {
                           type="color"
                           value={primaryColor}
                           onChange={(e) => setPrimaryColor(e.target.value)}
-                          className="h-11 w-16 cursor-pointer rounded-xl border border-stone-200 p-1"
+                          className="h-11 w-16 cursor-pointer rounded-xl border border-[#E5E7EB] p-1"
                         />
                         <input
                           type="text"
                           value={primaryColor}
                           onChange={(e) => setPrimaryColor(e.target.value)}
-                          className="font-mono text-xs w-28 uppercase rounded-xl border border-stone-200 px-3 py-2.5"
+                          className="font-mono text-xs w-28 uppercase rounded-xl border border-[#E5E7EB] px-3 py-2.5"
                         />
                       </div>
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-2">
+                      <label className="block text-xs font-bold uppercase tracking-wider text-[#64748B] mb-2">
                         Accent Theme Color
                       </label>
                       <div className="flex items-center gap-3">
@@ -411,24 +427,24 @@ export default function SetupWizardPage() {
                           type="color"
                           value={accentColor}
                           onChange={(e) => setAccentColor(e.target.value)}
-                          className="h-11 w-16 cursor-pointer rounded-xl border border-stone-200 p-1"
+                          className="h-11 w-16 cursor-pointer rounded-xl border border-[#E5E7EB] p-1"
                         />
                         <input
                           type="text"
                           value={accentColor}
                           onChange={(e) => setAccentColor(e.target.value)}
-                          className="font-mono text-xs w-28 uppercase rounded-xl border border-stone-200 px-3 py-2.5"
+                          className="font-mono text-xs w-28 uppercase rounded-xl border border-[#E5E7EB] px-3 py-2.5"
                         />
                       </div>
                     </div>
                   </div>
 
                   {/* Live Mobile Customer Preview */}
-                  <div className="mt-6 rounded-2xl border border-stone-200 bg-stone-50 p-4">
-                    <div className="text-xs font-bold uppercase tracking-wider text-stone-500 mb-3">
+                  <div className="mt-6 rounded-2xl border border-[#E5E7EB] bg-[#F8FAF9] p-4">
+                    <div className="text-xs font-bold uppercase tracking-wider text-[#64748B] mb-3">
                       Customer Experience Preview
                     </div>
-                    <div className="rounded-xl bg-white p-4 shadow-sm border border-stone-200 flex items-center justify-between">
+                    <div className="rounded-xl bg-white p-4 shadow-sm border border-[#E5E7EB] flex items-center justify-between">
                       <div className="flex items-center gap-3">
                         <div
                           className="h-10 w-10 rounded-xl flex items-center justify-center font-bold text-white shadow-sm"
@@ -437,8 +453,8 @@ export default function SetupWizardPage() {
                           ☕
                         </div>
                         <div>
-                          <div className="font-bold text-sm text-stone-900">{cafeName || 'Your Café'}</div>
-                          <div className="text-xs text-stone-500">Scan & Order from Table</div>
+                          <div className="font-bold text-sm text-[#111827]">{cafeName || 'Your Café'}</div>
+                          <div className="text-xs text-[#64748B]">Scan & Order from Table</div>
                         </div>
                       </div>
                       <div
@@ -463,8 +479,8 @@ export default function SetupWizardPage() {
                 >
                   <div className="flex items-center justify-between">
                     <div>
-                      <h2 className="text-2xl font-bold font-display text-stone-900">Starter Menu Ready</h2>
-                      <p className="text-sm text-stone-500 mt-1">
+                      <h2 className="text-2xl font-bold font-display text-[#111827]">Starter Menu Ready</h2>
+                      <p className="text-sm text-[#64748B] mt-1">
                         We automatically provisioned starter categories and popular items for your café.
                       </p>
                     </div>
@@ -475,7 +491,7 @@ export default function SetupWizardPage() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
                     {products.map((item) => (
-                      <div key={item._id} className="rounded-2xl border border-stone-200 p-4 bg-stone-50/50 flex flex-col justify-between">
+                      <div key={item._id} className="rounded-2xl border border-[#E5E7EB] p-4 bg-[#F8FAF9] flex flex-col justify-between">
                         <div>
                           <div className="flex items-center justify-between mb-2">
                             <span className="text-xl">☕</span>
@@ -483,10 +499,10 @@ export default function SetupWizardPage() {
                               ₹{item.price}
                             </span>
                           </div>
-                          <div className="font-bold text-sm text-stone-900">{item.name}</div>
-                          <p className="text-xs text-stone-500 mt-1 line-clamp-2">{item.description}</p>
+                          <div className="font-bold text-sm text-[#111827]">{item.name}</div>
+                          <p className="text-xs text-[#64748B] mt-1 line-clamp-2">{item.description}</p>
                         </div>
-                        <div className="mt-4 pt-2 border-t border-stone-200 flex items-center justify-between text-[11px] text-stone-500">
+                        <div className="mt-4 pt-2 border-t border-[#E5E7EB] flex items-center justify-between text-[11px] text-[#64748B]">
                           <span>Status: Available</span>
                           <span className="text-amber-700 font-medium">Ready</span>
                         </div>
@@ -494,8 +510,8 @@ export default function SetupWizardPage() {
                     ))}
                   </div>
 
-                  <div className="rounded-2xl border border-dashed border-stone-300 p-4 text-center">
-                    <p className="text-xs text-stone-500">
+                  <div className="rounded-2xl border border-dashed border-[#D1D5DB] p-4 text-center">
+                    <p className="text-xs text-[#64748B]">
                       You can add custom categories, modifiers, and high-res food photos later from the <strong>Products</strong> panel in your dashboard.
                     </p>
                   </div>
@@ -513,8 +529,8 @@ export default function SetupWizardPage() {
                 >
                   <div className="flex items-center justify-between">
                     <div>
-                      <h2 className="text-2xl font-bold font-display text-stone-900">Floor Tables Configured</h2>
-                      <p className="text-sm text-stone-500 mt-1">
+                      <h2 className="text-2xl font-bold font-display text-[#111827]">Floor Tables Configured</h2>
+                      <p className="text-sm text-[#64748B] mt-1">
                         Each table has an HMAC-signed cryptographic QR code to prevent table spoofing.
                       </p>
                     </div>
@@ -525,12 +541,12 @@ export default function SetupWizardPage() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
                     {tables.map((t) => (
-                      <div key={t._id} className="rounded-2xl border border-stone-200 p-5 bg-stone-50/60 text-center">
+                      <div key={t._id} className="rounded-2xl border border-[#E5E7EB] p-5 bg-[#F8FAF9] text-center">
                         <div className="h-12 w-12 mx-auto rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center font-display font-bold text-lg text-amber-800 mb-2">
                           #{t.tableNumber}
                         </div>
-                        <div className="font-bold text-sm text-stone-900">{t.label || `Table ${t.tableNumber}`}</div>
-                        <div className="text-xs text-stone-500 mt-0.5">{t.seats || 4} Seats Capacity</div>
+                        <div className="font-bold text-sm text-[#111827]">{t.label || `Table ${t.tableNumber}`}</div>
+                        <div className="text-xs text-[#64748B] mt-0.5">{t.seats || 4} Seats Capacity</div>
                         <div className="mt-3 inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
                           <CheckCircle2 size={13} /> QR Verified
                         </div>
@@ -557,8 +573,8 @@ export default function SetupWizardPage() {
                   className="space-y-6"
                 >
                   <div>
-                    <h2 className="text-2xl font-bold font-display text-stone-900">Online Payments Setup (Optional)</h2>
-                    <p className="text-sm text-stone-500 mt-1">
+                    <h2 className="text-2xl font-bold font-display text-[#111827]">Online Payments Setup (Optional)</h2>
+                    <p className="text-sm text-[#64748B] mt-1">
                       Connect your Razorpay account so diners can pay instantly via UPI, Cards, or NetBanking right from their table.
                     </p>
                   </div>
@@ -569,7 +585,7 @@ export default function SetupWizardPage() {
 
                   <div className="space-y-4 pt-2">
                     <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">
+                      <label className="block text-xs font-bold uppercase tracking-wider text-[#64748B] mb-1.5">
                         Razorpay Key ID
                       </label>
                       <input
@@ -585,7 +601,7 @@ export default function SetupWizardPage() {
                         className={`w-full rounded-2xl border px-4 py-3 text-sm font-mono focus:outline-none focus:ring-4 ${
                           fieldErrors.keyId
                             ? 'border-red-400 bg-red-50/20 focus:border-red-500 focus:ring-red-500/10'
-                            : 'border-stone-200 focus:border-amber-500 focus:ring-amber-500/10'
+                            : 'border-[#E5E7EB] focus:border-amber-500 focus:ring-amber-500/10'
                         }`}
                       />
                       {fieldErrors.keyId && (
@@ -597,7 +613,7 @@ export default function SetupWizardPage() {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">
+                      <label className="block text-xs font-bold uppercase tracking-wider text-[#64748B] mb-1.5">
                         Razorpay Key Secret
                       </label>
                       <input
@@ -613,7 +629,7 @@ export default function SetupWizardPage() {
                         className={`w-full rounded-2xl border px-4 py-3 text-sm font-mono focus:outline-none focus:ring-4 ${
                           fieldErrors.keySecret
                             ? 'border-red-400 bg-red-50/20 focus:border-red-500 focus:ring-red-500/10'
-                            : 'border-stone-200 focus:border-amber-500 focus:ring-amber-500/10'
+                            : 'border-[#E5E7EB] focus:border-amber-500 focus:ring-amber-500/10'
                         }`}
                       />
                       {fieldErrors.keySecret && (
@@ -625,7 +641,7 @@ export default function SetupWizardPage() {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-stone-600 mb-1.5">
+                      <label className="block text-xs font-bold uppercase tracking-wider text-[#64748B] mb-1.5">
                         Razorpay Webhook Secret
                       </label>
                       <input
@@ -641,7 +657,7 @@ export default function SetupWizardPage() {
                         className={`w-full rounded-2xl border px-4 py-3 text-sm font-mono focus:outline-none focus:ring-4 ${
                           fieldErrors.webhookSecret
                             ? 'border-red-400 bg-red-50/20 focus:border-red-500 focus:ring-red-500/10'
-                            : 'border-stone-200 focus:border-amber-500 focus:ring-amber-500/10'
+                            : 'border-[#E5E7EB] focus:border-amber-500 focus:ring-amber-500/10'
                         }`}
                       />
                       {fieldErrors.webhookSecret && (
@@ -668,22 +684,22 @@ export default function SetupWizardPage() {
                     <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
                       <CheckCircle2 size={32} />
                     </div>
-                    <h2 className="text-3xl font-extrabold font-display text-stone-900">Your Café is Live!</h2>
-                    <p className="text-sm text-stone-600 max-w-md mx-auto mt-1">
+                    <h2 className="text-3xl font-extrabold font-display text-[#111827]">Your Café is Live!</h2>
+                    <p className="text-sm text-[#64748B] max-w-md mx-auto mt-1">
                       Here is your Table 1 QR code. Customers can scan this code to browse your menu and place orders.
                     </p>
                   </div>
 
                   {firstTable ? (
                     <div className="max-w-xs mx-auto rounded-3xl border-2 border-stone-900 p-6 bg-white shadow-2xl">
-                      <div className="font-display font-black text-xl tracking-tight text-stone-900 uppercase">
+                      <div className="font-display font-black text-xl tracking-tight text-[#111827] uppercase">
                         {tenant.name || 'Café'}
                       </div>
-                      <div className="text-xs font-semibold text-stone-500 mt-0.5">
+                      <div className="text-xs font-semibold text-[#64748B] mt-0.5">
                         {firstTable.label || 'Table 1'}
                       </div>
 
-                      <div className="my-4 p-2 border border-stone-100 rounded-2xl bg-white flex justify-center">
+                      <div className="my-4 p-2 border border-[#F1F5F9] rounded-2xl bg-white flex justify-center">
                         {firstTable.qrCode ? (
                           <img
                             src={firstTable.qrCode}
@@ -691,7 +707,7 @@ export default function SetupWizardPage() {
                             className="w-48 h-48 object-contain"
                           />
                         ) : (
-                          <div className="w-48 h-48 flex items-center justify-center text-stone-400">
+                          <div className="w-48 h-48 flex items-center justify-center text-[#94A3B8]">
                             QR Loading...
                           </div>
                         )}
@@ -706,7 +722,7 @@ export default function SetupWizardPage() {
                           <a
                             href={firstTable.qrCode}
                             download={`${tenant.slug || 'cafe'}-table-1-qr.png`}
-                            className="inline-flex items-center justify-center gap-2 rounded-md bg-[#0F3D2E] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#165a44] transition shadow-xs"
+                            className="inline-flex items-center justify-center gap-2 rounded-md bg-[#047857] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#065F46] transition shadow-xs"
                           >
                             <Download size={14} /> Download QR (.png)
                           </a>
@@ -747,7 +763,7 @@ export default function SetupWizardPage() {
               type="button"
               onClick={handleNext}
               disabled={saving}
-              className="inline-flex items-center gap-2 rounded-md bg-[#0F3D2E] hover:bg-[#165a44] active:bg-[#0c2a20] px-6 py-2.5 text-xs font-bold text-white shadow-md disabled:opacity-60 transition cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-md bg-[#047857] hover:bg-[#065F46] active:bg-[#0c2a20] px-6 py-2.5 text-xs font-bold text-white shadow-md disabled:opacity-60 transition cursor-pointer"
             >
               {saving ? (
                 <>

@@ -65,7 +65,7 @@ export default function MenuAvailabilityView({
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="font-display text-2xl font-extrabold tracking-tight text-[#102A20]">
+          <h2 className="font-display text-2xl font-extrabold tracking-tight text-[#111827]">
             Menu Availability
           </h2>
           <p className="mt-1 text-xs font-medium text-[#64748B] sm:text-sm">
@@ -77,7 +77,7 @@ export default function MenuAvailabilityView({
           type="button"
           onClick={onRefreshMenu}
           disabled={loading}
-          className="inline-flex items-center gap-2 rounded-xl border border-[#DCE8DF] bg-white px-3.5 py-2 text-xs font-bold text-[#064E35] shadow-xs transition hover:border-[#087443]/40 hover:bg-[#DCFCE7]/40 cursor-pointer"
+          className="inline-flex items-center gap-2 rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2 text-xs font-bold text-[#047857] shadow-xs transition hover:border-[#047857]/40 hover:bg-[#DCFCE7]/40 cursor-pointer"
         >
           <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
           <span>Sync Menu Stock</span>
@@ -86,14 +86,14 @@ export default function MenuAvailabilityView({
 
       {/* Live Stock Summary */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-2xl border border-[#DCE8DF] bg-white p-3.5 shadow-xs">
+        <div className="rounded-2xl border border-[#E5E7EB] bg-white p-3.5 shadow-xs">
           <div className="text-[11px] font-bold uppercase text-[#64748B]">Total Items</div>
-          <div className="mt-1 font-display text-2xl font-extrabold text-[#102A20] tabular-nums">
+          <div className="mt-1 font-display text-2xl font-extrabold text-[#111827] tabular-nums">
             {counts.total}
           </div>
         </div>
         <div className="rounded-2xl border border-[#86EFAC] bg-[#DCFCE7]/50 p-3.5 shadow-xs">
-          <div className="text-[11px] font-bold uppercase text-[#064E35]">Available</div>
+          <div className="text-[11px] font-bold uppercase text-[#047857]">Available</div>
           <div className="mt-1 font-display text-2xl font-extrabold text-[#16A34A] tabular-nums">
             {counts.availableCount}
           </div>
@@ -113,22 +113,22 @@ export default function MenuAvailabilityView({
       </div>
 
       {/* Search & Filters */}
-      <div className="flex flex-col gap-3 rounded-2xl border border-[#DCE8DF] bg-white p-3.5 shadow-xs lg:flex-row lg:items-center lg:justify-between">
+      <div className="flex flex-col gap-3 rounded-2xl border border-[var(--color-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)] p-3.5 shadow-xs lg:flex-row lg:items-center lg:justify-between">
         <div className="relative flex-1 max-w-md">
-          <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#64748B]" />
+          <Search size={14} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-text-secondary,#64748B)]" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search menu item or category..."
-            className="h-9 w-full rounded-xl border border-[#DCE8DF] bg-[#F4F8F5]/50 pl-9 pr-8 text-xs font-medium text-[#102A20] placeholder:text-[#94A3B8] focus:border-[#087443] focus:bg-white focus:outline-none"
+            className="h-9 w-full rounded-xl border border-[var(--color-input-border,#E5E7EB)] bg-[var(--color-background,#F8FAF9)] pl-9 pr-8 text-xs font-medium text-[var(--color-text-primary,#111827)] placeholder:text-[#94A3B8] focus:border-[var(--color-primary,#047857)] focus:bg-[var(--color-surface,#FFFFFF)] focus:outline-none"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
               aria-label="Clear menu search"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#102A20] cursor-pointer"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--color-text-secondary,#64748B)] hover:text-[var(--color-text-primary,#111827)] cursor-pointer"
             >
               <X size={13} />
             </button>
@@ -136,7 +136,7 @@ export default function MenuAvailabilityView({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex flex-wrap items-center gap-1 rounded-xl bg-[#F4F8F5] p-1">
+          <div className="flex flex-wrap items-center gap-1 rounded-xl bg-[var(--color-background,#F8FAF9)] p-1">
             {KDS_STATIONS.map((st) => (
               <button
                 key={st.id}
@@ -144,8 +144,8 @@ export default function MenuAvailabilityView({
                 onClick={() => setStationFilter(st.id)}
                 className={`rounded-lg px-2.5 py-1 text-xs font-bold transition cursor-pointer ${
                   stationFilter === st.id
-                    ? 'bg-[#064E35] text-white'
-                    : 'text-[#64748B] hover:text-[#064E35]'
+                    ? 'bg-[var(--color-primary,#047857)] text-[var(--color-primary-foreground,#FFFFFF)]'
+                    : 'text-[var(--color-text-secondary,#64748B)] hover:text-[var(--color-primary,#047857)]'
                 }`}
               >
                 {st.shortLabel}
@@ -153,7 +153,7 @@ export default function MenuAvailabilityView({
             ))}
           </div>
 
-          <div className="flex items-center gap-1 rounded-xl border border-[#DCE8DF] bg-white p-1">
+          <div className="flex items-center gap-1 rounded-xl border border-[var(--color-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)] p-1">
             {[
               { id: 'all', label: 'All' },
               { id: 'available', label: 'Available' },
@@ -166,8 +166,8 @@ export default function MenuAvailabilityView({
                 onClick={() => setStatusFilter(st.id)}
                 className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition cursor-pointer ${
                   statusFilter === st.id
-                    ? 'bg-[#DCFCE7] text-[#064E35] font-bold'
-                    : 'text-[#64748B] hover:bg-[#F4F8F5]'
+                    ? 'bg-[var(--color-primary-soft,#DCFCE7)] text-[var(--color-primary,#047857)] font-bold'
+                    : 'text-[var(--color-text-secondary,#64748B)] hover:bg-[var(--color-background,#F8FAF9)]'
                 }`}
               >
                 {st.label}
@@ -178,8 +178,8 @@ export default function MenuAvailabilityView({
       </div>
 
       {/* Notice: No Pricing / Full CRUD */}
-      <div className="flex items-center gap-2 rounded-xl border border-[#DCE8DF] bg-white px-4 py-2.5 text-xs text-[#64748B]">
-        <ShieldAlert size={14} className="shrink-0 text-[#087443]" />
+      <div className="flex items-center gap-2 rounded-xl border border-[var(--color-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)] px-4 py-2.5 text-xs text-[var(--color-text-secondary,#64748B)]">
+        <ShieldAlert size={14} className="shrink-0 text-[var(--color-primary,#047857)]" />
         <span>
           Kitchen availability controls update stock status in real time. Pricing and full menu editing remain restricted to Café Admin.
         </span>
@@ -187,8 +187,8 @@ export default function MenuAvailabilityView({
 
       {/* Menu Availability Cards */}
       {filteredProducts.length === 0 ? (
-        <div className="rounded-3xl border border-[#DCE8DF] bg-white px-6 py-16 text-center shadow-xs">
-          <p className="font-display text-base font-bold text-[#102A20]">
+        <div className="rounded-3xl border border-[var(--color-border,#E5E7EB)] bg-[var(--color-card,#FFFFFF)] px-6 py-16 text-center shadow-xs">
+          <p className="font-display text-base font-bold text-[var(--color-text-primary,#111827)]">
             No menu items match your filters
           </p>
         </div>
@@ -215,7 +215,7 @@ export default function MenuAvailabilityView({
                 key={product._id}
                 className={`flex flex-col justify-between rounded-2xl border p-4 shadow-xs transition-all duration-200 ${
                   isAvailableNow
-                    ? 'border-[#DCE8DF] bg-white'
+                    ? 'border-[var(--color-border,#E5E7EB)] bg-[var(--color-card,#FFFFFF)]'
                     : isTempPaused
                     ? 'border-amber-200 bg-amber-50/40'
                     : 'border-red-200 bg-red-50/35'
@@ -224,19 +224,19 @@ export default function MenuAvailabilityView({
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="rounded-md border border-[#22C55E]/25 bg-[#DCFCE7] px-2 py-0.5 text-[10px] font-bold uppercase text-[#064E35]">
+                      <span className="rounded-md border border-[var(--color-primary-border,#A7F3D0)] bg-[var(--color-primary-soft,#DCFCE7)] px-2 py-0.5 text-[10px] font-bold uppercase text-[var(--color-primary,#047857)]">
                         {stationShort}
                       </span>
                       {product.category?.name && (
-                        <span className="text-[11px] font-medium text-[#64748B]">
+                        <span className="text-[11px] font-medium text-[var(--color-text-secondary,#64748B)]">
                           {product.category.name}
                         </span>
                       )}
                     </div>
-                    <h3 className="mt-1.5 font-display text-sm font-extrabold text-[#102A20] truncate">
+                    <h3 className="mt-1.5 font-display text-sm font-extrabold text-[var(--color-text-primary,#111827)] truncate">
                       {product.name}
                     </h3>
-                    <div className="mt-1 flex items-center gap-2 text-[11px] font-medium text-[#64748B]">
+                    <div className="mt-1 flex items-center gap-2 text-[11px] font-medium text-[var(--color-text-secondary,#64748B)]">
                       <span>Prep: {product.prepTime || 10}m</span>
                       {resumeTimeLabel && (
                         <span className="inline-flex items-center gap-1 text-amber-800 font-semibold">
@@ -265,7 +265,7 @@ export default function MenuAvailabilityView({
                 </div>
 
                 {/* Action Buttons */}
-                <div className="mt-4 flex flex-wrap items-center gap-2 pt-3 border-t border-[#DCE8DF]/70">
+                <div className="mt-4 flex flex-wrap items-center gap-2 pt-3 border-t border-[#E5E7EB]/70">
                   {!isAvailableNow ? (
                     <button
                       type="button"
@@ -278,7 +278,7 @@ export default function MenuAvailabilityView({
                           reason: 'Marked available from KDS',
                         })
                       }
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#064E35] px-3 py-2 text-xs font-bold text-white transition hover:bg-[#087443] disabled:opacity-60 cursor-pointer"
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--color-primary,#047857)] px-3 py-2 text-xs font-bold text-[var(--color-primary-foreground,#FFFFFF)] transition hover:bg-[var(--color-primary-hover,#065F46)] disabled:opacity-60 cursor-pointer"
                     >
                       {isUpdating && <Loader2 size={13} className="animate-spin" />}
                       Mark Available

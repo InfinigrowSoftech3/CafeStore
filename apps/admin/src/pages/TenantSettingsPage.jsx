@@ -93,6 +93,13 @@ const initial = {
   },
 };
 
+const MASKED_SECRET_RE = /^[\u2022*•\s]+$/;
+
+const sanitizeSecretInput = (value) => {
+  const trimmed = String(value || '').trim();
+  return MASKED_SECRET_RE.test(trimmed) ? '' : trimmed;
+};
+
 export default function TenantSettingsPage({ defaultTab = 'brand' }) {
   const tenantContext = useTenant();
   const [activeTab, setActiveTab] = useState(defaultTab); // 'brand' | 'tax' | 'hours' | 'tables' | 'payments' | 'qr'
@@ -103,14 +110,20 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
   const [settings, setSettings] = useState(initial);
   const [payment, setPayment] = useState({
     keyId: '',
+    savedKeyId: '',
     keySecret: '',
     webhookSecret: '',
     configured: false,
-    clear: false,
+    hasKeySecret: false,
+    hasWebhookSecret: false,
   });
+  const [editingCredentials, setEditingCredentials] = useState(false);
+  const [confirmDisconnect, setConfirmDisconnect] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
+  const [brandDirty, setBrandDirty] = useState(false);
+  const [brandSaving, setBrandSaving] = useState(false);
   const [showKeySecret, setShowKeySecret] = useState(false);
   const [showWebhookSecret, setShowWebhookSecret] = useState(false);
 
@@ -152,11 +165,18 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
         });
         setSchedule(parsedSchedule);
 
-        setPayment((current) => ({
-          ...current,
+        const isConfigured = Boolean(data.payment?.configured);
+        setPayment({
           keyId: data.payment?.keyId || '',
-          configured: Boolean(data.payment?.configured),
-        }));
+          savedKeyId: data.payment?.keyId || '',
+          keySecret: '',
+          webhookSecret: '',
+          configured: isConfigured,
+          hasKeySecret: Boolean(data.payment?.hasKeySecret ?? isConfigured),
+          hasWebhookSecret: Boolean(data.payment?.hasWebhookSecret ?? isConfigured),
+        });
+        setEditingCredentials(!isConfigured);
+        setConfirmDisconnect(false);
       })
       .catch((error) => {
         const msg = (typeof error.response?.data?.error === 'string' ? error.response.data.error : error.response?.data?.error?.message) || error.message || 'Could not load café settings.';
@@ -218,12 +238,8 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
     toast.success('Copied Monday schedule to all days.');
   };
 
-  const save = async (event) => {
+  const saveGeneralSettings = async (event) => {
     if (event) event.preventDefault();
-    if (!settings.cafeName.trim()) {
-      toast.error('Café name is required.');
-      return;
-    }
 
     const finalOpeningHours = {};
     DAYS_OF_WEEK.forEach(({ key }) => {
@@ -235,64 +251,155 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
       }
     });
 
+    const partialSettings =
+      activeTab === 'tax'
+        ? {
+            currency: settings.currency,
+            timezone: settings.timezone,
+            gstNumber: settings.gstNumber || '',
+            taxRate: Number(settings.taxRate ?? 5),
+            address: settings.address || '',
+            contactEmail: settings.contactEmail || '',
+            contactPhone: settings.contactPhone || '',
+          }
+        : activeTab === 'hours'
+          ? { openingHours: finalOpeningHours }
+          : { tableSettings: settings.tableSettings };
+
     setSaving(true);
     try {
-      const body = {
-        settings: {
-          ...settings,
-          cafeName: settings.cafeName.trim(),
-          openingHours: finalOpeningHours,
-        },
-      };
-
-      if (payment.clear) {
-        body.payment = { clear: true };
-      } else if (payment.keySecret || payment.webhookSecret || payment.keyId) {
-        body.payment = {
-          keyId: payment.keyId.trim(),
-          keySecret: payment.keySecret.trim(),
-          webhookSecret: payment.webhookSecret.trim(),
-          preserveExisting: true,
-        };
-      }
-
-      const { data } = await api.put('/tenant/settings', body);
-      setSettings({ ...initial, ...data.tenant });
-      setPayment({
-        keyId: data.payment.keyId || '',
-        keySecret: '',
-        webhookSecret: '',
-        configured: Boolean(data.payment.configured),
-        clear: false,
+      const { data } = await api.patch('/tenant/settings', {
+        settings: partialSettings,
       });
-
-      // Update runtime theme tokens
-      if (data.tenant?.primaryColor) {
-        document.documentElement.style.setProperty('--tenant-primary', data.tenant.primaryColor);
-        tenantContext.setBranding?.({ primaryColor: data.tenant.primaryColor });
-      }
-      if (data.tenant?.accentColor) {
-        document.documentElement.style.setProperty('--tenant-accent', data.tenant.accentColor);
-        tenantContext.setBranding?.({ accentColor: data.tenant.accentColor });
-      }
-
+      setSettings((prev) => ({ ...prev, ...data.tenant }));
       setIsDirty(false);
       toast.success('Café settings saved successfully!');
     } catch (error) {
-      const msg = (typeof error.response?.data?.error === 'string' ? error.response.data.error : error.response?.data?.error?.message) || error.message || 'Could not save settings.';
+      const msg =
+        (typeof error.response?.data?.error === 'string'
+          ? error.response.data.error
+          : error.response?.data?.error?.message) ||
+        error.message ||
+        'Could not save settings.';
       toast.error(msg);
     } finally {
       setSaving(false);
     }
   };
 
+  const savePaymentSettings = async (event) => {
+    if (event) event.preventDefault();
+
+    const cleanKeyId = String(payment.keyId || '').trim();
+    const cleanKeySecret = sanitizeSecretInput(payment.keySecret);
+    const cleanWebhookSecret = sanitizeSecretInput(payment.webhookSecret);
+    const isSameConfiguredKey =
+      payment.configured && payment.savedKeyId && cleanKeyId === payment.savedKeyId;
+
+    if (!cleanKeyId) {
+      toast.error('Razorpay Key ID is required when configuring payments.');
+      return;
+    }
+    if (!/^rzp_(?:test|live)_[a-zA-Z0-9]+$/.test(cleanKeyId)) {
+      toast.error('Razorpay Key ID must start with rzp_test_ or rzp_live_.');
+      return;
+    }
+    if (!isSameConfiguredKey && !cleanKeySecret) {
+      toast.error('Razorpay Key Secret is required when configuring payments.');
+      return;
+    }
+    if (!isSameConfiguredKey && !cleanWebhookSecret) {
+      toast.error('Razorpay Webhook Secret is required when configuring payments.');
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const payload = {
+        keyId: cleanKeyId,
+        ...(cleanKeySecret ? { keySecret: cleanKeySecret } : {}),
+        ...(cleanWebhookSecret ? { webhookSecret: cleanWebhookSecret } : {}),
+        preserveExisting: Boolean(isSameConfiguredKey),
+      };
+
+      const { data } = await api.patch('/cafe/settings/payment-gateway', payload);
+      const isConfigured = Boolean(data.payment?.configured);
+      setPayment({
+        keyId: data.payment?.keyId || '',
+        savedKeyId: data.payment?.keyId || '',
+        keySecret: '',
+        webhookSecret: '',
+        configured: isConfigured,
+        hasKeySecret: Boolean(data.payment?.hasKeySecret ?? isConfigured),
+        hasWebhookSecret: Boolean(data.payment?.hasWebhookSecret ?? isConfigured),
+      });
+      setEditingCredentials(!isConfigured);
+      setConfirmDisconnect(false);
+      setIsDirty(false);
+      toast.success('Payment gateway settings saved securely!');
+    } catch (error) {
+      const msg =
+        (typeof error.response?.data?.error === 'string'
+          ? error.response.data.error
+          : error.response?.data?.error?.message) ||
+        error.message ||
+        'Could not update Razorpay credentials.';
+      toast.error(msg);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const disconnectPaymentGateway = async () => {
+    setSaving(true);
+    try {
+      const { data } = await api.patch('/cafe/settings/payment-gateway', { clear: true });
+      setPayment({
+        keyId: data.payment?.keyId || '',
+        savedKeyId: '',
+        keySecret: '',
+        webhookSecret: '',
+        configured: false,
+        hasKeySecret: false,
+        hasWebhookSecret: false,
+      });
+      setEditingCredentials(true);
+      setConfirmDisconnect(false);
+      setIsDirty(false);
+      toast.success('Razorpay gateway disconnected.');
+    } catch (error) {
+      const msg =
+        (typeof error.response?.data?.error === 'string'
+          ? error.response.data.error
+          : error.response?.data?.error?.message) ||
+        error.message ||
+        'Could not disconnect Razorpay gateway.';
+      toast.error(msg);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleTabSave = (event) => {
+    if (activeTab === 'brand') {
+      document.getElementById('appearance-branding-form')?.requestSubmit();
+      return;
+    }
+    if (activeTab === 'payments') {
+      savePaymentSettings(event);
+      return;
+    }
+    if (activeTab === 'qr') return;
+    saveGeneralSettings(event);
+  };
+
   // Keyboard shortcut Ctrl+S / Cmd+S
   useEffect(() => {
     const handleKeyDown = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === 's') {
-        if (activeTab === 'brand' || activeTab === 'qr') return;
+        if (activeTab === 'qr') return;
         e.preventDefault();
-        save();
+        handleTabSave();
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -302,7 +409,7 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
   if (loading) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <div className="h-9 w-9 animate-spin rounded-full border-3 border-stone-200 border-t-amber-600" />
+        <div className="h-9 w-9 animate-spin rounded-full border-3 border-[#E5E7EB] border-t-amber-600" />
       </div>
     );
   }
@@ -329,10 +436,10 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
         ]}
         actions={
           <div className="flex items-center gap-2">
-            {activeTab !== 'brand' && (
+            {activeTab !== 'brand' && activeTab !== 'qr' && (
               <button
                 type="button"
-                onClick={save}
+                onClick={handleTabSave}
                 disabled={saving}
                 className="btn-primary rounded-xl px-4 py-2 text-xs font-bold shadow-md flex items-center gap-1.5"
               >
@@ -357,7 +464,7 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
       {/* Main 2-column layout: Left sub-navigation + Right active section panel */}
       <div className="grid gap-6 md:grid-cols-4 items-start">
         {/* Left Sub-nav */}
-        <div className="md:col-span-1 flex md:flex-col overflow-x-auto gap-1.5 p-2 bg-white rounded-2xl md:rounded-3xl border border-stone-200/90 shadow-xs no-scrollbar touch-scroll">
+        <div className="md:col-span-1 flex md:flex-col overflow-x-auto gap-1.5 p-2 bg-white rounded-2xl md:rounded-3xl border border-[#E5E7EB]/90 shadow-xs no-scrollbar touch-scroll">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
@@ -366,13 +473,25 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id)}
-                className={`flex items-center gap-2 rounded-xl md:rounded-2xl px-3 py-2 md:px-3.5 md:py-2.5 text-xs font-bold transition text-left shrink-0 md:shrink md:w-full whitespace-nowrap ${
+                style={
                   isActive
-                    ? 'bg-espresso-950 text-white shadow-xs'
-                    : 'text-stone-600 hover:bg-stone-100 hover:text-stone-900 bg-stone-50/60 md:bg-transparent'
+                    ? {
+                        background: 'var(--sidebar-active-background)',
+                        color: 'var(--sidebar-active-text, #FFFFFF)',
+                      }
+                    : undefined
+                }
+                className={`flex items-center gap-2 rounded-xl md:rounded-2xl px-3 py-2 md:px-3.5 md:py-2.5 text-xs font-bold transition text-left shrink-0 md:shrink md:w-full whitespace-nowrap cursor-pointer ${
+                  isActive
+                    ? 'shadow-xs'
+                    : 'text-[var(--color-text-secondary,#64748B)] hover:bg-[var(--color-primary-soft,#ECFDF5)] hover:text-[var(--color-primary,#047857)] bg-[var(--color-background,#F8FAF9)] md:bg-transparent'
                 }`}
               >
-                <Icon size={15} className={isActive ? 'text-amber-400' : 'text-stone-400'} />
+                <Icon
+                  size={15}
+                  style={isActive ? { color: 'var(--sidebar-active-text, #FFFFFF)' } : undefined}
+                  className={isActive ? '' : 'text-[#94A3B8]'}
+                />
                 <span>{item.label}</span>
               </button>
             );
@@ -384,6 +503,8 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
           {/* TAB 1: APPEARANCE & BRANDING */}
           {activeTab === 'brand' && (
             <AppearanceBrandingPanel
+              onDirtyChange={setBrandDirty}
+              onSavingChange={setBrandSaving}
               onSaved={(data) => {
                 if (data?.tenant) {
                   setSettings((prev) => ({
@@ -401,25 +522,25 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
 
           {/* TAB 2: TAX, CURRENCY & CONTACT */}
           {activeTab === 'tax' && (
-            <div className="rounded-3xl border border-stone-200/90 bg-white p-6 shadow-xs space-y-6">
+            <div className="rounded-3xl border border-[#E5E7EB]/90 bg-white p-6 shadow-xs space-y-6">
               <div>
                 <h3 className="font-display text-lg font-bold text-espresso-950">
                   Tax, Currency & Outlet Contact
                 </h3>
-                <p className="text-xs text-stone-500">
+                <p className="text-xs text-[#64748B]">
                   Regional settings printed on customer receipts and used in daily tax settlement.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-stone-700 mb-1">
+                  <label className="block text-xs font-semibold text-[#334155] mb-1">
                     Currency *
                   </label>
                   <select
                     value={settings.currency}
                     onChange={(e) => updateSetting('currency', e.target.value)}
-                    className="w-full rounded-xl border border-stone-200 px-3 py-2 text-xs focus:border-amber-500 focus:outline-none font-medium"
+                    className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-amber-500 focus:outline-none font-medium"
                   >
                     {CURRENCY_OPTIONS.map((c) => (
                       <option key={c.code} value={c.code}>{c.label}</option>
@@ -428,13 +549,13 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-stone-700 mb-1">
+                  <label className="block text-xs font-semibold text-[#334155] mb-1">
                     Timezone *
                   </label>
                   <select
                     value={settings.timezone}
                     onChange={(e) => updateSetting('timezone', e.target.value)}
-                    className="w-full rounded-xl border border-stone-200 px-3 py-2 text-xs focus:border-amber-500 focus:outline-none font-medium"
+                    className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-amber-500 focus:outline-none font-medium"
                   >
                     {TIMEZONE_OPTIONS.map((t) => (
                       <option key={t.tz} value={t.tz}>{t.label}</option>
@@ -443,7 +564,7 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-stone-700 mb-1">
+                  <label className="block text-xs font-semibold text-[#334155] mb-1">
                     GSTIN / Tax Registration No.
                   </label>
                   <input
@@ -451,12 +572,12 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
                     value={settings.gstNumber || ''}
                     onChange={(e) => updateSetting('gstNumber', e.target.value.toUpperCase())}
                     placeholder="e.g. 24ABCDE1234F1Z5"
-                    className="w-full rounded-xl border border-stone-200 px-3 py-2 text-xs font-mono uppercase focus:border-amber-500 focus:outline-none"
+                    className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs font-mono uppercase focus:border-amber-500 focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-stone-700 mb-1">
+                  <label className="block text-xs font-semibold text-[#334155] mb-1">
                     GST Rate (% applied on bills)
                   </label>
                   <input
@@ -466,15 +587,15 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
                     step="0.5"
                     value={settings.taxRate}
                     onChange={(e) => updateSetting('taxRate', Number(e.target.value))}
-                    className="w-full rounded-xl border border-stone-200 px-3 py-2 text-xs focus:border-amber-500 focus:outline-none"
+                    className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-amber-500 focus:outline-none"
                   />
                 </div>
               </div>
 
               {/* Physical Address & Contact */}
-              <div className="space-y-4 pt-4 border-t border-stone-100">
+              <div className="space-y-4 pt-4 border-t border-[#F1F5F9]">
                 <div>
-                  <label className="block text-xs font-semibold text-stone-700 mb-1">
+                  <label className="block text-xs font-semibold text-[#334155] mb-1">
                     Storefront Physical Address
                   </label>
                   <textarea
@@ -482,13 +603,13 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
                     value={settings.address || ''}
                     onChange={(e) => updateSetting('address', e.target.value)}
                     placeholder="Shop 4, Ground Floor, Indiranagar 100ft Road, Bengaluru, Karnataka"
-                    className="w-full rounded-xl border border-stone-200 px-3 py-2 text-xs focus:border-amber-500 focus:outline-none"
+                    className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-amber-500 focus:outline-none"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-semibold text-stone-700 mb-1">
+                    <label className="block text-xs font-semibold text-[#334155] mb-1">
                       Support Email
                     </label>
                     <input
@@ -496,11 +617,11 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
                       value={settings.contactEmail || ''}
                       onChange={(e) => updateSetting('contactEmail', e.target.value)}
                       placeholder="support@brewhauscafe.com"
-                      className="w-full rounded-xl border border-stone-200 px-3 py-2 text-xs focus:border-amber-500 focus:outline-none"
+                      className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-amber-500 focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-stone-700 mb-1">
+                    <label className="block text-xs font-semibold text-[#334155] mb-1">
                       Support Phone / WhatsApp
                     </label>
                     <input
@@ -508,7 +629,7 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
                       value={settings.contactPhone || ''}
                       onChange={(e) => updateSetting('contactPhone', e.target.value)}
                       placeholder="+91 98765 43210"
-                      className="w-full rounded-xl border border-stone-200 px-3 py-2 text-xs focus:border-amber-500 focus:outline-none"
+                      className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-amber-500 focus:outline-none"
                     />
                   </div>
                 </div>
@@ -518,31 +639,31 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
 
           {/* TAB 3: OPENING HOURS */}
           {activeTab === 'hours' && (
-            <div className="rounded-3xl border border-stone-200/90 bg-white p-6 shadow-xs space-y-6">
+            <div className="rounded-3xl border border-[#E5E7EB]/90 bg-white p-6 shadow-xs space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
                   <h3 className="font-display text-lg font-bold text-espresso-950">
                     Weekly Operating Hours
                   </h3>
-                  <p className="text-xs text-stone-500">
+                  <p className="text-xs text-[#64748B]">
                     Tables will only accept QR orders during operating hours.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={copyMondayToAll}
-                  className="rounded-xl border border-stone-200 bg-stone-50 px-3 py-1.5 text-xs font-semibold text-stone-700 hover:bg-stone-100 transition"
+                  className="rounded-xl border border-[#E5E7EB] bg-[#F8FAF9] px-3 py-1.5 text-xs font-semibold text-[#334155] hover:bg-[#F1F5F3] transition"
                 >
                   Copy Monday to All Days
                 </button>
               </div>
 
-              <div className="divide-y divide-stone-100">
+              <div className="divide-y divide-[#F1F5F9]">
                 {DAYS_OF_WEEK.map(({ key, label }) => {
                   const day = schedule[key] || { open: true, from: '09:00', to: '22:00' };
                   return (
                     <div key={key} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                      <div className="w-28 font-bold text-stone-800">
+                      <div className="w-28 font-bold text-[#111827]">
                         {label}
                       </div>
 
@@ -552,9 +673,9 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
                             type="checkbox"
                             checked={day.open}
                             onChange={(e) => handleScheduleChange(key, 'open', e.target.checked)}
-                            className="rounded border-stone-300 text-amber-600 focus:ring-amber-500"
+                            className="rounded border-[#D1D5DB] text-amber-600 focus:ring-amber-500"
                           />
-                          <span className={day.open ? 'font-semibold text-emerald-700' : 'text-stone-400'}>
+                          <span className={day.open ? 'font-semibold text-emerald-700' : 'text-[#94A3B8]'}>
                             {day.open ? 'Open' : 'Closed'}
                           </span>
                         </label>
@@ -565,14 +686,14 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
                               type="time"
                               value={day.from}
                               onChange={(e) => handleScheduleChange(key, 'from', e.target.value)}
-                              className="rounded-lg border border-stone-200 bg-white px-2 py-1 text-xs"
+                              className="rounded-lg border border-[#E5E7EB] bg-white px-2 py-1 text-xs"
                             />
-                            <span className="text-stone-400">to</span>
+                            <span className="text-[#94A3B8]">to</span>
                             <input
                               type="time"
                               value={day.to}
                               onChange={(e) => handleScheduleChange(key, 'to', e.target.value)}
-                              className="rounded-lg border border-stone-200 bg-white px-2 py-1 text-xs"
+                              className="rounded-lg border border-[#E5E7EB] bg-white px-2 py-1 text-xs"
                             />
                           </div>
                         )}
@@ -586,23 +707,23 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
 
           {/* TAB: TABLES & FLOOR PLAN */}
           {activeTab === 'tables' && (
-            <div className="rounded-3xl border border-stone-200/90 bg-white p-6 shadow-xs space-y-6">
+            <div className="rounded-3xl border border-[#E5E7EB]/90 bg-white p-6 shadow-xs space-y-6">
               <div>
                 <h3 className="font-display text-lg font-bold text-espresso-950">
                   Tables & Floor Plan Lifecycle
                 </h3>
-                <p className="text-xs text-stone-500">
+                <p className="text-xs text-[#64748B]">
                   Control how tables transition between Occupied, Cleaning, and Available states after customer checkout.
                 </p>
               </div>
 
               <div className="space-y-5">
-                <div className="rounded-2xl border border-stone-200 bg-stone-50/50 p-4 flex items-start justify-between gap-4">
+                <div className="rounded-2xl border border-[#E5E7EB] bg-[#F8FAF9] p-4 flex items-start justify-between gap-4">
                   <div className="space-y-0.5">
-                    <label className="text-xs font-bold text-stone-900 block">
+                    <label className="text-xs font-bold text-[#111827] block">
                       Enable Cleaning Step
                     </label>
-                    <p className="text-xs text-stone-500">
+                    <p className="text-xs text-[#64748B]">
                       When enabled, tables move to &quot;Cleaning&quot; after payment so staff can sanitize before new guests arrive.
                       If disabled, paid tables move immediately to &quot;Available&quot;.
                     </p>
@@ -619,16 +740,16 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
                       }}
                       className="sr-only peer"
                     />
-                    <div className="w-11 h-6 bg-stone-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-stone-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+                    <div className="w-11 h-6 bg-stone-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-[#D1D5DB] after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
                   </label>
                 </div>
 
-                <div className="rounded-2xl border border-stone-200 bg-stone-50/50 p-4 space-y-2">
+                <div className="rounded-2xl border border-[#E5E7EB] bg-[#F8FAF9] p-4 space-y-2">
                   <div>
-                    <label className="text-xs font-bold text-stone-900 block">
+                    <label className="text-xs font-bold text-[#111827] block">
                       Auto-Release Table (Minutes)
                     </label>
-                    <p className="text-xs text-stone-500">
+                    <p className="text-xs text-[#64748B]">
                       Automatically free a table from &quot;Cleaning&quot; to &quot;Available&quot; N minutes after payment.
                       Set to 0 to disable auto-release and require manual staff clearance.
                     </p>
@@ -646,9 +767,9 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
                           autoReleaseMinutes: val,
                         });
                       }}
-                      className="w-28 rounded-xl border border-stone-200 bg-white px-3 py-2 text-xs font-semibold focus:border-amber-500 focus:outline-none"
+                      className="w-28 rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs font-semibold focus:border-amber-500 focus:outline-none"
                     />
-                    <span className="text-xs font-medium text-stone-500">minutes after payment (default: 5 min)</span>
+                    <span className="text-xs font-medium text-[#64748B]">minutes after payment (default: 5 min)</span>
                   </div>
                 </div>
               </div>
@@ -657,34 +778,86 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
 
           {/* TAB 4: PAYMENT GATEWAY (RAZORPAY) */}
           {activeTab === 'payments' && (
-            <div className="rounded-3xl border border-stone-200/90 bg-white p-6 shadow-xs space-y-6">
+            <div className="rounded-3xl border border-[#E5E7EB]/90 bg-white p-6 shadow-xs space-y-6">
               <div>
                 <h3 className="font-display text-lg font-bold text-espresso-950">
                   Razorpay Payment Gateway Setup
                 </h3>
-                <p className="text-xs text-stone-500">
+                <p className="text-xs text-[#64748B]">
                   Enable instant UPI, Google Pay, PhonePe, Paytm, and credit cards directly into your café bank account.
                 </p>
               </div>
 
               {payment.configured ? (
-                <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-200 text-emerald-900">
-                      <ShieldCheck size={20} />
-                    </span>
-                    <div>
-                      <p className="font-bold text-xs text-emerald-950">Razorpay Integration Active</p>
-                      <p className="text-[11px] text-emerald-700 font-mono">Key ID: {payment.keyId}</p>
+                <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-200 text-emerald-900">
+                        <ShieldCheck size={20} />
+                      </span>
+                      <div>
+                        <p className="font-bold text-xs text-emerald-950">Razorpay Integration Active</p>
+                        <p className="text-[11px] text-emerald-700 font-mono">Key ID: {payment.savedKeyId || payment.keyId}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingCredentials((prev) => !prev);
+                          setPayment((cur) => ({ ...cur, keySecret: '', webhookSecret: '' }));
+                        }}
+                        className="rounded-xl border border-emerald-300 bg-white px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-50 transition"
+                      >
+                        {editingCredentials ? 'Cancel Update' : 'Update Credentials'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDisconnect(true)}
+                        className="rounded-xl border border-rose-200 bg-white px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 transition"
+                      >
+                        Disconnect
+                      </button>
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setPayment((cur) => ({ ...cur, clear: true, configured: false }))}
-                    className="rounded-xl border border-rose-200 bg-white px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 transition"
-                  >
-                    Disconnect
-                  </button>
+
+                  {!editingCredentials && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-emerald-200/80 text-xs">
+                      <div className="rounded-xl bg-white/80 px-3 py-2 border border-emerald-100">
+                        <span className="block text-[10px] font-bold uppercase tracking-wide text-emerald-800">Razorpay Key Secret</span>
+                        <span className="font-mono text-emerald-950">••••••••••••••••••••••••</span>
+                      </div>
+                      <div className="rounded-xl bg-white/80 px-3 py-2 border border-emerald-100">
+                        <span className="block text-[10px] font-bold uppercase tracking-wide text-emerald-800">Webhook Secret</span>
+                        <span className="font-mono text-emerald-950">••••••••••••••••••••••••</span>
+                      </div>
+                    </div>
+                  )}
+
+                  {confirmDisconnect && (
+                    <div className="rounded-xl border border-rose-200 bg-rose-50 p-3 flex flex-wrap items-center justify-between gap-3">
+                      <p className="text-xs font-semibold text-rose-900">
+                        Disconnect Razorpay? Online UPI/card checkout will revert to Cash until reconfigured.
+                      </p>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDisconnect(false)}
+                          className="rounded-lg border border-stone-200 bg-white px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="button"
+                          onClick={disconnectPaymentGateway}
+                          disabled={saving}
+                          className="rounded-lg bg-rose-600 px-3 py-1 text-xs font-bold text-white hover:bg-rose-700 disabled:opacity-60"
+                        >
+                          Confirm Disconnect
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               ) : (
                 <div className="rounded-2xl border border-amber-200 bg-amber-50/60 p-4">
@@ -694,73 +867,83 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
                 </div>
               )}
 
-              <div className="space-y-4 pt-2">
-                <div>
-                  <label className="block text-xs font-semibold text-stone-700 mb-1">
-                    Razorpay Key ID (rzp_live_...)
-                  </label>
-                  <input
-                    type="text"
-                    value={payment.keyId}
-                    onChange={(e) => {
-                      setPayment((cur) => ({ ...cur, keyId: e.target.value, clear: false }));
-                      setIsDirty(true);
-                    }}
-                    placeholder="rzp_live_xxxxxxxxxxxxxxxx"
-                    className="w-full rounded-xl border border-stone-200 px-3 py-2 text-xs font-mono focus:border-amber-500 focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-stone-700 mb-1">
-                    Razorpay Key Secret
-                  </label>
-                  <div className="relative">
+              {(!payment.configured || editingCredentials) && (
+                <div className="space-y-4 pt-2">
+                  <div>
+                    <label className="block text-xs font-semibold text-[#334155] mb-1">
+                      Razorpay Key ID (rzp_test_... or rzp_live_...)
+                    </label>
                     <input
-                      type={showKeySecret ? 'text' : 'password'}
-                      value={payment.keySecret}
+                      type="text"
+                      value={payment.keyId}
                       onChange={(e) => {
-                        setPayment((cur) => ({ ...cur, keySecret: e.target.value, clear: false }));
+                        setPayment((cur) => ({ ...cur, keyId: e.target.value }));
                         setIsDirty(true);
                       }}
-                      placeholder="••••••••••••••••••••••••"
-                      className="w-full rounded-xl border border-stone-200 px-3 py-2 text-xs font-mono focus:border-amber-500 focus:outline-none pr-9"
+                      placeholder="rzp_live_xxxxxxxxxxxxxxxx"
+                      className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs font-mono focus:border-amber-500 focus:outline-none"
                     />
-                    <button
-                      type="button"
-                      onClick={() => setShowKeySecret(!showKeySecret)}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700"
-                    >
-                      {showKeySecret ? <EyeOff size={15} /> : <Eye size={15} />}
-                    </button>
                   </div>
-                </div>
 
-                <div>
-                  <label className="block text-xs font-semibold text-stone-700 mb-1">
-                    Webhook Secret
-                  </label>
-                  <div className="relative">
-                    <input
-                      type={showWebhookSecret ? 'text' : 'password'}
-                      value={payment.webhookSecret}
-                      onChange={(e) => {
-                        setPayment((cur) => ({ ...cur, webhookSecret: e.target.value, clear: false }));
-                        setIsDirty(true);
-                      }}
-                      placeholder="••••••••••••••••••••••••"
-                      className="w-full rounded-xl border border-stone-200 px-3 py-2 text-xs font-mono focus:border-amber-500 focus:outline-none pr-9"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowWebhookSecret(!showWebhookSecret)}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700"
-                    >
-                      {showWebhookSecret ? <EyeOff size={15} /> : <Eye size={15} />}
-                    </button>
+                  <div>
+                    <label className="block text-xs font-semibold text-[#334155] mb-1">
+                      Razorpay Key Secret
+                    </label>
+                    <div className="relative">
+                      <input
+                        type={showKeySecret ? 'text' : 'password'}
+                        value={payment.keySecret}
+                        onChange={(e) => {
+                          setPayment((cur) => ({ ...cur, keySecret: e.target.value }));
+                          setIsDirty(true);
+                        }}
+                        placeholder={
+                          payment.configured && payment.keyId.trim() === payment.savedKeyId
+                            ? 'Leave blank to keep existing configured Key Secret'
+                            : 'Enter Razorpay Key Secret'
+                        }
+                        className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs font-mono focus:border-amber-500 focus:outline-none pr-9"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowKeySecret(!showKeySecret)}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#334155]"
+                      >
+                        {showKeySecret ? <EyeOff size={15} /> : <Eye size={15} />}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-[#334155] mb-1">
+                      Webhook Secret
+                    </label>
+                    <div className="relative">
+                      <input
+                        type={showWebhookSecret ? 'text' : 'password'}
+                        value={payment.webhookSecret}
+                        onChange={(e) => {
+                          setPayment((cur) => ({ ...cur, webhookSecret: e.target.value }));
+                          setIsDirty(true);
+                        }}
+                        placeholder={
+                          payment.configured && payment.keyId.trim() === payment.savedKeyId
+                            ? 'Leave blank to keep existing configured Webhook Secret'
+                            : 'Enter Razorpay Webhook Secret'
+                        }
+                        className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs font-mono focus:border-amber-500 focus:outline-none pr-9"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowWebhookSecret(!showWebhookSecret)}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-[#334155]"
+                      >
+                        {showWebhookSecret ? <EyeOff size={15} /> : <Eye size={15} />}
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </div>
+              )}
             </div>
           )}
 
@@ -813,36 +996,50 @@ export default function TenantSettingsPage({ defaultTab = 'brand' }) {
       </div>
 
       {/* Sticky Bottom Save Bar with Dirty State & Ctrl+S indicator */}
-      <div className="fixed bottom-16 md:bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-stone-200/90 py-2.5 sm:py-3.5 px-3 sm:px-6 shadow-lg">
-        <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2 text-xs text-stone-500">
-            {isDirty ? (
-              <span className="flex items-center gap-1.5 text-amber-700 font-semibold">
-                <span className="h-2 w-2 rounded-full bg-amber-500 animate-pulse" />
-                Unsaved changes
-              </span>
-            ) : (
-              <span className="flex items-center gap-1.5 text-emerald-700 font-semibold">
-                <CheckCircle2 size={14} />
-                All changes saved
-              </span>
-            )}
-            <span className="hidden sm:inline text-stone-400">· Shortcut: Press Ctrl+S to save</span>
-          </div>
+      {activeTab !== 'qr' && (activeTab !== 'payments' || !payment.configured || editingCredentials) && (
+        <div className="fixed bottom-16 md:bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E5E7EB]/90 py-2.5 sm:py-3.5 px-3 sm:px-6 shadow-lg">
+          <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
+            <div className="flex items-center gap-2 text-xs text-[#64748B]">
+              {(activeTab === 'brand' ? brandDirty : isDirty) ? (
+                <span className="flex items-center gap-1.5 text-amber-700 font-semibold">
+                  <span className="h-2 w-2 rounded-full bg-amber-500 animate-pulse" />
+                  Unsaved changes
+                </span>
+              ) : (
+                <span className="flex items-center gap-1.5 text-emerald-700 font-semibold">
+                  <CheckCircle2 size={14} />
+                  All changes saved
+                </span>
+              )}
+              <span className="hidden sm:inline text-[#94A3B8]">· Shortcut: Press Ctrl+S to save</span>
+            </div>
 
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={save}
-              disabled={saving}
-              className="btn-primary rounded-xl px-6 py-2.5 text-xs font-bold shadow-md flex items-center gap-2"
-            >
-              {saving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
-              <span>{saving ? 'Saving...' : 'Save Settings'}</span>
-            </button>
+            <div className="flex items-center gap-3">
+              {activeTab === 'brand' ? (
+                <button
+                  type="submit"
+                  form="appearance-branding-form"
+                  disabled={brandSaving}
+                  className="btn-primary rounded-xl px-6 py-2.5 text-xs font-bold shadow-md flex items-center gap-2"
+                >
+                  {brandSaving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
+                  <span>{brandSaving ? 'Saving...' : 'Save Settings'}</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleTabSave}
+                  disabled={saving}
+                  className="btn-primary rounded-xl px-6 py-2.5 text-xs font-bold shadow-md flex items-center gap-2"
+                >
+                  {saving ? <Loader2 size={14} className="animate-spin" /> : <Save size={14} />}
+                  <span>{saving ? 'Saving...' : 'Save Settings'}</span>
+                </button>
+              )}
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

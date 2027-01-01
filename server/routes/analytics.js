@@ -68,9 +68,10 @@ router.get('/exports/sales.csv', protect, ownerOrManager, async (req, res) => {
       order.tax,
       order.total,
     ]);
+    const tenantSlug = String(req.tenant?.slug || 'cafe').replace(/[^a-z0-9-_]/gi, '-').toLowerCase();
     res.set({
       'Content-Type': 'text/csv; charset=utf-8',
-      'Content-Disposition': `attachment; filename="brewhaus-sales-${range.from.toISOString().slice(0, 10)}.csv"`,
+      'Content-Disposition': `attachment; filename="${tenantSlug}-sales-${range.from.toISOString().slice(0, 10)}.csv"`,
     });
     return res.send([headers, ...rows].map((row) => row.map(csvCell).join(',')).join('\r\n'));
   } catch (error) {
@@ -129,9 +130,10 @@ router.get('/reports/gst', protect, ownerOrManager, async (req, res) => {
       invoiceValue: Number((rawTotals.invoiceValue || 0).toFixed(2)),
     };
 
+    const gstRate = Number(req.tenant?.settings?.taxRate ?? 5);
     return res.json({
       range,
-      gstRate: 5,
+      gstRate,
       totals,
       orders: paginatedOrders.map((order) => ({
         orderNumber: order.orderNumber,
@@ -156,11 +158,13 @@ router.get('/reports/gst.csv', protect, ownerOrManager, async (req, res) => {
     const range = resolveReportRange(req.query);
     if (!range) return res.status(400).json({ error: 'Provide a valid date range of at most 366 days.' });
     const orders = await loadPaidOrders(range, req.query.branchId);
+    const tenantGstin = req.tenant?.settings?.gstNumber || req.tenant?.settings?.gstSettings?.gstin || process.env.GSTIN || '';
+    const tenantSlug = String(req.tenant?.slug || 'cafe').replace(/[^a-z0-9-_]/gi, '-').toLowerCase();
     const headers = ['Invoice', 'Date', 'GSTIN', 'Taxable Value', 'CGST 2.5%', 'SGST 2.5%', 'Total GST', 'Invoice Value'];
     const rows = orders.map((order) => [
       order.orderNumber,
       order.createdAt.toISOString(),
-      process.env.GSTIN || '',
+      tenantGstin,
       Number((order.subtotal - (order.discount || 0)).toFixed(2)),
       Number((order.tax / 2).toFixed(2)),
       Number((order.tax - Number((order.tax / 2).toFixed(2))).toFixed(2)),
@@ -169,7 +173,7 @@ router.get('/reports/gst.csv', protect, ownerOrManager, async (req, res) => {
     ]);
     res.set({
       'Content-Type': 'text/csv; charset=utf-8',
-      'Content-Disposition': `attachment; filename="brewhaus-gst-${range.from.toISOString().slice(0, 10)}.csv"`,
+      'Content-Disposition': `attachment; filename="${tenantSlug}-gst-${range.from.toISOString().slice(0, 10)}.csv"`,
     });
     return res.send([headers, ...rows].map((row) => row.map(csvCell).join(',')).join('\r\n'));
   } catch (error) {
@@ -779,8 +783,9 @@ router.get('/reports/sales.xlsx', protect, ownerOrManager, async (req, res) => {
       column.width = Math.max(15, Math.min(40, (column.width || 15)));
     });
 
+    const tenantSlug = String(req.tenant?.slug || 'cafe').replace(/[^a-z0-9-_]/gi, '-').toLowerCase();
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-    res.setHeader('Content-Disposition', `attachment; filename="brewhaus-sales-${range.from.toISOString().slice(0, 10)}.xlsx"`);
+    res.setHeader('Content-Disposition', `attachment; filename="${tenantSlug}-sales-${range.from.toISOString().slice(0, 10)}.xlsx"`);
 
     await workbook.xlsx.write(res);
     res.end();

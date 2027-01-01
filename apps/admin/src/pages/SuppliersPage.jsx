@@ -158,7 +158,7 @@ export default function SuppliersPage() {
             <button
               type="button"
               onClick={fetchSuppliers}
-              className="p-2 rounded-xl border border-stone-200 bg-white text-stone-600 hover:bg-stone-50 transition"
+              className="p-2 rounded-xl border border-[#E5E7EB] bg-white text-[#64748B] hover:bg-[#F8FAF9] transition"
               title="Refresh suppliers"
             >
               <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
@@ -168,7 +168,7 @@ export default function SuppliersPage() {
       />
 
       {/* Search Bar */}
-      <div className="rounded-2xl border border-stone-200/80 bg-white p-3.5 shadow-xs">
+      <div className="rounded-2xl border border-[#E5E7EB]/80 bg-white p-3.5 shadow-xs">
         <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 max-w-md">
           <div className="flex-1">
             <SearchInput
@@ -180,7 +180,7 @@ export default function SuppliersPage() {
           </div>
           <button
             type="submit"
-            className="rounded-xl bg-[#0F3D2E] hover:bg-[#16503D] px-4 py-2.5 text-xs font-semibold text-white transition shadow-xs"
+            className="rounded-xl bg-[#047857] hover:bg-[#16503D] px-4 py-2.5 text-xs font-semibold text-white transition shadow-xs"
           >
             Search
           </button>
@@ -191,7 +191,7 @@ export default function SuppliersPage() {
       {loading ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-44 animate-pulse rounded-3xl bg-stone-100 border border-stone-200/60" />
+            <div key={i} className="h-44 animate-pulse rounded-3xl bg-[#F1F5F3] border border-[#E5E7EB]/60" />
           ))}
         </div>
       ) : suppliers.length === 0 ? (
@@ -207,20 +207,20 @@ export default function SuppliersPage() {
           {suppliers.map((sup) => (
             <div
               key={sup._id}
-              className="flex flex-col justify-between rounded-3xl border border-stone-200/90 bg-white p-5 shadow-xs hover:shadow-md transition duration-200"
+              className="flex flex-col justify-between rounded-3xl border border-[#E5E7EB]/90 bg-white p-5 shadow-xs hover:shadow-md transition duration-200"
             >
               <div>
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 font-display text-base font-bold text-[#0F3D2E] border border-emerald-200/60">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-100 font-display text-base font-bold text-[#047857] border border-emerald-200/60">
                       {sup.name.charAt(0).toUpperCase()}
                     </div>
                     <div>
-                      <h3 className="font-display text-base font-bold text-stone-900 truncate">
+                      <h3 className="font-display text-base font-bold text-[#111827] truncate">
                         {sup.name}
                       </h3>
                       {sup.contactPerson && (
-                        <p className="text-xs text-stone-500">{sup.contactPerson}</p>
+                        <p className="text-xs text-[#64748B]">{sup.contactPerson}</p>
                       )}
                     </div>
                   </div>
@@ -231,43 +231,43 @@ export default function SuppliersPage() {
                 </div>
 
                 {/* Contact and tax details */}
-                <div className="mt-4 space-y-1.5 text-xs text-stone-600">
+                <div className="mt-4 space-y-1.5 text-xs text-[#64748B]">
                   {sup.phone && (
                     <div className="flex items-center gap-2">
-                      <Phone size={13} className="text-stone-400 shrink-0" />
+                      <Phone size={13} className="text-[#94A3B8] shrink-0" />
                       <span className="font-mono">{sup.phone}</span>
                     </div>
                   )}
                   {sup.email && (
                     <div className="flex items-center gap-2">
-                      <Mail size={13} className="text-stone-400 shrink-0" />
+                      <Mail size={13} className="text-[#94A3B8] shrink-0" />
                       <span className="truncate">{sup.email}</span>
                     </div>
                   )}
                   {sup.gstin && (
-                    <div className="flex items-center gap-2 text-[11px] font-mono text-stone-500">
-                      <Building size={13} className="text-stone-400 shrink-0" />
+                    <div className="flex items-center gap-2 text-[11px] font-mono text-[#64748B]">
+                      <Building size={13} className="text-[#94A3B8] shrink-0" />
                       <span>GSTIN: {sup.gstin}</span>
                     </div>
                   )}
                   {sup.address && (
-                    <div className="flex items-center gap-2 text-[11px] text-stone-500">
-                      <MapPin size={13} className="text-stone-400 shrink-0" />
+                    <div className="flex items-center gap-2 text-[11px] text-[#64748B]">
+                      <MapPin size={13} className="text-[#94A3B8] shrink-0" />
                       <span className="truncate">{sup.address}</span>
                     </div>
                   )}
                 </div>
 
                 {sup.notes && (
-                  <p className="mt-2 text-[11px] text-stone-500 italic bg-stone-50 p-2 rounded-xl border border-stone-100">
+                  <p className="mt-2 text-[11px] text-[#64748B] italic bg-[#F8FAF9] p-2 rounded-xl border border-[#F1F5F9]">
                     "{sup.notes}"
                   </p>
                 )}
               </div>
 
               {/* Footer */}
-              <div className="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between text-xs">
-                <span className="text-[11px] font-bold text-stone-400 uppercase tracking-wider">
+              <div className="mt-4 pt-3 border-t border-[#F1F5F9] flex items-center justify-between text-xs">
+                <span className="text-[11px] font-bold text-[#94A3B8] uppercase tracking-wider">
                   {sup.paymentTerms ? sup.paymentTerms.replace('_', ' ').toUpperCase() : 'NET 30'}
                 </span>
 
@@ -275,7 +275,7 @@ export default function SuppliersPage() {
                   <button
                     type="button"
                     onClick={() => handleEditClick(sup)}
-                    className="rounded-lg p-1.5 text-stone-500 hover:text-stone-800 hover:bg-stone-100 transition"
+                    className="rounded-lg p-1.5 text-[#64748B] hover:text-[#111827] hover:bg-[#F1F5F3] transition"
                     title="Edit Supplier"
                   >
                     <Edit size={14} />
@@ -306,7 +306,7 @@ export default function SuppliersPage() {
             <button
               type="button"
               onClick={() => setShowDrawer(false)}
-              className="rounded-xl border border-stone-200 px-4 py-2 text-xs font-semibold text-stone-600 hover:bg-stone-50"
+              className="rounded-xl border border-[#E5E7EB] px-4 py-2 text-xs font-semibold text-[#64748B] hover:bg-[#F8FAF9]"
             >
               Cancel
             </button>
@@ -323,7 +323,7 @@ export default function SuppliersPage() {
       >
         <form onSubmit={handleSaveSupplier} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-stone-700 mb-1">
+            <label className="block text-xs font-semibold text-[#334155] mb-1">
               Vendor / Business Name *
             </label>
             <input
@@ -332,13 +332,13 @@ export default function SuppliersPage() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Blue Tokai Roasters, Amul Dairy Supply..."
-              className="w-full rounded-xl border border-stone-200 px-3 py-2 text-xs focus:border-[#0F3D2E] focus:ring-1 focus:ring-[#0F3D2E] focus:outline-none"
+              className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-stone-700 mb-1">
+              <label className="block text-xs font-semibold text-[#334155] mb-1">
                 Contact Person
               </label>
               <input
@@ -346,11 +346,11 @@ export default function SuppliersPage() {
                 value={contactPerson}
                 onChange={(e) => setContactPerson(e.target.value)}
                 placeholder="Manager / Rep"
-                className="w-full rounded-xl border border-stone-200 px-3 py-2 text-xs focus:border-[#0F3D2E] focus:ring-1 focus:ring-[#0F3D2E] focus:outline-none"
+                className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-stone-700 mb-1">
+              <label className="block text-xs font-semibold text-[#334155] mb-1">
                 Phone Number
               </label>
               <input
@@ -358,14 +358,14 @@ export default function SuppliersPage() {
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="+91 98765 43210"
-                className="w-full rounded-xl border border-stone-200 px-3 py-2 text-xs focus:border-[#0F3D2E] focus:ring-1 focus:ring-[#0F3D2E] focus:outline-none"
+                className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-stone-700 mb-1">
+              <label className="block text-xs font-semibold text-[#334155] mb-1">
                 Email
               </label>
               <input
@@ -373,11 +373,11 @@ export default function SuppliersPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="orders@vendor.com"
-                className="w-full rounded-xl border border-stone-200 px-3 py-2 text-xs focus:border-[#0F3D2E] focus:ring-1 focus:ring-[#0F3D2E] focus:outline-none"
+                className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-stone-700 mb-1">
+              <label className="block text-xs font-semibold text-[#334155] mb-1">
                 GSTIN
               </label>
               <input
@@ -385,19 +385,19 @@ export default function SuppliersPage() {
                 value={gstin}
                 onChange={(e) => setGstin(e.target.value.toUpperCase())}
                 placeholder="24ABCDE1234F1Z5"
-                className="w-full rounded-xl border border-stone-200 px-3 py-2 text-xs font-mono uppercase focus:border-[#0F3D2E] focus:ring-1 focus:ring-[#0F3D2E] focus:outline-none"
+                className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs font-mono uppercase focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-stone-700 mb-1">
+            <label className="block text-xs font-semibold text-[#334155] mb-1">
               Payment Terms
             </label>
             <select
               value={paymentTerms}
               onChange={(e) => setPaymentTerms(e.target.value)}
-              className="w-full rounded-xl border border-stone-200 px-3 py-2 text-xs focus:border-[#0F3D2E] focus:ring-1 focus:ring-[#0F3D2E] focus:outline-none"
+              className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none"
             >
               <option value="immediate">Immediate / Cash on Delivery</option>
               <option value="net_15">Net 15 Days</option>
@@ -407,7 +407,7 @@ export default function SuppliersPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-stone-700 mb-1">
+            <label className="block text-xs font-semibold text-[#334155] mb-1">
               Delivery / Warehouse Address
             </label>
             <textarea
@@ -415,12 +415,12 @@ export default function SuppliersPage() {
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               placeholder="Warehouse address, city, pin code..."
-              className="w-full rounded-xl border border-stone-200 px-3 py-2 text-xs focus:border-[#0F3D2E] focus:ring-1 focus:ring-[#0F3D2E] focus:outline-none"
+              className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-stone-700 mb-1">
+            <label className="block text-xs font-semibold text-[#334155] mb-1">
               Internal Procurement Notes
             </label>
             <input
@@ -428,7 +428,7 @@ export default function SuppliersPage() {
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Deliveries before 9 AM on Tuesdays"
-              className="w-full rounded-xl border border-stone-200 px-3 py-2 text-xs focus:border-[#0F3D2E] focus:ring-1 focus:ring-[#0F3D2E] focus:outline-none"
+              className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none"
             />
           </div>
         </form>

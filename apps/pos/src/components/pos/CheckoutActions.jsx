@@ -14,16 +14,17 @@ export default function CheckoutActions({
   onSendToKitchen,
   onHoldOrder,
 }) {
+  const isDisabled = cartEmpty || processing;
+
   return (
     <div className="space-y-2.5">
-      {/* Primary Actions Row: PAY NOW (Mint) + Charge ₹X.XX → (Emerald) */}
+      {/* Primary Actions Row: PAY NOW (Soft Theme) + Charge (Primary Theme) */}
       <div className="flex items-stretch gap-2">
         <button
           type="button"
           onClick={onPrimaryCharge}
-          disabled={cartEmpty || processing}
-          style={{ backgroundColor: 'var(--soft-bg)', color: 'var(--soft-text)', borderColor: 'var(--border)' }}
-          className="inline-flex shrink-0 items-center justify-center rounded-xl border px-3.5 py-3 text-xs font-extrabold uppercase tracking-wider transition-all duration-200 hover:opacity-90 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer"
+          disabled={isDisabled}
+          className="inline-flex shrink-0 items-center justify-center rounded-xl border border-[var(--color-primary-border)] bg-[var(--color-primary-soft)] px-3.5 py-3 text-xs font-bold uppercase tracking-wider text-[var(--color-primary)] transition-all duration-150 hover:brightness-95 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-[var(--button-disabled-background,#F1F5F9)] disabled:text-[var(--color-text-secondary,#64748B)] disabled:border-[var(--color-border,#E5E7EB)] cursor-pointer"
         >
           PAY NOW
         </button>
@@ -31,9 +32,8 @@ export default function CheckoutActions({
         <button
           type="button"
           onClick={onPrimaryCharge}
-          disabled={cartEmpty || processing}
-          style={{ backgroundColor: 'var(--primary)', color: 'var(--primary-foreground)' }}
-          className="flex flex-1 min-h-[48px] items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-extrabold shadow-xs transition-all duration-200 hover:opacity-95 hover:shadow-sm active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer"
+          disabled={isDisabled}
+          className="flex flex-1 min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] px-4 py-3 text-sm font-bold text-[var(--color-primary-foreground,#FFFFFF)] shadow-xs transition-colors duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-[var(--button-disabled-background,#F1F5F9)] disabled:text-[var(--color-text-secondary,#64748B)] disabled:shadow-none cursor-pointer"
         >
           {processing ? (
             <>
@@ -51,7 +51,7 @@ export default function CheckoutActions({
       {/* 4 Payment Method Buttons */}
       <PaymentMethods
         selectedMethod={selectedPaymentMethod}
-        disabled={cartEmpty || processing}
+        disabled={isDisabled}
         onSelectAndTrigger={onSelectPaymentMethod}
       />
 
@@ -61,10 +61,10 @@ export default function CheckoutActions({
           <button
             type="button"
             onClick={onSendToKitchen}
-            disabled={cartEmpty || processing}
-            className="flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-[#087443]/35 bg-[#ECFDF5] px-3 py-2 text-xs font-bold text-[#064E35] transition-all duration-200 hover:border-[#064E35] hover:bg-[#DCFCE7] disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer"
+            disabled={isDisabled}
+            className="flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-[var(--color-primary-border)] bg-[var(--color-surface,#FFFFFF)] px-3 py-2 text-xs font-semibold text-[var(--color-primary)] transition-colors duration-150 hover:bg-[var(--color-primary-soft)] hover:border-[var(--color-primary)] disabled:cursor-not-allowed disabled:bg-[var(--button-disabled-background,#F1F5F9)] disabled:text-[var(--color-text-secondary,#64748B)] disabled:border-[var(--color-border,#E5E7EB)] cursor-pointer"
           >
-            <ChefHat size={15} className="text-[#087443]" />
+            <ChefHat size={15} className={isDisabled ? 'text-[var(--color-text-secondary,#64748B)]' : 'text-[var(--color-primary)]'} />
             <span>Send to Kitchen</span>
           </button>
         )}
@@ -72,12 +72,12 @@ export default function CheckoutActions({
         <button
           type="button"
           onClick={onHoldOrder}
-          disabled={cartEmpty || processing}
-          className={`flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-[#DCE8DF] bg-[#F4F8F5] px-3 py-2 text-xs font-bold text-[#102A20] transition-all duration-200 hover:border-[#087443]/40 hover:bg-[#DCFCE7]/50 hover:text-[#064E35] disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer ${
+          disabled={isDisabled}
+          className={`flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-[var(--color-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)] px-3 py-2 text-xs font-semibold text-[var(--color-text-primary,#111827)] transition-colors duration-150 hover:border-[var(--color-primary-border)] hover:bg-[var(--color-primary-soft)] hover:text-[var(--color-primary)] disabled:cursor-not-allowed disabled:bg-[var(--button-disabled-background,#F1F5F9)] disabled:text-[var(--color-text-secondary,#64748B)] disabled:border-[var(--color-border,#E5E7EB)] cursor-pointer ${
             onSendToKitchen ? '' : 'col-span-2'
           }`}
         >
-          <PauseCircle size={15} className="text-[#087443]" />
+          <PauseCircle size={15} className={isDisabled ? 'text-[var(--color-text-secondary,#64748B)]' : 'text-[var(--color-primary)]'} />
           <span>Hold Order</span>
         </button>
       </div>

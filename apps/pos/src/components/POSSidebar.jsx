@@ -12,9 +12,9 @@ import {
   ChevronLeft,
   ChevronRight,
 } from 'lucide-react';
+import POSNavItem, { POS_NAV_ROUTES } from './pos/POSNavItem';
 
 export default function POSSidebar({
-  activeNav = 'counter',
   onSelectNav,
   heldOrdersCount = 0,
   isOnline = true,
@@ -29,20 +29,21 @@ export default function POSSidebar({
   }, []);
 
   const navItems = [
-    { id: 'counter', label: 'Counter', icon: Zap },
-    { id: 'dine_in', label: 'Dine-in', icon: UtensilsCrossed },
-    { id: 'takeaway', label: 'Takeaway', icon: ShoppingBag },
-    { id: 'delivery', label: 'Delivery', icon: Bike },
+    { id: 'counter', to: POS_NAV_ROUTES.counter, label: 'Counter', icon: Zap },
+    { id: 'dine_in', to: POS_NAV_ROUTES.dine_in, label: 'Dine-in', icon: UtensilsCrossed },
+    { id: 'takeaway', to: POS_NAV_ROUTES.takeaway, label: 'Takeaway', icon: ShoppingBag },
+    { id: 'delivery', to: POS_NAV_ROUTES.delivery, label: 'Delivery', icon: Bike },
     {
       id: 'orders',
+      to: POS_NAV_ROUTES.orders,
       label: 'Orders',
       icon: Receipt,
       badge: heldOrdersCount > 0 ? heldOrdersCount : null,
     },
-    { id: 'customers', label: 'Customers', icon: Users },
-    { id: 'tables', label: 'Tables & Floor', icon: LayoutGrid },
-    { id: 'reports', label: 'Reports', icon: BarChart3 },
-    { id: 'settings', label: 'Settings', icon: Settings },
+    { id: 'customers', to: POS_NAV_ROUTES.customers, label: 'Customers', icon: Users },
+    { id: 'tables', to: POS_NAV_ROUTES.tables, label: 'Tables & Floor', icon: LayoutGrid },
+    { id: 'reports', to: POS_NAV_ROUTES.reports, label: 'Reports', icon: BarChart3 },
+    { id: 'settings', to: POS_NAV_ROUTES.settings, label: 'Settings', icon: Settings },
   ];
 
   const formattedTime = currentTime.toLocaleTimeString([], {
@@ -57,120 +58,65 @@ export default function POSSidebar({
 
   return (
     <aside
-      style={{ backgroundColor: 'var(--sidebar-bg)', borderColor: 'var(--sidebar-border)' }}
-      className={`h-full border-r flex flex-col justify-between select-none shrink-0 transition-all duration-200 z-20 ${
-        isCollapsed ? 'w-[70px]' : 'w-[210px]'
+      className={`h-full bg-[var(--sidebar-background,#FFFFFF)] border-r border-[var(--color-border,#E5E7EB)] flex flex-col justify-between select-none shrink-0 transition-all duration-200 z-20 ${
+        isCollapsed ? 'w-[70px]' : 'w-[216px]'
       }`}
     >
       {/* Navigation Items */}
-      <div className="p-2.5 space-y-1 overflow-y-auto sidebar-scrollbar flex-1">
+      <nav aria-label="POS Operations Navigation" className="p-2.5 space-y-1 overflow-y-auto sidebar-scrollbar flex-1">
         {!isCollapsed && (
-          <div style={{ color: 'var(--sidebar-text-muted)' }} className="px-3 py-2 text-[10px] font-bold uppercase tracking-wider">
+          <div className="px-3.5 py-2 text-[10.5px] font-bold uppercase tracking-wider text-[var(--color-text-secondary,#64748B)]">
             POS Operations
           </div>
         )}
 
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          const isActive = activeNav === item.id;
+        {navItems.map((item) => (
+          <POSNavItem
+            key={item.id}
+            id={item.id}
+            to={item.to}
+            label={item.label}
+            icon={item.icon}
+            badge={item.badge}
+            isCollapsed={isCollapsed}
+            onSelect={onSelectNav}
+          />
+        ))}
+      </nav>
 
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => onSelectNav(item.id)}
-              title={isCollapsed ? item.label : undefined}
-              style={
-                isActive
-                  ? { backgroundColor: 'var(--sidebar-active-bg)', color: 'var(--sidebar-active-text)' }
-                  : { color: 'var(--sidebar-text-muted)' }
-              }
-              className={`group relative w-full flex items-center rounded-xl transition-all duration-200 touch-press text-left cursor-pointer ${
-                isCollapsed
-                  ? 'justify-center p-3'
-                  : 'gap-3 px-3 py-2.5 min-h-[42px]'
-              } ${
-                isActive
-                  ? 'shadow-xs font-bold'
-                  : 'hover:text-white hover:bg-white/10 font-medium'
-              }`}
-            >
-              {isActive && (
-                <span
-                  style={{ backgroundColor: 'var(--sidebar-active-border)' }}
-                  className="absolute left-0 top-2 bottom-2 w-1 rounded-r-full"
-                />
-              )}
-
-              <Icon
-                size={18}
-                style={isActive ? { color: 'var(--sidebar-active-text)' } : undefined}
-                className={`shrink-0 transition-colors ${
-                  isActive ? '' : 'opacity-80 group-hover:text-white group-hover:opacity-100'
-                }`}
-              />
-
-              {!isCollapsed && (
-                <span className="text-xs sm:text-sm truncate flex-1">
-                  {item.label}
-                </span>
-              )}
-
-              {item.badge !== null && item.badge !== undefined && (
-                <span
-                  style={isActive ? { backgroundColor: 'var(--primary)', color: 'var(--primary-foreground)' } : undefined}
-                  className={`text-[10px] font-mono font-extrabold px-1.5 py-0.5 rounded-full ${
-                    isActive ? '' : 'bg-[#F59E0B] text-white'
-                  } ${
-                    isCollapsed
-                      ? 'absolute top-1.5 right-1.5 text-[9px] px-1 py-0'
-                      : ''
-                  }`}
-                >
-                  {item.badge}
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Bottom Status & Clock */}
-      <div
-        style={{ backgroundColor: 'var(--sidebar-secondary-bg)', borderColor: 'var(--sidebar-border)' }}
-        className="p-2.5 border-t space-y-2 shrink-0"
-      >
+      {/* Bottom Station Status & Clock */}
+      <div className="p-2.5 bg-[var(--sidebar-background,#FFFFFF)] border-t border-[var(--color-border,#E5E7EB)] space-y-2 shrink-0">
         <div
-          className={`flex items-center rounded-xl px-2.5 py-1.5 text-xs border ${
+          className={`flex items-center rounded-xl px-2.5 py-2 text-xs border ${
             isOnline
-              ? 'bg-[#087443]/40 border-[#22C55E]/30 text-[#DCFCE7]'
-              : 'bg-red-500/20 border-red-400/40 text-red-100'
+              ? 'bg-[var(--success-bg,#DCFCE7)] border-[var(--success-border,#86EFAC)] text-[var(--success-text,#166534)]'
+              : 'bg-red-50 border-red-200 text-red-700'
           } ${isCollapsed ? 'justify-center' : 'justify-between'}`}
-          title={isOnline ? 'Terminal Online' : 'Terminal Offline'}
+          title={isOnline ? 'Station Online' : 'Offline Mode'}
         >
           <div className="flex items-center gap-2">
             <span
               className={`h-2 w-2 rounded-full ${
-                isOnline ? 'bg-[#22C55E]' : 'bg-[#EF4444]'
+                isOnline ? 'bg-[#16A34A]' : 'bg-[#EF4444]'
               }`}
             />
             {!isCollapsed && (
-              <span className="font-bold text-[10px] uppercase tracking-wider">
+              <span className="font-semibold text-[11px] tracking-wide">
                 {isOnline ? 'Station Online' : 'Offline Mode'}
               </span>
             )}
           </div>
           {!isCollapsed && (
-            <span className="text-[10px] opacity-80 font-mono">Live</span>
+            <span className="text-[10px] text-[var(--success-text,#166534)] font-mono font-semibold">Live</span>
           )}
         </div>
 
         {!isCollapsed && (
-          <div className="px-2.5 py-1.5 text-center bg-white/5 rounded-xl border border-white/10">
-            <div className="font-mono font-bold text-sm text-white tracking-wider tabular-nums">
+          <div className="px-2.5 py-2 text-center bg-[var(--color-surface,#FFFFFF)] rounded-xl border border-[var(--color-border,#E5E7EB)]">
+            <div className="font-mono font-bold text-sm text-[var(--color-text-primary,#111827)] tracking-wider tabular-nums">
               {formattedTime}
             </div>
-            <div className="text-[10px] font-medium text-[#DCFCE7]/70">
+            <div className="text-[10.5px] font-medium text-[var(--color-primary)]">
               {formattedDate}
             </div>
           </div>
@@ -179,8 +125,9 @@ export default function POSSidebar({
         <button
           type="button"
           onClick={onToggleCollapse}
-          className="w-full flex items-center justify-center p-2 rounded-xl text-[#DCFCE7]/75 hover:text-white hover:bg-white/10 transition border border-white/10 touch-press cursor-pointer"
+          className="w-full flex items-center justify-center p-2 rounded-xl text-[var(--color-text-secondary,#64748B)] hover:text-[var(--color-primary)] hover:bg-[var(--color-primary-soft)] transition-colors duration-150 border border-[var(--color-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)] touch-press cursor-pointer"
           title={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         >
           {isCollapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
         </button>

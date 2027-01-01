@@ -31,11 +31,13 @@ const openDb = () => {
   });
 };
 
-export const saveOfflineOrder = async (order) => {
+export const saveOfflineOrder = async (order, tenantId = '') => {
   const db = await openDb();
+  const resolvedTenantId = String(tenantId || order?.tenantId || 'default');
   const syncId = order.syncId || `offline_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
   const record = {
     ...order,
+    tenantId: resolvedTenantId,
     syncId,
     timestamp: Date.now(),
     status: 'pending_sync',
@@ -50,13 +52,17 @@ export const saveOfflineOrder = async (order) => {
   });
 };
 
-export const getPendingOfflineOrders = async () => {
+export const getPendingOfflineOrders = async (tenantId = '') => {
   const db = await openDb();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE_OFFLINE_ORDERS, 'readonly');
     const store = tx.objectStore(STORE_OFFLINE_ORDERS);
     const req = store.getAll();
-    req.onsuccess = () => resolve(req.result || []);
+    req.onsuccess = () => {
+      const all = req.result || [];
+      if (!tenantId) return resolve([]);
+      resolve(all.filter((entry) => String(entry.tenantId || '') === String(tenantId)));
+    };
     req.onerror = () => reject(req.error);
   });
 };
@@ -90,25 +96,29 @@ export const updateOfflineOrderStatus = async (syncId, updates = {}) => {
   });
 };
 
-export const cacheCatalog = async (categories = [], products = []) => {
+export const cacheCatalog = async (categories = [], products = [], tenantId = '') => {
+  if (!tenantId) return false;
   const db = await openDb();
+  const prefix = String(tenantId);
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE_CATALOG, 'readwrite');
     const store = tx.objectStore(STORE_CATALOG);
-    store.put({ key: 'categories', data: categories, cachedAt: Date.now() });
-    store.put({ key: 'products', data: products, cachedAt: Date.now() });
+    store.put({ key: `${prefix}:categories`, data: categories, cachedAt: Date.now() });
+    store.put({ key: `${prefix}:products`, data: products, cachedAt: Date.now() });
     tx.oncomplete = () => resolve(true);
     tx.onerror = () => reject(tx.error);
   });
 };
 
-export const getCachedCatalog = async () => {
+export const getCachedCatalog = async (tenantId = '') => {
+  if (!tenantId) return { products: [], categories: [], cachedAt: null };
   const db = await openDb();
+  const prefix = String(tenantId);
   return new Promise((resolve, reject) => {
     const tx = db.transaction(STORE_CATALOG, 'readonly');
     const store = tx.objectStore(STORE_CATALOG);
-    const pReq = store.get('products');
-    const cReq = store.get('categories');
+    const pReq = store.get(`${prefix}:products`);
+    const cReq = store.get(`${prefix}:categories`);
 
     tx.oncomplete = () => {
       resolve({

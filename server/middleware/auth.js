@@ -152,7 +152,7 @@ export const protect = async (req, res, next) => {
       user = await coalesceInFlight(`authUser:${String(decoded.id)}`, async () => {
         const fetched = await runWithSystemTenantAccess(async () =>
           User.findById(decoded.id)
-            .select('-password -twoFactorSecretEncrypted -twoFactorPendingSecretEncrypted -twoFactorLastCodeStep -recoveryCodes')
+            .select('-password -refreshTokenHash -refreshTokenHashes -twoFactorSecretEncrypted -twoFactorPendingSecretEncrypted -twoFactorLastCodeStep -recoveryCodes')
             .lean()
         );
         if (fetched) {

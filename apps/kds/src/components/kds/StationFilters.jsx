@@ -1,7 +1,7 @@
 import { Lock } from 'lucide-react';
 import { KDS_STATIONS } from '../../utils/kdsConstants';
 
-export default function StationFilters({
+export function KitchenStationFilter({
   selectedStation,
   onSelectStation,
   stationCounts = {},
@@ -11,9 +11,9 @@ export default function StationFilters({
     <div
       role="group"
       aria-label="Kitchen station filters"
-      className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#DCE8DF] bg-white px-3 py-2 shadow-xs"
+      className="flex flex-wrap items-center gap-2 rounded-2xl border border-[var(--color-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)] px-3 py-2 shadow-[0_1px_2px_rgba(17,24,39,0.03)]"
     >
-      <span className="text-[11px] font-bold uppercase tracking-wider text-[#64748B] px-1">
+      <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--color-text-secondary,#64748B)] px-1">
         Station:
       </span>
 
@@ -29,20 +29,20 @@ export default function StationFilters({
             disabled={disabled}
             onClick={() => canSwitchStation && onSelectStation(station.id)}
             aria-pressed={isActive}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all duration-200 ${
+            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-colors duration-150 border ${
               isActive
-                ? 'bg-[#064E35] text-white shadow-xs cursor-pointer'
+                ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-primary-foreground,#FFFFFF)] shadow-xs cursor-pointer'
                 : disabled
-                ? 'bg-[#F4F8F5] text-[#94A3B8] cursor-not-allowed'
-                : 'bg-[#F4F8F5] text-[#64748B] hover:bg-[#DCFCE7]/50 hover:text-[#064E35] cursor-pointer'
+                ? 'border-[var(--color-border,#E5E7EB)] bg-[var(--button-disabled-background,#F1F5F9)] text-[var(--color-text-secondary,#94A3B8)] cursor-not-allowed'
+                : 'border-[var(--color-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)] text-[var(--sidebar-icon,#334155)] hover:border-[var(--color-primary-border)] hover:bg-[var(--color-primary-soft)] hover:text-[var(--color-primary)] cursor-pointer'
             }`}
           >
             <span>{station.shortLabel}</span>
             <span
               className={`inline-flex h-4 min-w-[18px] items-center justify-center rounded-full px-1 text-[10px] font-bold tabular-nums ${
                 isActive
-                  ? 'bg-[#22C55E]/25 text-white'
-                  : 'bg-white text-[#64748B]'
+                  ? 'bg-white/20 text-white'
+                  : 'bg-[var(--color-surface-secondary,#F1F5F9)] text-[var(--color-text-secondary,#64748B)]'
               }`}
             >
               {count}
@@ -60,3 +60,5 @@ export default function StationFilters({
     </div>
   );
 }
+
+export default KitchenStationFilter;

@@ -148,7 +148,7 @@ export default function CustomersPage() {
       const url = window.URL.createObjectURL(new Blob([response.data], { type: 'text/csv' }));
       const link = document.createElement('a');
       link.href = url;
-      link.setAttribute('download', `brewhaus-customers-${new Date().toISOString().slice(0, 10)}.csv`);
+      link.setAttribute('download', `${tenant?.slug || 'cafe'}-customers-${new Date().toISOString().slice(0, 10)}.csv`);
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -216,7 +216,7 @@ export default function CustomersPage() {
     if (orders >= 2) {
       return { label: 'Repeat Regular', bg: 'bg-purple-100 text-purple-900 border-purple-200' };
     }
-    return { label: 'New Guest', bg: 'bg-stone-100 text-stone-700 border-stone-200' };
+    return { label: 'New Guest', bg: 'bg-[#F1F5F3] text-[#334155] border-[#E5E7EB]' };
   };
 
   return (
@@ -235,7 +235,7 @@ export default function CustomersPage() {
               type="button"
               onClick={handleSyncOrders}
               disabled={syncingOrders}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50 shadow-xs transition"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2 text-xs font-semibold text-[#334155] hover:bg-[#F8FAF9] shadow-xs transition"
               title="Sync historical table orders into customer CRM"
             >
               <RefreshCw size={13} className={syncingOrders ? 'animate-spin' : ''} />
@@ -255,12 +255,12 @@ export default function CustomersPage() {
 
       {/* CRM Stats Row */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-        <div className="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-xs">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-stone-400">Total Guests</span>
+        <div className="rounded-2xl border border-[#E5E7EB]/80 bg-white p-4 shadow-xs">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-[#94A3B8]">Total Guests</span>
           <div className="mt-1 text-2xl font-bold font-display text-espresso-950">
             {stats.totalCustomers || totalCount}
           </div>
-          <p className="text-[10px] text-stone-400 mt-0.5">Identified via QR ordering</p>
+          <p className="text-[10px] text-[#94A3B8] mt-0.5">Identified via QR ordering</p>
         </div>
 
         <div className="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4 shadow-xs">
@@ -271,12 +271,12 @@ export default function CustomersPage() {
           <p className="text-[10px] text-emerald-700 mt-0.5">Consented for WhatsApp & SMS</p>
         </div>
 
-        <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-xs">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-stone-400">Opted-out</span>
-          <div className="mt-1 text-2xl font-bold font-display text-stone-700">
+        <div className="rounded-2xl border border-[#E5E7EB] bg-white p-4 shadow-xs">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-[#94A3B8]">Opted-out</span>
+          <div className="mt-1 text-2xl font-bold font-display text-[#334155]">
             {stats.marketingOptedOut || 0}
           </div>
-          <p className="text-[10px] text-stone-400 mt-0.5">Transactional orders only</p>
+          <p className="text-[10px] text-[#94A3B8] mt-0.5">Transactional orders only</p>
         </div>
 
         <div className="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4 shadow-xs">
@@ -289,7 +289,7 @@ export default function CustomersPage() {
       </div>
 
       {/* Search & Filter Bar */}
-      <div className="rounded-2xl border border-stone-200/80 bg-white p-3.5 shadow-xs space-y-3">
+      <div className="rounded-2xl border border-[#E5E7EB]/80 bg-white p-3.5 shadow-xs space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           {/* Search Input */}
           <div className="flex-1 max-w-md">
@@ -353,9 +353,9 @@ export default function CustomersPage() {
         </div>
       ) : loading ? (
         /* Skeletons instead of stuck text */
-        <div className="rounded-3xl border border-stone-200/90 bg-white p-4 space-y-3">
+        <div className="rounded-3xl border border-[#E5E7EB]/90 bg-white p-4 space-y-3">
           {[1, 2, 3, 4, 5].map((i) => (
-            <div key={i} className="h-14 w-full animate-pulse rounded-2xl bg-stone-100 border border-stone-200/50" />
+            <div key={i} className="h-14 w-full animate-pulse rounded-2xl bg-[#F1F5F3] border border-[#E5E7EB]/50" />
           ))}
         </div>
       ) : customers.length === 0 ? (
@@ -368,10 +368,10 @@ export default function CustomersPage() {
         />
       ) : (
         /* Table with Avatar Rows, Loyalty Tags, and Consent Badges */
-        <div className="overflow-hidden rounded-3xl border border-stone-200/90 bg-white shadow-xs">
+        <div className="overflow-hidden rounded-3xl border border-[#E5E7EB]/90 bg-white shadow-xs">
           <div className="overflow-x-auto touch-scroll">
             <table className="w-full text-left text-xs min-w-[650px]">
-              <thead className="border-b border-stone-200 bg-stone-50/70 font-bold uppercase tracking-wider text-stone-400">
+              <thead className="border-b border-[#E5E7EB] bg-[#F8FAF9] font-bold uppercase tracking-wider text-[#94A3B8]">
                 <tr>
                   <th className="py-3 px-4">Guest</th>
                   <th className="py-3 px-4">Contact</th>
@@ -382,7 +382,7 @@ export default function CustomersPage() {
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone-100">
+              <tbody className="divide-y divide-[#F1F5F9]">
                 {customers.map((customer) => {
                   const tag = getCustomerTag(customer);
                   const initialLetter = (customer.name || customer.phone || 'G').charAt(0).toUpperCase();
@@ -391,7 +391,7 @@ export default function CustomersPage() {
                     <tr
                       key={customer._id}
                       onClick={() => openProfile(customer)}
-                      className="cursor-pointer hover:bg-stone-50/60 transition"
+                      className="cursor-pointer hover:bg-[#F8FAF9] transition"
                     >
                       {/* Name & Avatar */}
                       <td className="py-3 px-4">
@@ -400,10 +400,10 @@ export default function CustomersPage() {
                             {initialLetter}
                           </div>
                           <div className="min-w-0">
-                            <span className="font-bold text-stone-900 block truncate">
+                            <span className="font-bold text-[#111827] block truncate">
                               {customer.name || 'Guest'}
                             </span>
-                            <span className="text-[10px] text-stone-400">
+                            <span className="text-[10px] text-[#94A3B8]">
                               Joined {new Date(customer.createdAt).toLocaleDateString([], { month: 'short', year: 'numeric' })}
                             </span>
                           </div>
@@ -411,7 +411,7 @@ export default function CustomersPage() {
                       </td>
 
                       {/* Phone / Email */}
-                      <td className="py-3 px-4 font-mono text-stone-700">
+                      <td className="py-3 px-4 font-mono text-[#334155]">
                         {customer.phone || customer.email || '—'}
                       </td>
 
@@ -423,7 +423,7 @@ export default function CustomersPage() {
                       </td>
 
                       {/* Visits */}
-                      <td className="py-3 px-4 text-center font-bold text-stone-800">
+                      <td className="py-3 px-4 text-center font-bold text-[#111827]">
                         {customer.totalOrders || 1}
                       </td>
 
@@ -439,7 +439,7 @@ export default function CustomersPage() {
                             <CheckCircle2 size={10} /> Opted-in
                           </span>
                         ) : (
-                          <span className="inline-flex items-center rounded-full bg-stone-100 px-2 py-0.5 text-[10px] font-semibold text-stone-500">
+                          <span className="inline-flex items-center rounded-full bg-[#F1F5F3] px-2 py-0.5 text-[10px] font-semibold text-[#64748B]">
                             Opted-out
                           </span>
                         )}
@@ -450,7 +450,7 @@ export default function CustomersPage() {
                         <button
                           type="button"
                           onClick={() => openProfile(customer)}
-                          className="rounded-lg p-1.5 text-stone-400 hover:text-stone-800 hover:bg-stone-100 transition"
+                          className="rounded-lg p-1.5 text-[#94A3B8] hover:text-[#111827] hover:bg-[#F1F5F3] transition"
                           title="View Profile Drawer"
                         >
                           <Eye size={14} />
@@ -465,23 +465,23 @@ export default function CustomersPage() {
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <div className="flex items-center justify-between border-t border-stone-200 bg-stone-50/50 p-3 text-xs text-stone-500">
+            <div className="flex items-center justify-between border-t border-[#E5E7EB] bg-[#F8FAF9] p-3 text-xs text-[#64748B]">
               <span>Showing {customers.length} of {totalCount} profiles</span>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   disabled={page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="rounded-lg border border-stone-200 bg-white px-3 py-1 text-xs font-semibold disabled:opacity-40"
+                  className="rounded-lg border border-[#E5E7EB] bg-white px-3 py-1 text-xs font-semibold disabled:opacity-40"
                 >
                   Previous
                 </button>
-                <span className="font-bold text-stone-800">Page {page} of {totalPages}</span>
+                <span className="font-bold text-[#111827]">Page {page} of {totalPages}</span>
                 <button
                   type="button"
                   disabled={page >= totalPages}
                   onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  className="rounded-lg border border-stone-200 bg-white px-3 py-1 text-xs font-semibold disabled:opacity-40"
+                  className="rounded-lg border border-[#E5E7EB] bg-white px-3 py-1 text-xs font-semibold disabled:opacity-40"
                 >
                   Next
                 </button>
@@ -504,7 +504,7 @@ export default function CustomersPage() {
               <button
                 type="button"
                 onClick={() => handleToggleConsent(selectedCustomer)}
-                className="rounded-xl border border-stone-200 px-3 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50 transition"
+                className="rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs font-semibold text-[#334155] hover:bg-[#F8FAF9] transition"
               >
                 {selectedCustomer.marketingConsent ? 'Revoke Consent' : 'Opt-in Customer'}
               </button>
@@ -527,14 +527,14 @@ export default function CustomersPage() {
           <div className="space-y-5">
             {/* Summary cards */}
             <div className="grid grid-cols-2 gap-3">
-              <div className="rounded-2xl border border-stone-200 bg-stone-50/60 p-3.5">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400">Lifetime Spend</span>
+              <div className="rounded-2xl border border-[#E5E7EB] bg-[#F8FAF9] p-3.5">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#94A3B8]">Lifetime Spend</span>
                 <div className="mt-1 font-mono text-base font-bold text-espresso-950">
                   {formatMoney(selectedCustomer.totalSpent || 0, currency)}
                 </div>
               </div>
-              <div className="rounded-2xl border border-stone-200 bg-stone-50/60 p-3.5">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400">Total Visits</span>
+              <div className="rounded-2xl border border-[#E5E7EB] bg-[#F8FAF9] p-3.5">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#94A3B8]">Total Visits</span>
                 <div className="mt-1 font-mono text-base font-bold text-espresso-950">
                   {selectedCustomer.totalOrders || 1} Orders
                 </div>
@@ -543,7 +543,7 @@ export default function CustomersPage() {
 
             {/* Internal Barista Notes */}
             <div className="space-y-2">
-              <label className="block text-xs font-semibold text-stone-700">
+              <label className="block text-xs font-semibold text-[#334155]">
                 Staff & Barista Preferences Note
               </label>
               <textarea
@@ -551,7 +551,7 @@ export default function CustomersPage() {
                 value={editingNotes}
                 onChange={(e) => setEditingNotes(e.target.value)}
                 placeholder="e.g. Likes extra hot oat flat white, allergic to walnuts, preferred Table 4..."
-                className="w-full rounded-xl border border-stone-200 p-2.5 text-xs focus:border-[#0F3D2E] focus:outline-none focus:ring-1 focus:ring-[#0F3D2E]"
+                className="w-full rounded-xl border border-[#E5E7EB] p-2.5 text-xs focus:border-[#047857] focus:outline-none focus:ring-1 focus:ring-[#047857]"
               />
               <button
                 type="button"
@@ -564,24 +564,24 @@ export default function CustomersPage() {
             </div>
 
             {/* Recent Orders List in Profile */}
-            <div className="space-y-2.5 pt-2 border-t border-stone-100">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-stone-500">
+            <div className="space-y-2.5 pt-2 border-t border-[#F1F5F9]">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-[#64748B]">
                 Order History
               </h4>
               {profileLoading ? (
-                <div className="py-6 text-center text-xs text-stone-400">
-                  <Loader2 size={18} className="animate-spin mx-auto text-[#0F3D2E] mb-1" />
+                <div className="py-6 text-center text-xs text-[#94A3B8]">
+                  <Loader2 size={18} className="animate-spin mx-auto text-[#047857] mb-1" />
                   Loading order history...
                 </div>
               ) : profileData?.orders?.length > 0 ? (
                 <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
                   {profileData.orders.map((ord) => (
-                    <div key={ord._id} className="rounded-xl border border-stone-200 p-3 bg-stone-50/40 text-xs space-y-1">
+                    <div key={ord._id} className="rounded-xl border border-[#E5E7EB] p-3 bg-[#F8FAF9] text-xs space-y-1">
                       <div className="flex items-center justify-between">
-                        <span className="font-bold text-stone-900">{ord.orderNumber}</span>
-                        <span className="font-mono font-bold text-stone-900">{formatMoney(ord.total, currency)}</span>
+                        <span className="font-bold text-[#111827]">{ord.orderNumber}</span>
+                        <span className="font-mono font-bold text-[#111827]">{formatMoney(ord.total, currency)}</span>
                       </div>
-                      <div className="flex items-center justify-between text-[11px] text-stone-400">
+                      <div className="flex items-center justify-between text-[11px] text-[#94A3B8]">
                         <span>Table {ord.tableNumber}</span>
                         <span>{new Date(ord.createdAt).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })}</span>
                       </div>
@@ -589,7 +589,7 @@ export default function CustomersPage() {
                   ))}
                 </div>
               ) : (
-                <p className="text-xs text-stone-400 italic">No past detailed orders recorded.</p>
+                <p className="text-xs text-[#94A3B8] italic">No past detailed orders recorded.</p>
               )}
             </div>
           </div>

@@ -4,6 +4,7 @@ import QRCode from 'qrcode';
 import Razorpay from 'razorpay';
 import Tenant from '../models/Tenant.js';
 import User from '../models/User.js';
+import CafeMember, { syncCafeMemberForUser } from '../models/CafeMember.js';
 import Category from '../models/Category.js';
 import Product from '../models/Product.js';
 import Table from '../models/Table.js';
@@ -19,6 +20,7 @@ import {
   REFRESH_TOKEN_TTL_MS,
 } from '../utils/authTokens.js';
 import { setSessionCookies } from './auth.js';
+import { publicTenantSettings } from '../utils/tenantSecrets.js';
 import {
   sendVerificationCodeEmail,
   sendWelcomeEmail,
@@ -244,6 +246,7 @@ router.post('/verify-email', async (req, res, next) => {
             await Category.deleteMany({ tenantId: slugCheck._id });
             await Product.deleteMany({ tenantId: slugCheck._id });
             await Table.deleteMany({ tenantId: slugCheck._id });
+            await CafeMember.deleteMany({ tenantId: slugCheck._id });
             await User.deleteMany({ tenantId: slugCheck._id });
             await Tenant.deleteOne({ _id: slugCheck._id });
           } else {
@@ -293,7 +296,7 @@ router.post('/verify-email', async (req, res, next) => {
         });
         createdTenantId = tenant._id;
 
-        // 2. Create Owner User
+        // 2. Create Owner User & Membership
         const user = await User.create({
           tenantId: tenant._id,
           name: `${pending.cafeName} Owner`,
@@ -301,6 +304,7 @@ router.post('/verify-email', async (req, res, next) => {
           password: pending.passwordHash,
           role: 'owner',
         });
+        await syncCafeMemberForUser(user, { isDefault: true });
 
         await ensureMainBranch(tenant._id, pending.cafeName).catch(() => {});
 
@@ -520,23 +524,32 @@ router.post('/verify-email', async (req, res, next) => {
         // Generate access & refresh tokens
         const accessToken = createAccessToken(user._id, tenant._id);
         const refreshToken = createRefreshToken();
-        user.refreshTokenHash = hashRefreshToken(refreshToken);
-        user.refreshTokenExpiresAt = new Date(Date.now() + REFRESH_TOKEN_TTL_MS);
+        const refreshHash = hashRefreshToken(refreshToken);
+        const refreshExpiresAt = new Date(Date.now() + REFRESH_TOKEN_TTL_MS);
+        user.refreshTokenHash = refreshHash;
+        user.refreshTokenExpiresAt = refreshExpiresAt;
+        user.refreshTokenHashes = [{ tokenHash: refreshHash, expiresAt: refreshExpiresAt }];
         await user.save();
 
         return { user, tenant, accessToken, refreshToken };
       });
 
       setSessionCookies(res, result.accessToken, result.refreshToken);
+      const serializedTenant = publicTenantSettings(result.tenant);
 
       res.status(201).json({
         token: result.accessToken,
+        accessToken: result.accessToken,
+        refreshToken: result.refreshToken,
         user: {
           id: result.user._id,
           name: result.user.name,
           email: result.user.email,
           role: result.user.role,
           tenantId: result.tenant._id,
+          tenantName: serializedTenant?.name || result.tenant.name,
+          tenantSlug: result.tenant.slug,
+          tenant: serializedTenant,
         },
         tenant: {
           id: result.tenant._id,
@@ -544,6 +557,7 @@ router.post('/verify-email', async (req, res, next) => {
           slug: result.tenant.slug,
           plan: result.tenant.plan,
           subscription: result.tenant.subscription,
+          branding: serializedTenant?.branding,
         },
       });
     } catch (error) {
@@ -553,6 +567,7 @@ router.post('/verify-email', async (req, res, next) => {
             await Category.deleteMany({ tenantId: createdTenantId });
             await Product.deleteMany({ tenantId: createdTenantId });
             await Table.deleteMany({ tenantId: createdTenantId });
+            await CafeMember.deleteMany({ tenantId: createdTenantId });
             await User.deleteMany({ tenantId: createdTenantId });
             await Tenant.deleteOne({ _id: createdTenantId });
           });

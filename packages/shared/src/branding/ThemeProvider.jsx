@@ -8,14 +8,17 @@ import {
 } from '../themes.js';
 
 const BrandThemeContext = createContext(null);
+const THEME_SYNC_CHANNEL = 'cafe_theme_sync_v1';
 
 export function CafeThemeProvider({
   branding = null,
   cacheKey = 'default',
+  userId = '',
+  onRemoteThemeUpdate,
   children,
 }) {
   const [activeBranding, setActiveBranding] = useState(() => {
-    const cached = readCachedBranding(cacheKey);
+    const cached = readCachedBranding(cacheKey, userId);
     const initial = branding?.theme
       ? branding
       : cached || { theme: 'emerald', appearance: 'light', primaryColor: '#075B43' };
@@ -36,7 +39,7 @@ export function CafeThemeProvider({
     setActiveBranding(normalized);
     applyThemeToDocument(normalized);
     if (cacheKey && cacheKey !== 'default') {
-      writeCachedBranding(cacheKey, normalized);
+      writeCachedBranding(cacheKey, normalized, userId);
     }
   }, [
     branding?.theme,
@@ -46,7 +49,46 @@ export function CafeThemeProvider({
     branding?.logo,
     branding?.tagline,
     cacheKey,
+    userId,
   ]);
+
+  // BroadcastChannel multi-tab live synchronization scoped strictly by cafe cacheKey
+  useEffect(() => {
+    if (typeof BroadcastChannel === 'undefined' || !cacheKey || cacheKey === 'default') {
+      return undefined;
+    }
+    let channel;
+    try {
+      channel = new BroadcastChannel(THEME_SYNC_CHANNEL);
+      channel.onmessage = (event) => {
+        const msg = event?.data;
+        if (!msg || String(msg.cafeKey) !== String(cacheKey) || !msg.branding) return;
+        setActiveBranding(msg.branding);
+        applyThemeToDocument(msg.branding);
+        onRemoteThemeUpdate?.(msg.branding);
+      };
+    } catch {
+      // BroadcastChannel unavailable in restricted environments
+    }
+    return () => {
+      try {
+        channel?.close();
+      } catch { /* ignore */ }
+    };
+  }, [cacheKey, onRemoteThemeUpdate]);
+
+  const broadcastThemeChange = useCallback((nextBranding) => {
+    if (typeof BroadcastChannel === 'undefined' || !cacheKey || cacheKey === 'default' || !nextBranding) {
+      return;
+    }
+    try {
+      const channel = new BroadcastChannel(THEME_SYNC_CHANNEL);
+      channel.postMessage({ cafeKey: String(cacheKey), branding: nextBranding });
+      channel.close();
+    } catch {
+      // ignore
+    }
+  }, [cacheKey]);
 
   const previewTheme = useCallback((nextBranding) => {
     applyThemeToDocument(nextBranding);
@@ -56,7 +98,7 @@ export function CafeThemeProvider({
   const tokens = getThemeTokens(activeBranding?.theme, activeBranding?.appearance);
 
   return (
-    <BrandThemeContext.Provider value={{ branding: activeBranding, tokens, previewTheme }}>
+    <BrandThemeContext.Provider value={{ branding: activeBranding, tokens, previewTheme, broadcastThemeChange }}>
       {children}
     </BrandThemeContext.Provider>
   );
@@ -69,6 +111,7 @@ export const useCafeTheme = () => {
       branding: { theme: 'emerald', appearance: 'light', primaryColor: '#075B43' },
       tokens: getThemeTokens('emerald', 'light'),
       previewTheme: applyThemeToDocument,
+      broadcastThemeChange: () => {},
     }
   );
 };

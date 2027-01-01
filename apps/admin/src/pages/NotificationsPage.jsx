@@ -232,7 +232,7 @@ export default function NotificationsPage() {
             <button
               type="button"
               onClick={() => { fetchStats(); fetchHistory(); fetchEligibleCount(); }}
-              className="p-2 rounded-xl border border-stone-200 bg-white text-stone-600 hover:bg-stone-50 transition"
+              className="p-2 rounded-xl border border-[#E5E7EB] bg-white text-[#64748B] hover:bg-[#F8FAF9] transition"
               title="Refresh history"
             >
               <RefreshCw size={15} className={historyLoading ? 'animate-spin' : ''} />
@@ -243,16 +243,16 @@ export default function NotificationsPage() {
 
       {/* 4 Consolidated KPIs */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-        <div className="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-xs">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-stone-400">Push Subscribers</span>
+        <div className="rounded-2xl border border-[#E5E7EB]/80 bg-white p-4 shadow-xs">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-[#94A3B8]">Push Subscribers</span>
           <div className="mt-1 text-2xl font-bold font-display text-espresso-950">{subscribers}</div>
-          <p className="text-[10px] text-stone-400 mt-0.5">Active browser devices</p>
+          <p className="text-[10px] text-[#94A3B8] mt-0.5">Active browser devices</p>
         </div>
 
-        <div className="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-xs">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-stone-400">Campaigns Sent</span>
+        <div className="rounded-2xl border border-[#E5E7EB]/80 bg-white p-4 shadow-xs">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-[#94A3B8]">Campaigns Sent</span>
           <div className="mt-1 text-2xl font-bold font-display text-espresso-950">{campaignsSent}</div>
-          <p className="text-[10px] text-stone-400 mt-0.5">Broadcast dispatches</p>
+          <p className="text-[10px] text-[#94A3B8] mt-0.5">Broadcast dispatches</p>
         </div>
 
         <div className="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4 shadow-xs">
@@ -269,23 +269,23 @@ export default function NotificationsPage() {
       </div>
 
       {/* Delivery Funnel Widget */}
-      <div className="rounded-3xl border border-stone-200/90 bg-white p-5 shadow-xs space-y-3">
+      <div className="rounded-3xl border border-[#E5E7EB]/90 bg-white p-5 shadow-xs space-y-3">
         <div className="flex items-center justify-between">
           <h3 className="font-display text-sm font-bold text-espresso-950">
             Customer Push Delivery Funnel
           </h3>
-          <span className="text-xs text-stone-400 font-medium">Zero SMS cost</span>
+          <span className="text-xs text-[#94A3B8] font-medium">Zero SMS cost</span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-1 text-center">
-          <div className="rounded-2xl border border-stone-200 bg-stone-50/50 p-3">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400">Total Guests</span>
-            <div className="font-display text-lg font-bold text-stone-900 mt-0.5">{stats?.totalCustomers || 1}</div>
+          <div className="rounded-2xl border border-[#E5E7EB] bg-[#F8FAF9] p-3">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#94A3B8]">Total Guests</span>
+            <div className="font-display text-lg font-bold text-[#111827] mt-0.5">{stats?.totalCustomers || 1}</div>
           </div>
 
           <div className="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-3">
             <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800">Push Allowed</span>
-            <div className="font-display text-lg font-bold text-[#0F3D2E] mt-0.5">{subscribers}</div>
+            <div className="font-display text-lg font-bold text-[#047857] mt-0.5">{subscribers}</div>
           </div>
 
           <div className="rounded-2xl border border-blue-200 bg-blue-50/40 p-3">
@@ -301,16 +301,16 @@ export default function NotificationsPage() {
       </div>
 
       {/* Broadcast History Table */}
-      <div className="rounded-3xl border border-stone-200/90 bg-white shadow-xs overflow-hidden">
-        <div className="p-4 border-b border-stone-100 flex items-center justify-between">
+      <div className="rounded-3xl border border-[#E5E7EB]/90 bg-white shadow-xs overflow-hidden">
+        <div className="p-4 border-b border-[#F1F5F9] flex items-center justify-between">
           <h3 className="font-display text-base font-bold text-espresso-950">
             Campaign Broadcast History
           </h3>
-          <span className="text-xs text-stone-400 font-medium">{campaigns.length} total sends</span>
+          <span className="text-xs text-[#94A3B8] font-medium">{campaigns.length} total sends</span>
         </div>
 
         {historyLoading ? (
-          <div className="p-8 text-center text-xs text-stone-400">Loading campaign history...</div>
+          <div className="p-8 text-center text-xs text-[#94A3B8]">Loading campaign history...</div>
         ) : campaigns.length === 0 ? (
           <EmptyState
             icon={Bell}
@@ -322,7 +322,7 @@ export default function NotificationsPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-stone-200 bg-stone-50/70 font-bold uppercase tracking-wider text-stone-400">
+              <thead className="border-b border-[#E5E7EB] bg-[#F8FAF9] font-bold uppercase tracking-wider text-[#94A3B8]">
                 <tr>
                   <th className="py-3 px-4">Title & Message</th>
                   <th className="py-3 px-4">Audience</th>
@@ -332,30 +332,30 @@ export default function NotificationsPage() {
                   <th className="py-3 px-4 text-right">Details</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone-100">
+              <tbody className="divide-y divide-[#F1F5F9]">
                 {campaigns.map((camp) => (
-                  <tr key={camp._id} className="hover:bg-stone-50/50 transition">
+                  <tr key={camp._id} className="hover:bg-[#F8FAF9] transition">
                     <td className="py-3 px-4 max-w-xs">
-                      <p className="font-bold text-stone-900 truncate">{camp.title}</p>
-                      <p className="text-[11px] text-stone-500 truncate mt-0.5">{camp.message}</p>
+                      <p className="font-bold text-[#111827] truncate">{camp.title}</p>
+                      <p className="text-[11px] text-[#64748B] truncate mt-0.5">{camp.message}</p>
                     </td>
-                    <td className="py-3 px-4 text-stone-600 capitalize">
+                    <td className="py-3 px-4 text-[#64748B] capitalize">
                       {camp.audienceType === 'all' ? 'All Subscribers' : 'Segmented'}
                     </td>
                     <td className="py-3 px-4">
                       <StatusPill status={camp.status || 'sent'} size="xs" />
                     </td>
-                    <td className="py-3 px-4 text-center font-bold text-stone-800 tabular-nums">
+                    <td className="py-3 px-4 text-center font-bold text-[#111827] tabular-nums">
                       {camp.successfulDeliveries || camp.totalRecipients || 1}
                     </td>
-                    <td className="py-3 px-4 text-stone-400">
+                    <td className="py-3 px-4 text-[#94A3B8]">
                       {new Date(camp.createdAt).toLocaleDateString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
                     </td>
                     <td className="py-3 px-4 text-right">
                       <button
                         type="button"
                         onClick={() => openDetails(camp)}
-                        className="rounded-lg p-1.5 text-stone-400 hover:text-stone-800 hover:bg-stone-100 transition"
+                        className="rounded-lg p-1.5 text-[#94A3B8] hover:text-[#111827] hover:bg-[#F1F5F3] transition"
                       >
                         <Eye size={14} />
                       </button>
@@ -381,7 +381,7 @@ export default function NotificationsPage() {
               type="button"
               onClick={handleSendTest}
               disabled={testing}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 px-3 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50 transition"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs font-semibold text-[#334155] hover:bg-[#F8FAF9] transition"
             >
               <FlaskConical size={14} className="text-amber-600" />
               <span>{testing ? 'Sending...' : 'Send Test to My Browser'}</span>
@@ -391,7 +391,7 @@ export default function NotificationsPage() {
               <button
                 type="button"
                 onClick={() => setShowComposer(false)}
-                className="rounded-xl border border-stone-200 px-4 py-2 text-xs font-semibold text-stone-600 hover:bg-stone-50"
+                className="rounded-xl border border-[#E5E7EB] px-4 py-2 text-xs font-semibold text-[#64748B] hover:bg-[#F8FAF9]"
               >
                 Cancel
               </button>
@@ -408,8 +408,8 @@ export default function NotificationsPage() {
       >
         <form onSubmit={handleReview} className="space-y-4">
           {/* Smartphone Lockscreen Preview Card */}
-          <div className="rounded-3xl border border-stone-200 bg-gradient-to-b from-stone-900 to-stone-950 p-4 text-white shadow-xl space-y-3">
-            <div className="flex items-center justify-between text-[10px] text-stone-400">
+          <div className="rounded-3xl border border-[#E5E7EB] bg-gradient-to-b from-stone-900 to-stone-950 p-4 text-white shadow-xl space-y-3">
+            <div className="flex items-center justify-between text-[10px] text-[#94A3B8]">
               <span>Mobile Device Notification Preview</span>
               <Smartphone size={14} />
             </div>
@@ -435,7 +435,7 @@ export default function NotificationsPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-stone-700 mb-1">
+            <label className="block text-xs font-semibold text-[#334155] mb-1">
               Headline Title *
             </label>
             <input
@@ -445,12 +445,12 @@ export default function NotificationsPage() {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Fresh Sourdough Pizzas now baking!"
-              className="w-full rounded-xl border border-stone-200 px-3 py-2 text-xs focus:border-[#0F3D2E] focus:ring-1 focus:ring-[#0F3D2E] focus:outline-none"
+              className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-stone-700 mb-1">
+            <label className="block text-xs font-semibold text-[#334155] mb-1">
               Notification Body *
             </label>
             <textarea
@@ -460,12 +460,12 @@ export default function NotificationsPage() {
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               placeholder="e.g. Try our new Truffle Mushroom & Paneer Tikka pizza with 15% off code PIZZA15."
-              className="w-full rounded-xl border border-stone-200 px-3 py-2 text-xs focus:border-[#0F3D2E] focus:ring-1 focus:ring-[#0F3D2E] focus:outline-none"
+              className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-stone-700 mb-1">
+            <label className="block text-xs font-semibold text-[#334155] mb-1">
               Click Destination URL
             </label>
             <input
@@ -473,13 +473,13 @@ export default function NotificationsPage() {
               value={pageUrl}
               onChange={(e) => setPageUrl(e.target.value)}
               placeholder="/offers or /menu"
-              className="w-full rounded-xl border border-stone-200 px-3 py-2 text-xs font-mono focus:border-[#0F3D2E] focus:ring-1 focus:ring-[#0F3D2E] focus:outline-none"
+              className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs font-mono focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none"
             />
           </div>
 
           {/* Audience selection */}
-          <div className="space-y-2 pt-2 border-t border-stone-100">
-            <label className="block text-xs font-semibold text-stone-700">
+          <div className="space-y-2 pt-2 border-t border-[#F1F5F9]">
+            <label className="block text-xs font-semibold text-[#334155]">
               Target Audience
             </label>
             <div className="grid grid-cols-2 gap-2">
@@ -489,7 +489,7 @@ export default function NotificationsPage() {
                 className={`rounded-xl border p-2.5 text-xs font-semibold transition text-left ${
                   audienceType === 'all'
                     ? 'border-stone-900 bg-stone-900 text-white'
-                    : 'border-stone-200 bg-stone-50 text-stone-700 hover:bg-stone-100'
+                    : 'border-[#E5E7EB] bg-[#F8FAF9] text-[#334155] hover:bg-[#F1F5F3]'
                 }`}
               >
                 All Push Subscribers ({eligibleCount})
@@ -500,7 +500,7 @@ export default function NotificationsPage() {
                 className={`rounded-xl border p-2.5 text-xs font-semibold transition text-left ${
                   audienceType === 'selected'
                     ? 'border-stone-900 bg-stone-900 text-white'
-                    : 'border-stone-200 bg-stone-50 text-stone-700 hover:bg-stone-100'
+                    : 'border-[#E5E7EB] bg-[#F8FAF9] text-[#334155] hover:bg-[#F1F5F3]'
                 }`}
               >
                 Selected Specific Guests ({picked.length})
@@ -509,20 +509,20 @@ export default function NotificationsPage() {
           </div>
 
           {audienceType === 'selected' && (
-            <div className="space-y-2 rounded-2xl border border-stone-200 p-3 bg-stone-50/50">
+            <div className="space-y-2 rounded-2xl border border-[#E5E7EB] p-3 bg-[#F8FAF9]">
               <input
                 type="text"
                 placeholder="Search guests by name or phone..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-xs focus:border-[#0F3D2E] focus:outline-none focus:ring-1 focus:ring-[#0F3D2E]"
+                className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs focus:border-[#047857] focus:outline-none focus:ring-1 focus:ring-[#047857]"
               />
               <div className="space-y-1 max-h-36 overflow-y-auto">
                 {results.map((c) => (
                   <div
                     key={c._id}
                     onClick={() => togglePick(c)}
-                    className="flex items-center justify-between p-2 rounded-lg bg-white border border-stone-100 cursor-pointer text-xs"
+                    className="flex items-center justify-between p-2 rounded-lg bg-white border border-[#F1F5F9] cursor-pointer text-xs"
                   >
                     <span>{c.name || 'Guest'} ({c.phone || 'No phone'})</span>
                     <input type="checkbox" checked={picked.some((p) => p._id === c._id)} readOnly />
@@ -556,27 +556,27 @@ export default function NotificationsPage() {
       >
         {selectedCampaign && (
           <div className="space-y-4 text-xs">
-            <div className="rounded-2xl border border-stone-200 bg-stone-50 p-4 space-y-1">
-              <p className="font-bold text-stone-900">{selectedCampaign.title}</p>
-              <p className="text-stone-600 leading-relaxed">{selectedCampaign.message}</p>
+            <div className="rounded-2xl border border-[#E5E7EB] bg-[#F8FAF9] p-4 space-y-1">
+              <p className="font-bold text-[#111827]">{selectedCampaign.title}</p>
+              <p className="text-[#64748B] leading-relaxed">{selectedCampaign.message}</p>
               <p className="text-[11px] text-amber-800 font-mono pt-1">Link: {selectedCampaign.url || '/offers'}</p>
             </div>
 
             <div className="space-y-2">
-              <h4 className="font-bold text-stone-700 uppercase tracking-wider text-[11px]">Deliveries</h4>
+              <h4 className="font-bold text-[#334155] uppercase tracking-wider text-[11px]">Deliveries</h4>
               {detailLoading ? (
-                <div className="py-4 text-center text-stone-400">Loading delivery telemetry...</div>
+                <div className="py-4 text-center text-[#94A3B8]">Loading delivery telemetry...</div>
               ) : deliveries.length > 0 ? (
                 <div className="space-y-1 max-h-56 overflow-y-auto">
                   {deliveries.map((del, i) => (
-                    <div key={i} className="flex justify-between p-2 rounded-lg bg-stone-50 border border-stone-200/60">
+                    <div key={i} className="flex justify-between p-2 rounded-lg bg-[#F8FAF9] border border-[#E5E7EB]/60">
                       <span>Device #{i + 1}</span>
                       <StatusPill status={del.status || 'delivered'} size="xs" />
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="text-stone-400 italic">No individual device delivery records found for this broadcast.</p>
+                <p className="text-[#94A3B8] italic">No individual device delivery records found for this broadcast.</p>
               )}
             </div>
           </div>

@@ -41,11 +41,14 @@ export default function OrderDetailsModal({
       onClick={onClose}
     >
       <div
-        className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-[#DCE8DF] bg-white shadow-2xl"
+        className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-3xl border border-[var(--color-border,#E5E7EB)] bg-[var(--color-card,#FFFFFF)] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 bg-[#064E35] px-6 py-4 text-white">
+        <div
+          className="flex items-start justify-between gap-4 px-6 py-4 text-[var(--color-primary-foreground,#FFFFFF)]"
+          style={{ background: 'var(--sidebar-active-background, #047857)' }}
+        >
           <div>
             <div className="flex flex-wrap items-center gap-2.5">
               <h2 className="font-display text-xl font-extrabold tracking-tight">
@@ -55,7 +58,7 @@ export default function OrderDetailsModal({
                 {statusMeta.label}
               </span>
             </div>
-            <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-[#DCFCE7]/85">
+            <div className="mt-1 flex flex-wrap items-center gap-3 text-xs opacity-90">
               <span className="inline-flex items-center gap-1">
                 {order.tableNumber > 0 ? <Utensils size={12} /> : <ShoppingBag size={12} />}
                 {order.tableNumber > 0 ? `Table ${order.tableNumber}` : orderTypeMeta.label}
@@ -73,7 +76,7 @@ export default function OrderDetailsModal({
             type="button"
             onClick={onClose}
             aria-label="Close order details"
-            className="rounded-xl p-1.5 text-[#DCFCE7]/80 transition hover:bg-white/10 hover:text-white cursor-pointer"
+            className="rounded-xl p-1.5 opacity-80 transition hover:bg-white/10 hover:opacity-100 cursor-pointer"
           >
             <X size={20} />
           </button>
@@ -82,12 +85,12 @@ export default function OrderDetailsModal({
         {/* Scrollable Content */}
         <div className="flex-1 overflow-y-auto p-6 space-y-5 kds-scrollbar">
           {/* Customer & Order Info */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 rounded-2xl border border-[#DCE8DF] bg-[#F4F8F5] p-4 text-xs">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 rounded-2xl border border-[var(--color-border,#E5E7EB)] bg-[var(--color-background,#F8FAF9)] p-4 text-xs">
             <div className="flex items-center gap-2.5">
-              <User size={15} className="text-[#087443]" />
+              <User size={15} className="text-[var(--color-primary,#047857)]" />
               <div>
-                <div className="text-[10px] font-bold uppercase tracking-wider text-[#64748B]">Guest</div>
-                <div className="font-bold text-[#102A20]">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-secondary,#64748B)]">Guest</div>
+                <div className="font-bold text-[var(--color-text-primary,#111827)]">
                   {order.customer?.name || 'Walk-in Guest'}
                   {order.customer?.phone ? ` (${order.customer.phone})` : ''}
                 </div>
@@ -95,13 +98,13 @@ export default function OrderDetailsModal({
             </div>
 
             <div>
-              <div className="text-[10px] font-bold uppercase tracking-wider text-[#64748B]">Order Type</div>
-              <div className="font-bold text-[#102A20]">{orderTypeMeta.label}</div>
+              <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-secondary,#64748B)]">Order Type</div>
+              <div className="font-bold text-[var(--color-text-primary,#111827)]">{orderTypeMeta.label}</div>
             </div>
 
             <div>
-              <div className="text-[10px] font-bold uppercase tracking-wider text-[#64748B]">Payment</div>
-              <div className="font-bold text-[#102A20]">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-text-secondary,#64748B)]">Payment</div>
+              <div className="font-bold text-[var(--color-text-primary,#111827)]">
                 {order.paymentMethod === 'razorpay' ? 'Online' : String(order.paymentMethod || 'Cash').toUpperCase()} ·{' '}
                 <span className={order.paymentStatus === 'paid' ? 'text-emerald-700' : 'text-amber-700'}>
                   {String(order.paymentStatus || 'pending').toUpperCase()}
@@ -157,10 +160,10 @@ export default function OrderDetailsModal({
               <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#64748B]">
                 Preparation Timeline
               </h3>
-              <div className="rounded-2xl border border-[#DCE8DF] bg-[#F8FAFC] p-3.5 space-y-2">
+              <div className="rounded-2xl border border-[#E5E7EB] bg-[#F8FAFC] p-3.5 space-y-2">
                 {order.statusHistory.map((entry, i) => (
                   <div key={i} className="flex items-center justify-between gap-2 text-xs">
-                    <span className="font-semibold text-[#102A20] capitalize">
+                    <span className="font-semibold text-[#111827] capitalize">
                       {entry.status} {entry.reason ? `— ${entry.reason}` : ''}
                     </span>
                     <span className="text-[11px] font-mono text-[#64748B] shrink-0">
@@ -175,7 +178,7 @@ export default function OrderDetailsModal({
 
         {/* Footer Actions */}
         {['pending', 'confirmed', 'preparing', 'ready'].includes(order.orderStatus) && (
-          <div className="border-t border-[#DCE8DF] bg-[#F4F8F5] px-6 py-4">
+          <div className="border-t border-[var(--color-border,#E5E7EB)] bg-[var(--color-background,#F8FAF9)] px-6 py-4">
             <TicketActions
               orderStatus={order.orderStatus}
               isUpdating={isUpdating}

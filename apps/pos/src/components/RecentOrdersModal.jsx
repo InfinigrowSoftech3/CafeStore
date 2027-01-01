@@ -172,7 +172,7 @@ export default function RecentOrdersModal({
                           type="button"
                           disabled={settlingId === ord._id}
                           onClick={() => handleSettleCash(ord)}
-                          className="inline-flex items-center gap-1 rounded-lg bg-[#064E35] px-2 py-1 text-[10px] font-bold text-white hover:bg-[#087443] disabled:opacity-50 cursor-pointer"
+                          className="inline-flex items-center gap-1 rounded-lg bg-[var(--color-primary,#047857)] px-2 py-1 text-[10px] font-bold text-[var(--color-primary-foreground,#FFFFFF)] hover:bg-[var(--color-primary-hover,#065F46)] disabled:opacity-50 cursor-pointer"
                         >
                           <Banknote size={11} />
                           <span>{settlingId === ord._id ? 'Settling...' : 'Collect Cash'}</span>

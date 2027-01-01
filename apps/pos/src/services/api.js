@@ -1,5 +1,12 @@
 import axios from 'axios';
-import { getAccessToken, setAccessToken } from '@cafe/shared';
+import {
+  clearTabSession,
+  getAccessToken,
+  getRefreshToken,
+  getSessionIdentity,
+  setAccessToken,
+  setRefreshToken,
+} from '@cafe/shared';
 import { env } from '../config/env';
 
 const api = axios.create({
@@ -21,12 +28,23 @@ const isTimeoutOrNetworkError = (error) => {
   );
 };
 
+export const getScopedPosBranchId = (tenantId = '') => {
+  try {
+    if (typeof window === 'undefined') return '';
+    const tid = tenantId || getSessionIdentity()?.tenantId || '';
+    if (!tid) return '';
+    return sessionStorage.getItem(`pos:branch:${tid}`) || '';
+  } catch {
+    return '';
+  }
+};
+
 api.interceptors.request.use((config) => {
   const token = getAccessToken();
   if (token && !config.headers.Authorization) {
     config.headers.Authorization = `Bearer ${token}`;
   }
-  const activeBranchId = localStorage.getItem('pos:activeBranchId') || localStorage.getItem('admin:activeBranchId');
+  const activeBranchId = getScopedPosBranchId();
   if (activeBranchId && !config.headers['X-Branch-Id'] && !config.headers['x-branch-id']) {
     config.headers['X-Branch-Id'] = activeBranchId;
   }
@@ -78,9 +96,13 @@ api.interceptors.response.use(
       if (config && !config._refreshAttempted && !isAuthRequest) {
         config._refreshAttempted = true;
         try {
-          refreshPromise ||= api.post('/auth/refresh').then(({ data }) => {
-            setAccessToken(data.token);
-            return data.token;
+          refreshPromise ||= api.post('/auth/refresh', {
+            ...(getRefreshToken() ? { refreshToken: getRefreshToken() } : {}),
+            ...(getSessionIdentity()?.userId ? { expectedUserId: getSessionIdentity().userId } : {}),
+          }).then(({ data }) => {
+            setAccessToken(data.token || data.accessToken);
+            if (data.refreshToken) setRefreshToken(data.refreshToken);
+            return data.token || data.accessToken;
           }).finally(() => {
             refreshPromise = null;
           });
@@ -88,7 +110,7 @@ api.interceptors.response.use(
           config.headers.Authorization = `Bearer ${token}`;
           return api(config);
         } catch {
-          setAccessToken(null);
+          clearTabSession();
         }
       }
     }

@@ -30,6 +30,14 @@ export const decryptTenantCredentials = (stored) => {
   return JSON.parse(Buffer.concat([decipher.update(Buffer.from(dataText, 'base64url')), decipher.final()]).toString('utf8'));
 };
 
+const MASKED_SECRET_RE = /^[\u2022*•\s]+$/;
+
+export const isMaskedSecretPlaceholder = (value) => {
+  if (typeof value !== 'string') return false;
+  const trimmed = value.trim();
+  return Boolean(trimmed) && MASKED_SECRET_RE.test(trimmed);
+};
+
 export const publicTenantSettings = (tenant) => {
   if (!tenant) return null;
   const branding = normalizeCafeBranding(tenant);
@@ -48,9 +56,12 @@ export const publicTenantSettings = (tenant) => {
     heroImageUrl: tenant.settings?.heroImageUrl || '',
     tagline: branding.tagline,
     primaryColor: branding.primaryColor,
+    secondaryColor: branding.secondaryColor,
+    backgroundColor: branding.backgroundColor,
     accentColor: branding.accentColor,
     theme: branding.theme,
     appearance: branding.appearance,
+    appearanceMode: branding.appearance,
     currency: tenant.settings?.currency || 'INR',
     timezone: tenant.settings?.timezone || 'Asia/Kolkata',
     gstNumber: tenant.settings?.gstNumber || '',
@@ -77,9 +88,12 @@ export const publicTenantSettings = (tenant) => {
     heroImageUrl: settingsObj.heroImageUrl,
     tagline: branding.tagline,
     primaryColor: branding.primaryColor,
+    secondaryColor: branding.secondaryColor,
+    backgroundColor: branding.backgroundColor,
     accentColor: branding.accentColor,
     theme: branding.theme,
     appearance: branding.appearance,
+    appearanceMode: branding.appearance,
     branding,
     currency: settingsObj.currency,
     timezone: settingsObj.timezone,

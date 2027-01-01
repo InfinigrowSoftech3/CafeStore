@@ -31,15 +31,15 @@ export default function StationFilters({
             type="button"
             onClick={() => onSelectStation(station)}
             aria-pressed={isSelected}
-            className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-all duration-200 touch-press min-h-[42px] cursor-pointer ${
+            className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-all duration-150 touch-press min-h-[40px] cursor-pointer ${
               isSelected
-                ? 'border-[#064E35] bg-[#064E35] text-white shadow-xs'
-                : 'border-[#DCE8DF] bg-white text-[#102A20] hover:border-[#087443]/40 hover:bg-[#DCFCE7]/40'
+                ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-primary-foreground,#FFFFFF)] shadow-xs'
+                : 'border-[var(--color-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)] text-[var(--color-text-primary,#111827)] hover:border-[var(--color-primary-border)] hover:bg-[var(--color-primary-soft)] hover:text-[var(--color-primary)]'
             }`}
           >
             <Icon
               size={14}
-              className={isSelected ? 'text-[#DCFCE7]' : 'text-[#087443]'}
+              className={isSelected ? 'text-[var(--color-primary-foreground,#FFFFFF)]' : 'text-[var(--sidebar-icon,#334155)]'}
             />
             <span>{meta.label}</span>
           </button>

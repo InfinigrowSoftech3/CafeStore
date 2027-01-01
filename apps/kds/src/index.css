@@ -47,62 +47,63 @@ button, input, select, textarea {
 html[data-theme="light"],
 html.light {
   /* Core Surfaces */
-  --bg-canvas: #f8fafc;
-  --bg-surface: #ffffff;
-  --bg-elevated: #f1f5f9;
-  --bg-card: #ffffff;
-  --bg-overlay: rgba(15, 23, 42, 0.5);
+  --bg-canvas: #F8FAF9;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #F1F5F9;
+  --bg-card: #FFFFFF;
+  --bg-overlay: rgba(17, 24, 39, 0.5);
 
-  /* Sidebar */
-  --sidebar-bg: #064E35;
-  --sidebar-border: #136146;
-  --sidebar-text: #F5FFF9;
-  --sidebar-text-muted: #A9C7B8;
-  --sidebar-active-bg: #087443;
-  --sidebar-active-border: #22C55E;
+  /* Sidebar (White & Emerald Green SaaS Theme) */
+  --sidebar-bg: #FFFFFF;
+  --sidebar-secondary-bg: #F8FAF9;
+  --sidebar-border: #E5E7EB;
+  --sidebar-text: #111827;
+  --sidebar-text-muted: #64748B;
+  --sidebar-active-bg: linear-gradient(135deg, #047857, #065F46);
+  --sidebar-active-border: #6EE7B7;
   --sidebar-active-text: #FFFFFF;
-  --sidebar-hover-bg: #0A5E3E;
+  --sidebar-hover-bg: #ECFDF5;
 
   /* Header */
-  --header-bg: rgba(255, 255, 255, 0.95);
-  --header-border: #DCE8DF;
-  --header-text: #102A20;
+  --header-bg: #FFFFFF;
+  --header-border: #E5E7EB;
+  --header-text: #111827;
   --header-text-muted: #64748B;
 
   /* Text */
-  --text-primary: #102A20;
-  --text-secondary: #475569;
+  --text-primary: #111827;
+  --text-secondary: #64748B;
   --text-muted: #64748B;
   --text-inverse: #FFFFFF;
 
   /* Borders */
-  --border-primary: #DCE8DF;
-  --border-subtle: rgba(220, 232, 223, 0.8);
-  --border-focus: #087443;
+  --border-primary: #E5E7EB;
+  --border-subtle: #F1F5F9;
+  --border-focus: #047857;
 
   /* Inputs */
-  --input-bg: #ffffff;
-  --input-border: #DCE8DF;
-  --input-text: #102A20;
-  --input-placeholder: #94a3b8;
-  --input-focus-border: #087443;
-  --input-focus-ring: rgba(8, 116, 67, 0.2);
+  --input-bg: #FFFFFF;
+  --input-border: #E5E7EB;
+  --input-text: #111827;
+  --input-placeholder: #94A3B8;
+  --input-focus-border: #047857;
+  --input-focus-ring: rgba(4, 120, 87, 0.18);
 
   /* Brand */
-  --brand-primary: #064E35;
-  --brand-primary-hover: #087443;
-  --brand-primary-subtle: rgba(6, 78, 53, 0.10);
-  --brand-primary-border: rgba(6, 78, 53, 0.25);
-  --brand-accent: #087443;
-  --brand-accent-hover: #064E35;
-  --brand-accent-subtle: rgba(8, 116, 67, 0.10);
-  --brand-active-text: #064E35;
+  --brand-primary: #047857;
+  --brand-primary-hover: #065F46;
+  --brand-primary-subtle: #ECFDF5;
+  --brand-primary-border: #A7F3D0;
+  --brand-accent: #047857;
+  --brand-accent-hover: #065F46;
+  --brand-accent-subtle: #ECFDF5;
+  --brand-active-text: #047857;
 
   /* Semantic Colors */
-  --success: #059669;
-  --success-bg: rgba(5, 150, 105, 0.12);
-  --success-border: #a7f3d0;
-  --success-text: #065f46;
+  --success: #16A34A;
+  --success-bg: #DCFCE7;
+  --success-border: #A7F3D0;
+  --success-text: #047857;
 
   --warning: #d97706;
   --warning-bg: rgba(217, 119, 6, 0.12);
@@ -749,11 +750,11 @@ html, body {
   background: transparent;
 }
 .kds-scrollbar::-webkit-scrollbar-thumb {
-  background: #DCE8DF;
+  background: #CBD5E1;
   border-radius: 9999px;
 }
 .kds-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #B9D3C1;
+  background: var(--color-primary, #047857);
 }
 
 /* Scoped minimalist underline input overrides for KDS LoginPage */
@@ -767,58 +768,72 @@ html, body {
 .kds-login-input:-webkit-autofill:hover,
 .kds-login-input:-webkit-autofill:focus {
   -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
-  -webkit-text-fill-color: #142D26 !important;
+  -webkit-text-fill-color: #111827 !important;
   transition: background-color 5000s ease-in-out 0s;
 }
 
 /* ============================================================
-   DYNAMIC MULTI-THEME VARIABLE OVERRIDES (KDS Terminal)
+   GLOBAL MULTI-TENANT KDS THEME BRIDGE (.kds-theme)
+   Preserves semantic order statuses (New=amber, Ready=green, Delayed=red)
+   while applying the cafe's selected palette and Light/Dark appearance.
    ============================================================ */
-html[data-cafe-theme] {
-  --bg-canvas: var(--background);
-  --bg-surface: var(--surface);
-  --bg-card: var(--surface);
+.kds-theme {
+  background-color: var(--color-background, #F8FAF9);
+  color: var(--color-text-primary, #111827);
 }
 
-html[data-cafe-theme]:not([data-cafe-theme="emerald"]) .bg-\[\#064E35\],
-html[data-cafe-theme]:not([data-cafe-theme="emerald"]) .bg-\[\#087443\],
-html[data-cafe-theme]:not([data-cafe-theme="emerald"]) .bg-\[\#0F3D2E\],
-html[data-cafe-theme]:not([data-cafe-theme="emerald"]) .bg-\[\#033D2E\] {
-  background-color: var(--primary) !important;
+html[data-theme="dark"] body,
+html[data-theme="dark"] .kds-theme {
+  background-color: var(--color-background) !important;
+  color: var(--color-text-primary) !important;
+}
+html[data-theme="dark"] .kds-theme .bg-white,
+html[data-theme="dark"] .kds-theme .bg-\[\#FFFFFF\] {
+  background-color: var(--color-surface) !important;
+}
+html[data-theme="dark"] .kds-theme .bg-\[\#F8FAF9\],
+html[data-theme="dark"] .kds-theme .bg-\[\#F1F5F9\],
+html[data-theme="dark"] .kds-theme .bg-slate-50 {
+  background-color: var(--color-surface-secondary) !important;
+}
+html[data-theme="dark"] .kds-theme .text-\[\#111827\],
+html[data-theme="dark"] .kds-theme .text-\[\#334155\],
+html[data-theme="dark"] .kds-theme .text-slate-900 {
+  color: var(--color-text-primary) !important;
+}
+html[data-theme="dark"] .kds-theme .text-\[\#64748B\],
+html[data-theme="dark"] .kds-theme .text-slate-500 {
+  color: var(--color-text-secondary) !important;
+}
+html[data-theme="dark"] .kds-theme .border-\[\#E5E7EB\],
+html[data-theme="dark"] .kds-theme .border-\[\#F1F5F9\],
+html[data-theme="dark"] .kds-theme .border-slate-200 {
+  border-color: var(--color-border) !important;
 }
 
-html[data-cafe-theme]:not([data-cafe-theme="emerald"]) .hover\:bg-\[\#087443\]:hover,
-html[data-cafe-theme]:not([data-cafe-theme="emerald"]) .hover\:bg-\[\#043B27\]:hover {
-  background-color: var(--primary-hover) !important;
+html[data-cafe-theme] .kds-theme .bg-\[\#047857\],
+html[data-cafe-theme] .kds-theme .bg-\[\#075B43\],
+html[data-cafe-theme] .kds-theme .bg-\[\#064E35\] {
+  background-color: var(--color-primary) !important;
 }
-
-html[data-cafe-theme]:not([data-cafe-theme="emerald"]) .text-\[\#064E35\],
-html[data-cafe-theme]:not([data-cafe-theme="emerald"]) .text-\[\#087443\] {
-  color: var(--primary) !important;
+html[data-cafe-theme] .kds-theme .hover\:bg-\[\#065F46\]:hover,
+html[data-cafe-theme] .kds-theme .hover\:bg-\[\#047857\]:hover {
+  background-color: var(--color-primary-hover) !important;
 }
-
-html[data-cafe-theme]:not([data-cafe-theme="emerald"]) .bg-\[\#DCFCE7\],
-html[data-cafe-theme]:not([data-cafe-theme="emerald"]) .bg-\[\#ECFDF5\] {
-  background-color: var(--soft-bg) !important;
+html[data-cafe-theme] .kds-theme .text-\[\#047857\],
+html[data-cafe-theme] .kds-theme .text-\[\#065F46\],
+html[data-cafe-theme] .kds-theme .hover\:text-\[\#047857\]:hover,
+html[data-cafe-theme] .kds-theme .group:hover .group-hover\:text-\[\#047857\] {
+  color: var(--color-primary) !important;
 }
-
-html[data-cafe-theme]:not([data-cafe-theme="emerald"]) .bg-\[\#F4F8F5\],
-html[data-cafe-theme]:not([data-cafe-theme="emerald"]) .bg-\[\#F8FAFC\] {
-  background-color: var(--background) !important;
+html[data-cafe-theme] .kds-theme .bg-\[\#ECFDF5\],
+html[data-cafe-theme] .kds-theme .hover\:bg-\[\#ECFDF5\]:hover {
+  background-color: var(--color-primary-soft) !important;
 }
-
-html[data-cafe-theme]:not([data-cafe-theme="emerald"]) .border-\[\#DCE8DF\] {
-  border-color: var(--border) !important;
-}
-
-html[data-theme="dark"] .bg-white {
-  background-color: var(--surface) !important;
-}
-
-html[data-theme="dark"] .text-\[\#102A20\] {
-  color: var(--text-primary) !important;
-}
-
-html[data-theme="dark"] .text-\[\#64748B\] {
-  color: var(--text-secondary) !important;
+html[data-cafe-theme] .kds-theme .border-\[\#047857\],
+html[data-cafe-theme] .kds-theme .border-\[\#A7F3D0\],
+html[data-cafe-theme] .kds-theme .hover\:border-\[\#047857\]:hover,
+html[data-cafe-theme] .kds-theme .focus\:border-\[\#047857\]:focus,
+html[data-cafe-theme] .kds-theme .focus-within\:border-\[\#047857\]:focus-within {
+  border-color: var(--color-primary) !important;
 }

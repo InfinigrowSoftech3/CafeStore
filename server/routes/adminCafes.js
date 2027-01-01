@@ -46,8 +46,13 @@ const requireAdminCafeAuth = async (req, res, next) => {
     return sendApiError(res, 401, 'UNAUTHENTICATED', 'Authentication is required.');
   }
 
-  // Verify cafe context if provided in header or route param
-  const requestedCafeId = req.params?.cafeId || req.headers['x-cafe-id'] || req.headers['x-tenant-id'];
+  // Verify cafe context if provided in header, query, or route param
+  const requestedCafeId =
+    req.params?.cafeId ||
+    req.headers['x-cafe-id'] ||
+    req.headers['x-tenant-id'] ||
+    req.query?.cafeId ||
+    req.query?.tenantId;
   if (requestedCafeId) {
     if (String(requestedCafeId) !== String(user.tenantId)) {
       return sendApiError(res, 403, 'CAFE_ACCESS_DENIED', 'You do not have access to this cafe.');

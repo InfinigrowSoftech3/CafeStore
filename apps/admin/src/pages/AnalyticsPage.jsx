@@ -16,8 +16,8 @@ import PageHeader from '../components/common/PageHeader';
 import KpiCard from '../components/common/KpiCard';
 
 const COLORS = {
-  amber: '#0F3D2E',
-  espresso: '#165a44',
+  amber: 'var(--color-primary, #047857)',
+  espresso: 'var(--color-primary-hover, #065F46)',
   emerald: '#10b981',
   blue: '#3b82f6',
   purple: '#8b5cf6',
@@ -85,8 +85,8 @@ export default function AnalyticsPage() {
   if (loading) {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3">
-        <div className="h-9 w-9 animate-spin rounded-full border-3 border-stone-200 border-t-[#0F3D2E]" />
-        <p className="text-xs font-semibold text-stone-500">Compiling financial & sales metrics...</p>
+        <div className="h-9 w-9 animate-spin rounded-full border-3 border-[#E5E7EB] border-t-[#047857]" />
+        <p className="text-xs font-semibold text-[#64748B]">Compiling financial & sales metrics...</p>
       </div>
     );
   }
@@ -95,7 +95,7 @@ export default function AnalyticsPage() {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 text-center">
         <BarChart2 size={42} className="text-stone-300" />
-        <p className="text-sm font-semibold text-stone-700">{error}</p>
+        <p className="text-sm font-semibold text-[#334155]">{error}</p>
         <button
           type="button"
           onClick={loadData}
@@ -148,40 +148,40 @@ export default function AnalyticsPage() {
               <button
                 type="button"
                 onClick={() => setShowExportMenu(!showExportMenu)}
-                className="inline-flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50 shadow-xs transition"
+                className="inline-flex items-center gap-2 rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2 text-xs font-semibold text-[#334155] hover:bg-[#F8FAF9] shadow-xs transition"
               >
-                <Download size={14} className="text-stone-500" />
+                <Download size={14} className="text-[#64748B]" />
                 <span>Export Data</span>
-                <ChevronDown size={14} className="text-stone-400" />
+                <ChevronDown size={14} className="text-[#94A3B8]" />
               </button>
 
               {showExportMenu && (
-                <div className="absolute right-0 mt-1.5 w-56 rounded-2xl border border-stone-200 bg-white p-1.5 shadow-xl z-20 space-y-1">
-                  <div className="px-3 py-1 text-[10px] font-bold text-stone-400 uppercase tracking-wider">
+                <div className="absolute right-0 mt-1.5 w-56 rounded-2xl border border-[#E5E7EB] bg-white p-1.5 shadow-xl z-20 space-y-1">
+                  <div className="px-3 py-1 text-[10px] font-bold text-[#94A3B8] uppercase tracking-wider">
                     Sales Reports
                   </div>
                   <button
                     type="button"
-                    onClick={() => downloadReport('/analytics/exports/sales.csv', `brewhaus-sales-${new Date().toISOString().slice(0, 10)}.csv`)}
-                    className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-stone-700 hover:bg-stone-50 text-left transition"
+                    onClick={() => downloadReport('/analytics/exports/sales.csv', `${tenant?.slug || 'cafe'}-sales-${new Date().toISOString().slice(0, 10)}.csv`)}
+                    className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-[#334155] hover:bg-[#F8FAF9] text-left transition"
                   >
-                    <Download size={14} className="text-[#0F3D2E]" /> Sales Report (.CSV)
+                    <Download size={14} className="text-[#047857]" /> Sales Report (.CSV)
                   </button>
                   <button
                     type="button"
-                    onClick={() => downloadReport('/analytics/reports/sales.xlsx', `brewhaus-sales-${new Date().toISOString().slice(0, 10)}.xlsx`)}
-                    className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-stone-700 hover:bg-stone-50 text-left transition"
+                    onClick={() => downloadReport('/analytics/reports/sales.xlsx', `${tenant?.slug || 'cafe'}-sales-${new Date().toISOString().slice(0, 10)}.xlsx`)}
+                    className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-[#334155] hover:bg-[#F8FAF9] text-left transition"
                   >
                     <FileSpreadsheet size={14} className="text-emerald-600" /> Sales Workbook (.XLSX)
                   </button>
 
-                  <div className="border-t border-stone-100 my-1 px-3 pt-1 text-[10px] font-bold text-stone-400 uppercase tracking-wider">
+                  <div className="border-t border-[#F1F5F9] my-1 px-3 pt-1 text-[10px] font-bold text-[#94A3B8] uppercase tracking-wider">
                     Tax & Compliance
                   </div>
                   <button
                     type="button"
                     onClick={() => downloadReport('/analytics/reports/gst.csv', `gst-summary-${new Date().toISOString().slice(0, 10)}.csv`)}
-                    className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-stone-700 hover:bg-stone-50 text-left transition"
+                    className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-[#334155] hover:bg-[#F8FAF9] text-left transition"
                   >
                     <FileText size={14} className="text-[var(--brand-primary)]" /> GST Summary (.CSV)
                   </button>
@@ -193,7 +193,7 @@ export default function AnalyticsPage() {
             <button
               type="button"
               onClick={refresh}
-              className="inline-flex items-center justify-center rounded-xl border border-stone-200 bg-white p-2 text-stone-600 hover:bg-stone-50 shadow-xs transition"
+              className="inline-flex items-center justify-center rounded-xl border border-[#E5E7EB] bg-white p-2 text-[#64748B] hover:bg-[#F8FAF9] shadow-xs transition"
               title="Refresh Analytics"
             >
               <RefreshCw size={15} className={refreshing ? 'animate-spin' : ''} />
@@ -257,7 +257,7 @@ export default function AnalyticsPage() {
       </div>
 
       {/* Tabs navigation */}
-      <div className="border-b border-stone-200">
+      <div className="border-b border-[#E5E7EB]">
         <nav className="flex space-x-6 overflow-x-auto no-scrollbar touch-scroll pb-1 text-xs font-semibold">
           {[
             { id: 'sales', label: 'Sales & Trends' },
@@ -272,8 +272,8 @@ export default function AnalyticsPage() {
               onClick={() => setActiveTab(tab.id)}
               className={`pb-3 border-b-2 font-bold transition whitespace-nowrap ${
                 activeTab === tab.id
-                  ? 'border-[#0F3D2E] text-[#0F3D2E]'
-                  : 'border-transparent text-stone-500 hover:text-stone-800'
+                  ? 'border-[var(--color-primary,#047857)] text-[var(--color-primary,#047857)]'
+                  : 'border-transparent text-[var(--color-text-secondary,#64748B)] hover:text-[var(--color-text-primary,#111827)]'
               }`}
             >
               {tab.label}
@@ -286,13 +286,13 @@ export default function AnalyticsPage() {
       {activeTab === 'sales' && (
         <div className="space-y-6">
           {/* Monthly Revenue & Orders chart */}
-          <div className="rounded-3xl border border-stone-200/90 bg-white p-6 shadow-xs space-y-4">
+          <div className="rounded-3xl border border-[#E5E7EB]/90 bg-white p-6 shadow-xs space-y-4">
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="font-display text-lg font-bold text-espresso-950">
                   Monthly Revenue & Order Volume
                 </h3>
-                <p className="text-xs text-stone-500">
+                <p className="text-xs text-[#64748B]">
                   Past 12 months trajectory with single, labeled currency axes.
                 </p>
               </div>
@@ -344,7 +344,7 @@ export default function AnalyticsPage() {
           </div>
 
           {/* Daily Orders Breakdown */}
-          <div className="rounded-3xl border border-stone-200/90 bg-white p-6 shadow-xs space-y-4">
+          <div className="rounded-3xl border border-[#E5E7EB]/90 bg-white p-6 shadow-xs space-y-4">
             <h3 className="font-display text-lg font-bold text-espresso-950">
               Daily Orders (This Month)
             </h3>
@@ -384,16 +384,16 @@ export default function AnalyticsPage() {
 
       {/* TAB CONTENT: TOP ITEMS */}
       {activeTab === 'items' && (
-        <div className="overflow-hidden rounded-3xl border border-stone-200/90 bg-white shadow-xs">
-          <div className="p-5 border-b border-stone-100 flex items-center justify-between">
+        <div className="overflow-hidden rounded-3xl border border-[#E5E7EB]/90 bg-white shadow-xs">
+          <div className="p-5 border-b border-[#F1F5F9] flex items-center justify-between">
             <h3 className="font-display text-base font-bold text-espresso-950">
               Top Selling Dishes & Beverages
             </h3>
-            <span className="text-xs text-stone-500 font-medium">Ranked by units ordered</span>
+            <span className="text-xs text-[#64748B] font-medium">Ranked by units ordered</span>
           </div>
           <div className="overflow-x-auto touch-scroll">
             <table className="w-full text-left text-xs min-w-[500px]">
-              <thead className="border-b border-stone-200 bg-stone-50/70 font-bold uppercase tracking-wider text-stone-400">
+              <thead className="border-b border-[#E5E7EB] bg-[#F8FAF9] font-bold uppercase tracking-wider text-[#94A3B8]">
                 <tr>
                   <th className="py-3 px-4">Rank</th>
                   <th className="py-3 px-4">Menu Item</th>
@@ -401,14 +401,14 @@ export default function AnalyticsPage() {
                   <th className="py-3 px-4 text-right">Total Revenue</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone-100">
+              <tbody className="divide-y divide-[#F1F5F9]">
                 {(topProducts || []).map((product, idx) => (
-                  <tr key={idx} className="hover:bg-stone-50/40 transition">
-                    <td className="py-3.5 px-4 font-bold text-stone-500 font-mono">
+                  <tr key={idx} className="hover:bg-[#F8FAF9] transition">
+                    <td className="py-3.5 px-4 font-bold text-[#64748B] font-mono">
                       #{idx + 1}
                     </td>
                     <td className="py-3.5 px-4">
-                      <span className="font-bold text-stone-900">{product.name}</span>
+                      <span className="font-bold text-[#111827]">{product.name}</span>
                     </td>
                     <td className="py-3.5 px-4 text-center font-medium text-[var(--text-primary)] tabular-nums">
                       {product.quantity ?? product.soldCount ?? 0}
@@ -426,12 +426,12 @@ export default function AnalyticsPage() {
 
       {/* TAB CONTENT: PEAK HOURS */}
       {activeTab === 'hours' && (
-        <div className="rounded-3xl border border-stone-200/90 bg-white p-6 shadow-xs space-y-4">
+        <div className="rounded-3xl border border-[#E5E7EB]/90 bg-white p-6 shadow-xs space-y-4">
           <div>
             <h3 className="font-display text-lg font-bold text-espresso-950">
               Hourly Customer Traffic & Rush Periods
             </h3>
-            <p className="text-xs text-stone-500">
+            <p className="text-xs text-[#64748B]">
               Helps schedule barista and kitchen prep staff efficiently.
             </p>
           </div>
@@ -476,7 +476,7 @@ export default function AnalyticsPage() {
       {/* TAB CONTENT: PAYMENTS */}
       {activeTab === 'payments' && (
         <div className="grid gap-6 md:grid-cols-2">
-          <div className="rounded-3xl border border-stone-200/90 bg-white p-6 shadow-xs space-y-4">
+          <div className="rounded-3xl border border-[#E5E7EB]/90 bg-white p-6 shadow-xs space-y-4">
             <h3 className="font-display text-lg font-bold text-espresso-950">
               Payment Method Split
             </h3>
@@ -503,7 +503,7 @@ export default function AnalyticsPage() {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-stone-200/90 bg-white p-6 shadow-xs space-y-4">
+          <div className="rounded-3xl border border-[#E5E7EB]/90 bg-white p-6 shadow-xs space-y-4">
             <h3 className="font-display text-lg font-bold text-espresso-950">
               Order Completion Status
             </h3>
@@ -535,13 +535,13 @@ export default function AnalyticsPage() {
       {/* TAB CONTENT: GST COMPLIANCE */}
       {activeTab === 'gst' && (
         <div className="space-y-6">
-          <div className="rounded-3xl border border-stone-200/90 bg-white p-6 shadow-xs space-y-4">
+          <div className="rounded-3xl border border-[#E5E7EB]/90 bg-white p-6 shadow-xs space-y-4">
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="font-display text-lg font-bold text-espresso-950">
                   Goods & Services Tax (GST) Summary
                 </h3>
-                <p className="text-xs text-stone-500">
+                <p className="text-xs text-[#64748B]">
                   Calculated based on standard Indian restaurant food & beverage GST slab (5%).
                 </p>
               </div>
@@ -551,11 +551,11 @@ export default function AnalyticsPage() {
             </div>
 
             <div className="grid gap-4 sm:grid-cols-3 pt-2">
-              <div className="rounded-2xl border border-stone-200 bg-stone-50/60 p-4">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-stone-400">
+              <div className="rounded-2xl border border-[#E5E7EB] bg-[#F8FAF9] p-4">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#94A3B8]">
                   Taxable Turnover (Net)
                 </span>
-                <div className="mt-1 text-xl font-bold font-display text-stone-900 tabular-nums">
+                <div className="mt-1 text-xl font-bold font-display text-[#111827] tabular-nums">
                   {formatMoney(thisMonthNet, currency)}
                 </div>
               </div>
@@ -579,8 +579,8 @@ export default function AnalyticsPage() {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-stone-200 bg-stone-50 p-4 flex items-center justify-between">
-              <span className="text-xs font-semibold text-stone-700">
+            <div className="rounded-2xl border border-[#E5E7EB] bg-[#F8FAF9] p-4 flex items-center justify-between">
+              <span className="text-xs font-semibold text-[#334155]">
                 Total Tax Payable to Government this Month:
               </span>
               <span className="font-display text-lg font-bold text-espresso-950 tabular-nums">

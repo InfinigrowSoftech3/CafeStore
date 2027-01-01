@@ -145,6 +145,8 @@ export const tenantResolver = async (req, res, next) => {
     req.path === '/api/auth/me' ||
     req.path === '/api/auth/refresh' ||
     req.path === '/api/auth/login' ||
+    req.path === '/api/auth/select-cafe' ||
+    req.path === '/api/auth/switch-cafe' ||
     req.path === '/api/auth/logout' ||
     req.path === '/api/auth/forgot-password' ||
     req.path === '/api/auth/reset-password' ||
@@ -152,6 +154,8 @@ export const tenantResolver = async (req, res, next) => {
     req.path.startsWith('/api/public') ||
     req.path.startsWith('/public') ||
     req.path === '/api/cafes' ||
+    req.path.startsWith('/api/cafe/') ||
+    req.path === '/api/cafe' ||
     req.path === '/api/notifications/vapid-public-key' ||
     req.path === '/api/notifications/channels' ||
     req.path === '/api/push/vapid-public-key'

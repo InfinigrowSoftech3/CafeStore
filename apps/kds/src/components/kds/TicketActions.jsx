@@ -17,12 +17,12 @@ export default function TicketActions({
               type="button"
               disabled={isUpdating}
               onClick={() => onUpdateStatus('confirmed')}
-              className="flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#064E35] bg-white px-3 py-2 text-xs font-bold text-[#064E35] transition-all duration-200 hover:bg-[#DCFCE7]/60 disabled:cursor-wait disabled:opacity-60 cursor-pointer"
+              className="flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-[var(--color-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)] px-3 py-2 text-xs font-semibold text-[var(--color-text-primary,#111827)] transition-colors duration-150 hover:border-[var(--color-primary-border)] hover:bg-[var(--color-primary-soft)] hover:text-[var(--color-primary)] disabled:cursor-wait disabled:opacity-60 cursor-pointer"
             >
               {isUpdating ? (
-                <Loader2 size={14} className="animate-spin" />
+                <Loader2 size={14} className="animate-spin text-[var(--color-primary)]" />
               ) : (
-                <Check size={14} />
+                <Check size={14} className="text-[var(--color-primary)]" />
               )}
               <span>Accept Order</span>
             </button>
@@ -32,7 +32,7 @@ export default function TicketActions({
               type="button"
               disabled={isUpdating}
               onClick={() => onUpdateStatus('preparing')}
-              className="flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#064E35] px-3 py-2 text-xs font-bold text-white shadow-xs transition-all duration-200 hover:bg-[#087443] disabled:cursor-wait disabled:opacity-60 cursor-pointer"
+              className="flex min-h-[42px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-[var(--color-primary)] px-3 py-2 text-xs font-semibold text-[var(--color-primary-foreground,#FFFFFF)] shadow-xs transition-colors duration-150 hover:bg-[var(--color-primary-hover)] disabled:cursor-wait disabled:opacity-60 cursor-pointer"
             >
               {isUpdating ? (
                 <Loader2 size={14} className="animate-spin text-white" />
@@ -50,7 +50,7 @@ export default function TicketActions({
           type="button"
           disabled={isUpdating}
           onClick={() => onUpdateStatus('preparing')}
-          className="flex min-h-[42px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#064E35] px-4 py-2 text-xs font-bold text-white shadow-xs transition-all duration-200 hover:bg-[#087443] disabled:cursor-wait disabled:opacity-60 cursor-pointer"
+          className="flex min-h-[42px] flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--color-primary)] px-4 py-2 text-xs font-semibold text-[var(--color-primary-foreground,#FFFFFF)] shadow-xs transition-colors duration-150 hover:bg-[var(--color-primary-hover)] disabled:cursor-wait disabled:opacity-60 cursor-pointer"
         >
           {isUpdating ? (
             <Loader2 size={15} className="animate-spin text-white" />
@@ -66,7 +66,7 @@ export default function TicketActions({
           type="button"
           disabled={isUpdating}
           onClick={() => onUpdateStatus('ready')}
-          className="flex min-h-[42px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#16A34A] px-4 py-2 text-xs font-bold text-white shadow-xs transition-all duration-200 hover:bg-[#087443] disabled:cursor-wait disabled:opacity-60 cursor-pointer"
+          className="flex min-h-[42px] flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--color-primary)] px-4 py-2 text-xs font-semibold text-[var(--color-primary-foreground,#FFFFFF)] shadow-xs transition-colors duration-150 hover:bg-[var(--color-primary-hover)] disabled:cursor-wait disabled:opacity-60 cursor-pointer"
         >
           {isUpdating ? (
             <Loader2 size={15} className="animate-spin text-white" />
@@ -82,7 +82,7 @@ export default function TicketActions({
           type="button"
           disabled={isUpdating}
           onClick={() => onUpdateStatus('completed')}
-          className="flex min-h-[42px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#064E35] px-4 py-2 text-xs font-bold text-white shadow-xs transition-all duration-200 hover:bg-[#043B27] disabled:cursor-wait disabled:opacity-60 cursor-pointer"
+          className="flex min-h-[42px] flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--color-primary-hover)] px-4 py-2 text-xs font-semibold text-[var(--color-primary-foreground,#FFFFFF)] shadow-xs transition-colors duration-150 hover:bg-[var(--color-primary)] disabled:cursor-wait disabled:opacity-60 cursor-pointer"
         >
           {isUpdating ? (
             <Loader2 size={15} className="animate-spin text-white" />
@@ -99,7 +99,7 @@ export default function TicketActions({
           onClick={onViewDetails}
           title="View Order Details"
           aria-label="View Order Details"
-          className="flex min-h-[42px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-[#DCE8DF] bg-white px-3 py-2 text-xs font-bold text-[#064E35] transition hover:border-[#087443]/40 hover:bg-[#DCFCE7]/40 cursor-pointer"
+          className="flex min-h-[42px] shrink-0 items-center justify-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-xs font-semibold text-[#334155] transition-colors duration-150 hover:border-[#A7F3D0] hover:bg-[#ECFDF5] hover:text-[#047857] cursor-pointer"
         >
           <Eye size={15} />
           <span className="hidden sm:inline">Details</span>

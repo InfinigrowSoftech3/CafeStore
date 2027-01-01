@@ -34,7 +34,7 @@ const TYPE_CONFIG = {
   stock_added: { label: 'Stock Added', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
   purchase: { label: 'Stock Added', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
   manual_addition: { label: 'Stock Added', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-  manual_removal: { label: 'Manual Removal', bg: 'bg-stone-100 text-stone-700 border-stone-200' },
+  manual_removal: { label: 'Manual Removal', bg: 'bg-[#F1F5F3] text-[#334155] border-[#E5E7EB]' },
   damaged: { label: 'Damaged', bg: 'bg-red-50 text-red-700 border-red-200' },
   lost: { label: 'Lost', bg: 'bg-amber-50 text-amber-700 border-amber-200' },
   expired: { label: 'Expired', bg: 'bg-orange-50 text-orange-700 border-orange-200' },
@@ -402,7 +402,7 @@ export default function InventoryDashboardPage() {
   return (
     <div className="space-y-6 pb-16">
       {/* Top Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-stone-200 pb-5">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E5E7EB] pb-5">
         <div>
           <div className="flex items-center gap-2">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brew-500 text-white font-bold text-sm shadow-sm">
@@ -412,7 +412,7 @@ export default function InventoryDashboardPage() {
               Non-Reusable Consumables Inventory
             </h2>
           </div>
-          <p className="mt-1 text-xs text-stone-500 max-w-2xl">
+          <p className="mt-1 text-xs text-[#64748B] max-w-2xl">
             Physical one-time-use items given to customers (beverage cans, bottles, cups, spoons, containers, bags). Automatically deducted upon order confirmation and never restored once consumed.
           </p>
         </div>
@@ -421,7 +421,7 @@ export default function InventoryDashboardPage() {
           <button
             onClick={loadAllData}
             disabled={loading}
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-stone-200 bg-white text-stone-600 transition hover:bg-stone-50"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E5E7EB] bg-white text-[#64748B] transition hover:bg-[#F8FAF9]"
             title="Refresh inventory"
           >
             <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
@@ -437,33 +437,33 @@ export default function InventoryDashboardPage() {
 
       {/* Summary KPI Cards */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-        <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-soft">
+        <div className="rounded-2xl border border-[#E5E7EB] bg-white p-4 shadow-soft">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-stone-500">Total Items</span>
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Total Items</span>
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-50 text-sky-600">
               <Package size={14} />
             </span>
           </div>
-          <div className="mt-2 text-2xl font-bold text-stone-900 sm:text-3xl">
+          <div className="mt-2 text-2xl font-bold text-[#111827] sm:text-3xl">
             {loading ? '—' : stats.totalItems}
           </div>
-          <p className="text-[11px] text-stone-400 mt-0.5">Consumable products</p>
+          <p className="text-[11px] text-[#94A3B8] mt-0.5">Consumable products</p>
         </div>
 
-        <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-soft">
+        <div className="rounded-2xl border border-[#E5E7EB] bg-white p-4 shadow-soft">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-stone-500">Total Units</span>
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Total Units</span>
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
               <Layers size={14} />
             </span>
           </div>
-          <div className="mt-2 text-2xl font-bold text-stone-900 sm:text-3xl">
+          <div className="mt-2 text-2xl font-bold text-[#111827] sm:text-3xl">
             {loading ? '—' : stats.totalUnits.toLocaleString()}
           </div>
-          <p className="text-[11px] text-stone-400 mt-0.5">Physical items in stock</p>
+          <p className="text-[11px] text-[#94A3B8] mt-0.5">Physical items in stock</p>
         </div>
 
-        <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-soft">
+        <div className="rounded-2xl border border-[#E5E7EB] bg-white p-4 shadow-soft">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-amber-600">Low Stock</span>
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
@@ -473,10 +473,10 @@ export default function InventoryDashboardPage() {
           <div className="mt-2 text-2xl font-bold text-amber-600 sm:text-3xl">
             {loading ? '—' : stats.lowStockCount}
           </div>
-          <p className="text-[11px] text-stone-400 mt-0.5">At or below minimum</p>
+          <p className="text-[11px] text-[#94A3B8] mt-0.5">At or below minimum</p>
         </div>
 
-        <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-soft">
+        <div className="rounded-2xl border border-[#E5E7EB] bg-white p-4 shadow-soft">
           <div className="flex items-center justify-between">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-red-600">Out of Stock</span>
             <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-red-50 text-red-600">
@@ -486,7 +486,7 @@ export default function InventoryDashboardPage() {
           <div className="mt-2 text-2xl font-bold text-red-600 sm:text-3xl">
             {loading ? '—' : stats.outOfStockCount}
           </div>
-          <p className="text-[11px] text-stone-400 mt-0.5">Disables menu items</p>
+          <p className="text-[11px] text-[#94A3B8] mt-0.5">Disables menu items</p>
         </div>
       </div>
 
@@ -544,14 +544,14 @@ export default function InventoryDashboardPage() {
       )}
 
       {/* Navigation Tabs */}
-      <div className="border-b border-stone-200">
+      <div className="border-b border-[#E5E7EB]">
         <div className="flex gap-4">
           <button
             onClick={() => setActiveTab('items')}
             className={`flex items-center gap-2 border-b-2 px-1 py-3 text-sm font-semibold transition ${
               activeTab === 'items'
                 ? 'border-brew-600 text-espresso-900'
-                : 'border-transparent text-stone-500 hover:text-stone-700'
+                : 'border-transparent text-[#64748B] hover:text-[#334155]'
             }`}
           >
             <Package size={16} />
@@ -563,7 +563,7 @@ export default function InventoryDashboardPage() {
             className={`flex items-center gap-2 border-b-2 px-1 py-3 text-sm font-semibold transition ${
               activeTab === 'mappings'
                 ? 'border-brew-600 text-espresso-900'
-                : 'border-transparent text-stone-500 hover:text-stone-700'
+                : 'border-transparent text-[#64748B] hover:text-[#334155]'
             }`}
           >
             <UtensilsCrossed size={16} />
@@ -575,7 +575,7 @@ export default function InventoryDashboardPage() {
             className={`flex items-center gap-2 border-b-2 px-1 py-3 text-sm font-semibold transition ${
               activeTab === 'history'
                 ? 'border-brew-600 text-espresso-900'
-                : 'border-transparent text-stone-500 hover:text-stone-700'
+                : 'border-transparent text-[#64748B] hover:text-[#334155]'
             }`}
           >
             <History size={16} />
@@ -588,15 +588,15 @@ export default function InventoryDashboardPage() {
       {activeTab === 'items' && (
         <div className="space-y-4">
           {/* Filters Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-stone-200 bg-white p-3 shadow-soft">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E5E7EB] bg-white p-3 shadow-soft">
             <div className="relative flex-1 min-w-[220px] group">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 group-focus-within:text-[#0F3D2E] pointer-events-none transition-colors" size={15} />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8] group-focus-within:text-[#047857] pointer-events-none transition-colors" size={15} />
               <input
                 type="text"
                 placeholder="Search consumables (e.g. Coca-Cola, Cup, Spoon, Bottle)..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full rounded-xl border border-stone-200 py-2 pl-10 pr-3 text-xs sm:text-sm text-stone-900 placeholder:text-stone-400 focus:border-[#0F3D2E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F3D2E]/15 transition"
+                className="w-full rounded-xl border border-[#E5E7EB] py-2 pl-10 pr-3 text-xs sm:text-sm text-[#111827] placeholder:text-[#94A3B8] focus:border-[#047857] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#047857]/15 transition"
               />
             </div>
 
@@ -628,10 +628,10 @@ export default function InventoryDashboardPage() {
           </div>
 
           {/* Main Inventory Table */}
-          <div className="rounded-2xl border border-stone-200 bg-white shadow-soft overflow-hidden">
+          <div className="rounded-2xl border border-[#E5E7EB] bg-white shadow-soft overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="bg-stone-50 text-[11px] font-semibold uppercase tracking-wider text-stone-500 border-b border-stone-200">
+                <thead className="bg-[#F8FAF9] text-[11px] font-semibold uppercase tracking-wider text-[#64748B] border-b border-[#E5E7EB]">
                   <tr>
                     <th className="px-5 py-3.5">Item</th>
                     <th className="px-4 py-3.5">Category</th>
@@ -642,10 +642,10 @@ export default function InventoryDashboardPage() {
                     <th className="px-5 py-3.5 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-stone-100 font-sans">
+                <tbody className="divide-y divide-[#F1F5F9] font-sans">
                   {loading ? (
                     <tr>
-                      <td colSpan={7} className="py-12 text-center text-stone-400">
+                      <td colSpan={7} className="py-12 text-center text-[#94A3B8]">
                         <Loader2 size={24} className="mx-auto animate-spin text-espresso-600 mb-2" />
                         Loading physical inventory...
                       </td>
@@ -656,8 +656,8 @@ export default function InventoryDashboardPage() {
                         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-50 text-brew-600 mb-3">
                           <Package size={24} />
                         </div>
-                        <h4 className="font-display text-sm font-bold text-stone-800">No consumable items recorded</h4>
-                        <p className="mt-1 text-xs text-stone-500 max-w-sm mx-auto">
+                        <h4 className="font-display text-sm font-bold text-[#111827]">No consumable items recorded</h4>
+                        <p className="mt-1 text-xs text-[#64748B] max-w-sm mx-auto">
                           Consumables are physical one-time items used per order (cups, lids, takeaway bags, beverage cans) automatically deducted when orders are placed.
                         </p>
                         <button
@@ -670,23 +670,23 @@ export default function InventoryDashboardPage() {
                     </tr>
                   ) : (
                     filteredItems.map((item) => (
-                      <tr key={item._id} className="hover:bg-stone-50/70 transition-colors">
+                      <tr key={item._id} className="hover:bg-[#F8FAF9] transition-colors">
                         <td className="px-5 py-3.5">
-                          <div className="font-semibold text-stone-900">{item.name}</div>
+                          <div className="font-semibold text-[#111827]">{item.name}</div>
                           {item.description && (
-                            <div className="text-[11px] text-stone-400 truncate max-w-xs">{item.description}</div>
+                            <div className="text-[11px] text-[#94A3B8] truncate max-w-xs">{item.description}</div>
                           )}
                         </td>
-                        <td className="whitespace-nowrap px-4 py-3.5 text-xs text-stone-600">
-                          <span className="inline-flex items-center gap-1 rounded-md bg-stone-100 px-2 py-0.5 font-medium text-stone-700">
+                        <td className="whitespace-nowrap px-4 py-3.5 text-xs text-[#64748B]">
+                          <span className="inline-flex items-center gap-1 rounded-md bg-[#F1F5F3] px-2 py-0.5 font-medium text-[#334155]">
                             {item.category?.name || 'Disposable'}
                           </span>
                         </td>
                         <td className="whitespace-nowrap px-4 py-3.5 text-right">
-                          <span className="font-mono text-base font-bold text-stone-900">{item.currentQuantity}</span>
+                          <span className="font-mono text-base font-bold text-[#111827]">{item.currentQuantity}</span>
                           {/* Low stock progress bar */}
                           <div className="mt-1 w-20 ml-auto">
-                            <div className="h-1.5 w-full bg-stone-100 rounded-full overflow-hidden border border-stone-200/60">
+                            <div className="h-1.5 w-full bg-[#F1F5F3] rounded-full overflow-hidden border border-[#E5E7EB]/60">
                               <div
                                 className={`h-full rounded-full transition-all duration-300 ${
                                   item.currentQuantity <= 0
@@ -702,10 +702,10 @@ export default function InventoryDashboardPage() {
                             </div>
                           </div>
                         </td>
-                        <td className="whitespace-nowrap px-4 py-3.5 text-xs text-stone-500 font-medium">
+                        <td className="whitespace-nowrap px-4 py-3.5 text-xs text-[#64748B] font-medium">
                           {item.unit}
                         </td>
-                        <td className="whitespace-nowrap px-4 py-3.5 text-right font-mono text-xs text-stone-500">
+                        <td className="whitespace-nowrap px-4 py-3.5 text-right font-mono text-xs text-[#64748B]">
                           {item.minimumStock ?? 0}
                         </td>
                         <td className="whitespace-nowrap px-4 py-3.5 text-center">
@@ -743,7 +743,7 @@ export default function InventoryDashboardPage() {
                             {/* Edit Button */}
                             <button
                               onClick={() => handleOpenEditModal(item)}
-                              className="rounded-lg p-1.5 text-stone-400 hover:bg-stone-100 hover:text-stone-700 transition"
+                              className="rounded-lg p-1.5 text-[#94A3B8] hover:bg-[#F1F5F3] hover:text-[#334155] transition"
                               title="Edit item"
                             >
                               <Edit2 size={14} />
@@ -752,7 +752,7 @@ export default function InventoryDashboardPage() {
                             {/* Delete Button */}
                             <button
                               onClick={() => handleDeleteItem(item)}
-                              className="rounded-lg p-1.5 text-stone-400 hover:bg-red-50 hover:text-red-600 transition"
+                              className="rounded-lg p-1.5 text-[#94A3B8] hover:bg-red-50 hover:text-red-600 transition"
                               title="Delete item"
                             >
                               <Trash2 size={14} />
@@ -772,10 +772,10 @@ export default function InventoryDashboardPage() {
       {/* ─── TAB 2: MENU CONSUMABLES (MAPPINGS) ─── */}
       {activeTab === 'mappings' && (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-soft">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E5E7EB] bg-white p-4 shadow-soft">
             <div>
               <h3 className="font-display text-sm font-bold text-espresso-900">Menu Consumables Mapping</h3>
-              <p className="text-xs text-stone-500 mt-0.5">
+              <p className="text-xs text-[#64748B] mt-0.5">
                 Connect each menu item to the physical consumable items it uses. When an order is confirmed, stock is deducted automatically.
               </p>
             </div>
@@ -796,10 +796,10 @@ export default function InventoryDashboardPage() {
             </button>
           </div>
 
-          <div className="rounded-2xl border border-stone-200 bg-white shadow-soft overflow-hidden">
+          <div className="rounded-2xl border border-[#E5E7EB] bg-white shadow-soft overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="bg-stone-50 text-[11px] font-semibold uppercase tracking-wider text-stone-500 border-b border-stone-200">
+                <thead className="bg-[#F8FAF9] text-[11px] font-semibold uppercase tracking-wider text-[#64748B] border-b border-[#E5E7EB]">
                   <tr>
                     <th className="px-5 py-3.5">Menu Item</th>
                     <th className="px-5 py-3.5">Consumable Inventory Item</th>
@@ -808,10 +808,10 @@ export default function InventoryDashboardPage() {
                     <th className="px-5 py-3.5 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-stone-100 font-sans">
+                <tbody className="divide-y divide-[#F1F5F9] font-sans">
                   {mappings.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="py-12 text-center text-xs text-stone-400">
+                      <td colSpan={5} className="py-12 text-center text-xs text-[#94A3B8]">
                         No menu consumable mappings configured yet.<br />
                         Click <strong>"+ Add Mapping"</strong> to link a menu item to a can, cup, bottle, or packaging item.
                       </td>
@@ -825,26 +825,26 @@ export default function InventoryDashboardPage() {
                       const isOutOfStock = servings <= 0;
 
                       return (
-                        <tr key={m._id} className="hover:bg-stone-50/70 transition-colors">
-                          <td className="px-5 py-3.5 font-semibold text-stone-900">
+                        <tr key={m._id} className="hover:bg-[#F8FAF9] transition-colors">
+                          <td className="px-5 py-3.5 font-semibold text-[#111827]">
                             <div className="flex items-center gap-2.5">
                               {prod?.image && (
-                                <img src={prod.image} alt={prod.name} className="h-8 w-8 rounded-lg object-cover border border-stone-200" />
+                                <img src={prod.image} alt={prod.name} className="h-8 w-8 rounded-lg object-cover border border-[#E5E7EB]" />
                               )}
                               <div>
                                 <div>{prod?.name || 'Menu Item'}</div>
-                                <div className="text-[11px] text-stone-400 font-normal">{formatMoney(prod?.price, tenant.currency)}</div>
+                                <div className="text-[11px] text-[#94A3B8] font-normal">{formatMoney(prod?.price, tenant.currency)}</div>
                               </div>
                             </div>
                           </td>
-                          <td className="px-5 py-3.5 font-medium text-stone-800">
+                          <td className="px-5 py-3.5 font-medium text-[#111827]">
                             <div>{inv?.name || 'Inventory Item'}</div>
-                            <div className="text-[11px] text-stone-400 font-normal">
-                              In Stock: <strong className={inStock <= 0 ? 'text-red-600' : 'text-stone-700'}>{inStock} {inv?.unit || ''}</strong>
+                            <div className="text-[11px] text-[#94A3B8] font-normal">
+                              In Stock: <strong className={inStock <= 0 ? 'text-red-600' : 'text-[#334155]'}>{inStock} {inv?.unit || ''}</strong>
                             </div>
                           </td>
-                          <td className="whitespace-nowrap px-4 py-3.5 text-right font-mono font-bold text-stone-800">
-                            {m.quantityRequired} <span className="text-xs font-normal text-stone-400">{inv?.unit || 'unit'}</span>
+                          <td className="whitespace-nowrap px-4 py-3.5 text-right font-mono font-bold text-[#111827]">
+                            {m.quantityRequired} <span className="text-xs font-normal text-[#94A3B8]">{inv?.unit || 'unit'}</span>
                           </td>
                           <td className="whitespace-nowrap px-4 py-3.5 text-center">
                             {isOutOfStock ? (
@@ -869,14 +869,14 @@ export default function InventoryDashboardPage() {
                                   });
                                   setShowMappingModal(true);
                                 }}
-                                className="rounded-lg p-1.5 text-stone-400 hover:bg-stone-100 hover:text-stone-700"
+                                className="rounded-lg p-1.5 text-[#94A3B8] hover:bg-[#F1F5F3] hover:text-[#334155]"
                                 title="Edit mapping"
                               >
                                 <Edit2 size={14} />
                               </button>
                               <button
                                 onClick={() => handleDeleteMapping(m._id)}
-                                className="rounded-lg p-1.5 text-stone-400 hover:bg-red-50 hover:text-red-600"
+                                className="rounded-lg p-1.5 text-[#94A3B8] hover:bg-red-50 hover:text-red-600"
                                 title="Delete mapping"
                               >
                                 <Trash2 size={14} />
@@ -897,25 +897,25 @@ export default function InventoryDashboardPage() {
       {/* ─── TAB 3: TRANSACTION AUDIT LOG ─── */}
       {activeTab === 'history' && (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-soft">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E5E7EB] bg-white p-4 shadow-soft">
             <div>
               <h3 className="font-display text-sm font-bold text-espresso-900">Consumable Stock Movement Audit Log</h3>
-              <p className="text-xs text-stone-500 mt-0.5">
+              <p className="text-xs text-[#64748B] mt-0.5">
                 Every automatic deduction, manual purchase addition, damage, and adjustment is recorded with remaining balance.
               </p>
             </div>
             <button
               onClick={handleExportCSV}
-              className="flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-xs font-semibold text-stone-700 shadow-sm hover:bg-stone-50 transition"
+              className="flex items-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2 text-xs font-semibold text-[#334155] shadow-sm hover:bg-[#F8FAF9] transition"
             >
               <Download size={14} /> Export CSV
             </button>
           </div>
 
-          <div className="rounded-2xl border border-stone-200 bg-white shadow-soft overflow-hidden">
+          <div className="rounded-2xl border border-[#E5E7EB] bg-white shadow-soft overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="bg-stone-50 text-[11px] font-semibold uppercase tracking-wider text-stone-500 border-b border-stone-200">
+                <thead className="bg-[#F8FAF9] text-[11px] font-semibold uppercase tracking-wider text-[#64748B] border-b border-[#E5E7EB]">
                   <tr>
                     <th className="px-5 py-3.5">Date & Time</th>
                     <th className="px-4 py-3.5">Consumable Item</th>
@@ -926,27 +926,27 @@ export default function InventoryDashboardPage() {
                     <th className="px-4 py-3.5">User</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-stone-100 font-sans">
+                <tbody className="divide-y divide-[#F1F5F9] font-sans">
                   {transactions.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="py-12 text-center text-xs text-stone-400">
+                      <td colSpan={7} className="py-12 text-center text-xs text-[#94A3B8]">
                         No transactions recorded yet.
                       </td>
                     </tr>
                   ) : (
                     transactions.map((tx) => {
                       const isPositive = tx.quantity > 0;
-                      const cfg = TYPE_CONFIG[tx.type] || { label: tx.type, bg: 'bg-stone-100 text-stone-700 border-stone-200' };
+                      const cfg = TYPE_CONFIG[tx.type] || { label: tx.type, bg: 'bg-[#F1F5F3] text-[#334155] border-[#E5E7EB]' };
                       const txDate = new Date(tx.createdAt);
                       const unit = tx.inventoryItem?.unit || 'unit';
 
                       return (
-                        <tr key={tx._id} className="hover:bg-stone-50/70 transition-colors">
-                          <td className="whitespace-nowrap px-5 py-3.5 text-xs text-stone-600">
-                            <div className="font-medium text-stone-900">{txDate.toLocaleDateString()}</div>
-                            <div className="text-[10px] text-stone-400">{txDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
+                        <tr key={tx._id} className="hover:bg-[#F8FAF9] transition-colors">
+                          <td className="whitespace-nowrap px-5 py-3.5 text-xs text-[#64748B]">
+                            <div className="font-medium text-[#111827]">{txDate.toLocaleDateString()}</div>
+                            <div className="text-[10px] text-[#94A3B8]">{txDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
                           </td>
-                          <td className="whitespace-nowrap px-4 py-3.5 font-semibold text-stone-900">
+                          <td className="whitespace-nowrap px-4 py-3.5 font-semibold text-[#111827]">
                             {tx.inventoryItem?.name || 'Deleted item'}
                           </td>
                           <td className="whitespace-nowrap px-4 py-3.5">
@@ -960,10 +960,10 @@ export default function InventoryDashboardPage() {
                               {isPositive ? `+${tx.quantity}` : tx.quantity} {unit}
                             </span>
                           </td>
-                          <td className="whitespace-nowrap px-4 py-3.5 text-right font-mono text-xs font-bold text-stone-900">
-                            {tx.balanceAfter} <span className="font-normal text-stone-400">{unit}</span>
+                          <td className="whitespace-nowrap px-4 py-3.5 text-right font-mono text-xs font-bold text-[#111827]">
+                            {tx.balanceAfter} <span className="font-normal text-[#94A3B8]">{unit}</span>
                           </td>
-                          <td className="px-5 py-3.5 text-xs text-stone-700">
+                          <td className="px-5 py-3.5 text-xs text-[#334155]">
                             {tx.reference && (
                               <span className="font-mono font-semibold text-indigo-700 mr-2 bg-indigo-50 px-1.5 py-0.5 rounded border border-indigo-100">
                                 {tx.reference}
@@ -971,7 +971,7 @@ export default function InventoryDashboardPage() {
                             )}
                             <span>{tx.reason || tx.notes || '—'}</span>
                           </td>
-                          <td className="whitespace-nowrap px-4 py-3.5 text-xs text-stone-500">
+                          <td className="whitespace-nowrap px-4 py-3.5 text-xs text-[#64748B]">
                             {tx.performedBy?.name || 'System (Order)'}
                           </td>
                         </tr>
@@ -989,34 +989,34 @@ export default function InventoryDashboardPage() {
       {showItemModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl animate-in fade-in zoom-in-95">
-            <h3 className="font-display text-lg font-bold text-stone-900">
+            <h3 className="font-display text-lg font-bold text-[#111827]">
               {editingItem ? 'Edit Consumable Item' : 'Add Consumable Inventory Item'}
             </h3>
-            <p className="mt-1 text-xs text-stone-500">
+            <p className="mt-1 text-xs text-[#64748B]">
               Track physical single-use items (cans, bottles, cups, spoons, takeaway boxes, bags).
             </p>
 
             <form onSubmit={handleSaveItem} className="mt-4 space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-stone-700">Item Name *</label>
+                <label className="block text-xs font-semibold text-[#334155]">Item Name *</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. Coca-Cola Can, Water Bottle, Ice Cream Cup"
                   value={itemForm.name}
                   onChange={(e) => setItemForm({ ...itemForm, name: e.target.value })}
-                  className="mt-1 w-full rounded-xl border border-stone-200 px-3.5 py-2 text-sm focus:border-[#0F3D2E] focus:ring-1 focus:ring-[#0F3D2E] focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-[#E5E7EB] px-3.5 py-2 text-sm focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none"
                 />
               </div>
 
               {/* Category */}
               <div>
-                <label className="block text-xs font-semibold text-stone-700">Category *</label>
+                <label className="block text-xs font-semibold text-[#334155]">Category *</label>
                 <div className="mt-1 flex gap-2">
                   <select
                     value={itemForm.category}
                     onChange={(e) => setItemForm({ ...itemForm, category: e.target.value })}
-                    className="w-full rounded-xl border border-stone-200 px-3 py-2 text-sm focus:border-[#0F3D2E] focus:ring-1 focus:ring-[#0F3D2E] focus:outline-none bg-white"
+                    className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-sm focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none bg-white"
                   >
                     {COMMON_CATEGORIES.map(c => (
                       <option key={c} value={c}>{c}</option>
@@ -1031,19 +1031,19 @@ export default function InventoryDashboardPage() {
                     placeholder="Enter custom category name..."
                     value={itemForm.customCategory}
                     onChange={(e) => setItemForm({ ...itemForm, customCategory: e.target.value })}
-                    className="mt-2 w-full rounded-xl border border-stone-200 px-3.5 py-2 text-sm focus:border-[#0F3D2E] focus:ring-1 focus:ring-[#0F3D2E] focus:outline-none"
+                    className="mt-2 w-full rounded-xl border border-[#E5E7EB] px-3.5 py-2 text-sm focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none"
                   />
                 )}
               </div>
 
               {/* Unit */}
               <div>
-                <label className="block text-xs font-semibold text-stone-700">Unit of Measure *</label>
+                <label className="block text-xs font-semibold text-[#334155]">Unit of Measure *</label>
                 <div className="mt-1 flex gap-2">
                   <select
                     value={itemForm.unit}
                     onChange={(e) => setItemForm({ ...itemForm, unit: e.target.value })}
-                    className="w-full rounded-xl border border-stone-200 px-3 py-2 text-sm focus:border-[#0F3D2E] focus:ring-1 focus:ring-[#0F3D2E] focus:outline-none bg-white"
+                    className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-sm focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none bg-white"
                   >
                     {COMMON_UNITS.map(u => (
                       <option key={u} value={u}>{u}</option>
@@ -1058,7 +1058,7 @@ export default function InventoryDashboardPage() {
                     placeholder="e.g. Sachet, Tub, Wrapper..."
                     value={itemForm.customUnit}
                     onChange={(e) => setItemForm({ ...itemForm, customUnit: e.target.value })}
-                    className="mt-2 w-full rounded-xl border border-stone-200 px-3.5 py-2 text-sm focus:border-[#0F3D2E] focus:ring-1 focus:ring-[#0F3D2E] focus:outline-none"
+                    className="mt-2 w-full rounded-xl border border-[#E5E7EB] px-3.5 py-2 text-sm focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none"
                   />
                 )}
               </div>
@@ -1067,7 +1067,7 @@ export default function InventoryDashboardPage() {
               <div className="grid grid-cols-2 gap-3">
                 {!editingItem ? (
                   <div>
-                    <label className="block text-xs font-semibold text-stone-700">Initial Quantity *</label>
+                    <label className="block text-xs font-semibold text-[#334155]">Initial Quantity *</label>
                     <input
                       type="number"
                       min="0"
@@ -1075,20 +1075,20 @@ export default function InventoryDashboardPage() {
                       placeholder="e.g. 20"
                       value={itemForm.quantity}
                       onChange={(e) => setItemForm({ ...itemForm, quantity: e.target.value })}
-                      className="mt-1 w-full rounded-xl border border-stone-200 px-3.5 py-2 text-sm focus:border-[#0F3D2E] focus:ring-1 focus:ring-[#0F3D2E] focus:outline-none"
+                      className="mt-1 w-full rounded-xl border border-[#E5E7EB] px-3.5 py-2 text-sm focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none"
                     />
                   </div>
                 ) : (
                   <div>
-                    <label className="block text-xs font-semibold text-stone-500">Current Stock</label>
-                    <div className="mt-1 rounded-xl bg-stone-100 px-3.5 py-2 text-sm font-bold text-stone-800">
+                    <label className="block text-xs font-semibold text-[#64748B]">Current Stock</label>
+                    <div className="mt-1 rounded-xl bg-[#F1F5F3] px-3.5 py-2 text-sm font-bold text-[#111827]">
                       {editingItem.currentQuantity} {editingItem.unit}
                     </div>
                   </div>
                 )}
 
                 <div>
-                  <label className="block text-xs font-semibold text-stone-700">Minimum Stock *</label>
+                  <label className="block text-xs font-semibold text-[#334155]">Minimum Stock *</label>
                   <input
                     type="number"
                     min="0"
@@ -1096,28 +1096,28 @@ export default function InventoryDashboardPage() {
                     placeholder="e.g. 5"
                     value={itemForm.minimumStock}
                     onChange={(e) => setItemForm({ ...itemForm, minimumStock: e.target.value })}
-                    className="mt-1 w-full rounded-xl border border-stone-200 px-3.5 py-2 text-sm focus:border-[#0F3D2E] focus:ring-1 focus:ring-[#0F3D2E] focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-[#E5E7EB] px-3.5 py-2 text-sm focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none"
                   />
                 </div>
               </div>
 
               {/* Description */}
               <div>
-                <label className="block text-xs font-semibold text-stone-700">Description (Optional)</label>
+                <label className="block text-xs font-semibold text-[#334155]">Description (Optional)</label>
                 <input
                   type="text"
                   placeholder="e.g. 300ml red aluminum can"
                   value={itemForm.description}
                   onChange={(e) => setItemForm({ ...itemForm, description: e.target.value })}
-                  className="mt-1 w-full rounded-xl border border-stone-200 px-3.5 py-2 text-sm focus:border-[#0F3D2E] focus:ring-1 focus:ring-[#0F3D2E] focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-[#E5E7EB] px-3.5 py-2 text-sm focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none"
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-2 border-t border-stone-100">
+              <div className="flex justify-end gap-2 pt-2 border-t border-[#F1F5F9]">
                 <button
                   type="button"
                   onClick={() => setShowItemModal(false)}
-                  className="rounded-xl border border-stone-200 px-4 py-2 text-xs font-semibold text-stone-600 hover:bg-stone-50"
+                  className="rounded-xl border border-[#E5E7EB] px-4 py-2 text-xs font-semibold text-[#64748B] hover:bg-[#F8FAF9]"
                 >
                   Cancel
                 </button>
@@ -1143,14 +1143,14 @@ export default function InventoryDashboardPage() {
               <PackagePlus size={20} className="text-emerald-600" />
               Add Stock
             </h3>
-            <p className="mt-1 text-xs text-stone-600">
+            <p className="mt-1 text-xs text-[#64748B]">
               Restock <strong>{showAddStockModal.name}</strong>.<br />
               Current: <strong>{showAddStockModal.currentQuantity} {showAddStockModal.unit}s</strong>
             </p>
 
             <form onSubmit={handleAddStockSubmit} className="mt-4 space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-stone-700">
+                <label className="block text-xs font-semibold text-[#334155]">
                   Quantity to Add ({showAddStockModal.unit}s) *
                 </label>
                 <input
@@ -1162,7 +1162,7 @@ export default function InventoryDashboardPage() {
                   placeholder="e.g. 30"
                   value={addStockQty}
                   onChange={(e) => setAddStockQty(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-stone-200 px-3.5 py-2 text-base font-mono font-bold focus:border-emerald-500 focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-[#E5E7EB] px-3.5 py-2 text-base font-mono font-bold focus:border-emerald-500 focus:outline-none"
                 />
                 {addStockQty && Number(addStockQty) > 0 && (
                   <p className="mt-1 text-[11px] text-emerald-600 font-medium">
@@ -1172,21 +1172,21 @@ export default function InventoryDashboardPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-stone-700">Notes / Reference (Optional)</label>
+                <label className="block text-xs font-semibold text-[#334155]">Notes / Reference (Optional)</label>
                 <input
                   type="text"
                   placeholder="e.g. Purchased 24-can carton"
                   value={addStockNotes}
                   onChange={(e) => setAddStockNotes(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-stone-200 px-3.5 py-2 text-xs focus:border-emerald-500 focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-[#E5E7EB] px-3.5 py-2 text-xs focus:border-emerald-500 focus:outline-none"
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-2 border-t border-stone-100">
+              <div className="flex justify-end gap-2 pt-2 border-t border-[#F1F5F9]">
                 <button
                   type="button"
                   onClick={() => setShowAddStockModal(null)}
-                  className="rounded-xl border border-stone-200 px-4 py-2 text-xs font-semibold text-stone-600 hover:bg-stone-50"
+                  className="rounded-xl border border-[#E5E7EB] px-4 py-2 text-xs font-semibold text-[#64748B] hover:bg-[#F8FAF9]"
                 >
                   Cancel
                 </button>
@@ -1212,14 +1212,14 @@ export default function InventoryDashboardPage() {
               <MinusCircle size={20} className="text-red-600" />
               Remove Stock
             </h3>
-            <p className="mt-1 text-xs text-stone-600">
+            <p className="mt-1 text-xs text-[#64748B]">
               Manual removal for <strong>{showRemoveStockModal.name}</strong>.<br />
               Current: <strong>{showRemoveStockModal.currentQuantity} {showRemoveStockModal.unit}s</strong>
             </p>
 
             <form onSubmit={handleRemoveStockSubmit} className="mt-4 space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-stone-700">
+                <label className="block text-xs font-semibold text-[#334155]">
                   Quantity to Remove ({showRemoveStockModal.unit}s) *
                 </label>
                 <input
@@ -1232,21 +1232,21 @@ export default function InventoryDashboardPage() {
                   placeholder="e.g. 5"
                   value={removeStockQty}
                   onChange={(e) => setRemoveStockQty(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-stone-200 px-3.5 py-2 text-base font-mono font-bold focus:border-red-500 focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-[#E5E7EB] px-3.5 py-2 text-base font-mono font-bold focus:border-red-500 focus:outline-none"
                 />
                 {removeStockQty && Number(removeStockQty) > 0 && (
-                  <p className="mt-1 text-[11px] text-stone-600 font-medium">
+                  <p className="mt-1 text-[11px] text-[#64748B] font-medium">
                     Remaining: {showRemoveStockModal.currentQuantity} - {Number(removeStockQty)} = <strong>{Math.max(0, showRemoveStockModal.currentQuantity - Number(removeStockQty))} {showRemoveStockModal.unit}s</strong>
                   </p>
                 )}
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-stone-700">Reason for Removal *</label>
+                <label className="block text-xs font-semibold text-[#334155]">Reason for Removal *</label>
                 <select
                   value={removeStockReason}
                   onChange={(e) => setRemoveStockReason(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2 text-xs focus:border-red-500 focus:outline-none bg-white"
+                  className="mt-1 w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-xs focus:border-red-500 focus:outline-none bg-white"
                 >
                   {REMOVAL_REASONS.map(r => (
                     <option key={r} value={r}>{r}</option>
@@ -1255,21 +1255,21 @@ export default function InventoryDashboardPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-stone-700">Notes (Optional)</label>
+                <label className="block text-xs font-semibold text-[#334155]">Notes (Optional)</label>
                 <input
                   type="text"
                   placeholder="e.g. Crushed during delivery"
                   value={removeStockNotes}
                   onChange={(e) => setRemoveStockNotes(e.target.value)}
-                  className="mt-1 w-full rounded-xl border border-stone-200 px-3.5 py-2 text-xs focus:border-red-500 focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-[#E5E7EB] px-3.5 py-2 text-xs focus:border-red-500 focus:outline-none"
                 />
               </div>
 
-              <div className="flex justify-end gap-2 pt-2 border-t border-stone-100">
+              <div className="flex justify-end gap-2 pt-2 border-t border-[#F1F5F9]">
                 <button
                   type="button"
                   onClick={() => setShowRemoveStockModal(null)}
-                  className="rounded-xl border border-stone-200 px-4 py-2 text-xs font-semibold text-stone-600 hover:bg-stone-50"
+                  className="rounded-xl border border-[#E5E7EB] px-4 py-2 text-xs font-semibold text-[#64748B] hover:bg-[#F8FAF9]"
                 >
                   Cancel
                 </button>
@@ -1291,22 +1291,22 @@ export default function InventoryDashboardPage() {
       {showMappingModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl animate-in fade-in zoom-in-95">
-            <h3 className="font-display text-lg font-bold text-stone-900">
+            <h3 className="font-display text-lg font-bold text-[#111827]">
               {editingMapping ? 'Edit Menu Consumable Mapping' : 'Connect Menu Item to Consumable'}
             </h3>
-            <p className="mt-1 text-xs text-stone-500">
+            <p className="mt-1 text-xs text-[#64748B]">
               Specify which physical item is used when a customer orders this menu item.
             </p>
 
             <form onSubmit={handleSaveMapping} className="mt-4 space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-stone-700">Menu Item *</label>
+                <label className="block text-xs font-semibold text-[#334155]">Menu Item *</label>
                 <select
                   required
                   disabled={Boolean(editingMapping)}
                   value={mappingForm.productId}
                   onChange={(e) => setMappingForm({ ...mappingForm, productId: e.target.value })}
-                  className="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2 text-sm focus:border-[#0F3D2E] focus:ring-1 focus:ring-[#0F3D2E] focus:outline-none bg-white disabled:bg-stone-100"
+                  className="mt-1 w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-sm focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none bg-white disabled:bg-[#F1F5F3]"
                 >
                   <option value="">-- Choose Menu Item --</option>
                   {products.map(p => (
@@ -1316,13 +1316,13 @@ export default function InventoryDashboardPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-stone-700">Consumable Inventory Item *</label>
+                <label className="block text-xs font-semibold text-[#334155]">Consumable Inventory Item *</label>
                 <select
                   required
                   disabled={Boolean(editingMapping)}
                   value={mappingForm.inventoryItemId}
                   onChange={(e) => setMappingForm({ ...mappingForm, inventoryItemId: e.target.value })}
-                  className="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2 text-sm focus:border-[#0F3D2E] focus:ring-1 focus:ring-[#0F3D2E] focus:outline-none bg-white disabled:bg-stone-100"
+                  className="mt-1 w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-sm focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none bg-white disabled:bg-[#F1F5F3]"
                 >
                   <option value="">-- Choose Consumable Item --</option>
                   {items.map(i => (
@@ -1334,7 +1334,7 @@ export default function InventoryDashboardPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-stone-700">Quantity Used Per Order *</label>
+                <label className="block text-xs font-semibold text-[#334155]">Quantity Used Per Order *</label>
                 <input
                   type="number"
                   min="1"
@@ -1343,21 +1343,21 @@ export default function InventoryDashboardPage() {
                   placeholder="e.g. 1"
                   value={mappingForm.quantityRequired}
                   onChange={(e) => setMappingForm({ ...mappingForm, quantityRequired: e.target.value })}
-                  className="mt-1 w-full rounded-xl border border-stone-200 px-3.5 py-2 text-sm focus:border-[#0F3D2E] focus:ring-1 focus:ring-[#0F3D2E] focus:outline-none font-mono"
+                  className="mt-1 w-full rounded-xl border border-[#E5E7EB] px-3.5 py-2 text-sm focus:border-[#047857] focus:ring-1 focus:ring-[#047857] focus:outline-none font-mono"
                 />
-                <p className="mt-1 text-[11px] text-stone-400">
+                <p className="mt-1 text-[11px] text-[#94A3B8]">
                   Example: 1 Coca-Cola Can per Coca-Cola order.
                 </p>
               </div>
 
-              <div className="flex justify-end gap-2 pt-2 border-t border-stone-100">
+              <div className="flex justify-end gap-2 pt-2 border-t border-[#F1F5F9]">
                 <button
                   type="button"
                   onClick={() => {
                     setShowMappingModal(false);
                     setEditingMapping(null);
                   }}
-                  className="rounded-xl border border-stone-200 px-4 py-2 text-xs font-semibold text-stone-600 hover:bg-stone-50"
+                  className="rounded-xl border border-[#E5E7EB] px-4 py-2 text-xs font-semibold text-[#64748B] hover:bg-[#F8FAF9]"
                 >
                   Cancel
                 </button>

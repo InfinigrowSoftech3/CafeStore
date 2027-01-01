@@ -37,7 +37,7 @@ import SetupWizardPage from './pages/SetupWizardPage';
 import BillingPage from './pages/BillingPage';
 import SuperAdminLoginPage from './pages/super-admin/SuperAdminLoginPage';
 import SuperAdminDashboard from './pages/super-admin/SuperAdminDashboard';
-import { effectiveRole, hasUserPermission } from '@cafe/shared';
+import { effectiveRole, hasUserPermission, CafeThemeProvider } from '@cafe/shared';
 import { LightModeProvider } from './context/LightModeContext';
 
 function ProtectedRoute({ children, allowedRoles, requiredPermission }) {
@@ -50,7 +50,7 @@ function ProtectedRoute({ children, allowedRoles, requiredPermission }) {
     return subscribeServerWake(setWakeStatus);
   }, []);
 
-  if (loading) {
+  if (loading || (isAuthenticated && tenant.tenantLoading && (!tenant.id || String(tenant.id) !== String(user?.tenantId)))) {
     const analyticsDone = wakeStatus === 'ready';
     const staffDone = !loading;
     const settingsDone = !loading && !tenant.tenantLoading;
@@ -80,9 +80,9 @@ function ProtectedRoute({ children, allowedRoles, requiredPermission }) {
       <AdminLoadingScreen
         progress={realProgress}
         stages={stages}
-        tenant={tenant}
-        logoUrl={tenant.logoUrl || ''}
-        brandName={tenant.name && tenant.name !== 'Café' ? `${tenant.name.toUpperCase()} ADMIN` : 'CAFÉ ADMIN'}
+        tenant={isAuthenticated ? tenant : null}
+        logoUrl={isAuthenticated ? (tenant.logoUrl || '') : ''}
+        brandName={isAuthenticated && tenant.name && tenant.name !== 'Café' ? `${tenant.name.toUpperCase()} ADMIN` : 'CAFÉ ADMIN'}
       />
     );
   }
@@ -109,11 +109,22 @@ function ProtectedRoute({ children, allowedRoles, requiredPermission }) {
   return children;
 }
 
-// Café Admin Routes - wrapped with LightModeProvider
+// Café Admin Routes - wrapped with LightModeProvider, CafeThemeProvider, and .cafe-admin-theme
 function CafeAdminLayout() {
+  const { user } = useAuth();
+  const tenant = useTenant();
   return (
     <LightModeProvider>
-      <Outlet />
+      <CafeThemeProvider
+        branding={tenant?.branding}
+        cacheKey={tenant?.id || tenant?.slug || 'default'}
+        userId={user?.id || ''}
+        onRemoteThemeUpdate={(remoteBranding) => tenant?.commitTenantBranding?.({ branding: remoteBranding })}
+      >
+        <div className="cafe-admin-theme min-h-full bg-[var(--color-background,#F8FAF9)] text-[var(--color-text-primary,#111827)]">
+          <Outlet />
+        </div>
+      </CafeThemeProvider>
     </LightModeProvider>
   );
 }
@@ -128,9 +139,9 @@ export default function App() {
       <Analytics />
       <SpeedInsights dsn="CmYU8C4o7QrHziabP83DyQ2CEd" />
       <Routes>
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/signup" element={<SignupPage />} />
-        <Route path="/setup-wizard" element={<ProtectedRoute allowedRoles={['owner']}><SetupWizardPage /></ProtectedRoute>} />
+        <Route path="/login" element={<div className="cafe-admin-theme min-h-screen"><LoginPage /></div>} />
+        <Route path="/signup" element={<div className="cafe-admin-theme min-h-screen"><SignupPage /></div>} />
+        <Route path="/setup-wizard" element={<ProtectedRoute allowedRoles={['owner']}><div className="cafe-admin-theme min-h-screen bg-[#F8FAF9]"><SetupWizardPage /></div></ProtectedRoute>} />
 
         {/* Super Admin Routes - use ThemeProvider from main.jsx */}
         <Route path="/super-admin/login" element={<SuperAdminLoginPage />} />

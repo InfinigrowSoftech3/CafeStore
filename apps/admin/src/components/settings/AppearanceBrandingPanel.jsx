@@ -22,7 +22,7 @@ import api from '../../services/api';
 import { useTenant } from '../../context/TenantContext';
 import CafeLogoManager from './CafeLogoManager';
 
-export default function AppearanceBrandingPanel({ onSaved }) {
+export default function AppearanceBrandingPanel({ onSaved, onDirtyChange, onSavingChange }) {
   const tenant = useTenant();
 
   const [branches, setBranches] = useState([]);
@@ -132,23 +132,30 @@ export default function AppearanceBrandingPanel({ onSaved }) {
     }
 
     setSaving(true);
+    onSavingChange?.(true);
     try {
+      const palette = getThemeTokens(form.theme, form.appearance).palette;
       const payload = {
         cafeDisplayName: form.cafeDisplayName.trim(),
         logo: form.logo || '',
         tagline: form.tagline.trim(),
         theme: form.theme,
         appearance: form.appearance,
+        appearanceMode: form.appearance,
+        primaryColor: palette.primary,
+        secondaryColor: palette.secondary,
+        backgroundColor: palette.background,
+        accentColor: palette.accent,
         ...(selectedBranchId && branchNameInput.trim()
           ? { branchId: selectedBranchId, branchName: branchNameInput.trim() }
           : {}),
       };
 
-      const { data } = await api.put('/cafes/current/branding', payload);
+      const { data } = await api.patch('/cafe/settings/appearance', payload);
       if (data?.tenant) {
-        tenant.commitTenantBranding?.(data.tenant);
+        tenant.commitTenantBranding?.(data.tenant, { broadcast: true });
       } else if (data?.branding) {
-        tenant.commitTenantBranding?.({ branding: data.branding });
+        tenant.commitTenantBranding?.({ branding: data.branding }, { broadcast: true });
       }
 
       if (selectedBranchId && branchNameInput.trim()) {
@@ -161,12 +168,18 @@ export default function AppearanceBrandingPanel({ onSaved }) {
         );
       }
 
-      toast.success('Appearance & branding saved! Connected panels updated in real time.');
+      toast.success('Appearance saved successfully.');
+      onDirtyChange?.(false);
       onSaved?.(data);
     } catch (err) {
-      toast.error(err?.response?.data?.error || err?.message || 'Failed to save branding.');
+      const errMsg = err?.response?.data?.error;
+      const message = typeof errMsg === 'string'
+        ? errMsg
+        : (errMsg?.message || 'Unable to save appearance settings. Please try again.');
+      toast.error(message);
     } finally {
       setSaving(false);
+      onSavingChange?.(false);
     }
   };
 
@@ -180,14 +193,6 @@ export default function AppearanceBrandingPanel({ onSaved }) {
     onSaved?.(data);
   };
 
-  if (loading) {
-    return (
-      <div className="flex min-h-[260px] items-center justify-center rounded-3xl border border-[var(--border)] bg-[var(--surface)]">
-        <Loader2 className="h-7 w-7 animate-spin text-[var(--primary)]" />
-      </div>
-    );
-  }
-
   const activeBranchObj = branches.find((b) => String(b._id) === String(selectedBranchId));
   const savedTheme = tenant.savedBranding?.theme || 'emerald';
   const savedAppearance = tenant.savedBranding?.appearance || 'light';
@@ -197,8 +202,20 @@ export default function AppearanceBrandingPanel({ onSaved }) {
     form.appearance !== savedAppearance ||
     form.cafeDisplayName !== (tenant.savedBranding?.cafeDisplayName || tenant.name);
 
+  useEffect(() => {
+    onDirtyChange?.(Boolean(hasUnsavedChanges));
+  }, [hasUnsavedChanges, onDirtyChange]);
+
+  if (loading) {
+    return (
+      <div className="flex min-h-[260px] items-center justify-center rounded-3xl border border-[var(--border)] bg-[var(--surface)]">
+        <Loader2 className="h-7 w-7 animate-spin text-[var(--primary)]" />
+      </div>
+    );
+  }
+
   return (
-    <form onSubmit={handleSave} className="space-y-6">
+    <form id="appearance-branding-form" onSubmit={handleSave} className="space-y-6">
       {/* Header Banner */}
       <div className="flex flex-col gap-4 rounded-3xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-xs sm:flex-row sm:items-center sm:justify-between">
         <div>

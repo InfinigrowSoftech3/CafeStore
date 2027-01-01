@@ -8,6 +8,13 @@ const jwtSecret = () => {
 };
 
 export const createAccessToken = (id, tenantId, extraClaims = {}) => jwt.sign({ id, tenantId: String(tenantId), tokenUse: 'access', ...extraClaims }, jwtSecret(), { expiresIn: '15m' });
+export const createCafeSelectionToken = (email, userIds = []) =>
+  jwt.sign({ email: String(email).trim().toLowerCase(), userIds: userIds.map(String), tokenUse: 'cafe_select' }, jwtSecret(), { expiresIn: '5m' });
+export const verifyCafeSelectionToken = (token) => {
+  const decoded = jwt.verify(token, jwtSecret());
+  if (decoded?.tokenUse !== 'cafe_select') throw new Error('Invalid cafe selection token.');
+  return decoded;
+};
 export const createRefreshToken = () => crypto.randomBytes(48).toString('base64url');
 export const hashRefreshToken = (token) => crypto.createHash('sha256').update(String(token)).digest('hex');
 export const REFRESH_TOKEN_TTL_MS = 30 * 24 * 60 * 60 * 1000;

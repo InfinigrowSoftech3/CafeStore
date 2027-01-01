@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef, useDeferredValue } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { AlertCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api from '../services/api';
@@ -17,7 +18,8 @@ import {
 
 // Modular POS Components
 import POSHeader from '../components/POSHeader';
-import POSSidebar from '../components/POSSidebar';
+import POSLayout from '../layouts/POSLayout';
+import { POS_NAV_ROUTES, resolvePosNavFromPath } from '../components/pos/POSNavItem';
 import CheckoutPanel from '../components/CheckoutPanel';
 import ServiceModeSelector from '../components/pos/ServiceModeSelector';
 import StationFilters from '../components/pos/StationFilters';
@@ -81,9 +83,11 @@ export default function POSPage({ onLogout, user: propUser }) {
   const currency = tenant?.currency || '₹';
 
   const searchInputRef = useRef(null);
+  const location = useLocation();
+  const navigate = useNavigate();
 
   // Layout & Responsive States
-  const [activeNav, setActiveNav] = useState('counter');
+  const activeNav = useMemo(() => resolvePosNavFromPath(location.pathname), [location.pathname]);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
   const [isMobileCartOpen, setIsMobileCartOpen] = useState(false);
@@ -142,12 +146,12 @@ export default function POSPage({ onLogout, user: propUser }) {
   const [syncingOffline, setSyncingOffline] = useState(false);
 
   const activeBranchId = useMemo(() => {
+    const tid = user?.tenantId || tenant?.id;
     const raw =
-      localStorage.getItem('pos:activeBranchId') ||
-      localStorage.getItem('admin:activeBranchId') ||
+      (tid ? sessionStorage.getItem(`pos:branch:${tid}`) : null) ||
       user?.branchId;
     return raw && raw !== 'all' ? String(raw) : null;
-  }, [user?.branchId]);
+  }, [user?.branchId, user?.tenantId, tenant?.id]);
 
   const mergeRecentOrder = (incoming) => {
     if (!incoming?._id) return;
@@ -220,7 +224,7 @@ export default function POSPage({ onLogout, user: propUser }) {
 
   const checkPendingOfflineQueue = async () => {
     try {
-      const pending = await getPendingOfflineOrders();
+      const pending = await getPendingOfflineOrders(user?.tenantId);
       setPendingSyncCount(pending.length);
     } catch {
       // Best-effort
@@ -231,7 +235,7 @@ export default function POSPage({ onLogout, user: propUser }) {
     if (!navigator.onLine || syncingOffline) return;
     setSyncingOffline(true);
     try {
-      const pending = await getPendingOfflineOrders();
+      const pending = await getPendingOfflineOrders(user?.tenantId);
       if (pending.length === 0) {
         setPendingSyncCount(0);
         return;
@@ -304,9 +308,9 @@ export default function POSPage({ onLogout, user: propUser }) {
       setTables(finalTables);
       setHeldOrders(Array.isArray(heldRes.data?.orders) ? heldRes.data.orders : []);
 
-      await cacheCatalog(catList, prodList);
+      await cacheCatalog(catList, prodList, user?.tenantId);
     } catch {
-      const cached = await getCachedCatalog().catch(() => ({ products: [], categories: [] }));
+      const cached = await getCachedCatalog(user?.tenantId).catch(() => ({ products: [], categories: [] }));
 
       if (cached?.products?.length > 0) {
         setCategories(cached.categories || []);
@@ -604,36 +608,49 @@ export default function POSPage({ onLogout, user: propUser }) {
     }
   };
 
-  // Navigation Switching
+  // Keep active service mode & module modals synchronized with URL route (refresh, back/forward, direct URL)
+  useEffect(() => {
+    const routeNav = resolvePosNavFromPath(location.pathname);
+    if (['counter', 'dine_in', 'takeaway', 'delivery'].includes(routeNav)) {
+      setOrderType(routeNav);
+      setShowRecentOrdersModal(false);
+      setShowCustomersModal(false);
+      setShowTablesModal(false);
+      setShowShiftReportsModal(false);
+      setShowStationSettingsModal(false);
+    } else {
+      setShowRecentOrdersModal(routeNav === 'orders');
+      setShowCustomersModal(routeNav === 'customers');
+      setShowTablesModal(routeNav === 'tables');
+      setShowShiftReportsModal(routeNav === 'reports');
+      setShowStationSettingsModal(routeNav === 'settings');
+    }
+  }, [location.pathname]);
+
+  const closeModuleRoute = () => {
+    const targetRoute = POS_NAV_ROUTES[orderType] || POS_NAV_ROUTES.counter;
+    if (location.pathname !== targetRoute) {
+      navigate(targetRoute);
+    }
+  };
+
+  // Navigation Switching (NavLink handles route push; handler syncs side effects without double-pushing history)
   const handleSelectNav = (navId) => {
-    setActiveNav(navId);
+    setIsMobileSidebarOpen(false);
     if (['counter', 'dine_in', 'takeaway', 'delivery'].includes(navId)) {
       setOrderType(navId);
-      setIsMobileSidebarOpen(false);
       if (navId === 'dine_in' && !tableNumber) {
         setShowTablesModal(true);
       }
-    } else if (navId === 'orders') {
-      setShowRecentOrdersModal(true);
-      setIsMobileSidebarOpen(false);
-    } else if (navId === 'customers') {
-      setShowCustomersModal(true);
-      setIsMobileSidebarOpen(false);
-    } else if (navId === 'tables') {
-      setShowTablesModal(true);
-      setIsMobileSidebarOpen(false);
-    } else if (navId === 'reports') {
-      setShowShiftReportsModal(true);
-      setIsMobileSidebarOpen(false);
-    } else if (navId === 'settings') {
-      setShowStationSettingsModal(true);
-      setIsMobileSidebarOpen(false);
     }
   };
 
   const handleSelectOrderMode = (modeId) => {
+    const targetRoute = POS_NAV_ROUTES[modeId] || POS_NAV_ROUTES.counter;
     setOrderType(modeId);
-    setActiveNav(modeId);
+    if (location.pathname !== targetRoute) {
+      navigate(targetRoute);
+    }
     if (modeId === 'dine_in' && !tableNumber) {
       setShowTablesModal(true);
     }
@@ -672,8 +689,9 @@ export default function POSPage({ onLogout, user: propUser }) {
   };
 
   const handleResumeHeldOrder = (held) => {
-    setOrderType(held.orderType || 'counter');
-    setActiveNav(held.orderType || 'counter');
+    const nextType = held.orderType || 'counter';
+    setOrderType(nextType);
+    navigate(POS_NAV_ROUTES[nextType] || POS_NAV_ROUTES.counter);
     setTableNumber(held.tableNumber ? String(held.tableNumber) : '');
     setCustomerName(held.customer?.name || '');
     setCustomerPhone(held.customer?.phone || '');
@@ -770,7 +788,7 @@ export default function POSPage({ onLogout, user: propUser }) {
 
     if (!isOnline) {
       try {
-        await saveOfflineOrder(orderPayload);
+        await saveOfflineOrder(orderPayload, user?.tenantId);
         await checkPendingOfflineQueue();
         playCashRegisterChime();
         toast.success(
@@ -887,152 +905,119 @@ export default function POSPage({ onLogout, user: propUser }) {
   };
 
   return (
-    <div className="flex h-full w-full flex-col overflow-hidden bg-[#F4F8F5] font-sans text-[#102A20] select-none">
-      {/* 3. Top Navigation Header */}
-      <POSHeader
-        tenant={tenant}
-        user={user}
-        orderType={orderType}
-        tableNumber={tableNumber}
-        onSelectOrderMode={handleSelectOrderMode}
-        onOpenTables={() => setShowTablesModal(true)}
-        isOnline={isOnline}
-        pendingSyncCount={pendingSyncCount}
-        syncingOffline={syncingOffline}
-        onSyncOffline={syncPendingOfflineOrders}
-        heldOrdersCount={heldOrders.length}
-        isFullscreen={isFullscreen}
-        onToggleFullscreen={toggleFullscreen}
-        onOpenNotifications={() => setShowRecentOrdersModal(true)}
-        onOpenHeldOrders={() => setShowHeldModal(true)}
-        onOpenScanQr={() => setShowScanQrModal(true)}
-        onOpenSettings={() => setShowStationSettingsModal(true)}
-        onToggleMobileSidebar={() => setIsMobileSidebarOpen((prev) => !prev)}
-        onLogout={onLogout || logout}
+    <POSLayout
+      activeNav={activeNav}
+      onSelectNav={handleSelectNav}
+      heldOrdersCount={heldOrders.length}
+      isOnline={isOnline}
+      isSidebarCollapsed={isSidebarCollapsed}
+      onToggleCollapse={() => setIsSidebarCollapsed((prev) => !prev)}
+      isMobileSidebarOpen={isMobileSidebarOpen}
+      onCloseMobileSidebar={() => setIsMobileSidebarOpen(false)}
+      header={
+        <POSHeader
+          tenant={tenant}
+          user={user}
+          orderType={orderType}
+          tableNumber={tableNumber}
+          onSelectOrderMode={handleSelectOrderMode}
+          onOpenTables={() => setShowTablesModal(true)}
+          isOnline={isOnline}
+          pendingSyncCount={pendingSyncCount}
+          syncingOffline={syncingOffline}
+          onSyncOffline={syncPendingOfflineOrders}
+          heldOrdersCount={heldOrders.length}
+          isFullscreen={isFullscreen}
+          onToggleFullscreen={toggleFullscreen}
+          onOpenNotifications={() => navigate(POS_NAV_ROUTES.orders)}
+          onOpenHeldOrders={() => setShowHeldModal(true)}
+          onOpenScanQr={() => setShowScanQrModal(true)}
+          onOpenSettings={() => navigate(POS_NAV_ROUTES.settings)}
+          onToggleMobileSidebar={() => setIsMobileSidebarOpen((prev) => !prev)}
+          onLogout={onLogout || logout}
+        />
+      }
+      ticketPanel={
+        <CheckoutPanel
+          {...checkoutProps}
+          onPrimaryCharge={() => triggerPaymentMethod(selectedPaymentMethod, false)}
+          onSelectPaymentMethod={(m) => triggerPaymentMethod(m, false)}
+        />
+      }
+    >
+      {/* Mobile/Tablet Service Mode Bar (< lg) */}
+      <div className="border-b border-[#E5E7EB] bg-white px-3.5 py-2 lg:hidden shrink-0">
+        <ServiceModeSelector
+          compact
+          orderType={orderType}
+          onSelectMode={handleSelectOrderMode}
+          tableNumber={tableNumber}
+          onOpenTables={() => setShowTablesModal(true)}
+        />
+      </div>
+
+      {/* 5. Menu Search & Station Filters */}
+      <div className="flex shrink-0 flex-col gap-3 border-b border-[#E5E7EB] bg-white p-3.5 sm:flex-row sm:items-center">
+        <div className="flex-1">
+          <SearchInput
+            ref={searchInputRef}
+            placeholder="Search dishes, ingredients or SKU... (Ctrl + K)"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            onClear={() => setSearchQuery('')}
+          />
+        </div>
+
+        <StationFilters
+          stations={STATIONS}
+          selectedStation={selectedStation}
+          onSelectStation={setSelectedStation}
+        />
+      </div>
+
+      {/* 6. Product Category Navigation */}
+      <CategoryNavigation
+        categories={categories}
+        products={products}
+        selectedCategory={selectedCategory}
+        onSelectCategory={setSelectedCategory}
+        loading={loadingCatalog}
       />
 
-      {/* 4. Main Two-Panel POS Workspace */}
-      <div className="relative flex min-h-0 flex-1 overflow-hidden">
-        {/* Left Navigation Sidebar (Desktop) */}
-        <div className="hidden lg:flex h-full shrink-0">
-          <POSSidebar
-            activeNav={activeNav}
-            onSelectNav={handleSelectNav}
-            heldOrdersCount={heldOrders.length}
-            isOnline={isOnline}
-            isCollapsed={isSidebarCollapsed}
-            onToggleCollapse={() => setIsSidebarCollapsed((prev) => !prev)}
-          />
+      {/* 7. Product Grid */}
+      <ProductGrid
+        products={filteredProducts}
+        loading={loadingCatalog}
+        error={catalogError}
+        currency={currency}
+        cartQuantityByProduct={cartQuantityByProduct}
+        onProductClick={handleProductCardClick}
+        onRetry={loadInitialData}
+        onClearFilters={() => {
+          setSearchQuery('');
+          setSelectedCategory('ALL');
+          setSelectedStation('ALL');
+        }}
+      />
+
+      {/* Mobile Bottom Ticket Bar (< lg) */}
+      <div className="flex shrink-0 items-center justify-between gap-3 border-t border-[var(--color-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)] p-3 shadow-[0_-4px_16px_rgba(17,24,39,0.06)] lg:hidden">
+        <div>
+          <span className="block text-[11px] font-bold uppercase text-[var(--color-text-secondary,#64748B)]">
+            {cart.length} Item{cart.length === 1 ? '' : 's'} in Ticket
+          </span>
+          <span className="font-display text-xl font-bold text-[var(--color-primary,#047857)] tabular-nums">
+            {formatMoney(totalAmount, currency)}
+          </span>
         </div>
-
-        {/* Mobile Navigation Sidebar Drawer */}
-        {isMobileSidebarOpen && (
-          <div
-            className="fixed inset-0 z-50 flex bg-black/50 backdrop-blur-xs lg:hidden"
-            onClick={() => setIsMobileSidebarOpen(false)}
-          >
-            <div
-              className="h-full w-[240px] shadow-2xl"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <POSSidebar
-                activeNav={activeNav}
-                onSelectNav={handleSelectNav}
-                heldOrdersCount={heldOrders.length}
-                isOnline={isOnline}
-                isCollapsed={false}
-                onToggleCollapse={() => setIsMobileSidebarOpen(false)}
-              />
-            </div>
-          </div>
-        )}
-
-        {/* Left Panel (~70% Desktop): Menu Browsing & Product Selection */}
-        <div className="flex min-w-0 flex-1 flex-col overflow-hidden bg-[#F4F8F5]">
-          {/* Mobile/Tablet Service Mode Bar (< lg) */}
-          <div className="border-b border-[#DCE8DF] bg-white px-3.5 py-2 lg:hidden shrink-0">
-            <ServiceModeSelector
-              compact
-              orderType={orderType}
-              onSelectMode={handleSelectOrderMode}
-              tableNumber={tableNumber}
-              onOpenTables={() => setShowTablesModal(true)}
-            />
-          </div>
-
-          {/* 5. Menu Search & Station Filters */}
-          <div className="flex shrink-0 flex-col gap-3 border-b border-[#DCE8DF] bg-white p-3.5 sm:flex-row sm:items-center">
-            <div className="flex-1">
-              <SearchInput
-                ref={searchInputRef}
-                placeholder="Search dishes, ingredients or SKU... (Ctrl + K)"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                onClear={() => setSearchQuery('')}
-              />
-            </div>
-
-            <StationFilters
-              stations={STATIONS}
-              selectedStation={selectedStation}
-              onSelectStation={setSelectedStation}
-            />
-          </div>
-
-          {/* 6. Product Category Navigation */}
-          <CategoryNavigation
-            categories={categories}
-            products={products}
-            selectedCategory={selectedCategory}
-            onSelectCategory={setSelectedCategory}
-            loading={loadingCatalog}
-          />
-
-          {/* 7. Product Grid */}
-          <ProductGrid
-            products={filteredProducts}
-            loading={loadingCatalog}
-            error={catalogError}
-            currency={currency}
-            cartQuantityByProduct={cartQuantityByProduct}
-            onProductClick={handleProductCardClick}
-            onRetry={loadInitialData}
-            onClearFilters={() => {
-              setSearchQuery('');
-              setSelectedCategory('ALL');
-              setSelectedStation('ALL');
-            }}
-          />
-
-          {/* Mobile Bottom Ticket Bar (< lg) */}
-          <div className="flex shrink-0 items-center justify-between gap-3 border-t border-[#DCE8DF] bg-white p-3 shadow-[0_-4px_16px_rgba(16,42,32,0.06)] lg:hidden">
-            <div>
-              <span className="block text-[11px] font-bold uppercase text-[#64748B]">
-                {cart.length} Item{cart.length === 1 ? '' : 's'} in Ticket
-              </span>
-              <span className="font-display text-xl font-extrabold text-[#087443] tabular-nums">
-                {formatMoney(totalAmount, currency)}
-              </span>
-            </div>
-            <Button
-              variant="primary"
-              size="lg"
-              onClick={() => setIsMobileCartOpen(true)}
-              className="flex-1 max-w-[200px] font-bold"
-            >
-              View Ticket &rarr;
-            </Button>
-          </div>
-        </div>
-
-        {/* Right Panel (~30% Desktop): Current Ticket & Checkout */}
-        <aside className="hidden lg:flex w-[360px] xl:w-[400px] 2xl:w-[420px] shrink-0 flex-col h-full border-l border-[#DCE8DF] bg-white shadow-[-4px_0_20px_rgba(16,42,32,0.03)]">
-          <CheckoutPanel
-            {...checkoutProps}
-            onPrimaryCharge={() => triggerPaymentMethod(selectedPaymentMethod, false)}
-            onSelectPaymentMethod={(m) => triggerPaymentMethod(m, false)}
-          />
-        </aside>
+        <Button
+          variant="primary"
+          size="lg"
+          onClick={() => setIsMobileCartOpen(true)}
+          className="flex-1 max-w-[200px] font-bold"
+        >
+          View Ticket &rarr;
+        </Button>
       </div>
 
       {/* Mobile Ticket Panel Modal (< lg) */}
@@ -1090,7 +1075,10 @@ export default function POSPage({ onLogout, user: propUser }) {
 
       <RecentOrdersModal
         isOpen={showRecentOrdersModal}
-        onClose={() => setShowRecentOrdersModal(false)}
+        onClose={() => {
+          setShowRecentOrdersModal(false);
+          closeModuleRoute();
+        }}
         liveOrders={liveRecentOrders}
         onOrdersSynced={(list, opts) => {
           if (opts?.merge && Array.isArray(list)) {
@@ -1108,7 +1096,10 @@ export default function POSPage({ onLogout, user: propUser }) {
 
       <TablesFloorModal
         isOpen={showTablesModal}
-        onClose={() => setShowTablesModal(false)}
+        onClose={() => {
+          setShowTablesModal(false);
+          if (activeNav === 'tables') closeModuleRoute();
+        }}
         tables={tables}
         selectedTableNumber={tableNumber}
         onSelectTable={setTableNumber}
@@ -1116,7 +1107,10 @@ export default function POSPage({ onLogout, user: propUser }) {
 
       <CustomersModal
         isOpen={showCustomersModal}
-        onClose={() => setShowCustomersModal(false)}
+        onClose={() => {
+          setShowCustomersModal(false);
+          closeModuleRoute();
+        }}
         onSelectCustomer={(name, phone) => {
           setCustomerName(name);
           setCustomerPhone(phone);
@@ -1125,14 +1119,20 @@ export default function POSPage({ onLogout, user: propUser }) {
 
       <ShiftReportsModal
         isOpen={showShiftReportsModal}
-        onClose={() => setShowShiftReportsModal(false)}
+        onClose={() => {
+          setShowShiftReportsModal(false);
+          closeModuleRoute();
+        }}
         tenant={tenant}
         currency={currency}
       />
 
       <StationSettingsModal
         isOpen={showStationSettingsModal}
-        onClose={() => setShowStationSettingsModal(false)}
+        onClose={() => {
+          setShowStationSettingsModal(false);
+          closeModuleRoute();
+        }}
         tenant={tenant}
         user={user}
       />
@@ -1143,7 +1143,7 @@ export default function POSPage({ onLogout, user: propUser }) {
         onApplyTable={(tbl) => {
           setTableNumber(tbl);
           setOrderType('dine_in');
-          setActiveNav('dine_in');
+          navigate(POS_NAV_ROUTES.dine_in);
         }}
         onApplyCustomer={handlePhoneChange}
       />
@@ -1160,6 +1160,6 @@ export default function POSPage({ onLogout, user: propUser }) {
           clearCart();
         }}
       />
-    </div>
+    </POSLayout>
   );
 }

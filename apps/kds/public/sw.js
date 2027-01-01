@@ -1,8 +1,10 @@
-const SHELL_CACHE = 'brewhaus-kds-shell-v2';
-const SHELL_FILES = ['/', '/offline.html', '/manifest.webmanifest', '/app-icon.svg'];
+const SHELL_CACHE = 'cafe-kds-shell-v3';
+const SHELL_FILES = ['/offline.html', '/manifest.webmanifest', '/app-icon.svg'];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(SHELL_CACHE).then((cache) => cache.addAll(SHELL_FILES)).catch(() => {}));
+  event.waitUntil(
+    caches.open(SHELL_CACHE).then((cache) => cache.addAll(SHELL_FILES)).catch(() => {})
+  );
   self.skipWaiting();
 });
 
@@ -11,7 +13,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((key) => key.startsWith('brewhaus-kds-shell-') && key !== SHELL_CACHE)
+          .filter((key) => key !== SHELL_CACHE)
           .map((key) => caches.delete(key))
       )
     )
@@ -22,33 +24,36 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
-  if (request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
+  if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+  if (
+    url.pathname.startsWith('/api/') ||
+    url.pathname.startsWith('/@') ||
+    url.pathname.startsWith('/src/') ||
+    url.pathname.startsWith('/node_modules/')
+  ) {
+    return;
+  }
+
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request)
-        .then((response) => {
-          if (response.ok) {
-            const copy = response.clone();
-            caches.open(SHELL_CACHE).then((cache) => cache.put('/', copy)).catch(() => {});
-          }
-          return response;
-        })
-        .catch(async () => (await caches.match(request)) || (await caches.match('/')) || caches.match('/offline.html'))
+      fetch(request).catch(
+        async () => (await caches.match('/offline.html')) || Response.error()
+      )
     );
     return;
   }
-  if (/\.(?:js|css|svg|webmanifest|woff2?)$/i.test(url.pathname)) {
+
+  if (/\.(?:js|css)$/i.test(url.pathname)) {
     event.respondWith(
-      caches.match(request).then((cached) =>
-        cached ||
-        fetch(request).then((response) => {
+      fetch(request)
+        .then((response) => {
           if (response.ok) {
             const copy = response.clone();
             caches.open(SHELL_CACHE).then((cache) => cache.put(request, copy)).catch(() => {});
           }
           return response;
         })
-      )
+        .catch(() => caches.match(request))
     );
   }
 });

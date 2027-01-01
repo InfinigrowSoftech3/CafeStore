@@ -2,6 +2,7 @@ import express from 'express';
 import crypto from 'crypto';
 import mongoose from 'mongoose';
 import User from '../models/User.js';
+import { syncCafeMemberForUser } from '../models/CafeMember.js';
 import Branch from '../models/Branch.js';
 import Order from '../models/Order.js';
 import Role from '../models/Role.js';
@@ -543,6 +544,7 @@ router.post('/', ...staffCreator, checkStaffUserLimit, async (req, res) => {
       createdBy: req.user._id,
       updatedBy: req.user._id,
     });
+    await syncCafeMemberForUser(user).catch(() => {});
 
     const populated = await User.findById(user._id)
       .select(STAFF_SELECT_FIELDS)
@@ -555,7 +557,7 @@ router.post('/', ...staffCreator, checkStaffUserLimit, async (req, res) => {
     let emailDelivery = { sent: false, configured: isEmailConfigured() };
     if (sendInvitation && isEmailConfigured()) {
       const tenantDoc = await Tenant.findById(req.tenantId).select('name settings.cafeName').lean();
-      const cafeName = tenantDoc?.settings?.cafeName || tenantDoc?.name || 'Infinidine Café';
+      const cafeName = tenantDoc?.settings?.cafeName || tenantDoc?.name || 'Café';
       const adminBase = process.env.ADMIN_APP_URL || process.env.ADMIN_CLIENT_URL || 'http://localhost:5176';
       const inviteUrl = `${adminBase.replace(/\/+$/, '')}/login?inviteToken=${encodeURIComponent(rawInviteToken)}`;
       const resMail = await sendStaffInvitationEmail({

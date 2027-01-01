@@ -44,6 +44,7 @@ import platformAdminRoutes from './routes/platformAdmin.js';
 import billingRoutes from './routes/billing.js';
 import publicCafesRoutes from './routes/publicCafes.js';
 import cafesRoutes from './routes/cafes.js';
+import cafeProfileRoutes from './routes/cafeProfile.js';
 import adminCafesRoutes from './routes/adminCafes.js';
 import { startCampaignScheduler, stopCampaignScheduler } from './services/campaignRunner.js';
 import {
@@ -214,7 +215,8 @@ export const createApp = ({ razorpayFactory, errorTracker } = {}) => {
       'X-Tenant-Slug', 'x-tenant-slug', 'X-Tenant-Id', 'x-tenant-id',
       'X-Branch-Id', 'x-branch-id', 'X-Branch-ID',
       'X-Table-Token', 'x-table-token', 'X-Cafe-ID', 'x-cafe-id',
-      'X-QR-TOKEN', 'x-qr-token', 'Accept', 'accept', 'Origin', 'origin'
+      'X-QR-TOKEN', 'x-qr-token', 'Accept', 'accept', 'Origin', 'origin',
+      'Cache-Control', 'cache-control', 'Pragma', 'pragma'
     ],
     maxAge: 86400,
   }));
@@ -489,7 +491,10 @@ export const createApp = ({ razorpayFactory, errorTracker } = {}) => {
   };
   app.use([
     '/api/auth',
+    '/api/cafe',
+    '/api/cafes/current',
     '/api/tenant/settings',
+    '/api/tenant/billing',
     '/api/admin',
     '/api/platform/auth',
     '/api/platform/admin',
@@ -499,6 +504,16 @@ export const createApp = ({ razorpayFactory, errorTracker } = {}) => {
     '/api/roles',
     '/api/permissions',
     '/api/audit-logs',
+    '/api/analytics',
+    '/api/customers',
+    '/api/expenses',
+    '/api/suppliers',
+    '/api/purchases',
+    '/api/inventory',
+    '/api/pos',
+    '/api/branches',
+    '/api/marketing',
+    '/api/notifications',
   ], noStorePrivateCache);
 
   app.use('/api/auth', authRoutes);
@@ -537,6 +552,7 @@ export const createApp = ({ razorpayFactory, errorTracker } = {}) => {
   app.use('/api/tenant/billing', billingRoutes);
   app.use('/api/public', publicCafesRoutes);
   app.use('/public', publicCafesRoutes);
+  app.use('/api/cafe', cafeProfileRoutes);
   app.use('/api/cafes', cafesRoutes);
   app.use('/api/admin', adminCafesRoutes);
   app.get('/api/tenant/export', (req, res, next) => res.redirect(307, '/api/tenant/billing/export'));

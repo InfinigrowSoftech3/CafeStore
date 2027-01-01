@@ -42,19 +42,19 @@ export const STATION_META = KDS_STATIONS.reduce((acc, station) => {
 }, {});
 
 export const ORDER_TYPE_META = {
-  dine_in: { label: 'Dine-In', badgeClass: 'bg-[#ECFDF5] text-[#064E35] border-[#A7F3D0]' },
+  dine_in: { label: 'Dine-In', badgeClass: 'bg-[var(--color-primary-soft,#ECFDF5)] text-[var(--color-primary,#047857)] border-[var(--color-primary-border,#A7F3D0)]' },
   takeaway: { label: 'Takeaway', badgeClass: 'bg-amber-50 text-amber-800 border-amber-200' },
   delivery: { label: 'Delivery', badgeClass: 'bg-sky-50 text-sky-800 border-sky-200' },
-  counter: { label: 'Counter', badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
+  counter: { label: 'Counter', badgeClass: 'bg-[var(--color-primary-soft,#DCFCE7)] text-[var(--color-primary,#065F46)] border-[var(--color-primary-border,#A7F3D0)]' },
 };
 
 export const ORDER_STATUS_META = {
   pending: { label: 'New Order', badgeClass: 'bg-amber-100 text-amber-900 border-amber-200' },
   confirmed: { label: 'Accepted', badgeClass: 'bg-sky-100 text-sky-900 border-sky-200' },
-  preparing: { label: 'Preparing', badgeClass: 'bg-[#DCFCE7] text-[#065F46] border-[#86EFAC]' },
-  ready: { label: 'Ready', badgeClass: 'bg-[#064E35] text-white border-[#064E35]' },
-  completed: { label: 'Completed', badgeClass: 'bg-slate-100 text-slate-700 border-slate-200' },
-  cancelled: { label: 'Cancelled', badgeClass: 'bg-red-100 text-red-700 border-red-200' },
+  preparing: { label: 'Preparing', badgeClass: 'bg-[var(--color-primary-soft,#ECFDF5)] text-[var(--color-primary,#047857)] border-[var(--color-primary-border,#A7F3D0)]' },
+  ready: { label: 'Ready', badgeClass: 'bg-[#DCFCE7] text-[#166534] border-[#86EFAC]' },
+  completed: { label: 'Completed', badgeClass: 'bg-[#F1F5F9] text-[#64748B] border-[#E5E7EB]' },
+  cancelled: { label: 'Cancelled', badgeClass: 'bg-red-50 text-[#DC2626] border-red-200' },
 };
 
 export const DEFAULT_KDS_SETTINGS = {

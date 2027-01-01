@@ -15,8 +15,8 @@ const DYNAMIC_MESSAGES = [
  */
 export default function CustomerLoadingScreen({
   tenant = null,
-  logoUrl = '/logo.png',
-  brandName = 'INFINIDINE CAFÉ',
+  logoUrl = '',
+  brandName = 'CAFÉ',
   tagline = 'Your Perfect Coffee Moment',
   heading = 'Brewing Something Special...',
   supportingText = 'Preparing your café experience. Just a moment!',
@@ -24,7 +24,7 @@ export default function CustomerLoadingScreen({
   progress = null,
 }) {
   const prefersReducedMotion = useReducedMotion();
-  const [resolvedLogo, setResolvedLogo] = useState(logoUrl || '/logo.png');
+  const [resolvedLogo, setResolvedLogo] = useState(logoUrl || '');
   const [messageIndex, setMessageIndex] = useState(0);
   const hasDynamicLogo = Boolean(
     tenant?.branding?.logoConfig?.type === 'custom'
@@ -33,7 +33,7 @@ export default function CustomerLoadingScreen({
   );
 
   useEffect(() => {
-    setResolvedLogo(logoUrl || '/logo.png');
+    setResolvedLogo(logoUrl || '');
   }, [logoUrl]);
 
   useEffect(() => {
@@ -144,15 +144,19 @@ export default function CustomerLoadingScreen({
                 name={brandName}
                 size={68}
               />
-            ) : (
+            ) : resolvedLogo ? (
               <img
                 src={resolvedLogo}
                 alt={`${brandName} Logo`}
                 onError={() => {
-                  if (resolvedLogo !== '/logo.png') setResolvedLogo('/logo.png');
+                  setResolvedLogo('');
                 }}
                 className="h-full w-full object-contain drop-shadow-[0_3px_10px_rgba(0,0,0,0.45)]"
               />
+            ) : (
+              <span className="font-sora text-lg font-extrabold text-[#D6AE63]">
+                {(brandName || 'C').slice(0, 2).toUpperCase()}
+              </span>
             )}
           </div>
         </motion.div>

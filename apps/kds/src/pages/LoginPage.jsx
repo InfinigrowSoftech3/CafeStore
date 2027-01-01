@@ -27,7 +27,8 @@ import { CafeLogo } from '@cafe/shared';
 
 export default function LoginPage() {
   const tenant = useTenant();
-  const { login } = useAuth();
+  const { login, pendingCafeSelection, selectCafe, cancelCafeSelection } = useAuth();
+  const [selectingCafeId, setSelectingCafeId] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [twoFactorCode, setTwoFactorCode] = useState('');
@@ -111,13 +112,26 @@ export default function LoginPage() {
     }
   };
 
+  const handleSelectCafe = async (cafeId) => {
+    if (!cafeId || selectingCafeId) return;
+    setSelectingCafeId(cafeId);
+    setError('');
+    try {
+      await selectCafe(cafeId);
+    } catch (err) {
+      setError(err.message || 'Unable to select cafe. Please try again.');
+    } finally {
+      setSelectingCafeId('');
+    }
+  };
+
   const isButtonDisabled = loading || rateLimitCountdown > 0;
   const cafeDisplayName =
-    tenant?.name && tenant.name !== 'Café' ? tenant.name : 'Infinidine Café';
+    tenant?.id && tenant?.name && tenant.name !== 'Café' ? tenant.name : 'Kitchen Display';
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-x-hidden bg-[#FAF8F2] p-3.5 font-body text-[#142D26] sm:p-6 lg:p-8">
-      {/* Top-Left Decorative Dark-Green & Gold Corner Curves */}
+    <div className="relative flex min-h-screen items-center justify-center overflow-x-hidden bg-[#F8FAF9] p-3.5 font-body text-[#111827] sm:p-6 lg:p-8">
+      {/* Top-Left Decorative Emerald Corner Curves */}
       <svg
         aria-hidden="true"
         viewBox="0 0 380 380"
@@ -127,19 +141,19 @@ export default function LoginPage() {
       >
         <path
           d="M0 0 H330 C280 72, 210 112, 145 156 C85 198, 56 266, 0 330 Z"
-          fill="#033D2E"
-          opacity="0.12"
+          fill="#047857"
+          opacity="0.09"
         />
         <path
           d="M350 0 C295 78, 224 122, 154 170 C90 214, 58 286, 0 355"
-          stroke="#D4AF63"
-          strokeWidth="1.4"
-          strokeOpacity="0.65"
+          stroke="#10B981"
+          strokeWidth="1.2"
+          strokeOpacity="0.35"
           strokeLinecap="round"
         />
       </svg>
 
-      {/* Bottom-Right Decorative Dark-Green & Gold Corner Curves */}
+      {/* Bottom-Right Decorative Emerald Corner Curves */}
       <svg
         aria-hidden="true"
         viewBox="0 0 380 380"
@@ -149,14 +163,14 @@ export default function LoginPage() {
       >
         <path
           d="M380 380 H50 C100 308, 170 268, 235 224 C295 182, 324 114, 380 50 Z"
-          fill="#064E3B"
-          opacity="0.12"
+          fill="#065F46"
+          opacity="0.09"
         />
         <path
           d="M30 380 C85 302, 156 258, 226 210 C290 166, 322 94, 380 25"
-          stroke="#D4AF63"
-          strokeWidth="1.4"
-          strokeOpacity="0.65"
+          stroke="#10B981"
+          strokeWidth="1.2"
+          strokeOpacity="0.35"
           strokeLinecap="round"
         />
       </svg>
@@ -165,34 +179,34 @@ export default function LoginPage() {
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.28, ease: 'easeOut' }}
-        className="relative z-10 grid w-full max-w-[1060px] grid-cols-1 overflow-hidden rounded-[28px] border border-[#D4AF63]/25 bg-[#FFFFFF] shadow-[0_24px_64px_-16px_rgba(3,61,46,0.18),0_4px_20px_-6px_rgba(20,45,38,0.08)] md:grid-cols-12"
+        className="relative z-10 grid w-full max-w-[1060px] grid-cols-1 overflow-hidden rounded-[28px] border border-[#E5E7EB] bg-[#FFFFFF] shadow-[0_24px_64px_-16px_rgba(4,120,87,0.16),0_4px_20px_-6px_rgba(17,24,39,0.06)] md:grid-cols-12"
       >
-        {/* ── Left Dark Forest-Green Branding Panel ───────────────── */}
+        {/* ── Left Deep Emerald Branding Panel ───────────────── */}
         <aside
-          style={{ background: 'linear-gradient(155deg, var(--sidebar-bg, #033D2E), var(--primary, #075B43))' }}
+          style={{ background: 'linear-gradient(155deg, #064E3B 0%, #065F46 48%, #047857 100%)' }}
           className="relative flex flex-col justify-between overflow-hidden p-5 text-white sm:p-6 md:col-span-5 md:p-6 lg:p-8"
         >
-          {/* Champagne-Gold Decorative Curves Inside Panel */}
+          {/* Subtle Emerald Decorative Curves Inside Panel */}
           <svg
             aria-hidden="true"
             viewBox="0 0 420 620"
             fill="none"
-            className="pointer-events-none absolute inset-0 h-full w-full opacity-40"
+            className="pointer-events-none absolute inset-0 h-full w-full opacity-35"
             preserveAspectRatio="none"
           >
             <path
               d="M-30 95 C90 45, 220 120, 320 40 C380 -8, 430 15, 460 55"
-              stroke="#D4AF63"
-              strokeWidth="1.1"
-              strokeOpacity="0.55"
-            />
-            <path
-              d="M-20 520 C110 470, 210 560, 350 485 C400 458, 430 430, 460 410"
-              stroke="#D4AF63"
+              stroke="#6EE7B7"
               strokeWidth="1.1"
               strokeOpacity="0.45"
             />
-            <circle cx="380" cy="80" r="110" stroke="#D4AF63" strokeWidth="0.8" strokeOpacity="0.25" />
+            <path
+              d="M-20 520 C110 470, 210 560, 350 485 C400 458, 430 430, 460 410"
+              stroke="#6EE7B7"
+              strokeWidth="1.1"
+              strokeOpacity="0.35"
+            />
+            <circle cx="380" cy="80" r="110" stroke="#A7F3D0" strokeWidth="0.9" strokeOpacity="0.22" />
           </svg>
 
           <div className="relative z-10 space-y-4 md:space-y-5">
@@ -204,14 +218,14 @@ export default function LoginPage() {
                   <div className="truncate font-display text-base sm:text-lg font-extrabold tracking-tight text-white">
                     {cafeDisplayName}
                   </div>
-                  <div className="truncate text-[11px] font-medium text-[#DCFCE7]/80">
+                  <div className="truncate text-[11px] font-medium text-[#D1FAE5]">
                     Kitchen Display System (KDS)
                   </div>
                 </div>
               </div>
 
-              <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#D4AF63]/45 bg-[#033D2E]/70 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#FAF8F2]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#22C55E] animate-pulse" />
+              <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#6EE7B7]/35 bg-[#022C22]/55 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#ECFDF5]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#34D399] animate-pulse" />
                 KITCHEN KDS
               </span>
             </div>
@@ -221,38 +235,38 @@ export default function LoginPage() {
               <h2 className="font-display text-xl sm:text-2xl font-extrabold leading-snug tracking-tight text-white">
                 Real-Time Kitchen &amp; Bar Ticket Board
               </h2>
-              <p className="text-xs leading-relaxed text-[#DCFCE7]/85">
+              <p className="text-xs leading-relaxed text-[#D1FAE5]">
                 Track incoming orders by station, manage prep timers, and signal ready-to-serve tickets to front-of-house staff in real time.
               </p>
             </div>
 
             {/* Framed Kitchen & Digital Display Showcase */}
-            <div className="relative h-36 sm:h-40 md:h-44 overflow-hidden rounded-2xl border border-[#D4AF63]/35 bg-[#033D2E]/70 shadow-md">
+            <div className="relative h-36 sm:h-40 md:h-44 overflow-hidden rounded-2xl border border-white/20 bg-[#022C22]/60 shadow-md">
               <img
                 src="/images/cafe-hero-clean.jpg"
                 alt="Chef and barista working with digital kitchen display"
                 className="h-full w-full object-cover object-center"
               />
               <div
-                className="absolute inset-0 bg-gradient-to-t from-[#033D2E]/90 via-[#064E3B]/30 to-transparent"
+                className="absolute inset-0 bg-gradient-to-t from-[#022C22]/90 via-[#064E3B]/30 to-transparent"
                 aria-hidden="true"
               />
 
               {/* Sleek Miniature Digital KDS Ticket Card Overlay */}
-              <div className="hidden sm:flex absolute top-2.5 right-2.5 items-center gap-2 rounded-xl border border-[#D4AF63]/40 bg-[#033D2E]/85 px-2.5 py-1.5 text-[10px] text-white backdrop-blur-xs shadow-sm">
-                <span className="flex h-2 w-2 rounded-full bg-[#22C55E] animate-pulse" />
+              <div className="hidden sm:flex absolute top-2.5 right-2.5 items-center gap-2 rounded-xl border border-[#6EE7B7]/35 bg-[#022C22]/85 px-2.5 py-1.5 text-[10px] text-white backdrop-blur-xs shadow-sm">
+                <span className="flex h-2 w-2 rounded-full bg-[#34D399] animate-pulse" />
                 <div className="leading-tight">
-                  <div className="font-bold text-[#FAF8F2]">#ORD-204 · Table 4</div>
-                  <div className="text-[9px] text-[#D4AF63]">2× Flat White · Cooking</div>
+                  <div className="font-bold text-white">#ORD-204 · Table 4</div>
+                  <div className="text-[9px] text-[#A7F3D0]">2× Flat White · Cooking</div>
                 </div>
               </div>
 
               <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between gap-2 text-[10px] lg:text-[11px] font-semibold text-white">
-                <span className="whitespace-nowrap rounded-lg border border-white/20 bg-[#033D2E]/85 px-2 lg:px-2.5 py-1 backdrop-blur-xs">
+                <span className="whitespace-nowrap rounded-lg border border-white/20 bg-[#022C22]/80 px-2 lg:px-2.5 py-1 backdrop-blur-xs">
                   Chef &amp; Barista Board
                 </span>
-                <span className="inline-flex whitespace-nowrap items-center gap-1.5 rounded-lg border border-[#D4AF63]/35 bg-[#033D2E]/80 px-2 lg:px-2.5 py-1 text-[#D4AF63] backdrop-blur-xs">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#22C55E]" />
+                <span className="inline-flex whitespace-nowrap items-center gap-1.5 rounded-lg border border-[#6EE7B7]/35 bg-[#022C22]/80 px-2 lg:px-2.5 py-1 text-[#A7F3D0] backdrop-blur-xs">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#34D399]" />
                   Live SSE Stream
                 </span>
               </div>
@@ -265,8 +279,8 @@ export default function LoginPage() {
                 { icon: UtensilsCrossed, label: 'Filter tickets by Kitchen, Bar, Bakery & Dessert.' },
                 { icon: Bell, label: 'Delay threshold alerts & audio order chimes.' },
               ].map(({ icon: Icon, label }) => (
-                <div key={label} className="flex items-center gap-2.5 text-xs text-[#FAF8F2]/90">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#D4AF63]/25 bg-white/10 text-[#D4AF63]">
+                <div key={label} className="flex items-center gap-2.5 text-xs text-[#ECFDF5]">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-white/20 bg-white/10 text-[#6EE7B7]">
                     <Icon size={14} />
                   </span>
                   <span className="leading-snug">{label}</span>
@@ -276,36 +290,36 @@ export default function LoginPage() {
           </div>
 
           {/* Bottom Auth & Security Indicator */}
-          <div className="relative z-10 mt-4 md:mt-6 flex items-center justify-between border-t border-[#D4AF63]/25 pt-3.5 text-[11px] font-medium text-[#DCFCE7]/80">
+          <div className="relative z-10 mt-4 md:mt-6 flex items-center justify-between border-t border-white/15 pt-3.5 text-[11px] font-medium text-[#D1FAE5]">
             <span>Kitchen &amp; Bar Station Auth</span>
-            <span className="inline-flex items-center gap-1.5 font-semibold text-[#FAF8F2]">
-              <ShieldCheck size={14} className="text-[#D4AF63]" />
+            <span className="inline-flex items-center gap-1.5 font-semibold text-white">
+              <ShieldCheck size={14} className="text-[#6EE7B7]" />
               Encrypted
             </span>
           </div>
         </aside>
 
-        {/* ── Right Warm White / Cream Login Panel ────────────────── */}
-        <section className="relative flex flex-col justify-center bg-gradient-to-b from-[#FFFFFF] via-[#FFFFFF] to-[#FAF8F2]/60 p-6 sm:p-8 md:col-span-7 md:p-7 lg:p-11">
+        {/* ── Right White Login Panel ────────────────── */}
+        <section className="relative flex flex-col justify-center bg-white p-6 sm:p-8 md:col-span-7 md:p-7 lg:p-11">
           <div className="mx-auto w-full max-w-md">
             {/* Station Badge & Heading */}
             <div className="mb-7 space-y-2">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#064E3B]/15 bg-[#064E3B]/[0.06] px-3 py-1 text-[11px] font-semibold tracking-wide text-[#064E3B]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#087A50]" />
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-1 text-[11px] font-semibold tracking-wide text-[#047857]">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
                 <span>Kitchen &amp; Bar Display Station</span>
               </div>
-              <h1 className="font-display text-2xl font-extrabold tracking-tight text-[#142D26] sm:text-3xl">
+              <h1 className="font-display text-2xl font-extrabold tracking-tight text-[#111827] sm:text-3xl">
                 Sign in to Kitchen Board
               </h1>
-              <p className="text-xs font-medium text-[#718096] sm:text-sm">
+              <p className="text-xs font-medium text-[#64748B] sm:text-sm">
                 Cook, Barista &amp; Kitchen Staff Live Ticket Board
               </p>
             </div>
 
             {/* Cold start waking notice */}
             {isWaking && loading && (
-              <div className="mb-5 flex items-center gap-3 rounded-xl border border-[#087A50]/25 bg-[#087A50]/[0.07] p-3.5 text-xs text-[#064E3B]">
-                <Loader2 size={18} className="shrink-0 animate-spin text-[#087A50]" />
+              <div className="mb-5 flex items-center gap-3 rounded-xl border border-[#047857]/25 bg-[#047857]/[0.07] p-3.5 text-xs text-[#047857]">
+                <Loader2 size={18} className="shrink-0 animate-spin text-[#047857]" />
                 <span className="font-medium leading-relaxed">
                   Waking up the server, this can take up to a minute on first load…
                 </span>
@@ -341,7 +355,7 @@ export default function LoginPage() {
                   <button
                     type="button"
                     onClick={(e) => handleSubmit(e)}
-                    className="mt-1 inline-flex items-center justify-center gap-1.5 self-start rounded-lg bg-[#064E3B] px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition hover:bg-[#033D2E] cursor-pointer"
+                    className="mt-1 inline-flex items-center justify-center gap-1.5 self-start rounded-lg bg-[#047857] px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition hover:bg-[#065F46] cursor-pointer"
                   >
                     <RotateCw size={13} />
                     <span>Retry</span>
@@ -350,21 +364,67 @@ export default function LoginPage() {
               </div>
             )}
 
-            {/* Minimalist Underline-Only Form */}
+            {/* Minimalist Underline-Only Form or Multi-Cafe Selector */}
+            {pendingCafeSelection?.cafes?.length > 0 ? (
+              <div className="space-y-4">
+                <div className="rounded-xl border border-[#047857]/15 bg-[#047857]/[0.04] p-3.5 text-xs text-[#111827]">
+                  <p className="font-bold text-[#047857]">Select Authorized Café</p>
+                  <p className="mt-1 text-[#64748B]">
+                    Your account has access to multiple cafés. Choose which Kitchen Display board to open.
+                  </p>
+                </div>
+                <div className="space-y-2.5">
+                  {pendingCafeSelection.cafes.map((c) => {
+                    const isBusy = selectingCafeId === c.cafeId;
+                    return (
+                      <button
+                        key={c.cafeId}
+                        type="button"
+                        disabled={Boolean(selectingCafeId)}
+                        onClick={() => handleSelectCafe(c.cafeId)}
+                        className="flex w-full items-center justify-between rounded-xl border border-[#E5E7EB] bg-white px-4 py-3 text-left transition hover:border-[#047857] hover:bg-[#F8FAF9] disabled:opacity-60 cursor-pointer"
+                      >
+                        <div className="min-w-0">
+                          <div className="truncate text-sm font-bold text-[#111827]">{c.name}</div>
+                          <div className="mt-0.5 text-[11px] font-medium capitalize text-[#64748B]">
+                            Role: {c.role} · /{c.slug}
+                          </div>
+                        </div>
+                        {isBusy ? (
+                          <Loader2 size={16} className="shrink-0 animate-spin text-[#047857]" />
+                        ) : (
+                          <ArrowRight size={16} className="shrink-0 text-[#047857]" />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    cancelCafeSelection();
+                    setError('');
+                  }}
+                  className="text-xs font-semibold text-[#64748B] hover:text-[#047857] cursor-pointer"
+                >
+                  ← Back to credentials
+                </button>
+              </div>
+            ) : (
             <form onSubmit={handleSubmit} className="space-y-6">
               {/* Staff Email */}
               <div className="group relative">
                 <label
                   htmlFor="kds-staff-email"
-                  className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-[#718096] transition-colors group-focus-within:text-[#064E3B]"
+                  className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-[#64748B] transition-colors group-focus-within:text-[#047857]"
                 >
                   Staff Email
                 </label>
-                <div className="relative flex items-center border-b border-[#064E3B]/25 transition-colors duration-200 focus-within:border-[#064E3B]">
+                <div className="relative flex items-center border-b border-[#CBD5E1] transition-colors duration-200 focus-within:border-[#047857]">
                   <Mail
                     size={17}
                     strokeWidth={1.8}
-                    className="shrink-0 text-[#718096] transition-colors duration-200 group-focus-within:text-[#064E3B]"
+                    className="shrink-0 text-[#64748B] transition-colors duration-200 group-focus-within:text-[#047857]"
                   />
                   <input
                     id="kds-staff-email"
@@ -375,11 +435,11 @@ export default function LoginPage() {
                     onChange={(e) => setEmail(e.target.value)}
                     disabled={loading || rateLimitCountdown > 0}
                     placeholder="chef@yourcafe.com"
-                    className="kds-login-input w-full border-0 bg-transparent py-3 pl-3 pr-2 text-sm text-[#142D26] placeholder:text-[#718096]/70 focus:outline-none focus:ring-0 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="kds-login-input w-full border-0 bg-transparent py-3 pl-3 pr-2 text-sm text-[#111827] placeholder:text-[#94A3B8] focus:outline-none focus-visible:outline-none focus:ring-0 disabled:cursor-not-allowed disabled:opacity-60"
                   />
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute -bottom-px left-0 h-[2px] w-full origin-center scale-x-0 opacity-0 bg-[#064E3B] transition-all duration-200 group-focus-within:scale-x-100 group-focus-within:opacity-100"
+                    className="pointer-events-none absolute -bottom-px left-0 h-[2px] w-full origin-center scale-x-0 opacity-0 bg-[#047857] transition-all duration-200 group-focus-within:scale-x-100 group-focus-within:opacity-100"
                   />
                 </div>
               </div>
@@ -388,15 +448,15 @@ export default function LoginPage() {
               <div className="group relative">
                 <label
                   htmlFor="kds-staff-password"
-                  className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-[#718096] transition-colors group-focus-within:text-[#064E3B]"
+                  className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-[#64748B] transition-colors group-focus-within:text-[#047857]"
                 >
                   Password
                 </label>
-                <div className="relative flex items-center border-b border-[#064E3B]/25 transition-colors duration-200 focus-within:border-[#064E3B]">
+                <div className="relative flex items-center border-b border-[#CBD5E1] transition-colors duration-200 focus-within:border-[#047857]">
                   <Lock
                     size={17}
                     strokeWidth={1.8}
-                    className="shrink-0 text-[#718096] transition-colors duration-200 group-focus-within:text-[#064E3B]"
+                    className="shrink-0 text-[#64748B] transition-colors duration-200 group-focus-within:text-[#047857]"
                   />
                   <input
                     id="kds-staff-password"
@@ -407,19 +467,19 @@ export default function LoginPage() {
                     onChange={(e) => setPassword(e.target.value)}
                     disabled={loading || rateLimitCountdown > 0}
                     placeholder="Enter your password"
-                    className="kds-login-input w-full border-0 bg-transparent py-3 pl-3 pr-10 text-sm text-[#142D26] placeholder:text-[#718096]/70 focus:outline-none focus:ring-0 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="kds-login-input w-full border-0 bg-transparent py-3 pl-3 pr-10 text-sm text-[#111827] placeholder:text-[#94A3B8] focus:outline-none focus-visible:outline-none focus:ring-0 disabled:cursor-not-allowed disabled:opacity-60"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-0 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#718096] transition-colors hover:text-[#064E3B] focus-visible:outline-none focus-visible:text-[#064E3B] cursor-pointer"
+                    className="absolute right-0 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#64748B] transition-colors hover:text-[#047857] focus-visible:outline-none focus-visible:text-[#047857] cursor-pointer"
                   >
                     {showPassword ? <EyeOff size={17} strokeWidth={1.8} /> : <Eye size={17} strokeWidth={1.8} />}
                   </button>
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute -bottom-px left-0 h-[2px] w-full origin-center scale-x-0 opacity-0 bg-[#064E3B] transition-all duration-200 group-focus-within:scale-x-100 group-focus-within:opacity-100"
+                    className="pointer-events-none absolute -bottom-px left-0 h-[2px] w-full origin-center scale-x-0 opacity-0 bg-[#047857] transition-all duration-200 group-focus-within:scale-x-100 group-focus-within:opacity-100"
                   />
                 </div>
               </div>
@@ -429,15 +489,15 @@ export default function LoginPage() {
                 <div className="group relative">
                   <label
                     htmlFor="kds-two-factor"
-                    className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-[#064E3B]"
+                    className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-[#047857]"
                   >
                     2FA Verification Code
                   </label>
-                  <div className="relative flex items-center border-b border-[#064E3B]/25 transition-colors duration-200 focus-within:border-[#064E3B]">
+                  <div className="relative flex items-center border-b border-[#CBD5E1] transition-colors duration-200 focus-within:border-[#047857]">
                     <ShieldCheck
                       size={17}
                       strokeWidth={1.8}
-                      className="shrink-0 text-[#718096] transition-colors duration-200 group-focus-within:text-[#064E3B]"
+                      className="shrink-0 text-[#64748B] transition-colors duration-200 group-focus-within:text-[#047857]"
                     />
                     <input
                       id="kds-two-factor"
@@ -450,11 +510,11 @@ export default function LoginPage() {
                       disabled={loading || rateLimitCountdown > 0}
                       placeholder="6-digit code"
                       maxLength={6}
-                      className="kds-login-input w-full border-0 bg-transparent py-3 pl-3 pr-2 font-mono text-sm tracking-[0.3em] text-[#142D26] placeholder:font-sans placeholder:tracking-normal placeholder:text-[#718096]/70 focus:outline-none focus:ring-0 disabled:cursor-not-allowed disabled:opacity-60"
+                      className="kds-login-input w-full border-0 bg-transparent py-3 pl-3 pr-2 font-mono text-sm tracking-[0.3em] text-[#111827] placeholder:font-sans placeholder:tracking-normal placeholder:text-[#94A3B8] focus:outline-none focus-visible:outline-none focus:ring-0 disabled:cursor-not-allowed disabled:opacity-60"
                     />
                     <span
                       aria-hidden="true"
-                      className="pointer-events-none absolute -bottom-px left-0 h-[2px] w-full origin-center scale-x-0 bg-[#064E3B] transition-transform duration-200 group-focus-within:scale-x-100"
+                      className="pointer-events-none absolute -bottom-px left-0 h-[2px] w-full origin-center scale-x-0 opacity-0 bg-[#047857] transition-all duration-200 group-focus-within:scale-x-100 group-focus-within:opacity-100"
                     />
                   </div>
                 </div>
@@ -465,7 +525,7 @@ export default function LoginPage() {
                 <button
                   type="submit"
                   disabled={isButtonDisabled}
-                  className="group flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#033D2E] via-[#064E3B] to-[#087A50] px-5 py-3.5 text-sm font-bold text-white shadow-[0_8px_20px_-6px_rgba(6,78,59,0.38)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_-8px_rgba(6,78,59,0.48)] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:translate-y-0 cursor-pointer"
+                  className="group flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#065F46] via-[#047857] to-[#047857] px-5 py-3.5 text-sm font-bold text-white shadow-[0_8px_20px_-6px_rgba(6,78,59,0.38)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_28px_-8px_rgba(6,78,59,0.48)] active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:translate-y-0 cursor-pointer"
                 >
                   {loading ? (
                     <>
@@ -494,42 +554,43 @@ export default function LoginPage() {
                 </button>
               </div>
             </form>
+            )}
 
             {/* Quick Navigation Footer */}
-            <div className="mt-7 flex flex-wrap items-center justify-between gap-2 border-t border-[#E5E0D5] pt-5 text-xs text-[#718096]">
+            <div className="mt-7 flex flex-wrap items-center justify-between gap-2 border-t border-[#E5E7EB] pt-5 text-xs text-[#64748B]">
               <a
                 href={env.posUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[32px] items-center gap-1.5 px-1 font-semibold transition-colors hover:text-[#064E3B]"
+                className="inline-flex min-h-[32px] items-center gap-1.5 px-1 font-semibold transition-colors hover:text-[#047857]"
               >
-                <Monitor size={14} className="text-[#087A50]" />
+                <Monitor size={14} className="text-[#047857]" />
                 <span>POS Register</span>
                 <ExternalLink size={11} className="opacity-70" />
               </a>
 
-              <span className="text-[#D4AF63]/60" aria-hidden="true">·</span>
+              <span className="text-[#CBD5E1]" aria-hidden="true">·</span>
 
               <a
                 href={env.adminUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[32px] items-center gap-1.5 px-1 font-semibold transition-colors hover:text-[#064E3B]"
+                className="inline-flex min-h-[32px] items-center gap-1.5 px-1 font-semibold transition-colors hover:text-[#047857]"
               >
-                <LayoutDashboard size={14} className="text-[#087A50]" />
+                <LayoutDashboard size={14} className="text-[#047857]" />
                 <span>Back Office</span>
                 <ExternalLink size={11} className="opacity-70" />
               </a>
 
-              <span className="text-[#D4AF63]/60" aria-hidden="true">·</span>
+              <span className="text-[#CBD5E1]" aria-hidden="true">·</span>
 
               <a
                 href={env.customerUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[32px] items-center gap-1.5 px-1 font-semibold transition-colors hover:text-[#064E3B]"
+                className="inline-flex min-h-[32px] items-center gap-1.5 px-1 font-semibold transition-colors hover:text-[#047857]"
               >
-                <Store size={14} className="text-[#087A50]" />
+                <Store size={14} className="text-[#047857]" />
                 <span>Storefront</span>
                 <ExternalLink size={11} className="opacity-70" />
               </a>

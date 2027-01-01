@@ -30,10 +30,10 @@ export default function DiscountSelector({
             disabled={subtotal <= 0}
             onClick={() => onSetDiscount(isSelected ? '' : String(preset.val))}
             aria-pressed={isSelected}
-            className={`min-h-[30px] shrink-0 rounded-lg border px-2.5 py-1 text-[11px] font-bold transition-all duration-150 cursor-pointer disabled:cursor-not-allowed disabled:opacity-45 ${
+            className={`min-h-[30px] shrink-0 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition-colors duration-150 cursor-pointer disabled:cursor-not-allowed disabled:bg-[var(--button-disabled-background,#F1F5F9)] disabled:text-[var(--color-text-secondary,#64748B)] disabled:border-[var(--color-border,#E5E7EB)] ${
               isSelected
-                ? 'border-[#064E35] bg-[#064E35] text-white shadow-2xs'
-                : 'border-[#DCE8DF] bg-[#F7F3EA] text-[#102A20] hover:border-[#087443]/50 hover:bg-[#DCFCE7]/50'
+                ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-primary-foreground,#FFFFFF)] shadow-2xs'
+                : 'border-[var(--color-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)] text-[var(--color-text-primary,#111827)] hover:border-[var(--color-primary-border)] hover:bg-[var(--color-primary-soft)] hover:text-[var(--color-primary)]'
             }`}
           >
             {preset.label}

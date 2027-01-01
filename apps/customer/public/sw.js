@@ -4,28 +4,48 @@
 // Bump SHELL_CACHE on every deployment that changes the shell/assets. The activate
 // handler purges EVERY old shell cache (including the previously live one), so a
 // redeploy never serves stale HTML/JS/CSS from a previous version.
-const SHELL_CACHE = 'brewhaus-customer-shell-v3';
+const SHELL_CACHE = 'brewhaus-customer-shell-v4';
 const SHELL_FILES = ['/', '/offline.html', '/manifest.webmanifest', '/app-icon.svg'];
 
 const isSameOrigin = (url) => new URL(url).origin === self.location.origin;
 const pathOf = (request) => new URL(request.url).pathname;
-const isAsset = (pathname) => /\.(?:js|css|svg|webmanifest|webp|png|woff2?)$/i.test(pathname);
+const isDevModulePath = (pathname) =>
+  pathname.startsWith('/@') ||
+  pathname.startsWith('/src/') ||
+  pathname.startsWith('/node_modules/') ||
+  pathname.startsWith('/packages/');
+const isAsset = (pathname) =>
+  !isDevModulePath(pathname) && /\.(?:js|css|svg|webmanifest|webp|png|woff2?)$/i.test(pathname);
 
 self.addEventListener('install', (event) => {
+  if (self.location.hostname === 'localhost' || self.location.hostname === '127.0.0.1') {
+    self.skipWaiting();
+    return;
+  }
   event.waitUntil(caches.open(SHELL_CACHE).then((cache) => cache.addAll(SHELL_FILES)).catch(() => {}));
   self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   // Purge every previous shell cache so stale assets from old deploys can never be
-  // served again. Then claim uncontrolled clients so the fresh SW takes over now.
+  // served again. On localhost dev, purge ALL caches and unregister immediately.
+  if (self.location.hostname === 'localhost' || self.location.hostname === '127.0.0.1') {
+    event.waitUntil(
+      caches
+        .keys()
+        .then((keys) => Promise.all(keys.map((key) => caches.delete(key))))
+        .then(() => self.registration.unregister())
+        .then(() => self.clients.claim()),
+    );
+    return;
+  }
   event.waitUntil(
     caches
       .keys()
       .then((keys) =>
         Promise.all(
           keys
-            .filter((key) => key.startsWith('brewhaus-customer-shell-'))
+            .filter((key) => key.startsWith('brewhaus-customer-shell-') && key !== SHELL_CACHE)
             .map((key) => caches.delete(key)),
         ),
       )
@@ -34,11 +54,14 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
+  if (self.location.hostname === 'localhost' || self.location.hostname === '127.0.0.1') {
+    return;
+  }
   const { request } = event;
   const url = request.url;
   if (request.method !== 'GET' || !isSameOrigin(url)) return;
   const pathname = pathOf(request);
-  if (pathname.startsWith('/api/')) return; // never cache API calls
+  if (pathname.startsWith('/api/') || isDevModulePath(pathname)) return;
 
   if (request.mode === 'navigate') {
     // Navigations are network-first so users always get the latest index.html when

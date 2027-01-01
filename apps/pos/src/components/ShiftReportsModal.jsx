@@ -88,14 +88,17 @@ export default function ShiftReportsModal({
     >
       <div className="space-y-4">
         {/* Gross Sales Banner */}
-        <div className="p-4 rounded-2xl bg-gradient-to-br from-[#105B43] to-[#062F25] text-white shadow-md">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-[#A9C7B8] block">
+        <div
+          className="p-4 rounded-2xl text-[var(--color-primary-foreground,#FFFFFF)] shadow-md"
+          style={{ background: 'var(--sidebar-active-background, linear-gradient(135deg, #047857, #065F46))' }}
+        >
+          <span className="text-[11px] font-bold uppercase tracking-wider opacity-85 block">
             Today's Gross Sales
           </span>
-          <div className="font-display font-extrabold text-3xl text-white mt-1 font-mono tabular-nums">
+          <div className="font-display font-extrabold text-3xl mt-1 font-mono tabular-nums">
             {formatMoney(stats.totalSales, currency)}
           </div>
-          <div className="flex items-center justify-between text-xs text-[#EAE3D9] mt-2 pt-2 border-t border-[#174B3C]">
+          <div className="flex items-center justify-between text-xs opacity-90 mt-2 pt-2 border-t border-white/20">
             <span>{stats.totalOrders} Completed Orders</span>
             <span>Avg {currency}{avgOrderValue} / order</span>
           </div>

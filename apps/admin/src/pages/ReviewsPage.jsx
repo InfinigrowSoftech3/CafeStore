@@ -243,32 +243,32 @@ export default function ReviewsPage() {
 
       {/* Rating Distribution & Overall Score KPI Banner */}
       {loading ? (
-        <div className="rounded-3xl border border-stone-200/90 bg-white p-6 shadow-xs animate-pulse">
+        <div className="rounded-3xl border border-[#E5E7EB]/90 bg-white p-6 shadow-xs animate-pulse">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
             <div className="md:col-span-3 flex flex-col items-center gap-2 py-2">
               <div className="h-12 w-20 rounded-xl bg-stone-200" />
               <div className="h-4 w-28 rounded bg-stone-200" />
-              <div className="h-3 w-36 rounded bg-stone-100" />
+              <div className="h-3 w-36 rounded bg-[#F1F5F3]" />
             </div>
             <div className="md:col-span-5 space-y-3">
               <div className="h-3 w-40 rounded bg-stone-200" />
-              <div className="h-2.5 w-full rounded-full bg-stone-100" />
-              <div className="h-2.5 w-full rounded-full bg-stone-100" />
-              <div className="h-2.5 w-full rounded-full bg-stone-100" />
+              <div className="h-2.5 w-full rounded-full bg-[#F1F5F3]" />
+              <div className="h-2.5 w-full rounded-full bg-[#F1F5F3]" />
+              <div className="h-2.5 w-full rounded-full bg-[#F1F5F3]" />
             </div>
             <div className="md:col-span-4 space-y-2.5">
               <div className="h-3 w-32 rounded bg-stone-200" />
               {[1, 2, 3, 4, 5].map((n) => (
-                <div key={n} className="h-2 w-full rounded-full bg-stone-100" />
+                <div key={n} className="h-2 w-full rounded-full bg-[#F1F5F3]" />
               ))}
             </div>
           </div>
         </div>
       ) : (
-        <div className="rounded-3xl border border-stone-200/90 bg-white p-6 shadow-xs">
+        <div className="rounded-3xl border border-[#E5E7EB]/90 bg-white p-6 shadow-xs">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
             {/* Big Overall Star Badge */}
-            <div className="md:col-span-3 flex flex-col items-center justify-center border-b md:border-b-0 md:border-r border-stone-100 pb-5 md:pb-0 md:pr-6 text-center">
+            <div className="md:col-span-3 flex flex-col items-center justify-center border-b md:border-b-0 md:border-r border-[#F1F5F9] pb-5 md:pb-0 md:pr-6 text-center">
               {hasReviews ? (
                 <>
                   <div className="font-display font-extrabold text-5xl text-espresso-950">
@@ -283,13 +283,13 @@ export default function ReviewsPage() {
                       />
                     ))}
                   </div>
-                  <p className="text-xs text-stone-500 font-medium mt-1">
+                  <p className="text-xs text-[#64748B] font-medium mt-1">
                     Based on {stats.totalReviews} verified guest {stats.totalReviews === 1 ? 'review' : 'reviews'}
                   </p>
                 </>
               ) : (
                 <>
-                  <div className="font-display font-bold text-2xl text-stone-400">
+                  <div className="font-display font-bold text-2xl text-[#94A3B8]">
                     No ratings yet
                   </div>
                   <div className="flex items-center gap-1 mt-1.5 text-stone-300">
@@ -297,7 +297,7 @@ export default function ReviewsPage() {
                       <Star key={star} size={18} />
                     ))}
                   </div>
-                  <p className="text-xs text-stone-400 mt-1">
+                  <p className="text-xs text-[#94A3B8] mt-1">
                     Awaiting first guest review
                   </p>
                 </>
@@ -305,49 +305,49 @@ export default function ReviewsPage() {
             </div>
 
             {/* Sub-factor Breakdown Progress Bars */}
-            <div className="md:col-span-5 space-y-3 md:border-r md:border-stone-100 md:pr-6">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-stone-500 mb-2">
+            <div className="md:col-span-5 space-y-3 md:border-r md:border-[#F1F5F9] md:pr-6">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-[#64748B] mb-2">
                 Category Satisfaction Breakdown
               </h4>
 
               {/* Food Quality */}
               <div className="flex items-center gap-4 text-xs">
-                <span className="w-28 font-semibold text-stone-700">Food Quality</span>
-                <div className="h-2 flex-1 rounded-full bg-stone-100 overflow-hidden">
+                <span className="w-28 font-semibold text-[#334155]">Food Quality</span>
+                <div className="h-2 flex-1 rounded-full bg-[#F1F5F3] overflow-hidden">
                   <div
                     className="h-full rounded-full bg-amber-600 transition-all duration-300"
                     style={{ width: hasReviews ? `${(stats.food / 5) * 100}%` : '0%' }}
                   />
                 </div>
-                <span className="w-12 text-right font-bold text-stone-800">
+                <span className="w-12 text-right font-bold text-[#111827]">
                   {hasReviews ? `${stats.food}/5` : '—'}
                 </span>
               </div>
 
               {/* Service Speed */}
               <div className="flex items-center gap-4 text-xs">
-                <span className="w-28 font-semibold text-stone-700">Service Speed</span>
-                <div className="h-2 flex-1 rounded-full bg-stone-100 overflow-hidden">
+                <span className="w-28 font-semibold text-[#334155]">Service Speed</span>
+                <div className="h-2 flex-1 rounded-full bg-[#F1F5F3] overflow-hidden">
                   <div
                     className="h-full rounded-full bg-amber-600 transition-all duration-300"
                     style={{ width: hasReviews ? `${(stats.service / 5) * 100}%` : '0%' }}
                   />
                 </div>
-                <span className="w-12 text-right font-bold text-stone-800">
+                <span className="w-12 text-right font-bold text-[#111827]">
                   {hasReviews ? `${stats.service}/5` : '—'}
                 </span>
               </div>
 
               {/* Café Ambience */}
               <div className="flex items-center gap-4 text-xs">
-                <span className="w-28 font-semibold text-stone-700">Café Ambience</span>
-                <div className="h-2 flex-1 rounded-full bg-stone-100 overflow-hidden">
+                <span className="w-28 font-semibold text-[#334155]">Café Ambience</span>
+                <div className="h-2 flex-1 rounded-full bg-[#F1F5F3] overflow-hidden">
                   <div
                     className="h-full rounded-full bg-amber-600 transition-all duration-300"
                     style={{ width: hasReviews ? `${(stats.ambience / 5) * 100}%` : '0%' }}
                   />
                 </div>
-                <span className="w-12 text-right font-bold text-stone-800">
+                <span className="w-12 text-right font-bold text-[#111827]">
                   {hasReviews ? `${stats.ambience}/5` : '—'}
                 </span>
               </div>
@@ -355,7 +355,7 @@ export default function ReviewsPage() {
 
             {/* 1-5 Star Rating Distribution */}
             <div className="md:col-span-4 space-y-2">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-stone-500 mb-2">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-[#64748B] mb-2">
                 Rating Distribution
               </h4>
               {[5, 4, 3, 2, 1].map((star) => {
@@ -363,14 +363,14 @@ export default function ReviewsPage() {
                 const pct = hasReviews ? Math.round((count / stats.totalReviews) * 100) : 0;
                 return (
                   <div key={star} className="flex items-center gap-2.5 text-xs">
-                    <span className="w-8 font-semibold text-stone-600 tabular-nums">{star} ★</span>
-                    <div className="h-2 flex-1 rounded-full bg-stone-100 overflow-hidden">
+                    <span className="w-8 font-semibold text-[#64748B] tabular-nums">{star} ★</span>
+                    <div className="h-2 flex-1 rounded-full bg-[#F1F5F3] overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-[#0F3D2E] transition-all duration-300"
+                        className="h-full rounded-full bg-[#047857] transition-all duration-300"
                         style={{ width: `${pct}%` }}
                       />
                     </div>
-                    <span className="w-8 text-right font-semibold text-stone-500 tabular-nums">
+                    <span className="w-8 text-right font-semibold text-[#64748B] tabular-nums">
                       {count}
                     </span>
                   </div>
@@ -382,9 +382,9 @@ export default function ReviewsPage() {
       )}
 
       {/* Filter Chips Bar */}
-      <div className="rounded-2xl border border-stone-200/80 bg-white p-3.5 shadow-xs flex items-center justify-between">
+      <div className="rounded-2xl border border-[#E5E7EB]/80 bg-white p-3.5 shadow-xs flex items-center justify-between">
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar touch-scroll">
-          <span className="text-[11px] font-bold text-stone-400 uppercase tracking-wider mr-1">Filter Stars:</span>
+          <span className="text-[11px] font-bold text-[#94A3B8] uppercase tracking-wider mr-1">Filter Stars:</span>
           {['ALL', '5', '4', '3', '2', '1'].map((star) => (
             <button
               key={star}
@@ -392,8 +392,8 @@ export default function ReviewsPage() {
               onClick={() => handleRatingFilterChange(star)}
               className={`rounded-lg px-3 py-1 text-xs font-semibold transition ${
                 selectedRating === star
-                  ? 'bg-[#0F3D2E] text-white shadow-xs'
-                  : 'bg-stone-100 text-stone-600 hover:bg-stone-200/80 hover:text-stone-900'
+                  ? 'bg-[#047857] text-white shadow-xs'
+                  : 'bg-[#F1F5F3] text-[#64748B] hover:bg-stone-200/80 hover:text-[#111827]'
               }`}
             >
               {star === 'ALL' ? 'All Reviews' : `${star} ★`}
@@ -406,7 +406,7 @@ export default function ReviewsPage() {
       {loading ? (
         <div className="space-y-3" aria-label="Loading guest reviews">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-28 animate-pulse rounded-2xl bg-stone-100 border border-stone-200/60" />
+            <div key={i} className="h-28 animate-pulse rounded-2xl bg-[#F1F5F3] border border-[#E5E7EB]/60" />
           ))}
         </div>
       ) : errorState ? (
@@ -417,17 +417,17 @@ export default function ReviewsPage() {
           <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-50 text-rose-600">
             {errorState.type === 'unauthorized' ? <ShieldAlert size={22} /> : <AlertTriangle size={22} />}
           </div>
-          <h3 className="font-display text-base font-bold text-stone-900">
+          <h3 className="font-display text-base font-bold text-[#111827]">
             {errorState.title}
           </h3>
-          <p className="mx-auto mt-1.5 max-w-md text-xs sm:text-sm text-stone-500">
+          <p className="mx-auto mt-1.5 max-w-md text-xs sm:text-sm text-[#64748B]">
             {errorState.message}
           </p>
           {errorState.type !== 'unauthorized' && (
             <button
               type="button"
               onClick={() => fetchReviews({ targetPage: page })}
-              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#0F3D2E] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#16503D]"
+              className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#047857] px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#16503D]"
             >
               <RefreshCw size={14} />
               <span>Retry</span>
@@ -450,25 +450,25 @@ export default function ReviewsPage() {
               return (
                 <div
                   key={review._id}
-                  className="rounded-2xl border border-stone-200/90 bg-white p-5 shadow-xs space-y-3"
+                  className="rounded-2xl border border-[#E5E7EB]/90 bg-white p-5 shadow-xs space-y-3"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0F3D2E] font-display text-sm font-bold text-white">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#047857] font-display text-sm font-bold text-white">
                         {review.customerName ? review.customerName.charAt(0).toUpperCase() : 'G'}
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="text-sm font-bold text-stone-900">
+                          <span className="text-sm font-bold text-[#111827]">
                             {review.customerName || 'Anonymous Guest'}
                           </span>
                           {review.tableNumber !== null && review.tableNumber !== undefined && review.tableNumber !== '' && (
-                            <span className="rounded bg-stone-100 px-1.5 py-0.5 text-[10px] font-bold text-stone-600">
+                            <span className="rounded bg-[#F1F5F3] px-1.5 py-0.5 text-[10px] font-bold text-[#64748B]">
                               Table {review.tableNumber}
                             </span>
                           )}
                         </div>
-                        <div className="flex items-center gap-2 text-xs text-stone-400 mt-0.5">
+                        <div className="flex items-center gap-2 text-xs text-[#94A3B8] mt-0.5">
                           {renderStars(displayRating)}
                           <span>•</span>
                           <span className="flex items-center gap-1">
@@ -487,7 +487,7 @@ export default function ReviewsPage() {
                           setReplyingReview(review);
                           setReplyText(activeReply?.text || '');
                         }}
-                        className="inline-flex items-center gap-1 rounded-xl border border-stone-200 bg-stone-50 px-3 py-1.5 text-xs font-semibold text-stone-700 hover:bg-stone-100 transition"
+                        className="inline-flex items-center gap-1 rounded-xl border border-[#E5E7EB] bg-[#F8FAF9] px-3 py-1.5 text-xs font-semibold text-[#334155] hover:bg-[#F1F5F3] transition"
                       >
                         <Reply size={13} />
                         <span>{activeReply ? 'Edit Reply' : 'Reply'}</span>
@@ -497,7 +497,7 @@ export default function ReviewsPage() {
 
                   {/* Review Text */}
                   {review.comment && (
-                    <p className="text-xs sm:text-sm text-stone-700 leading-relaxed bg-stone-50/50 p-3 rounded-xl border border-stone-100">
+                    <p className="text-xs sm:text-sm text-[#334155] leading-relaxed bg-[#F8FAF9] p-3 rounded-xl border border-[#F1F5F9]">
                       "{review.comment}"
                     </p>
                   )}
@@ -520,17 +520,17 @@ export default function ReviewsPage() {
           </div>
 
           {pagination.totalPages > 1 && (
-            <div className="flex items-center justify-between rounded-2xl border border-stone-200/80 bg-white px-4 py-3 text-xs text-stone-600 shadow-xs">
+            <div className="flex items-center justify-between rounded-2xl border border-[#E5E7EB]/80 bg-white px-4 py-3 text-xs text-[#64748B] shadow-xs">
               <span>
-                Page <strong className="text-stone-900">{pagination.page}</strong> of{' '}
-                <strong className="text-stone-900">{pagination.totalPages}</strong>
+                Page <strong className="text-[#111827]">{pagination.page}</strong> of{' '}
+                <strong className="text-[#111827]">{pagination.totalPages}</strong>
               </span>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   disabled={pagination.page <= 1}
                   onClick={() => setPage((prev) => Math.max(1, prev - 1))}
-                  className="inline-flex items-center gap-1 rounded-lg border border-stone-200 px-3 py-1.5 font-semibold hover:bg-stone-50 disabled:opacity-45 disabled:cursor-not-allowed"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] px-3 py-1.5 font-semibold hover:bg-[#F8FAF9] disabled:opacity-45 disabled:cursor-not-allowed"
                 >
                   <ChevronLeft size={14} />
                   <span>Previous</span>
@@ -539,7 +539,7 @@ export default function ReviewsPage() {
                   type="button"
                   disabled={pagination.page >= pagination.totalPages}
                   onClick={() => setPage((prev) => Math.min(pagination.totalPages, prev + 1))}
-                  className="inline-flex items-center gap-1 rounded-lg border border-stone-200 px-3 py-1.5 font-semibold hover:bg-stone-50 disabled:opacity-45 disabled:cursor-not-allowed"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] px-3 py-1.5 font-semibold hover:bg-[#F8FAF9] disabled:opacity-45 disabled:cursor-not-allowed"
                 >
                   <span>Next</span>
                   <ChevronRight size={14} />
@@ -567,7 +567,7 @@ export default function ReviewsPage() {
             <button
               type="button"
               onClick={() => setReplyingReview(null)}
-              className="rounded-xl border border-stone-200 px-4 py-2 text-xs font-semibold text-stone-600 hover:bg-stone-50"
+              className="rounded-xl border border-[#E5E7EB] px-4 py-2 text-xs font-semibold text-[#64748B] hover:bg-[#F8FAF9]"
             >
               Cancel
             </button>
@@ -584,13 +584,13 @@ export default function ReviewsPage() {
       >
         <div className="space-y-4">
           {replyingReview?.comment && (
-            <div className="rounded-2xl border border-stone-200 bg-stone-50 p-3.5 text-xs text-stone-700 italic">
+            <div className="rounded-2xl border border-[#E5E7EB] bg-[#F8FAF9] p-3.5 text-xs text-[#334155] italic">
               "{replyingReview.comment}"
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-semibold text-stone-700 mb-1">
+            <label className="block text-xs font-semibold text-[#334155] mb-1">
               Your Response *
             </label>
             <textarea
@@ -598,12 +598,12 @@ export default function ReviewsPage() {
               value={replyText}
               onChange={(e) => setReplyText(e.target.value)}
               placeholder="Thank you so much for dining with us! We are thrilled you enjoyed your visit..."
-              className="w-full rounded-xl border border-stone-200 p-3 text-xs focus:border-[#0F3D2E] focus:outline-none focus:ring-1 focus:ring-[#0F3D2E] leading-relaxed"
+              className="w-full rounded-xl border border-[#E5E7EB] p-3 text-xs focus:border-[#047857] focus:outline-none focus:ring-1 focus:ring-[#047857] leading-relaxed"
             />
           </div>
 
           <div className="space-y-1.5">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-stone-400">Quick templates:</span>
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#94A3B8]">Quick templates:</span>
             <div className="flex flex-wrap gap-1.5">
               {[
                 'Thank you for visiting! We look forward to welcoming you back.',
@@ -614,7 +614,7 @@ export default function ReviewsPage() {
                   key={idx}
                   type="button"
                   onClick={() => setReplyText(template)}
-                  className="rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1 text-[11px] text-stone-600 hover:bg-stone-100 text-left"
+                  className="rounded-lg border border-[#E5E7EB] bg-[#F8FAF9] px-2.5 py-1 text-[11px] text-[#64748B] hover:bg-[#F1F5F3] text-left"
                 >
                   {template}
                 </button>

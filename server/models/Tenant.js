@@ -22,6 +22,8 @@ const tenantSchema = new mongoose.Schema({
     heroImageUrl: { type: String, trim: true, maxlength: 2048, default: '' },
     tagline: { type: String, trim: true, maxlength: 200, default: '' },
     primaryColor: { type: String, match: /^#[0-9a-fA-F]{6}$/, default: '#075B43' },
+    secondaryColor: { type: String, match: /^#[0-9a-fA-F]{6}$/, default: '#12A878' },
+    backgroundColor: { type: String, match: /^#[0-9a-fA-F]{6}$/, default: '#F5F8F5' },
     accentColor: { type: String, match: /^#[0-9a-fA-F]{6}$/, default: '#D6AE63' },
     currency: { type: String, uppercase: true, match: /^[A-Z]{3}$/, default: 'INR' },
     timezone: { type: String, default: 'Asia/Kolkata' },

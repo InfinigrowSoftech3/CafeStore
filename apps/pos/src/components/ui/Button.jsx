@@ -17,7 +17,7 @@ export default function Button({
 }) {
   const busy = loading || isLoading;
   const baseClasses =
-    'relative inline-flex items-center justify-center font-bold tracking-tight rounded-xl select-none transition-all duration-200 touch-press disabled:opacity-45 disabled:pointer-events-none disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#087443] focus-visible:ring-offset-2';
+    'relative inline-flex items-center justify-center font-semibold tracking-tight rounded-xl select-none transition-colors duration-150 touch-press disabled:bg-[var(--button-disabled-background,#F1F5F9)] disabled:text-[var(--color-text-secondary,#64748B)] disabled:border-[var(--color-border,#E5E7EB)] disabled:pointer-events-none disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary,#047857)] focus-visible:ring-offset-2';
 
   const sizeClasses = {
     sm: 'min-h-[38px] px-3 py-1.5 text-xs gap-1.5',
@@ -27,16 +27,16 @@ export default function Button({
 
   const variantClasses = {
     primary:
-      'bg-gradient-to-r from-[#064E35] to-[#087443] text-white hover:from-[#053E2A] hover:to-[#065E36] shadow-xs border border-[#064E35]',
+      'bg-[var(--button-primary-background,var(--color-primary,#047857))] text-[var(--button-primary-text,#FFFFFF)] hover:bg-[var(--color-primary-hover,#065F46)] shadow-xs border border-[var(--color-primary,#047857)]',
     secondary:
-      'bg-white text-[#102A20] hover:bg-[#F4F8F5] border border-[#DCE8DF] hover:border-[#087443]/40 shadow-2xs',
+      'bg-[var(--button-secondary-background,var(--color-surface,#FFFFFF))] text-[var(--button-secondary-text,var(--color-text-primary,#111827))] hover:bg-[var(--button-hover-background,var(--color-primary-soft,#ECFDF5))] hover:text-[var(--color-primary,#047857)] border border-[var(--color-border,#E5E7EB)] hover:border-[var(--color-primary-border,#A7F3D0)] shadow-2xs',
     ghost:
-      'bg-transparent text-[#64748B] hover:text-[#102A20] hover:bg-[#F4F8F5]',
+      'bg-transparent text-[var(--color-text-secondary,#64748B)] hover:text-[var(--color-primary,#047857)] hover:bg-[var(--color-primary-soft,#ECFDF5)]',
     danger:
       'bg-red-50 text-[#EF4444] hover:bg-red-100 border border-red-200',
     outline:
-      'bg-white text-[#064E35] border border-[#087443]/40 hover:bg-[#DCFCE7]/50',
-  }[variant] || 'bg-[#064E35] text-white hover:bg-[#087443]';
+      'bg-[var(--color-surface,#FFFFFF)] text-[var(--color-primary,#047857)] border border-[var(--color-primary,#047857)] hover:bg-[var(--color-primary-soft,#ECFDF5)]',
+  }[variant] || 'bg-[var(--color-primary,#047857)] text-[var(--color-primary-foreground,#FFFFFF)] hover:bg-[var(--color-primary-hover,#065F46)]';
 
   return (
     <button

@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import {
   applyThemeToDocument,
   readCachedBranding,
+  subscribeBrandingBroadcast,
   subscribeOrderSocket,
   writeCachedBranding,
 } from '@cafe/shared';
@@ -266,38 +267,47 @@ export function TenantProvider({ children }) {
       import.meta.env.VITE_API_URL ||
       (import.meta.env.PROD ? 'https://cafestore-nmue.onrender.com' : 'http://localhost:5000');
 
+    const applyBrandingUpdate = (brandingPayload) => {
+      if (!brandingPayload) return;
+      setTenant((prev) => {
+        const mergedBranding = { ...prev.branding, ...brandingPayload };
+        const updated = {
+          ...prev,
+          name: mergedBranding.cafeDisplayName || prev.name,
+          logoUrl: mergedBranding.logo !== undefined ? mergedBranding.logo : prev.logoUrl,
+          logo: mergedBranding.logo !== undefined ? mergedBranding.logo : prev.logo,
+          tagline: mergedBranding.tagline !== undefined ? mergedBranding.tagline : prev.tagline,
+          theme: mergedBranding.theme || prev.theme,
+          appearance: mergedBranding.appearance || prev.appearance,
+          primaryColor: mergedBranding.primaryColor || prev.primaryColor,
+          branding: mergedBranding,
+        };
+        applyThemeToDocument(mergedBranding);
+        if (updated.slug) {
+          writeCachedBranding(updated.slug, mergedBranding);
+        }
+        document.title = `${updated.name} | Order Online`;
+        return updated;
+      });
+    };
+
     const socketCtrl = subscribeOrderSocket({
       baseUrl: socketOrigin,
       cafeId: String(tenant.id),
       cafeSlug: tenant.slug,
       terminal: 'customer',
-      onBrandingUpdated: (brandingPayload) => {
-        if (!brandingPayload) return;
-        setTenant((prev) => {
-          const mergedBranding = { ...prev.branding, ...brandingPayload };
-          const updated = {
-            ...prev,
-            name: mergedBranding.cafeDisplayName || prev.name,
-            logoUrl: mergedBranding.logo !== undefined ? mergedBranding.logo : prev.logoUrl,
-            logo: mergedBranding.logo !== undefined ? mergedBranding.logo : prev.logo,
-            tagline: mergedBranding.tagline !== undefined ? mergedBranding.tagline : prev.tagline,
-            theme: mergedBranding.theme || prev.theme,
-            appearance: mergedBranding.appearance || prev.appearance,
-            primaryColor: mergedBranding.primaryColor || prev.primaryColor,
-            branding: mergedBranding,
-          };
-          applyThemeToDocument(mergedBranding);
-          if (updated.slug) {
-            writeCachedBranding(updated.slug, mergedBranding);
-          }
-          document.title = `${updated.name} | Order Online`;
-          return updated;
-        });
-      },
+      onBrandingUpdated: applyBrandingUpdate,
     });
+
+    const unsubById = subscribeBrandingBroadcast(String(tenant.id), applyBrandingUpdate);
+    const unsubBySlug = tenant.slug
+      ? subscribeBrandingBroadcast(tenant.slug, applyBrandingUpdate)
+      : () => {};
 
     return () => {
       socketCtrl.close();
+      unsubById();
+      unsubBySlug();
     };
   }, [tenantState.status, tenant?.id, tenant?.slug]);
 
@@ -315,7 +325,7 @@ export function TenantProvider({ children }) {
     return (
       <CustomerLoadingScreen
         tenant={tenant}
-        logoUrl={tenant?.logoUrl || '/logo.png'}
+        logoUrl={tenant?.logoUrl || ''}
         brandName={tenant?.name && tenant.name !== 'Café' ? tenant.name : 'CAFÉ'}
         tagline={tenant?.tagline || 'Your Perfect Coffee Moment'}
       />

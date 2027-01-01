@@ -59,6 +59,11 @@ const userSchema = new mongoose.Schema({
   loginLockUntil: { type: Date, default: null, select: false },
   refreshTokenHash: { type: String, default: '', select: false },
   refreshTokenExpiresAt: { type: Date, default: null, select: false },
+  refreshTokenHashes: [{
+    tokenHash: { type: String, required: true },
+    expiresAt: { type: Date, required: true },
+    _id: false,
+  }],
   twoFactorEnabled: { type: Boolean, default: false },
   twoFactorSecretEncrypted: { type: String, default: '', select: false },
   twoFactorPendingSecretEncrypted: { type: String, default: '', select: false },
@@ -88,6 +93,8 @@ userSchema.methods.comparePassword = async function (candidatePassword) {
 userSchema.methods.toJSON = function () {
   const obj = this.toObject();
   delete obj.password;
+  delete obj.refreshTokenHash;
+  delete obj.refreshTokenHashes;
   delete obj.twoFactorSecretEncrypted;
   delete obj.twoFactorPendingSecretEncrypted;
   delete obj.twoFactorLastCodeStep;

@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import {
   Bell,
   ChefHat,
@@ -9,20 +8,20 @@ import {
   Monitor,
   SlidersHorizontal,
   ToggleRight,
-  UtensilsCrossed,
   X,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { CafeLogo, getRoleLabel } from '@cafe/shared';
 import { getStationLabel } from '../../utils/kdsConstants';
+import KDSNavItem, { KDS_VIEW_ROUTES } from './KDSNavItem';
 
 const NAV_ITEMS = [
-  { id: 'kitchen-display', label: 'Kitchen Display', icon: Monitor },
-  { id: 'order-history', label: 'Order History', icon: History },
-  { id: 'kitchen-stations', label: 'Kitchen Stations', icon: Layers },
-  { id: 'menu-availability', label: 'Menu Availability', icon: ToggleRight },
-  { id: 'notifications', label: 'Notifications', icon: Bell },
-  { id: 'kds-settings', label: 'KDS Settings', icon: SlidersHorizontal },
+  { id: 'kitchen-display', to: KDS_VIEW_ROUTES['kitchen-display'], label: 'Kitchen Display', icon: Monitor },
+  { id: 'order-history', to: KDS_VIEW_ROUTES['order-history'], label: 'Order History', icon: History },
+  { id: 'kitchen-stations', to: KDS_VIEW_ROUTES['kitchen-stations'], label: 'Kitchen Stations', icon: Layers },
+  { id: 'menu-availability', to: KDS_VIEW_ROUTES['menu-availability'], label: 'Menu Availability', icon: ToggleRight },
+  { id: 'notifications', to: KDS_VIEW_ROUTES.notifications, label: 'Notifications', icon: Bell },
+  { id: 'kds-settings', to: KDS_VIEW_ROUTES['kds-settings'], label: 'KDS Settings', icon: SlidersHorizontal },
 ];
 
 function SidebarBrandHeader({
@@ -36,15 +35,15 @@ function SidebarBrandHeader({
   const resolvedName = tenantName && tenantName !== 'Café' ? tenantName : 'Café';
 
   return (
-    <div style={{ borderColor: 'var(--sidebar-border)' }} className="border-b px-4 pt-4 pb-3.5 shrink-0">
+    <div className="border-b border-[var(--color-border,#E5E7EB)] bg-[var(--sidebar-background,#FFFFFF)] px-4 pt-4 pb-3.5 shrink-0">
       <div className="flex items-start justify-between gap-2.5">
         <div className="flex items-center gap-3 min-w-0">
-          <CafeLogo tenant={tenant} logoUrl={tenantLogoUrl} name={resolvedName} size={44} />
+          <CafeLogo tenant={tenant} logoUrl={tenantLogoUrl} name={resolvedName} size={42} />
           <div className="min-w-0">
-            <div className="font-display text-sm font-extrabold tracking-tight text-white truncate">
+            <div className="font-display text-sm font-bold tracking-tight text-[var(--color-text-primary,#111827)] truncate">
               {resolvedName}
             </div>
-            <div style={{ color: 'var(--accent)' }} className="mt-0.5 text-[10px] font-bold uppercase tracking-[0.2em]">
+            <div className="mt-0.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--color-primary)]">
               KITCHEN STATION
             </div>
           </div>
@@ -55,7 +54,7 @@ function SidebarBrandHeader({
             type="button"
             onClick={onCloseMobile}
             aria-label="Close kitchen navigation"
-            className="rounded-lg p-1.5 text-white/75 hover:bg-white/10 hover:text-white cursor-pointer lg:hidden"
+            className="rounded-lg p-1.5 text-[var(--color-text-secondary,#64748B)] hover:bg-[var(--color-primary-soft)] hover:text-[var(--color-primary)] cursor-pointer lg:hidden"
           >
             <X size={18} />
           </button>
@@ -63,16 +62,13 @@ function SidebarBrandHeader({
       </div>
 
       {/* Assigned Branch & Station Context Pills */}
-      <div
-        style={{ backgroundColor: 'var(--sidebar-secondary-bg)', borderColor: 'var(--sidebar-border)' }}
-        className="mt-3 space-y-1.5 rounded-xl border px-3 py-2"
-      >
-        <div className="flex items-center gap-2 text-[11px] text-white/90">
-          <MapPin size={12} style={{ color: 'var(--secondary)' }} className="shrink-0" />
+      <div className="mt-3 space-y-1.5 rounded-xl border border-[var(--color-border,#E5E7EB)] bg-[var(--color-background,#F8FAF9)] px-3 py-2">
+        <div className="flex items-center gap-2 text-[11px] text-[var(--color-text-primary,#111827)]">
+          <MapPin size={12} className="shrink-0 text-[var(--color-primary)]" />
           <span className="truncate font-semibold">{branchName || 'Main Branch'}</span>
         </div>
-        <div className="flex items-center gap-2 text-[11px] text-white/85">
-          <ChefHat size={12} style={{ color: 'var(--accent)' }} className="shrink-0" />
+        <div className="flex items-center gap-2 text-[11px] text-[var(--color-text-secondary,#64748B)]">
+          <ChefHat size={12} className="shrink-0 text-[var(--color-primary)]" />
           <span className="truncate font-medium">{stationLabel}</span>
         </div>
       </div>
@@ -81,8 +77,6 @@ function SidebarBrandHeader({
 }
 
 function SidebarContent({
-  activeView,
-  onSelectView,
   tenant,
   tenantName,
   tenantLogoUrl,
@@ -113,10 +107,7 @@ function SidebarContent({
   });
 
   return (
-    <div
-      style={{ background: 'linear-gradient(180deg, var(--sidebar-bg) 0%, var(--sidebar-secondary-bg) 100%)' }}
-      className="flex h-full flex-col text-white select-none"
-    >
+    <div className="flex h-full flex-col bg-[var(--sidebar-background,#FFFFFF)] text-[var(--color-text-primary,#111827)] select-none">
       <SidebarBrandHeader
         tenant={tenant}
         tenantName={tenantName}
@@ -127,13 +118,11 @@ function SidebarContent({
       />
 
       {/* Dedicated KDS Navigation */}
-      <nav aria-label="Kitchen Display System navigation" className="flex-1 overflow-y-auto px-3 py-4 space-y-1 kds-scrollbar">
-        <div className="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#DCFCE7]/50">
+      <nav aria-label="Kitchen Display System navigation" className="flex-1 overflow-y-auto bg-[var(--sidebar-background,#FFFFFF)] px-3 py-4 space-y-1 kds-scrollbar">
+        <div className="px-3.5 pb-1.5 text-[10.5px] font-bold uppercase tracking-wider text-[var(--color-text-secondary,#64748B)]">
           Kitchen Operations
         </div>
         {NAV_ITEMS.map((item) => {
-          const Icon = item.icon;
-          const isActive = activeView === item.id;
           const badgeValue =
             item.id === 'kitchen-display'
               ? activeOrderCount
@@ -142,112 +131,87 @@ function SidebarContent({
               : 0;
 
           return (
-            <button
+            <KDSNavItem
               key={item.id}
-              type="button"
-              onClick={() => {
-                onSelectView(item.id);
-                onCloseMobile?.();
-              }}
-              aria-current={isActive ? 'page' : undefined}
-              style={
-                isActive
-                  ? { backgroundColor: 'var(--sidebar-active-bg)', color: 'var(--sidebar-active-text)' }
-                  : { color: 'var(--sidebar-text-muted)' }
-              }
-              className={`relative w-full flex items-center justify-between gap-2.5 rounded-xl px-3.5 py-2.5 text-sm transition-all duration-200 cursor-pointer ${
-                isActive
-                  ? 'font-semibold shadow-xs'
-                  : 'font-medium hover:bg-white/10 hover:text-white'
-              }`}
-            >
-              {isActive && (
-                <span style={{ backgroundColor: 'var(--sidebar-active-border)' }} className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 rounded-r-full" />
-              )}
-              <span className="flex items-center gap-3 min-w-0">
-                <Icon
-                  size={18}
-                  style={isActive ? { color: 'var(--sidebar-active-text)' } : undefined}
-                  className={isActive ? 'shrink-0' : 'opacity-80 shrink-0'}
-                />
-                <span className="truncate">{item.label}</span>
-              </span>
-
-              {badgeValue > 0 && (
-                <span
-                  className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-extrabold tabular-nums ${
-                    item.id === 'notifications'
-                      ? 'bg-amber-400 text-[#102A20]'
-                      : isActive
-                      ? 'bg-[#22C55E] text-[#043B27]'
-                      : 'bg-white/15 text-white'
-                  }`}
-                >
-                  {badgeValue > 99 ? '99+' : badgeValue}
-                </span>
-              )}
-            </button>
+              id={item.id}
+              to={item.to}
+              label={item.label}
+              icon={item.icon}
+              badgeValue={badgeValue}
+              onNavigate={onCloseMobile}
+            />
           );
         })}
       </nav>
 
       {/* Bottom Staff Profile, Status & Logout */}
-      <div className="border-t border-white/10 p-3.5 shrink-0 space-y-3 bg-[#032F1F]/70">
-        {/* Online / Offline & Stream Status */}
-        <div className="flex items-center justify-between gap-2 rounded-xl bg-white/5 px-3 py-2 border border-white/10">
+      <div className="border-t border-[var(--color-border,#E5E7EB)] bg-[var(--sidebar-background,#FFFFFF)] p-3.5 shrink-0 space-y-3">
+        {/* Semantic Online / Offline & Stream Status Card */}
+        <div
+          className={`flex items-center justify-between gap-2 rounded-xl px-3 py-2 border ${
+            !isOnline
+              ? 'bg-red-50 border-red-200'
+              : 'bg-[var(--success-bg,#DCFCE7)] border-[var(--success-border,#86EFAC)]'
+          }`}
+        >
           <div className="flex items-center gap-2 min-w-0">
             <span className="relative flex h-2.5 w-2.5 shrink-0">
               {isOnline && (
                 <span
                   className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${
-                    sseConnected ? 'bg-[#22C55E]' : 'bg-amber-400'
+                    sseConnected ? 'bg-[#16A34A]' : 'bg-amber-400'
                   }`}
                 />
               )}
               <span
                 className={`relative inline-flex rounded-full h-2.5 w-2.5 ${
                   !isOnline
-                    ? 'bg-[#EF4444]'
+                    ? 'bg-[#DC2626]'
                     : sseConnected
-                    ? 'bg-[#22C55E]'
-                    : 'bg-amber-400'
+                    ? 'bg-[#16A34A]'
+                    : 'bg-amber-500'
                 }`}
               />
             </span>
-            <span className="text-[11px] font-semibold text-white truncate">
+            <span
+              className={`text-[11px] font-semibold truncate ${
+                !isOnline ? 'text-red-700' : 'text-[var(--success-text,#166534)]'
+              }`}
+            >
               {!isOnline ? 'Offline' : sseConnected ? 'Online · Live' : 'Online · Syncing'}
             </span>
           </div>
-          <span className="text-[11px] font-mono text-[#DCFCE7]/85 tabular-nums shrink-0">
+          <span
+            className={`text-[11px] font-mono font-semibold tabular-nums shrink-0 ${
+              !isOnline ? 'text-red-700' : 'text-[var(--success-text,#166534)]'
+            }`}
+          >
             {formattedTime}
           </span>
         </div>
 
         {/* Employee Info Card */}
         <div className="flex items-center gap-2.5 px-1">
-          <div
-            style={{ backgroundColor: 'var(--secondary)', color: 'var(--secondary-foreground)' }}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/25 text-xs font-extrabold"
-          >
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)] text-[var(--color-primary-foreground,#FFFFFF)] text-xs font-bold shadow-xs">
             {initials}
           </div>
           <div className="min-w-0 flex-1">
-            <div className="text-xs font-bold text-white truncate">
+            <div className="text-xs font-bold text-[var(--color-text-primary,#111827)] truncate">
               {user?.name || 'Kitchen Staff'}
             </div>
-            <div className="text-[11px] text-[#DCFCE7]/75 truncate">
+            <div className="text-[11px] text-[var(--color-text-secondary,#64748B)] truncate">
               {roleLabel} · {stationLabel}
             </div>
           </div>
         </div>
 
-        {/* Logout Action */}
+        {/* Sign Out Action */}
         <button
           type="button"
           onClick={onLogout}
-          className="w-full flex items-center justify-center gap-2 rounded-xl border border-red-400/30 bg-red-500/10 px-3 py-2 text-xs font-bold text-red-100 transition hover:bg-red-500/20 hover:text-white cursor-pointer"
+          className="w-full flex items-center justify-center gap-2 rounded-xl border border-[var(--color-primary)] bg-[var(--sidebar-background,#FFFFFF)] px-3 py-2 text-xs font-semibold text-[var(--color-primary)] transition-colors duration-150 hover:bg-[var(--color-primary-soft)] cursor-pointer"
         >
-          <LogOut size={14} />
+          <LogOut size={14} className="text-[var(--color-primary)]" />
           <span>Sign Out</span>
         </button>
       </div>
@@ -262,8 +226,8 @@ export default function KDSSidebar({
 }) {
   return (
     <>
-      {/* Desktop Fixed Sidebar */}
-      <aside className="hidden lg:flex lg:w-[272px] lg:shrink-0 lg:flex-col h-full border-r border-white/10 shadow-xl z-20">
+      {/* Desktop Fixed Theme-Aware Sidebar */}
+      <aside className="hidden lg:flex lg:w-[272px] lg:shrink-0 lg:flex-col h-full bg-[var(--sidebar-background,#FFFFFF)] border-r border-[var(--color-border,#E5E7EB)] z-20">
         <SidebarContent {...props} />
       </aside>
 
@@ -275,15 +239,16 @@ export default function KDSSidebar({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
+              transition={{ duration: 0.15 }}
               onClick={onCloseMobile}
-              className="fixed inset-0 z-40 bg-black/50 backdrop-blur-xs lg:hidden"
+              className="fixed inset-0 z-40 bg-[#111827]/45 backdrop-blur-xs lg:hidden"
             />
             <motion.aside
               initial={{ x: '-100%' }}
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={{ type: 'spring', stiffness: 360, damping: 34 }}
-              className="fixed inset-y-0 left-0 z-50 w-72 shadow-2xl lg:hidden"
+              className="fixed inset-y-0 left-0 z-50 w-72 bg-[var(--sidebar-background,#FFFFFF)] border-r border-[var(--color-border,#E5E7EB)] shadow-2xl lg:hidden"
             >
               <SidebarContent {...props} onCloseMobile={onCloseMobile} />
             </motion.aside>

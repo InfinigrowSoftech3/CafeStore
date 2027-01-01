@@ -8,6 +8,15 @@ import { AuthProvider } from './context/AuthContext';
 import { TenantProvider } from './context/TenantContext';
 import './index.css';
 
+if (import.meta.env.DEV && typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.getRegistrations().then((regs) => {
+    regs.forEach((reg) => reg.unregister().catch(() => {}));
+  }).catch(() => {});
+  if (typeof caches !== 'undefined') {
+    caches.keys().then((keys) => keys.forEach((k) => caches.delete(k).catch(() => {}))).catch(() => {});
+  }
+}
+
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <ErrorBoundary>
@@ -21,13 +30,12 @@ ReactDOM.createRoot(document.getElementById('root')).render(
             toastOptions={{
               duration: 3000,
               style: {
-                background: '#1c1917',
-                color: '#FFFFFF',
+                background: 'var(--color-primary, #047857)',
+                color: 'var(--color-primary-foreground, #FFFFFF)',
                 borderRadius: '12px',
                 fontSize: '14px',
-                border: '1px solid #292524',
               },
-              success: { iconTheme: { primary: '#f59e0b', secondary: '#1c1917' } },
+              success: { iconTheme: { primary: 'var(--color-primary-soft, #DCFCE7)', secondary: 'var(--color-primary, #047857)' } },
               error: { iconTheme: { primary: '#ef4444', secondary: '#ffffff' } },
             }}
           />

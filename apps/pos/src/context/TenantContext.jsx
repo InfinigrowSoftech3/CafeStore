@@ -3,6 +3,7 @@ import {
   applyThemeToDocument,
   getAccessToken,
   readCachedBranding,
+  subscribeBrandingBroadcast,
   subscribeOrderSocket,
   writeCachedBranding,
 } from '@cafe/shared';
@@ -12,6 +13,8 @@ import { useAuth } from './AuthContext';
 
 const Context = createContext(null);
 const fallback = {
+  id: '',
+  slug: '',
   name: 'Café',
   currency: '₹',
   logoUrl: '',
@@ -32,38 +35,13 @@ const fallback = {
   settings: { taxRate: 5, currency: '₹' },
 };
 
-const getInitialCacheKey = () => {
-  if (typeof window === 'undefined') return 'default';
-  const params = new URLSearchParams(window.location.search);
-  return (
-    params.get('tenant') ||
-    params.get('cafe') ||
-    params.get('slug') ||
-    localStorage.getItem('pos:lastTenantId') ||
-    'default'
-  );
-};
-
 export function TenantProvider({ children }) {
-  const { user } = useAuth();
+  const { user, loading: authLoading, logout } = useAuth();
   const [tenant, setTenant] = useState(() => {
-    const cached = readCachedBranding(getInitialCacheKey());
-    if (cached) {
-      applyThemeToDocument(cached);
-      return {
-        ...fallback,
-        name: cached.cafeDisplayName || fallback.name,
-        logoUrl: cached.logo || '',
-        tagline: cached.tagline || '',
-        theme: cached.theme || 'emerald',
-        appearance: cached.appearance || 'light',
-        primaryColor: cached.primaryColor || fallback.primaryColor,
-        branding: cached,
-      };
-    }
     applyThemeToDocument(fallback.branding);
     return fallback;
   });
+  const [tenantError, setTenantError] = useState(null);
 
   const applyAndStoreTenant = useCallback((incoming) => {
     if (!incoming) return;
@@ -94,51 +72,95 @@ export function TenantProvider({ children }) {
       };
       applyThemeToDocument(nextBranding);
       const tid = merged.id || merged._id || user?.tenantId;
-      if (tid) {
-        try {
-          localStorage.setItem('pos:lastTenantId', String(tid));
-        } catch { /* ignore */ }
-        writeCachedBranding(tid, nextBranding);
+      if (tid && user?.id) {
+        writeCachedBranding(tid, nextBranding, user.id);
       }
       if (merged.name && merged.name !== 'Café') {
         document.title = `${merged.name} · POS`;
       }
       return merged;
     });
-  }, [user?.tenantId]);
+  }, [user?.id, user?.tenantId]);
 
   useEffect(() => {
-    if (user?.tenant) {
+    if (authLoading) return;
+    if (!user) {
+      setTenant(fallback);
+      setTenantError(null);
+      applyThemeToDocument(fallback.branding);
+      if (typeof document !== 'undefined') {
+        document.title = 'Café POS · Sign In';
+      }
+      return;
+    }
+
+    if (!user.tenantId) {
+      setTenant(fallback);
+      setTenantError({
+        title: 'No Café Membership Found',
+        message: 'Your account is not associated with any café. Please contact support.',
+      });
+      return;
+    }
+
+    const cached = readCachedBranding(user.tenantId, user.id);
+    if (user.tenant) {
       applyAndStoreTenant({
         ...user.tenant,
         name: user.tenant.name || user.tenantName || 'Café',
       });
-    } else if (user?.tenantName && user.tenantName !== 'Café') {
-      applyAndStoreTenant({ name: user.tenantName });
+      setTenantError(null);
+    } else if (cached) {
+      applyAndStoreTenant({ id: user.tenantId, branding: cached, name: cached.cafeDisplayName || 'Café' });
+      setTenantError(null);
+    } else {
+      setTenant(fallback);
+      applyThemeToDocument(fallback.branding);
     }
-  }, [user?.tenant, user?.tenantName, applyAndStoreTenant]);
+  }, [authLoading, user, applyAndStoreTenant]);
 
   useEffect(() => {
+    if (authLoading) return undefined;
     let active = true;
+
+    if (user) {
+      if (!user.tenantId) return undefined;
+      api
+        .get('/cafes/current/branding', { headers: { 'Cache-Control': 'no-cache' } })
+        .then(({ data }) => {
+          if (!active) return;
+          const t = data?.tenant;
+          if (!t) throw new Error('Unable to load your cafe information. Please refresh or contact support.');
+          applyAndStoreTenant(t);
+          setTenantError(null);
+        })
+        .catch((error) => {
+          if (!active || user?.tenant) return;
+          const status = error.response?.status || error.status;
+          setTenantError({
+            title: status === 423 ? 'Café Account Suspended' : 'Unable to Load Café',
+            message: status === 423
+              ? 'This café account is suspended.'
+              : 'Unable to load your cafe information. Please refresh or contact support.',
+          });
+        });
+      return () => { active = false; };
+    }
+
     const urlParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
-    const identifier = user?.tenantId || urlParams?.get('tenant') || urlParams?.get('cafe') || urlParams?.get('slug');
+    const identifier = urlParams?.get('tenant') || urlParams?.get('cafe') || urlParams?.get('slug');
     if (!identifier || String(identifier).startsWith('demo')) return undefined;
 
-    const req = user?.tenantId
-      ? api.get('/cafes/current/branding').then(({ data }) => data?.tenant).catch(() =>
-          api.get(`/tenant/public?tenant=${encodeURIComponent(identifier)}`).then(({ data }) => data?.tenant)
-        )
-      : api.get(`/tenant/public?tenant=${encodeURIComponent(identifier)}`).then(({ data }) => data?.tenant);
-
-    req
-      .then((t) => {
-        if (active && t) applyAndStoreTenant(t);
+    api
+      .get(`/tenant/public?tenant=${encodeURIComponent(identifier)}`)
+      .then(({ data }) => {
+        if (active && data?.tenant) applyAndStoreTenant(data.tenant);
       })
       .catch(() => {});
     return () => { active = false; };
-  }, [user?.tenantId, applyAndStoreTenant]);
+  }, [authLoading, user?.id, user?.tenantId, applyAndStoreTenant]);
 
-  // Real-time branding & theme synchronization via Socket.IO
+  // Real-time branding & theme synchronization via Socket.IO & BroadcastChannel
   useEffect(() => {
     if (!user?.tenantId) return undefined;
     const ctrl = subscribeOrderSocket({
@@ -151,8 +173,35 @@ export function TenantProvider({ children }) {
         }
       },
     });
-    return () => ctrl.close();
+    const unsubBroadcast = subscribeBrandingBroadcast(user.tenantId, (brandingPayload) => {
+      if (brandingPayload) {
+        applyAndStoreTenant({ branding: brandingPayload });
+      }
+    });
+    return () => {
+      ctrl.close();
+      unsubBroadcast();
+    };
   }, [user?.tenantId, applyAndStoreTenant]);
+
+  if (tenantError) {
+    return (
+      <main className="flex min-h-screen flex-col items-center justify-center bg-[#F4F8F5] px-6 text-center text-[#102A20]">
+        <h1 className="font-display text-2xl font-bold">{tenantError.title}</h1>
+        <p className="mt-2 max-w-md text-sm text-slate-600">{tenantError.message}</p>
+        <div className="mt-6 flex gap-3">
+          <button type="button" onClick={() => window.location.reload()} className="rounded-full bg-[#064E35] px-5 py-2 text-xs font-semibold text-white cursor-pointer">
+            Refresh
+          </button>
+          {user && (
+            <button type="button" onClick={() => logout()} className="rounded-full border border-slate-300 px-5 py-2 text-xs font-semibold text-slate-700 cursor-pointer">
+              Sign Out
+            </button>
+          )}
+        </div>
+      </main>
+    );
+  }
 
   const value = {
     ...tenant,

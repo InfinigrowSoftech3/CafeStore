@@ -16,11 +16,28 @@ export const validateBranding = ({ cafeName }) => {
   };
 };
 
-export const validatePayments = ({ keyId, keySecret, webhookSecret }) => {
-  const cleanKeyId = String(keyId || '').trim();
-  const cleanKeySecret = String(keySecret || '').trim();
-  const cleanWebhook = String(webhookSecret || '').trim();
+const MASKED_SECRET_RE = /^[\u2022*•\s]+$/;
 
+export const isMaskedSecretPlaceholder = (value) => {
+  const trimmed = String(value || '').trim();
+  return Boolean(trimmed) && MASKED_SECRET_RE.test(trimmed);
+};
+
+export const validatePayments = ({
+  keyId,
+  keySecret,
+  webhookSecret,
+  alreadyConfigured = false,
+  savedKeyId = '',
+}) => {
+  const cleanKeyId = String(keyId || '').trim();
+  const rawSecret = String(keySecret || '').trim();
+  const rawWebhook = String(webhookSecret || '').trim();
+  const cleanKeySecret = isMaskedSecretPlaceholder(rawSecret) ? '' : rawSecret;
+  const cleanWebhook = isMaskedSecretPlaceholder(rawWebhook) ? '' : rawWebhook;
+
+  const isPreservingConfiguredKey =
+    Boolean(alreadyConfigured && savedKeyId && cleanKeyId === String(savedKeyId).trim());
   const hasAnyKey = Boolean(cleanKeyId || cleanKeySecret || cleanWebhook);
   const errors = {};
 
@@ -31,11 +48,11 @@ export const validatePayments = ({ keyId, keySecret, webhookSecret }) => {
       errors.keyId = 'Key ID must start with rzp_test_ or rzp_live_.';
     }
 
-    if (!cleanKeySecret) {
+    if (!cleanKeySecret && !isPreservingConfiguredKey) {
       errors.keySecret = 'Razorpay Key Secret is required when configuring payments.';
     }
 
-    if (!cleanWebhook) {
+    if (!cleanWebhook && !isPreservingConfiguredKey) {
       errors.webhookSecret = 'Razorpay Webhook Secret is required when configuring payments.';
     }
   }
@@ -79,13 +96,19 @@ export const buildPaymentPayload = ({
   keySecret,
   webhookSecret,
   completedSteps = [],
+  alreadyConfigured = false,
+  savedKeyId = '',
 }) => {
   const cleanKeyId = String(keyId || '').trim();
-  const cleanKeySecret = String(keySecret || '').trim();
-  const cleanWebhook = String(webhookSecret || '').trim();
+  const rawSecret = String(keySecret || '').trim();
+  const rawWebhook = String(webhookSecret || '').trim();
+  const cleanKeySecret = isMaskedSecretPlaceholder(rawSecret) ? '' : rawSecret;
+  const cleanWebhook = isMaskedSecretPlaceholder(rawWebhook) ? '' : rawWebhook;
 
   const hasKeys = Boolean(cleanKeyId || cleanKeySecret || cleanWebhook);
   const updatedCompleted = Array.from(new Set([...completedSteps, 'payments']));
+  const isPreservingConfiguredKey =
+    Boolean(alreadyConfigured && savedKeyId && cleanKeyId === String(savedKeyId).trim());
 
   const payload = {
     wizardProgress: {
@@ -97,8 +120,9 @@ export const buildPaymentPayload = ({
   if (hasKeys) {
     payload.payment = {
       keyId: cleanKeyId,
-      keySecret: cleanKeySecret,
-      webhookSecret: cleanWebhook,
+      ...(cleanKeySecret ? { keySecret: cleanKeySecret } : {}),
+      ...(cleanWebhook ? { webhookSecret: cleanWebhook } : {}),
+      ...(isPreservingConfiguredKey ? { preserveExisting: true } : {}),
     };
   } else {
     payload.payment = {

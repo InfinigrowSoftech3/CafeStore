@@ -216,7 +216,7 @@ export default function ProductsPage() {
       />
 
       {/* Search & Filter Bar */}
-      <div className="rounded-2xl border border-stone-200/80 bg-white p-3.5 shadow-xs space-y-3">
+      <div className="rounded-2xl border border-[#E5E7EB]/80 bg-white p-3.5 shadow-xs space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           {/* Search */}
           <div className="flex-1 max-w-md">
@@ -244,14 +244,14 @@ export default function ProductsPage() {
               className="flex-1 sm:w-auto sm:min-w-[170px]"
             />
 
-            <div className="flex items-center rounded-xl border border-stone-200 bg-stone-50 p-1">
+            <div className="flex items-center rounded-xl border border-[#E5E7EB] bg-[#F8FAF9] p-1">
               <button
                 type="button"
                 onClick={() => setViewMode('grid')}
                 className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition flex items-center gap-1 ${
                   viewMode === 'grid'
-                    ? 'bg-white text-[#0F3D2E] font-bold shadow-xs'
-                    : 'text-stone-500 hover:text-stone-800'
+                    ? 'bg-white text-[#047857] font-bold shadow-xs'
+                    : 'text-[#64748B] hover:text-[#111827]'
                 }`}
                 title="Grid View"
               >
@@ -262,8 +262,8 @@ export default function ProductsPage() {
                 onClick={() => setViewMode('table')}
                 className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition flex items-center gap-1 ${
                   viewMode === 'table'
-                    ? 'bg-white text-[#0F3D2E] font-bold shadow-xs'
-                    : 'text-stone-500 hover:text-stone-800'
+                    ? 'bg-white text-[#047857] font-bold shadow-xs'
+                    : 'text-[#64748B] hover:text-[#111827]'
                 }`}
                 title="Table View"
               >
@@ -278,7 +278,7 @@ export default function ProductsPage() {
       {loading ? (
         <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4">
           {[1, 2, 3, 4, 5, 6].map((i) => (
-            <div key={i} className="h-64 animate-pulse rounded-3xl bg-stone-100 border border-stone-200/60" />
+            <div key={i} className="h-64 animate-pulse rounded-3xl bg-[#F1F5F3] border border-[#E5E7EB]/60" />
           ))}
         </div>
       ) : filteredProducts.length === 0 ? (
@@ -298,12 +298,12 @@ export default function ProductsPage() {
               <div
                 key={product._id}
                 className={`flex flex-col justify-between overflow-hidden rounded-3xl border bg-white shadow-xs transition duration-200 hover:shadow-md ${
-                  isAvailable ? 'border-stone-200/90' : 'border-stone-200 bg-stone-50/60 opacity-80'
+                  isAvailable ? 'border-[#E5E7EB]/90' : 'border-[#E5E7EB] bg-[#F8FAF9] opacity-80'
                 }`}
               >
                 <div>
                   {/* Image with fallback */}
-                  <div className="relative h-44 w-full bg-stone-100 overflow-hidden">
+                  <div className="relative h-44 w-full bg-[#F1F5F3] overflow-hidden">
                     <ImageWithFallback
                       src={product.image}
                       alt={product.name}
@@ -344,7 +344,7 @@ export default function ProductsPage() {
                         <h3 className="font-display text-base font-bold text-espresso-950 leading-snug">
                           {product.name}
                         </h3>
-                        <p className="text-xs text-stone-500 font-medium">
+                        <p className="text-xs text-[#64748B] font-medium">
                           {product.category?.name || 'Unassigned'}
                         </p>
                       </div>
@@ -354,12 +354,12 @@ export default function ProductsPage() {
                     </div>
 
                     {product.description && (
-                      <p className="text-xs text-stone-500 line-clamp-2 leading-relaxed">
+                      <p className="text-xs text-[#64748B] line-clamp-2 leading-relaxed">
                         {product.description}
                       </p>
                     )}
 
-                    <div className="flex items-center gap-2 pt-1 text-[11px] text-stone-400">
+                    <div className="flex items-center gap-2 pt-1 text-[11px] text-[#94A3B8]">
                       <span className="flex items-center gap-1">
                         <Clock size={11} /> ~{product.prepTime || 10}m
                       </span>
@@ -374,16 +374,16 @@ export default function ProductsPage() {
                 </div>
 
                 {/* Footer Actions */}
-                <div className="border-t border-stone-100 p-3.5 flex items-center justify-between bg-stone-50/50">
+                <div className="border-t border-[#F1F5F9] p-3.5 flex items-center justify-between bg-[#F8FAF9]">
                   <button
                     type="button"
                     onClick={() => toggleAvailability(product)}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold transition text-stone-700 hover:text-stone-900"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold transition text-[#334155] hover:text-[#111827]"
                   >
                     {isAvailable ? (
                       <ToggleRight size={20} className="text-emerald-500" />
                     ) : (
-                      <ToggleLeft size={20} className="text-stone-400" />
+                      <ToggleLeft size={20} className="text-[#94A3B8]" />
                     )}
                     <span>{isAvailable ? 'Available' : 'Unavailable'}</span>
                   </button>
@@ -392,7 +392,7 @@ export default function ProductsPage() {
                     <button
                       type="button"
                       onClick={() => openEdit(product)}
-                      className="rounded-lg border border-stone-200 bg-white p-1.5 text-stone-600 hover:bg-stone-50 shadow-2xs transition"
+                      className="rounded-lg border border-[#E5E7EB] bg-white p-1.5 text-[#64748B] hover:bg-[#F8FAF9] shadow-2xs transition"
                       title="Edit Product"
                     >
                       <Pencil size={13} />
@@ -400,7 +400,7 @@ export default function ProductsPage() {
                     <button
                       type="button"
                       onClick={() => setDeleteConfirm({ isOpen: true, product })}
-                      className="rounded-lg border border-stone-200 bg-white p-1.5 text-rose-500 hover:bg-rose-50 shadow-2xs transition"
+                      className="rounded-lg border border-[#E5E7EB] bg-white p-1.5 text-rose-500 hover:bg-rose-50 shadow-2xs transition"
                       title="Delete Product"
                     >
                       <Trash2 size={13} />
@@ -413,10 +413,10 @@ export default function ProductsPage() {
         </div>
       ) : (
         /* TABLE VIEW */
-        <div className="overflow-hidden rounded-3xl border border-stone-200/90 bg-white shadow-xs">
+        <div className="overflow-hidden rounded-3xl border border-[#E5E7EB]/90 bg-white shadow-xs">
           <div className="overflow-x-auto touch-scroll">
             <table className="w-full text-left text-xs min-w-[620px]">
-              <thead className="border-b border-stone-200 bg-stone-50/80 font-bold uppercase tracking-wider text-stone-400">
+              <thead className="border-b border-[#E5E7EB] bg-[#F8FAF9] font-bold uppercase tracking-wider text-[#94A3B8]">
                 <tr>
                   <th className="py-3 px-4">Item</th>
                   <th className="py-3 px-4">Category</th>
@@ -426,12 +426,12 @@ export default function ProductsPage() {
                   <th className="py-3 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-stone-100">
+              <tbody className="divide-y divide-[#F1F5F9]">
                 {filteredProducts.map((product) => (
-                  <tr key={product._id} className="hover:bg-stone-50/50 transition">
+                  <tr key={product._id} className="hover:bg-[#F8FAF9] transition">
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-3">
-                        <div className="h-10 w-10 shrink-0 overflow-hidden rounded-xl border border-stone-200 bg-stone-100">
+                        <div className="h-10 w-10 shrink-0 overflow-hidden rounded-xl border border-[#E5E7EB] bg-[#F1F5F3]">
                           <ImageWithFallback
                             src={product.image}
                             alt={product.name}
@@ -451,13 +451,13 @@ export default function ProductsPage() {
                         </div>
                       </div>
                     </td>
-                    <td className="py-3 px-4 text-stone-600">
+                    <td className="py-3 px-4 text-[#64748B]">
                       {product.category?.name || 'Unassigned'}
                     </td>
-                    <td className="py-3 px-4 font-bold text-stone-900 tabular-nums font-mono">
+                    <td className="py-3 px-4 font-bold text-[#111827] tabular-nums font-mono">
                       {formatMoney(product.price, currency)}
                     </td>
-                    <td className="py-3 px-4 text-stone-500">
+                    <td className="py-3 px-4 text-[#64748B]">
                       ~{product.prepTime || 10} min
                     </td>
                     <td className="py-3 px-4">
@@ -467,7 +467,7 @@ export default function ProductsPage() {
                         className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold border ${
                           product.available
                             ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                            : 'bg-stone-100 text-stone-600 border-stone-200'
+                            : 'bg-[#F1F5F3] text-[#64748B] border-[#E5E7EB]'
                         }`}
                       >
                         <span className={`h-1.5 w-1.5 rounded-full ${product.available ? 'bg-emerald-500' : 'bg-stone-400'}`} />
@@ -479,7 +479,7 @@ export default function ProductsPage() {
                         <button
                           type="button"
                           onClick={() => openEdit(product)}
-                          className="rounded-lg p-1.5 text-stone-500 hover:bg-stone-100"
+                          className="rounded-lg p-1.5 text-[#64748B] hover:bg-[#F1F5F3]"
                         >
                           <Pencil size={14} />
                         </button>
@@ -512,7 +512,7 @@ export default function ProductsPage() {
             <button
               type="button"
               onClick={() => setShowDrawer(false)}
-              className="rounded-xl border border-stone-200 px-4 py-2 text-xs font-semibold text-stone-600 hover:bg-stone-50 transition"
+              className="rounded-xl border border-[#E5E7EB] px-4 py-2 text-xs font-semibold text-[#64748B] hover:bg-[#F8FAF9] transition"
             >
               Cancel
             </button>
@@ -539,7 +539,7 @@ export default function ProductsPage() {
           {/* Name & Category */}
           <div className="space-y-3">
             <div>
-              <label className="block text-xs font-semibold text-stone-700 mb-1">
+              <label className="block text-xs font-semibold text-[#334155] mb-1">
                 Product Name *
               </label>
               <input
@@ -548,19 +548,19 @@ export default function ProductsPage() {
                 value={form.name}
                 onChange={(e) => setForm((cur) => ({ ...cur, name: e.target.value }))}
                 placeholder="e.g. Classic Cappuccino, Paneer Tikka Croissant..."
-                className="w-full rounded-xl border border-stone-200 px-3 py-2 text-sm focus:border-[#0F3D2E] focus:outline-none focus:ring-1 focus:ring-[#0F3D2E]"
+                className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-sm focus:border-[#047857] focus:outline-none focus:ring-1 focus:ring-[#047857]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-stone-700 mb-1">
+              <label className="block text-xs font-semibold text-[#334155] mb-1">
                 Category *
               </label>
               <select
                 required
                 value={form.category}
                 onChange={(e) => setForm((cur) => ({ ...cur, category: e.target.value }))}
-                className="w-full rounded-xl border border-stone-200 px-3 py-2 text-sm focus:border-[#0F3D2E] focus:outline-none focus:ring-1 focus:ring-[#0F3D2E]"
+                className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-sm focus:border-[#047857] focus:outline-none focus:ring-1 focus:ring-[#047857]"
               >
                 <option value="">Select category...</option>
                 {categories.map((c) => (
@@ -572,7 +572,7 @@ export default function ProductsPage() {
             {/* Price & Prep time */}
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold text-stone-700 mb-1">
+                <label className="block text-xs font-semibold text-[#334155] mb-1">
                   Base Price ({currency}) *
                 </label>
                 <input
@@ -583,11 +583,11 @@ export default function ProductsPage() {
                   value={form.price}
                   onChange={(e) => setForm((cur) => ({ ...cur, price: e.target.value }))}
                   placeholder="249"
-                  className="w-full rounded-xl border border-stone-200 px-3 py-2 text-sm focus:border-[#0F3D2E] focus:outline-none focus:ring-1 focus:ring-[#0F3D2E]"
+                  className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-sm focus:border-[#047857] focus:outline-none focus:ring-1 focus:ring-[#047857]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-stone-700 mb-1">
+                <label className="block text-xs font-semibold text-[#334155] mb-1">
                   Prep Time (minutes)
                 </label>
                 <input
@@ -596,13 +596,13 @@ export default function ProductsPage() {
                   max="120"
                   value={form.prepTime}
                   onChange={(e) => setForm((cur) => ({ ...cur, prepTime: e.target.value }))}
-                  className="w-full rounded-xl border border-stone-200 px-3 py-2 text-sm focus:border-[#0F3D2E] focus:outline-none focus:ring-1 focus:ring-[#0F3D2E]"
+                  className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-sm focus:border-[#047857] focus:outline-none focus:ring-1 focus:ring-[#047857]"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-stone-700 mb-1">
+              <label className="block text-xs font-semibold text-[#334155] mb-1">
                 Description
               </label>
               <textarea
@@ -610,21 +610,21 @@ export default function ProductsPage() {
                 value={form.description}
                 onChange={(e) => setForm((cur) => ({ ...cur, description: e.target.value }))}
                 placeholder="Crispy artisan sourdough toast topped with spiced Hass avocado and pomegranate pearls..."
-                className="w-full rounded-xl border border-stone-200 px-3 py-2 text-sm focus:border-[#0F3D2E] focus:outline-none focus:ring-1 focus:ring-[#0F3D2E]"
+                className="w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-sm focus:border-[#047857] focus:outline-none focus:ring-1 focus:ring-[#047857]"
               />
             </div>
           </div>
 
           {/* Variants / Sizes */}
-          <div className="rounded-2xl border border-stone-200 p-3.5 space-y-2 bg-stone-50/50">
+          <div className="rounded-2xl border border-[#E5E7EB] p-3.5 space-y-2 bg-[#F8FAF9]">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-stone-700 uppercase tracking-wider">
+              <span className="text-xs font-bold text-[#334155] uppercase tracking-wider">
                 Sizes & Portions
               </span>
               <button
                 type="button"
                 onClick={() => setForm((cur) => ({ ...cur, variants: [...cur.variants, { name: '', price: '' }] }))}
-                className="text-xs font-bold text-[#0F3D2E] hover:underline"
+                className="text-xs font-bold text-[#047857] hover:underline"
               >
                 + Add size
               </button>
@@ -639,7 +639,7 @@ export default function ProductsPage() {
                     ...cur,
                     variants: cur.variants.map((it, idx) => idx === i ? { ...it, name: e.target.value } : it)
                   }))}
-                  className="flex-1 rounded-xl border border-stone-200 bg-white px-3 py-1.5 text-xs focus:border-[#0F3D2E] focus:outline-none focus:ring-1 focus:ring-[#0F3D2E]"
+                  className="flex-1 rounded-xl border border-[#E5E7EB] bg-white px-3 py-1.5 text-xs focus:border-[#047857] focus:outline-none focus:ring-1 focus:ring-[#047857]"
                 />
                 <input
                   type="number"
@@ -649,12 +649,12 @@ export default function ProductsPage() {
                     ...cur,
                     variants: cur.variants.map((it, idx) => idx === i ? { ...it, price: e.target.value } : it)
                   }))}
-                  className="w-24 rounded-xl border border-stone-200 bg-white px-3 py-1.5 text-xs focus:border-[#0F3D2E] focus:outline-none focus:ring-1 focus:ring-[#0F3D2E]"
+                  className="w-24 rounded-xl border border-[#E5E7EB] bg-white px-3 py-1.5 text-xs focus:border-[#047857] focus:outline-none focus:ring-1 focus:ring-[#047857]"
                 />
                 <button
                   type="button"
                   onClick={() => setForm((cur) => ({ ...cur, variants: cur.variants.filter((_, idx) => idx !== i) }))}
-                  className="p-1.5 text-stone-400 hover:text-red-500"
+                  className="p-1.5 text-[#94A3B8] hover:text-red-500"
                 >
                   <X size={15} />
                 </button>
@@ -663,15 +663,15 @@ export default function ProductsPage() {
           </div>
 
           {/* Add-ons */}
-          <div className="rounded-2xl border border-stone-200 p-3.5 space-y-2 bg-stone-50/50">
+          <div className="rounded-2xl border border-[#E5E7EB] p-3.5 space-y-2 bg-[#F8FAF9]">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-stone-700 uppercase tracking-wider">
+              <span className="text-xs font-bold text-[#334155] uppercase tracking-wider">
                 Add-ons / Customizations
               </span>
               <button
                 type="button"
                 onClick={() => setForm((cur) => ({ ...cur, addons: [...cur.addons, { name: '', price: '' }] }))}
-                className="text-xs font-bold text-[#0F3D2E] hover:underline"
+                className="text-xs font-bold text-[#047857] hover:underline"
               >
                 + Add add-on
               </button>
@@ -686,7 +686,7 @@ export default function ProductsPage() {
                     ...cur,
                     addons: cur.addons.map((it, idx) => idx === i ? { ...it, name: e.target.value } : it)
                   }))}
-                  className="flex-1 rounded-xl border border-stone-200 bg-white px-3 py-1.5 text-xs focus:border-[#0F3D2E] focus:outline-none focus:ring-1 focus:ring-[#0F3D2E]"
+                  className="flex-1 rounded-xl border border-[#E5E7EB] bg-white px-3 py-1.5 text-xs focus:border-[#047857] focus:outline-none focus:ring-1 focus:ring-[#047857]"
                 />
                 <input
                   type="number"
@@ -696,12 +696,12 @@ export default function ProductsPage() {
                     ...cur,
                     addons: cur.addons.map((it, idx) => idx === i ? { ...it, price: e.target.value } : it)
                   }))}
-                  className="w-24 rounded-xl border border-stone-200 bg-white px-3 py-1.5 text-xs focus:border-[#0F3D2E] focus:outline-none focus:ring-1 focus:ring-[#0F3D2E]"
+                  className="w-24 rounded-xl border border-[#E5E7EB] bg-white px-3 py-1.5 text-xs focus:border-[#047857] focus:outline-none focus:ring-1 focus:ring-[#047857]"
                 />
                 <button
                   type="button"
                   onClick={() => setForm((cur) => ({ ...cur, addons: cur.addons.filter((_, idx) => idx !== i) }))}
-                  className="p-1.5 text-stone-400 hover:text-red-500"
+                  className="p-1.5 text-[#94A3B8] hover:text-red-500"
                 >
                   <X size={15} />
                 </button>
@@ -711,21 +711,21 @@ export default function ProductsPage() {
 
           {/* Flags */}
           <div className="flex items-center gap-4 pt-1">
-            <label className="flex items-center gap-2 text-xs font-semibold text-stone-700 cursor-pointer">
+            <label className="flex items-center gap-2 text-xs font-semibold text-[#334155] cursor-pointer">
               <input
                 type="checkbox"
                 checked={form.available}
                 onChange={(e) => setForm((cur) => ({ ...cur, available: e.target.checked }))}
-                className="rounded border-stone-300 text-[#0F3D2E] focus:ring-[#0F3D2E]"
+                className="rounded border-[#D1D5DB] text-[#047857] focus:ring-[#047857]"
               />
               Available for Ordering
             </label>
-            <label className="flex items-center gap-2 text-xs font-semibold text-stone-700 cursor-pointer">
+            <label className="flex items-center gap-2 text-xs font-semibold text-[#334155] cursor-pointer">
               <input
                 type="checkbox"
                 checked={form.popular}
                 onChange={(e) => setForm((cur) => ({ ...cur, popular: e.target.checked }))}
-                className="rounded border-stone-300 text-[#0F3D2E] focus:ring-[#0F3D2E]"
+                className="rounded border-[#D1D5DB] text-[#047857] focus:ring-[#047857]"
               />
               Mark as Bestseller
             </label>

@@ -49,7 +49,7 @@ export default function StaffDetailsDrawer({
                   <button
                     type="button"
                     onClick={() => onResendInvite?.(member)}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 py-1.5 text-xs font-semibold text-stone-700 hover:bg-stone-50"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-white px-3 py-1.5 text-xs font-semibold text-[#334155] hover:bg-[#F8FAF9]"
                   >
                     <Send size={13} />
                     <span>Resend Invitation</span>
@@ -76,7 +76,7 @@ export default function StaffDetailsDrawer({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-stone-200 px-4 py-1.5 text-xs font-semibold text-stone-600 hover:bg-stone-50"
+              className="rounded-xl border border-[#E5E7EB] px-4 py-1.5 text-xs font-semibold text-[#64748B] hover:bg-[#F8FAF9]"
             >
               Close
             </button>
@@ -86,87 +86,87 @@ export default function StaffDetailsDrawer({
     >
       {loading || !member ? (
         <div className="space-y-4 animate-pulse">
-          <div className="h-24 rounded-2xl bg-stone-100" />
-          <div className="h-32 rounded-2xl bg-stone-100" />
-          <div className="h-40 rounded-2xl bg-stone-100" />
+          <div className="h-24 rounded-2xl bg-[#F1F5F3]" />
+          <div className="h-32 rounded-2xl bg-[#F1F5F3]" />
+          <div className="h-40 rounded-2xl bg-[#F1F5F3]" />
         </div>
       ) : (
         <div className="space-y-5">
           {/* Employee Profile */}
-          <div className="rounded-2xl border border-stone-200 bg-stone-50/60 p-4 space-y-3">
+          <div className="rounded-2xl border border-[#E5E7EB] bg-[#F8FAF9] p-4 space-y-3">
             <div className="flex items-center gap-3.5">
               {member.avatarUrl ? (
                 <img
                   src={member.avatarUrl}
                   alt={member.name}
-                  className="h-14 w-14 rounded-2xl object-cover border border-stone-200"
+                  className="h-14 w-14 rounded-2xl object-cover border border-[#E5E7EB]"
                 />
               ) : (
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#0F3D2E] font-display text-lg font-bold text-white">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#047857] font-display text-lg font-bold text-white">
                   {member.name?.charAt(0)?.toUpperCase() || 'S'}
                 </div>
               )}
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h4 className="font-display text-base font-bold text-stone-900 truncate">{member.name}</h4>
+                  <h4 className="font-display text-base font-bold text-[#111827] truncate">{member.name}</h4>
                   <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${statusStyle.pill}`}>
                     <span className={`h-1.5 w-1.5 rounded-full ${statusStyle.dot}`} />
                     {statusStyle.label}
                   </span>
                 </div>
                 {member.employeeId && (
-                  <p className="text-xs font-mono text-stone-500 mt-0.5">ID: {member.employeeId}</p>
+                  <p className="text-xs font-mono text-[#64748B] mt-0.5">ID: {member.employeeId}</p>
                 )}
               </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-2 pt-2 border-t border-stone-200/70 text-xs text-stone-600 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-2 pt-2 border-t border-[#E5E7EB]/70 text-xs text-[#64748B] sm:grid-cols-2">
               <div className="flex items-center gap-2">
-                <Mail size={13} className="text-stone-400" />
+                <Mail size={13} className="text-[#94A3B8]" />
                 <span className="truncate font-mono">{member.email}</span>
               </div>
               <div className="flex items-center gap-2">
-                <Phone size={13} className="text-stone-400" />
+                <Phone size={13} className="text-[#94A3B8]" />
                 <span>{member.phone || 'Not provided'}</span>
               </div>
               <div className="flex items-center gap-2 sm:col-span-2">
-                <Clock size={13} className="text-stone-400" />
+                <Clock size={13} className="text-[#94A3B8]" />
                 <span>Joined: {formatDateTime(member.joiningDate || member.createdAt)}</span>
               </div>
             </div>
           </div>
 
           {/* Work Information */}
-          <div className="rounded-2xl border border-stone-200 bg-white p-4 space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-stone-500">Work Information</h4>
+          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-4 space-y-3">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-[#64748B]">Work Information</h4>
             <div className="grid grid-cols-1 gap-3 text-xs sm:grid-cols-2">
               <div>
-                <span className="text-stone-400 block">Assigned Café</span>
-                <span className="font-semibold text-stone-900">{cafeName}</span>
+                <span className="text-[#94A3B8] block">Assigned Café</span>
+                <span className="font-semibold text-[#111827]">{cafeName}</span>
               </div>
               <div>
-                <span className="text-stone-400 block">Current Role</span>
+                <span className="text-[#94A3B8] block">Current Role</span>
                 <span className={`mt-1 inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${roleInfo.badge}`}>
                   {roleInfo.label}
                 </span>
               </div>
               <div>
-                <span className="text-stone-400 block mb-1">Assigned Branches</span>
+                <span className="text-[#94A3B8] block mb-1">Assigned Branches</span>
                 <div className="flex flex-wrap gap-1.5">
                   {branches.length > 0 ? (
                     branches.map((b, idx) => (
-                      <span key={b?._id || idx} className="inline-flex items-center gap-1 rounded-lg bg-stone-100 px-2 py-0.5 text-[11px] font-semibold text-stone-700">
+                      <span key={b?._id || idx} className="inline-flex items-center gap-1 rounded-lg bg-[#F1F5F3] px-2 py-0.5 text-[11px] font-semibold text-[#334155]">
                         <MapPin size={10} />
                         {b?.name ? `${b.name} (${b.code})` : String(b)}
                       </span>
                     ))
                   ) : (
-                    <span className="text-stone-500">All café branches</span>
+                    <span className="text-[#64748B]">All café branches</span>
                   )}
                 </div>
               </div>
               <div>
-                <span className="text-stone-400 block mb-1">Assigned Terminals</span>
+                <span className="text-[#94A3B8] block mb-1">Assigned Terminals</span>
                 <div className="flex flex-wrap gap-1.5">
                   {(member.terminals || []).length > 0 ? (
                     member.terminals.map((term) => (
@@ -176,18 +176,18 @@ export default function StaffDetailsDrawer({
                       </span>
                     ))
                   ) : (
-                    <span className="text-stone-500">None assigned</span>
+                    <span className="text-[#64748B]">None assigned</span>
                   )}
                 </div>
               </div>
             </div>
 
-            <div className="pt-2 border-t border-stone-100">
-              <span className="text-xs text-stone-400 block mb-1.5">Assigned Permissions ({(member.permissions || []).length})</span>
+            <div className="pt-2 border-t border-[#F1F5F9]">
+              <span className="text-xs text-[#94A3B8] block mb-1.5">Assigned Permissions ({(member.permissions || []).length})</span>
               <div className="flex flex-wrap gap-1.5">
                 {(member.permissions || []).map((perm) => (
-                  <span key={perm} className="inline-flex items-center gap-1 rounded-md bg-stone-100 px-2 py-0.5 font-mono text-[10px] font-semibold text-stone-700">
-                    <Shield size={10} className="text-[#0F3D2E]" />
+                  <span key={perm} className="inline-flex items-center gap-1 rounded-md bg-[#F1F5F3] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#334155]">
+                    <Shield size={10} className="text-[#047857]" />
                     {perm}
                   </span>
                 ))}
@@ -196,41 +196,41 @@ export default function StaffDetailsDrawer({
           </div>
 
           {/* Activity Information */}
-          <div className="rounded-2xl border border-stone-200 bg-white p-4 space-y-3">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-stone-500">Activity & Sessions</h4>
+          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-4 space-y-3">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-[#64748B]">Activity & Sessions</h4>
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div>
-                <span className="text-stone-400 block">Last Login</span>
-                <span className="font-semibold text-stone-800">{formatDateTime(member.lastLoginAt)}</span>
+                <span className="text-[#94A3B8] block">Last Login</span>
+                <span className="font-semibold text-[#111827]">{formatDateTime(member.lastLoginAt)}</span>
               </div>
               <div>
-                <span className="text-stone-400 block">Last Active</span>
-                <span className="font-semibold text-stone-800">{formatDateTime(member.lastActiveAt)}</span>
+                <span className="text-[#94A3B8] block">Last Active</span>
+                <span className="font-semibold text-[#111827]">{formatDateTime(member.lastActiveAt)}</span>
               </div>
               <div>
-                <span className="text-stone-400 block">Total Login Sessions</span>
-                <span className="font-semibold text-stone-800 tabular-nums">{member.loginCount || 0}</span>
+                <span className="text-[#94A3B8] block">Total Login Sessions</span>
+                <span className="font-semibold text-[#111827] tabular-nums">{member.loginCount || 0}</span>
               </div>
               <div>
-                <span className="text-stone-400 block">Created By</span>
-                <span className="font-semibold text-stone-800">{member.createdBy?.name || member.createdBy?.email || 'System'}</span>
+                <span className="text-[#94A3B8] block">Created By</span>
+                <span className="font-semibold text-[#111827]">{member.createdBy?.name || member.createdBy?.email || 'System'}</span>
               </div>
               <div className="col-span-2">
-                <span className="text-stone-400 block">Last Updated By</span>
-                <span className="font-semibold text-stone-800">{member.updatedBy?.name || member.updatedBy?.email || '—'}</span>
+                <span className="text-[#94A3B8] block">Last Updated By</span>
+                <span className="font-semibold text-[#111827]">{member.updatedBy?.name || member.updatedBy?.email || '—'}</span>
               </div>
             </div>
 
-            <div className="pt-2 border-t border-stone-100 space-y-2">
-              <span className="text-xs font-semibold text-stone-600 block">Recent Activity History</span>
+            <div className="pt-2 border-t border-[#F1F5F9] space-y-2">
+              <span className="text-xs font-semibold text-[#64748B] block">Recent Activity History</span>
               {activity.length === 0 ? (
-                <p className="text-xs text-stone-400 italic">No recorded activity events yet.</p>
+                <p className="text-xs text-[#94A3B8] italic">No recorded activity events yet.</p>
               ) : (
                 <div className="space-y-1.5 max-h-52 overflow-y-auto pr-1">
                   {activity.map((ev) => (
-                    <div key={ev._id} className="rounded-xl border border-stone-100 bg-stone-50/70 px-3 py-2 text-xs">
-                      <p className="font-medium text-stone-800">{formatAuditEvent(ev)}</p>
-                      <span className="text-[10px] text-stone-400">{formatDateTime(ev.createdAt)}</span>
+                    <div key={ev._id} className="rounded-xl border border-[#F1F5F9] bg-[#F8FAF9] px-3 py-2 text-xs">
+                      <p className="font-medium text-[#111827]">{formatAuditEvent(ev)}</p>
+                      <span className="text-[10px] text-[#94A3B8]">{formatDateTime(ev.createdAt)}</span>
                     </div>
                   ))}
                 </div>

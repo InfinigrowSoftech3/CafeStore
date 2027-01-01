@@ -148,8 +148,9 @@ router.get('/export', protect, ownerOrManager, async (req, res) => {
 
     const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\r\n');
 
+    const tenantSlug = String(req.tenant?.slug || 'cafe').replace(/[^a-z0-9-_]/gi, '-').toLowerCase();
     res.setHeader('Content-Type', 'text/csv');
-    res.setHeader('Content-Disposition', `attachment; filename="brewhaus-customers-${Date.now()}.csv"`);
+    res.setHeader('Content-Disposition', `attachment; filename="${tenantSlug}-customers-${Date.now()}.csv"`);
     res.status(200).send(csvContent);
   } catch (err) {
     console.error('Customer export error:', err);

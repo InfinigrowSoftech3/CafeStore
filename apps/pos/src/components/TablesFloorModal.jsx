@@ -59,12 +59,12 @@ export default function TablesFloorModal({
                 }}
                 className={`p-4 rounded-2xl border text-center transition-all touch-press flex flex-col items-center justify-between min-h-[110px] ${
                   isSelected
-                    ? 'bg-[#105B43]/15 border-[#105B43] shadow-md ring-2 ring-[#105B43]'
+                    ? 'bg-[var(--color-primary-soft,#DCFCE7)] border-[var(--color-primary,#047857)] shadow-md ring-2 ring-[var(--color-primary,#047857)]'
                     : isOccupied
                     ? 'bg-amber-50 border-amber-200 text-amber-900'
                     : isReserved
                     ? 'bg-blue-50 border-blue-200 text-blue-900'
-                    : 'bg-white border-pos-border hover:border-pos-accent/50 hover:bg-pos-raised'
+                    : 'bg-[var(--color-card,#FFFFFF)] border-pos-border hover:border-[var(--color-primary,#047857)] hover:bg-pos-raised'
                 }`}
               >
                 <div className="flex items-center justify-between w-full">
@@ -77,7 +77,7 @@ export default function TablesFloorModal({
                         : 'bg-emerald-500'
                     }`}
                   />
-                  {isSelected && <Check size={14} className="text-[#059669]" />}
+                  {isSelected && <Check size={14} className="text-[var(--color-primary,#047857)]" />}
                 </div>
 
                 <div className="my-1">
@@ -93,7 +93,7 @@ export default function TablesFloorModal({
                 <span
                   className={`text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full ${
                     isSelected
-                      ? 'bg-[#105B43] text-white'
+                      ? 'bg-[var(--color-primary,#047857)] text-[var(--color-primary-foreground,#FFFFFF)]'
                       : isOccupied
                       ? 'bg-amber-200 text-amber-900'
                       : isReserved

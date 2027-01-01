@@ -4,8 +4,10 @@ import { RefreshCw, AlertCircle } from 'lucide-react';
 import { Toaster } from 'react-hot-toast';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
+import { CafeThemeProvider } from '@cafe/shared';
 import { wakeServer } from './services/api';
 import useCartStore from './context/cartStore';
+import { useTenant } from './context/TenantContext';
 
 import QuickCartPopup from './components/ui/QuickCartPopup';
 import CustomerBottomNav from './components/ui/CustomerBottomNav';
@@ -194,17 +196,23 @@ function GlobalScanner() {
  * with the mobile dining navigation, bottom cart bar, and QR scanner.
  */
 function StorefrontLayout() {
+  const tenant = useTenant();
   return (
-    <div className="flex min-h-[100dvh] w-full flex-col bg-[var(--background,#F5F8F5)] text-[var(--text-primary,#17251F)]">
-      <Navbar />
-      <CustomerBottomNav />
-      <GlobalScanner />
-      <QuickCartPopup />
-      <WebPushPrompt />
-      <main className="flex-1">
-        <Outlet />
-      </main>
-    </div>
+    <CafeThemeProvider
+      branding={tenant?.branding}
+      cacheKey={tenant?.slug || tenant?.id || 'default'}
+    >
+      <div className="flex min-h-[100dvh] w-full flex-col bg-[var(--color-background,var(--background,#F5F8F5))] text-[var(--color-text-primary,var(--text-primary,#17251F))]">
+        <Navbar />
+        <CustomerBottomNav />
+        <GlobalScanner />
+        <QuickCartPopup />
+        <WebPushPrompt />
+        <main className="flex-1">
+          <Outlet />
+        </main>
+      </div>
+    </CafeThemeProvider>
   );
 }
 

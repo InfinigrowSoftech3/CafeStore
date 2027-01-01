@@ -1,6 +1,13 @@
 import axios from 'axios';
+import {
+  clearTabSession,
+  getAccessToken,
+  getRefreshToken,
+  getSessionIdentity,
+  setAccessToken,
+  setRefreshToken,
+} from '@cafe/shared';
 import { env } from '../config/env';
-import { getAccessToken, setAccessToken } from './accessToken';
 
 const api = axios.create({
   baseURL: env.apiUrl,
@@ -22,12 +29,56 @@ const isTimeoutOrNetworkError = (error) => {
   );
 };
 
+export const getScopedBranchId = (tenantId = '') => {
+  try {
+    if (typeof window === 'undefined') return '';
+    const tid = tenantId || getSessionIdentity()?.tenantId || '';
+    if (!tid) return '';
+    return sessionStorage.getItem(`admin:branch:${tid}`) || '';
+  } catch {
+    return '';
+  }
+};
+
+export const setScopedBranchId = (branchId, tenantId = '') => {
+  try {
+    if (typeof window === 'undefined') return;
+    const tid = tenantId || getSessionIdentity()?.tenantId || '';
+    if (!tid) return;
+    if (branchId) {
+      sessionStorage.setItem(`admin:branch:${tid}`, String(branchId));
+    } else {
+      sessionStorage.removeItem(`admin:branch:${tid}`);
+    }
+    localStorage.removeItem('admin:activeBranchId');
+    localStorage.removeItem('activeBranchId');
+  } catch {
+    // ignore
+  }
+};
+
+export const clearScopedBranchStorage = () => {
+  try {
+    if (typeof window === 'undefined') return;
+    for (let i = sessionStorage.length - 1; i >= 0; i--) {
+      const k = sessionStorage.key(i);
+      if (k && k.startsWith('admin:branch:')) {
+        sessionStorage.removeItem(k);
+      }
+    }
+    localStorage.removeItem('admin:activeBranchId');
+    localStorage.removeItem('activeBranchId');
+  } catch {
+    // ignore
+  }
+};
+
 api.interceptors.request.use((config) => {
   const token = getAccessToken();
   if (token && !config.headers.Authorization) {
     config.headers.Authorization = `Bearer ${token}`;
   }
-  const activeBranchId = localStorage.getItem('admin:activeBranchId') || localStorage.getItem('activeBranchId');
+  const activeBranchId = getScopedBranchId();
   if (activeBranchId && !config.headers['X-Branch-Id'] && !config.headers['x-branch-id']) {
     config.headers['X-Branch-Id'] = activeBranchId;
   }
@@ -80,9 +131,13 @@ api.interceptors.response.use(
       if (config && !config._refreshAttempted && !isAuthRequest) {
         config._refreshAttempted = true;
         try {
-          refreshPromise ||= api.post('/auth/refresh').then(({ data }) => {
-            setAccessToken(data.token);
-            return data.token;
+          refreshPromise ||= api.post('/auth/refresh', {
+            ...(getRefreshToken() ? { refreshToken: getRefreshToken() } : {}),
+            ...(getSessionIdentity()?.userId ? { expectedUserId: getSessionIdentity().userId } : {}),
+          }).then(({ data }) => {
+            setAccessToken(data.token || data.accessToken);
+            if (data.refreshToken) setRefreshToken(data.refreshToken);
+            return data.token || data.accessToken;
           }).finally(() => {
             refreshPromise = null;
           });
@@ -90,7 +145,8 @@ api.interceptors.response.use(
           config.headers.Authorization = `Bearer ${token}`;
           return api(config);
         } catch {
-          setAccessToken(null);
+          clearTabSession();
+          clearApiCache();
         }
       }
 
@@ -139,32 +195,43 @@ const inflight = new Map();
 const cache = new Map();
 
 export const getOnce = (url, ttlMs = 0) => {
+  const identity = getSessionIdentity();
+  const scopedKey = `${identity?.userId || 'anon'}:${identity?.tenantId || 'none'}:${url}`;
   const now = Date.now();
-  if (ttlMs > 0 && cache.has(url)) {
-    const entry = cache.get(url);
+  if (ttlMs > 0 && cache.has(scopedKey)) {
+    const entry = cache.get(scopedKey);
     if (entry.expiresAt > now) {
       return Promise.resolve(entry.data);
     }
-    cache.delete(url);
+    cache.delete(scopedKey);
   }
 
-  if (!inflight.has(url)) {
+  if (!inflight.has(scopedKey)) {
     const promise = api.get(url).then((res) => {
       if (ttlMs > 0) {
-        cache.set(url, { data: res, expiresAt: Date.now() + ttlMs });
+        cache.set(scopedKey, { data: res, expiresAt: Date.now() + ttlMs });
       }
       return res;
     }).finally(() => {
-      inflight.delete(url);
+      inflight.delete(scopedKey);
     });
-    inflight.set(url, promise);
+    inflight.set(scopedKey, promise);
   }
-  return inflight.get(url);
+  return inflight.get(scopedKey);
 };
 
 export const clearApiCache = (url) => {
-  if (url) cache.delete(url);
-  else cache.clear();
+  if (url) {
+    for (const k of cache.keys()) {
+      if (k === url || k.endsWith(`:${url}`)) cache.delete(k);
+    }
+    for (const k of inflight.keys()) {
+      if (k === url || k.endsWith(`:${url}`)) inflight.delete(k);
+    }
+  } else {
+    cache.clear();
+    inflight.clear();
+  }
 };
 
 let wakeStatus = 'idle'; // 'idle' | 'pending' | 'ready'

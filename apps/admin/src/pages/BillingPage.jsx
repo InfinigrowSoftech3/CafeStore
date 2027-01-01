@@ -139,7 +139,7 @@ export default function BillingPage() {
   if (loading && !data) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
-        <div className="h-9 w-9 animate-spin rounded-full border-3 border-stone-200 border-t-[#0F3D2E]" />
+        <div className="h-9 w-9 animate-spin rounded-full border-3 border-[#E5E7EB] border-t-[#047857]" />
       </div>
     );
   }
@@ -166,7 +166,7 @@ export default function BillingPage() {
               type="button"
               onClick={handleExportData}
               disabled={exporting}
-              className="inline-flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50 shadow-xs transition"
+              className="inline-flex items-center gap-2 rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2 text-xs font-semibold text-[#334155] hover:bg-[#F8FAF9] shadow-xs transition"
             >
               {exporting ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
               <span>Backup Data (.JSON)</span>
@@ -175,7 +175,7 @@ export default function BillingPage() {
               type="button"
               onClick={fetchSummary}
               disabled={loading}
-              className="p-2 rounded-xl border border-stone-200 bg-white text-stone-500 hover:text-stone-900 transition"
+              className="p-2 rounded-xl border border-[#E5E7EB] bg-white text-[#64748B] hover:text-[#111827] transition"
               title="Refresh quota status"
             >
               <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
@@ -221,7 +221,7 @@ export default function BillingPage() {
               type="button"
               onClick={() => handleChangePlan('pro')}
               disabled={actionLoading}
-              className="rounded-xl bg-[#0F3D2E] hover:bg-[#165a44] px-5 py-2.5 text-xs font-bold text-white shadow-md transition flex items-center justify-center gap-2 shrink-0"
+              className="rounded-xl bg-[#047857] hover:bg-[#065F46] px-5 py-2.5 text-xs font-bold text-white shadow-md transition flex items-center justify-center gap-2 shrink-0"
             >
               {actionLoading ? <Loader2 size={14} className="animate-spin" /> : <Zap size={14} />}
               Upgrade to Pro (₹2,499/mo)
@@ -231,8 +231,8 @@ export default function BillingPage() {
       )}
 
       {/* Plan Status & Quota Meters */}
-      <div className="rounded-3xl border border-stone-200/90 bg-white p-6 shadow-xs space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-stone-100">
+      <div className="rounded-3xl border border-[#E5E7EB]/90 bg-white p-6 shadow-xs space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#F1F5F9]">
           <div>
             <div className="flex items-center gap-2">
               <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-950 border border-emerald-200 uppercase tracking-wider">
@@ -247,7 +247,7 @@ export default function BillingPage() {
             <h2 className="mt-2 text-2xl font-bold font-display text-espresso-950 capitalize">
               {currentPlan} Plan Active
             </h2>
-            <p className="mt-0.5 text-xs text-stone-500">
+            <p className="mt-0.5 text-xs text-[#64748B]">
               {subStatus === 'trial'
                 ? 'Your trial includes all starter features. Switch anytime to expand capacity.'
                 : 'Billed monthly via Razorpay Subscriptions (GST invoice issued automatically).'}
@@ -258,7 +258,7 @@ export default function BillingPage() {
             <span className="font-mono text-2xl font-bold text-espresso-950">
               ₹{currentPlan === 'pro' ? '2,499' : currentPlan === 'enterprise' ? '4,999' : '999'}
             </span>
-            <span className="text-xs text-stone-500"> / month</span>
+            <span className="text-xs text-[#64748B]"> / month</span>
           </div>
         </div>
 
@@ -268,20 +268,20 @@ export default function BillingPage() {
           <div className={`rounded-2xl border p-5 space-y-3 transition shadow-2xs ${
             usage.menuItems > limits.menuItems
               ? 'border-red-300 bg-red-50/50'
-              : 'border-stone-200 bg-white'
+              : 'border-[#E5E7EB] bg-white'
           }`}>
             <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-stone-700 tracking-tight">Menu Items Quota</span>
+              <span className="font-semibold text-[#334155] tracking-tight">Menu Items Quota</span>
               <span className={`inline-flex items-center font-mono font-bold px-2 py-0.5 rounded-md ${
-                usage.menuItems > limits.menuItems ? 'bg-red-100 text-red-700' : 'bg-stone-100 text-stone-900'
+                usage.menuItems > limits.menuItems ? 'bg-red-100 text-red-700' : 'bg-[#F1F5F3] text-[#111827]'
               }`}>
                 {usage.menuItems} / {limits.menuItems}
               </span>
             </div>
-            <div className="h-2 w-full rounded-full bg-stone-100 overflow-hidden">
+            <div className="h-2 w-full rounded-full bg-[#F1F5F3] overflow-hidden">
               <div
                 className={`h-full rounded-full transition-all duration-300 ${
-                  usage.menuItems > limits.menuItems ? 'bg-red-500' : 'bg-[#0F3D2E]'
+                  usage.menuItems > limits.menuItems ? 'bg-red-500' : 'bg-[#047857]'
                 }`}
                 style={{ width: `${Math.min(100, (usage.menuItems / limits.menuItems) * 100)}%` }}
               />
@@ -298,7 +298,7 @@ export default function BillingPage() {
                 </button>
               </p>
             ) : (
-              <p className="text-[11px] font-medium text-stone-500 pt-0.5">
+              <p className="text-[11px] font-medium text-[#64748B] pt-0.5">
                 {limits.menuItems - usage.menuItems} {limits.menuItems - usage.menuItems === 1 ? 'slot' : 'slots'} remaining
               </p>
             )}
@@ -308,44 +308,44 @@ export default function BillingPage() {
           <div className={`rounded-2xl border p-5 space-y-3 transition shadow-2xs ${
             usage.tables > limits.tables
               ? 'border-red-300 bg-red-50/50'
-              : 'border-stone-200 bg-white'
+              : 'border-[#E5E7EB] bg-white'
           }`}>
             <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-stone-700 tracking-tight">Tables & QRs</span>
+              <span className="font-semibold text-[#334155] tracking-tight">Tables & QRs</span>
               <span className={`inline-flex items-center font-mono font-bold px-2 py-0.5 rounded-md ${
-                usage.tables > limits.tables ? 'bg-red-100 text-red-700' : 'bg-stone-100 text-stone-900'
+                usage.tables > limits.tables ? 'bg-red-100 text-red-700' : 'bg-[#F1F5F3] text-[#111827]'
               }`}>
                 {usage.tables} / {limits.tables}
               </span>
             </div>
-            <div className="h-2 w-full rounded-full bg-stone-100 overflow-hidden">
+            <div className="h-2 w-full rounded-full bg-[#F1F5F3] overflow-hidden">
               <div
                 className={`h-full rounded-full transition-all duration-300 ${
-                  usage.tables > limits.tables ? 'bg-red-500' : 'bg-[#0F3D2E]'
+                  usage.tables > limits.tables ? 'bg-red-500' : 'bg-[#047857]'
                 }`}
                 style={{ width: `${Math.min(100, (usage.tables / limits.tables) * 100)}%` }}
               />
             </div>
-            <p className="text-[11px] font-medium text-stone-500 pt-0.5">
+            <p className="text-[11px] font-medium text-[#64748B] pt-0.5">
               {Math.max(0, limits.tables - usage.tables)} {Math.max(0, limits.tables - usage.tables) === 1 ? 'table' : 'tables'} available
             </p>
           </div>
 
           {/* Staff users meter */}
-          <div className="rounded-2xl border border-stone-200 bg-white p-5 space-y-3 shadow-2xs transition">
+          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5 space-y-3 shadow-2xs transition">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-stone-700 tracking-tight">Staff Accounts</span>
-              <span className="inline-flex items-center font-mono font-bold px-2 py-0.5 rounded-md bg-stone-100 text-stone-900">
+              <span className="font-semibold text-[#334155] tracking-tight">Staff Accounts</span>
+              <span className="inline-flex items-center font-mono font-bold px-2 py-0.5 rounded-md bg-[#F1F5F3] text-[#111827]">
                 {usage.staffUsers} / {limits.staffUsers}
               </span>
             </div>
-            <div className="h-2 w-full rounded-full bg-stone-100 overflow-hidden">
+            <div className="h-2 w-full rounded-full bg-[#F1F5F3] overflow-hidden">
               <div
-                className="h-full rounded-full bg-[#0F3D2E] transition-all duration-300"
+                className="h-full rounded-full bg-[#047857] transition-all duration-300"
                 style={{ width: `${Math.min(100, (usage.staffUsers / limits.staffUsers) * 100)}%` }}
               />
             </div>
-            <p className="text-[11px] font-medium text-stone-500 pt-0.5">
+            <p className="text-[11px] font-medium text-[#64748B] pt-0.5">
               {Math.max(0, limits.staffUsers - usage.staffUsers)} {Math.max(0, limits.staffUsers - usage.staffUsers) === 1 ? 'invite' : 'invites'} remaining
             </p>
           </div>
@@ -359,20 +359,20 @@ export default function BillingPage() {
             <h3 className="text-xl font-bold font-display text-espresso-950">
               Compare Subscription Plans
             </h3>
-            <p className="text-xs text-stone-500">
+            <p className="text-xs text-[#64748B]">
               Choose the tier that matches your café's seating capacity and rush volume.
             </p>
           </div>
 
           {/* Monthly / Annual Toggle */}
-          <div className="flex items-center self-start sm:self-auto rounded-xl border border-stone-200 bg-stone-50 p-1">
+          <div className="flex items-center self-start sm:self-auto rounded-xl border border-[#E5E7EB] bg-[#F8FAF9] p-1">
             <button
               type="button"
               onClick={() => setBillingCycle('monthly')}
               className={`rounded-lg px-3 py-1 text-xs font-semibold transition ${
                 billingCycle === 'monthly'
-                  ? 'bg-white text-[#0F3D2E] font-bold shadow-xs'
-                  : 'text-stone-500 hover:text-stone-800'
+                  ? 'bg-white text-[#047857] font-bold shadow-xs'
+                  : 'text-[#64748B] hover:text-[#111827]'
               }`}
             >
               Monthly Billing
@@ -382,8 +382,8 @@ export default function BillingPage() {
               onClick={() => setBillingCycle('annual')}
               className={`rounded-lg px-3 py-1 text-xs font-semibold transition flex items-center gap-1.5 ${
                 billingCycle === 'annual'
-                  ? 'bg-white text-[#0F3D2E] font-bold shadow-xs'
-                  : 'text-stone-500 hover:text-stone-800'
+                  ? 'bg-white text-[#047857] font-bold shadow-xs'
+                  : 'text-[#64748B] hover:text-[#111827]'
               }`}
             >
               <span>Annual</span>
@@ -404,30 +404,30 @@ export default function BillingPage() {
                 key={plan.id}
                 className={`relative flex flex-col justify-between rounded-3xl p-6 sm:p-7 transition border-2 ${
                   isCurrent
-                    ? 'border-[#0F3D2E] bg-white shadow-xl'
-                    : 'border-stone-200 bg-white hover:border-stone-300 shadow-xs'
+                    ? 'border-[#047857] bg-white shadow-xl'
+                    : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB] shadow-xs'
                 }`}
               >
                 {plan.popular && (
-                  <div className="absolute -top-3.5 right-6 rounded-full bg-[#0F3D2E] px-3.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white shadow-md">
+                  <div className="absolute -top-3.5 right-6 rounded-full bg-[#047857] px-3.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white shadow-md">
                     Most Popular
                   </div>
                 )}
 
                 <div>
                   <h4 className="text-lg font-bold font-display text-espresso-950">{plan.name}</h4>
-                  <p className="mt-1 text-xs text-stone-500 min-h-[32px] leading-relaxed">{plan.desc}</p>
+                  <p className="mt-1 text-xs text-[#64748B] min-h-[32px] leading-relaxed">{plan.desc}</p>
 
                   <div className="my-5">
                     <span className="text-3xl font-bold font-display text-espresso-950">₹{price}</span>
-                    <span className="text-xs text-stone-500"> / month</span>
+                    <span className="text-xs text-[#64748B]"> / month</span>
                     {billingCycle === 'annual' && (
                       <p className="text-[10px] text-emerald-700 font-semibold mt-0.5">Billed annually</p>
                     )}
                   </div>
 
                   {/* Feature list */}
-                  <div className="space-y-2.5 text-xs text-stone-700 pt-2 border-t border-stone-100">
+                  <div className="space-y-2.5 text-xs text-[#334155] pt-2 border-t border-[#F1F5F9]">
                     {plan.features.map((feat, idx) => (
                       <div key={idx} className="flex items-start gap-2.5">
                         <Check size={14} className="text-emerald-600 shrink-0 mt-0.5" />
@@ -437,9 +437,9 @@ export default function BillingPage() {
                   </div>
                 </div>
 
-                <div className="mt-8 pt-5 border-t border-stone-100">
+                <div className="mt-8 pt-5 border-t border-[#F1F5F9]">
                   {isCurrent ? (
-                    <div className="w-full rounded-xl bg-emerald-50 border border-emerald-200 py-2.5 text-center text-xs font-bold text-[#0F3D2E]">
+                    <div className="w-full rounded-xl bg-emerald-50 border border-emerald-200 py-2.5 text-center text-xs font-bold text-[#047857]">
                       ✓ Active Plan
                     </div>
                   ) : (
@@ -466,7 +466,7 @@ export default function BillingPage() {
       </div>
 
       {/* Invoices List */}
-      <div className="rounded-3xl border border-stone-200/90 bg-white p-6 shadow-xs space-y-4">
+      <div className="rounded-3xl border border-[#E5E7EB]/90 bg-white p-6 shadow-xs space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 className="text-base font-semibold text-[var(--text-primary)]">

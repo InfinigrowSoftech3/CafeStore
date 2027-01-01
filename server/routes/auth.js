@@ -4,6 +4,7 @@ import QRCode from 'qrcode';
 import User from '../models/User.js';
 import Customer from '../models/Customer.js';
 import Tenant from '../models/Tenant.js';
+import CafeMember, { syncCafeMemberForUser } from '../models/CafeMember.js';
 import AuditEvent from '../models/AuditEvent.js';
 import { normalizePhoneNumber } from '../utils/phoneNormalizer.js';
 import { runWithSystemTenantAccess } from '../utils/tenantContext.js';
@@ -11,12 +12,14 @@ import { effectiveRole, getEffectivePermissions, protect, authorizeRoles, checkI
 import { getRolePreset } from '../config/rbac.js';
 import {
   createAccessToken,
+  createCafeSelectionToken,
   createRefreshToken,
   decryptTwoFactorSecret,
   encryptTwoFactorSecret,
   hashRefreshToken,
   REFRESH_TOKEN_TTL_MS,
   generateTotpSecret,
+  verifyCafeSelectionToken,
   verifyTotpCode,
   verifyTotpCodeWithStep,
   generateRecoveryCodes,
@@ -49,19 +52,109 @@ const clearAuthCookie = (res) => {
   for (const name of ['brewhaus_access_token', 'brewhaus_refresh_token', 'brewhaus_admin_token']) res.clearCookie(name, options);
 };
 
-const issueSession = async (user, res) => {
+const issueSessionTokens = async (user, res, { replaceHash = null } = {}) => {
   const accessToken = createAccessToken(user._id, user.tenantId, { tv: user.tokenVersion || 0 });
   const refreshToken = createRefreshToken();
+  const refreshHash = hashRefreshToken(refreshToken);
+  const expiresAt = new Date(Date.now() + REFRESH_TOKEN_TTL_MS);
   await runWithSystemTenantAccess(async () => {
-    user.refreshTokenHash = hashRefreshToken(refreshToken);
-    user.refreshTokenExpiresAt = new Date(Date.now() + REFRESH_TOKEN_TTL_MS);
-    await user.save();
+    const now = Date.now();
+    const doc = await User.findById(user._id).select('+refreshTokenHashes +refreshTokenHash');
+    const target = doc || user;
+    let hashes = Array.isArray(target.refreshTokenHashes)
+      ? target.refreshTokenHashes.filter((entry) => entry && entry.expiresAt && new Date(entry.expiresAt).getTime() > now)
+      : [];
+    if (replaceHash) {
+      hashes = hashes.filter((entry) => entry.tokenHash !== replaceHash);
+    }
+    hashes.push({ tokenHash: refreshHash, expiresAt });
+    if (hashes.length > 10) {
+      hashes = hashes.slice(-10);
+    }
+    target.refreshTokenHash = refreshHash;
+    target.refreshTokenExpiresAt = expiresAt;
+    target.refreshTokenHashes = hashes;
+    await target.save();
   });
   setSessionCookies(res, accessToken, refreshToken);
+  return { accessToken, refreshToken };
+};
+
+const issueSession = async (user, res) => {
+  const { accessToken } = await issueSessionTokens(user, res);
   return accessToken;
 };
 
-const publicUser = (user, tenant = null) => ({
+const getAuthorizedCafesForEmail = async (email) => {
+  const normalizedEmail = String(email || '').trim().toLowerCase();
+  if (!normalizedEmail) return [];
+  return runWithSystemTenantAccess(async () => {
+    const users = await User.find({
+      email: normalizedEmail,
+      deletedAt: null,
+      active: { $ne: false },
+      status: { $nin: ['suspended', 'inactive'] },
+    }).lean();
+
+    for (const u of users) {
+      if (u.tenantId) {
+        await syncCafeMemberForUser(u).catch(() => {});
+      }
+    }
+
+    const memberships = await CafeMember.find({
+      email: normalizedEmail,
+      status: 'active',
+    }).lean();
+
+    const cafeMap = new Map();
+    const tenantIds = [
+      ...new Set([
+        ...users.map((u) => (u.tenantId ? String(u.tenantId) : null)),
+        ...memberships.map((m) => (m.cafeId ? String(m.cafeId) : null)),
+      ].filter(Boolean)),
+    ];
+
+    if (tenantIds.length === 0) return [];
+    const tenants = await Tenant.find({ _id: { $in: tenantIds }, status: 'active' }).lean();
+    const tenantById = new Map(tenants.map((t) => [String(t._id), t]));
+
+    for (const m of memberships) {
+      const tid = String(m.cafeId);
+      const t = tenantById.get(tid);
+      if (!t) continue;
+      cafeMap.set(tid, {
+        id: tid,
+        userId: String(m.userId),
+        name: t.settings?.cafeName || t.name,
+        slug: t.slug,
+        logoUrl: t.branding?.logo || t.settings?.logoUrl || '',
+        theme: t.branding?.theme || 'emerald',
+        role: String(m.role || 'owner').toUpperCase(),
+      });
+    }
+
+    for (const u of users) {
+      if (!u.tenantId) continue;
+      const tid = String(u.tenantId);
+      const t = tenantById.get(tid);
+      if (!t || cafeMap.has(tid)) continue;
+      cafeMap.set(tid, {
+        id: tid,
+        userId: String(u._id),
+        name: t.settings?.cafeName || t.name,
+        slug: t.slug,
+        logoUrl: t.branding?.logo || t.settings?.logoUrl || '',
+        theme: t.branding?.theme || 'emerald',
+        role: String(u.role || 'owner').toUpperCase(),
+      });
+    }
+
+    return Array.from(cafeMap.values());
+  });
+};
+
+const publicUser = (user, tenant = null, cafes = null) => ({
   id: user._id,
   name: user.name,
   email: user.email,
@@ -85,6 +178,7 @@ const publicUser = (user, tenant = null) => ({
   tenantName: tenant ? (tenant.settings?.cafeName || tenant.name) : undefined,
   tenantSlug: tenant?.slug,
   tenant: tenant ? publicTenantSettings(tenant) : undefined,
+  ...(Array.isArray(cafes) ? { cafes } : {}),
 });
 
 const recordLoginFailure = async (user) => {
@@ -98,7 +192,8 @@ const recordLoginFailure = async (user) => {
 // POST /api/auth/login
 router.post('/login', async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { email, password, cafeId: requestedCafeIdBody, tenantId: requestedTenantIdBody } = req.body || {};
+    const requestedCafeId = String(requestedCafeIdBody || requestedTenantIdBody || '').trim();
     const clientIp = req.ip || req.connection?.remoteAddress || 'unknown';
     const normalizedEmail = String(email || '').trim().toLowerCase();
 
@@ -110,10 +205,10 @@ router.post('/login', async (req, res) => {
       return res.status(400).json({ error: 'Email and password are required.' });
     }
 
-    const user = await runWithSystemTenantAccess(async () => {
-      return User.findOne({ email: normalizedEmail }).select('+password +failedLoginAttempts +loginLockUntil +twoFactorSecretEncrypted +twoFactorLastCodeStep +recoveryCodes');
+    const candidates = await runWithSystemTenantAccess(async () => {
+      return User.find({ email: normalizedEmail, deletedAt: null }).select('+password +failedLoginAttempts +loginLockUntil +twoFactorSecretEncrypted +twoFactorLastCodeStep +recoveryCodes');
     });
-    if (!user) {
+    if (!candidates || candidates.length === 0) {
       logLoginFailure(req, 'user_not_found');
       await recordLoginAttemptForIp(clientIp, false, normalizedEmail).catch((err) => console.error('[Auth] Lockout record error:', err.message));
       runWithSystemTenantAccess(async () => {
@@ -136,7 +231,11 @@ router.post('/login', async (req, res) => {
       return res.status(401).json({ error: 'Invalid email or password.' });
     }
 
-    if (user.deletedAt || user.active === false || user.status === 'suspended' || user.status === 'inactive') {
+    // Filter active candidates and verify password against candidates
+    const activeCandidates = candidates.filter(
+      (u) => !(u.deletedAt || u.active === false || u.status === 'suspended' || u.status === 'inactive')
+    );
+    if (activeCandidates.length === 0) {
       logLoginFailure(req, 'account_suspended');
       return res.status(403).json({
         error: 'Your account has been suspended or deactivated. Please contact your café owner.',
@@ -144,38 +243,92 @@ router.post('/login', async (req, res) => {
       });
     }
 
-    if (user.loginLockUntil && user.loginLockUntil > new Date()) {
+    const lockedUser = activeCandidates.find((u) => u.loginLockUntil && u.loginLockUntil > new Date());
+    if (lockedUser && activeCandidates.length === 1) {
       logLoginFailure(req, 'account_locked');
       await recordLoginAttemptForIp(clientIp, false, normalizedEmail).catch((err) => console.error('[Auth] Lockout record error:', err.message));
       return res.status(423).json({ error: 'Login is temporarily locked. Try again later.', code: 'LOGIN_LOCKED' });
     }
 
-    if (user.tenantId) {
-      const tenant = await runWithSystemTenantAccess(async () => Tenant.findById(user.tenantId).lean());
-      if (tenant && tenant.status !== 'active') {
-        logLoginFailure(req, 'tenant_suspended');
-        return res.status(423).json({ error: 'This café account is suspended.', code: 'TENANT_SUSPENDED' });
+    const passwordMatchedUsers = [];
+    for (const candidate of activeCandidates) {
+      if (candidate.loginLockUntil && candidate.loginLockUntil > new Date()) continue;
+      if (await candidate.comparePassword(password)) {
+        passwordMatchedUsers.push(candidate);
       }
     }
 
-    const isMatch = await user.comparePassword(password);
-    if (!isMatch) {
+    if (passwordMatchedUsers.length === 0) {
+      const primary = activeCandidates[0];
       logLoginFailure(req, 'invalid_password');
-      recordLoginFailure(user).catch((err) => console.error('[Auth] Record login failure error:', err.message));
+      recordLoginFailure(primary).catch((err) => console.error('[Auth] Record login failure error:', err.message));
       await recordLoginAttemptForIp(clientIp, false, normalizedEmail).catch((err) => console.error('[Auth] Lockout record error:', err.message));
       runWithSystemTenantAccess(async () => {
         await AuditEvent.create({
-          tenantId: user.tenantId,
-          actorId: user._id,
-          actorEmail: user.email,
-          actorRole: user.role,
+          tenantId: primary.tenantId,
+          actorId: primary._id,
+          actorEmail: primary.email,
+          actorRole: primary.role,
           action: 'auth.login_failed',
           targetType: 'User',
-          targetId: user._id,
+          targetId: primary._id,
           details: { ip: clientIp, reason: 'invalid_password' },
         });
       }).catch((err) => console.error('[Audit] Log error:', err.message));
       return res.status(401).json({ error: 'Invalid email or password.' });
+    }
+
+    // Check tenant status for matched users
+    const matchedTenantIds = [...new Set(passwordMatchedUsers.map((u) => (u.tenantId ? String(u.tenantId) : null)).filter(Boolean))];
+    const matchedTenants = matchedTenantIds.length > 0
+      ? await runWithSystemTenantAccess(async () => Tenant.find({ _id: { $in: matchedTenantIds } }).lean())
+      : [];
+    const tenantMap = new Map(matchedTenants.map((t) => [String(t._id), t]));
+
+    const activeMatchedUsers = passwordMatchedUsers.filter((u) => {
+      if (!u.tenantId) return true;
+      const t = tenantMap.get(String(u.tenantId));
+      return t && t.status === 'active';
+    });
+
+    if (activeMatchedUsers.length === 0) {
+      logLoginFailure(req, 'tenant_suspended');
+      return res.status(423).json({ error: 'This café account is suspended.', code: 'TENANT_SUSPENDED' });
+    }
+
+    // Sync CafeMember records and resolve target user
+    for (const u of activeMatchedUsers) {
+      if (u.tenantId) {
+        await runWithSystemTenantAccess(() => syncCafeMemberForUser(u)).catch(() => {});
+      }
+    }
+
+    let user = null;
+    if (requestedCafeId) {
+      user = activeMatchedUsers.find((u) => u.tenantId && String(u.tenantId) === requestedCafeId) || null;
+      if (!user) {
+        return res.status(403).json({
+          error: 'You do not have permission to access this café.',
+          code: 'CAFE_ACCESS_DENIED',
+        });
+      }
+    } else if (activeMatchedUsers.length > 1) {
+      const authorizedCafes = await getAuthorizedCafesForEmail(normalizedEmail);
+      if (authorizedCafes.length > 1) {
+        const selectionToken = createCafeSelectionToken(
+          normalizedEmail,
+          activeMatchedUsers.map((u) => u._id)
+        );
+        return res.json({
+          success: true,
+          requiresCafeSelection: true,
+          selectionToken,
+          cafes: authorizedCafes,
+        });
+      }
+      user = activeMatchedUsers[0];
+    } else {
+      user = activeMatchedUsers[0];
     }
 
     if (user.twoFactorEnabled) {
@@ -225,7 +378,6 @@ router.post('/login', async (req, res) => {
     }
 
     // Reset login lock, failed attempts, and record login metrics on successful login.
-    // Await this save so it cannot overlap with the refresh-token save in issueSession().
     await runWithSystemTenantAccess(async () => {
       const now = new Date();
       user.failedLoginAttempts = 0;
@@ -250,9 +402,9 @@ router.post('/login', async (req, res) => {
     }).catch((err) => console.error('[Audit] Log login_success error:', err.message));
 
     await recordLoginAttemptForIp(clientIp, true, normalizedEmail).catch((err) => console.error('[Auth] Lockout record error:', err.message));
-    const token = await issueSession(user, res);
+    const { accessToken: token, refreshToken } = await issueSessionTokens(user, res);
     const tenant = user.tenantId
-      ? await runWithSystemTenantAccess(async () => Tenant.findById(user.tenantId).lean())
+      ? (tenantMap.get(String(user.tenantId)) || await runWithSystemTenantAccess(async () => Tenant.findById(user.tenantId).lean()))
       : null;
 
     logLoginSuccess(req, {
@@ -262,11 +414,14 @@ router.post('/login', async (req, res) => {
     });
 
     const userRole = (user.role === 'owner' || user.role === 'admin') ? 'CAFE_ADMIN' : user.role.toUpperCase();
-    const cafes = tenant ? [{
+    const cafes = await getAuthorizedCafesForEmail(normalizedEmail);
+    const fallbackCafes = tenant ? [{
       id: String(tenant._id),
       name: tenant.settings?.cafeName || tenant.name,
+      slug: tenant.slug,
       role: (user.role || 'owner').toUpperCase(),
     }] : [];
+    const effectiveCafes = cafes.length > 0 ? cafes : fallbackCafes;
 
     res.json({
       success: true,
@@ -278,13 +433,15 @@ router.post('/login', async (req, res) => {
           tenantName: tenant ? (tenant.settings?.cafeName || tenant.name) : undefined,
           tenantSlug: tenant?.slug,
         },
-        cafes,
+        cafes: effectiveCafes,
         accessToken: token,
+        refreshToken,
       },
       token,
       accessToken: token,
+      refreshToken,
       user: {
-        ...publicUser(user, tenant),
+        ...publicUser(user, tenant, effectiveCafes),
       },
     });
   } catch (error) {
@@ -296,38 +453,174 @@ router.post('/login', async (req, res) => {
   }
 });
 
-router.post('/logout', async (req, res) => {
-  const refreshToken = req.cookies?.brewhaus_refresh_token;
-  if (refreshToken) {
+// POST /api/auth/select-cafe — Complete multi-cafe login after selecting an authorized cafe
+router.post('/select-cafe', async (req, res) => {
+  try {
+    const { selectionToken, cafeId } = req.body || {};
+    if (!selectionToken || !cafeId) {
+      return res.status(400).json({ error: 'Selection token and cafeId are required.' });
+    }
+
+    let decoded;
+    try {
+      decoded = verifyCafeSelectionToken(selectionToken);
+    } catch {
+      return res.status(401).json({ error: 'Cafe selection session expired. Please sign in again.', code: 'INVALID_TOKEN' });
+    }
+
+    const user = await runWithSystemTenantAccess(async () => {
+      return User.findOne({
+        email: decoded.email,
+        tenantId: cafeId,
+        deletedAt: null,
+        active: { $ne: false },
+        status: { $nin: ['suspended', 'inactive'] },
+      }).select('+twoFactorSecretEncrypted +twoFactorLastCodeStep +recoveryCodes');
+    });
+
+    if (!user || (Array.isArray(decoded.userIds) && !decoded.userIds.includes(String(user._id)))) {
+      return res.status(403).json({ error: 'You do not have access to this café.', code: 'CAFE_ACCESS_DENIED' });
+    }
+
+    const tenant = await runWithSystemTenantAccess(async () => Tenant.findById(cafeId).lean());
+    if (!tenant || tenant.status !== 'active') {
+      return res.status(423).json({ error: 'This café account is suspended.', code: 'TENANT_SUSPENDED' });
+    }
+
     await runWithSystemTenantAccess(async () => {
-      await User.updateOne({ refreshTokenHash: hashRefreshToken(refreshToken) }, { $set: { refreshTokenHash: '', refreshTokenExpiresAt: null } });
+      const now = new Date();
+      user.lastLoginAt = now;
+      user.lastActiveAt = now;
+      user.loginCount = (user.loginCount || 0) + 1;
+      await user.save();
+    }).catch(() => {});
+
+    const { accessToken: token, refreshToken } = await issueSessionTokens(user, res);
+    const cafes = await getAuthorizedCafesForEmail(user.email);
+
+    return res.json({
+      success: true,
+      token,
+      accessToken: token,
+      refreshToken,
+      user: publicUser(user, tenant, cafes),
+    });
+  } catch (error) {
+    console.error('Select cafe error:', error);
+    return res.status(500).json({ error: 'Failed to select café.' });
+  }
+});
+
+// POST /api/auth/switch-cafe — Switch authenticated user to another cafe they manage
+router.post('/switch-cafe', protect, async (req, res) => {
+  try {
+    const cafeId = String(req.body?.cafeId || req.body?.tenantId || '').trim();
+    if (!cafeId) {
+      return res.status(400).json({ error: 'Target cafeId is required.' });
+    }
+
+    const targetUser = await runWithSystemTenantAccess(async () => {
+      const membership = await CafeMember.findOne({
+        email: req.user.email,
+        cafeId,
+        status: 'active',
+      }).lean();
+
+      const candidate = await User.findOne({
+        email: req.user.email,
+        tenantId: cafeId,
+        deletedAt: null,
+        active: { $ne: false },
+        status: { $nin: ['suspended', 'inactive'] },
+      });
+
+      if (!membership && !candidate) return null;
+      return candidate;
+    });
+
+    if (!targetUser) {
+      return res.status(403).json({ error: 'You do not have permission to access this café.', code: 'CAFE_ACCESS_DENIED' });
+    }
+
+    const tenant = await runWithSystemTenantAccess(async () => Tenant.findById(cafeId).lean());
+    if (!tenant || tenant.status !== 'active') {
+      return res.status(423).json({ error: 'This café account is suspended.', code: 'TENANT_SUSPENDED' });
+    }
+
+    const { accessToken: token, refreshToken } = await issueSessionTokens(targetUser, res);
+    const cafes = await getAuthorizedCafesForEmail(targetUser.email);
+
+    return res.json({
+      success: true,
+      token,
+      accessToken: token,
+      refreshToken,
+      user: publicUser(targetUser, tenant, cafes),
+    });
+  } catch (error) {
+    console.error('Switch cafe error:', error);
+    return res.status(500).json({ error: 'Failed to switch café.' });
+  }
+});
+
+router.post('/logout', async (req, res) => {
+  const explicitToken = req.body?.refreshToken || req.headers['x-refresh-token'] || '';
+  const cookieToken = req.cookies?.brewhaus_refresh_token || '';
+  const targetToken = explicitToken || cookieToken;
+  if (targetToken) {
+    const providedHash = hashRefreshToken(targetToken);
+    await runWithSystemTenantAccess(async () => {
+      await User.updateOne(
+        { $or: [{ refreshTokenHash: providedHash }, { 'refreshTokenHashes.tokenHash': providedHash }] },
+        { $pull: { refreshTokenHashes: { tokenHash: providedHash } } }
+      );
+      await User.updateOne(
+        { refreshTokenHash: providedHash },
+        { $set: { refreshTokenHash: '', refreshTokenExpiresAt: null } }
+      );
     }).catch(() => {});
   }
-  clearAuthCookie(res);
+  if (!explicitToken || (cookieToken && explicitToken === cookieToken)) {
+    clearAuthCookie(res);
+  }
   res.json({ success: true });
 });
 
 router.post('/refresh', async (req, res) => {
-  const refreshToken = req.cookies?.brewhaus_refresh_token;
+  const explicitRefreshToken = req.body?.refreshToken || req.headers['x-refresh-token'] || '';
+  const refreshToken = explicitRefreshToken || req.cookies?.brewhaus_refresh_token;
   if (!refreshToken) return res.status(401).json({ error: 'Refresh session is missing.' });
   const providedHash = hashRefreshToken(refreshToken);
+  const now = new Date();
   const user = await runWithSystemTenantAccess(async () => {
-    return User.findOne({ refreshTokenHash: providedHash, refreshTokenExpiresAt: { $gt: new Date() } }).select('+refreshTokenHash +refreshTokenExpiresAt');
+    return User.findOne({
+      $or: [
+        { refreshTokenHash: providedHash, refreshTokenExpiresAt: { $gt: now } },
+        { refreshTokenHashes: { $elemMatch: { tokenHash: providedHash, expiresAt: { $gt: now } } } },
+      ],
+    }).select('+refreshTokenHash +refreshTokenExpiresAt +refreshTokenHashes');
   });
   if (!user) {
-    clearAuthCookie(res);
+    if (!explicitRefreshToken) clearAuthCookie(res);
     return res.status(401).json({ error: 'Refresh session has expired. Please sign in again.' });
   }
+  const expectedUserId = String(req.body?.expectedUserId || req.headers['x-expected-user-id'] || '').trim();
+  if (expectedUserId && String(user._id) !== expectedUserId) {
+    return res.status(401).json({
+      error: 'Session mismatch detected. Please sign in again.',
+      code: 'SESSION_MISMATCH',
+    });
+  }
   if (user.deletedAt || user.active === false || user.status === 'suspended' || user.status === 'inactive') {
-    clearAuthCookie(res);
+    if (!explicitRefreshToken) clearAuthCookie(res);
     return res.status(401).json({ error: 'User account is suspended or inactive.', code: 'ACCOUNT_SUSPENDED' });
   }
   try {
-    // Token reuse detection: if the hash in DB doesn't match the provided hash, token was reused
-    if (user.refreshTokenHash !== providedHash) {
-      // Token reuse detected — revoke all sessions for this user
+    const hashMatchesLegacy = user.refreshTokenHash === providedHash;
+    const hashMatchesArray = Array.isArray(user.refreshTokenHashes) && user.refreshTokenHashes.some((entry) => entry.tokenHash === providedHash && entry.expiresAt > now);
+    if (!hashMatchesLegacy && !hashMatchesArray) {
       await runWithSystemTenantAccess(async () => {
-        await User.updateOne({ _id: user._id }, { $set: { refreshTokenHash: '', refreshTokenExpiresAt: null } });
+        await User.updateOne({ _id: user._id }, { $set: { refreshTokenHash: '', refreshTokenExpiresAt: null, refreshTokenHashes: [] } });
         await AuditEvent.create({
           tenantId: user.tenantId,
           actorId: user._id,
@@ -339,16 +632,16 @@ router.post('/refresh', async (req, res) => {
           details: { ip: req.ip },
         });
       });
-      clearAuthCookie(res);
+      if (!explicitRefreshToken) clearAuthCookie(res);
       return res.status(401).json({ error: 'Session invalidated due to token reuse. Please log in again.' });
     }
 
-    // issueSession rotates the refresh token atomically inside runWithSystemTenantAccess
-    const token = await issueSession(user, res);
+    const { accessToken: token, refreshToken: newRefreshToken } = await issueSessionTokens(user, res, { replaceHash: providedHash });
     const tenant = user.tenantId
       ? await runWithSystemTenantAccess(async () => Tenant.findById(user.tenantId).lean())
       : null;
-    return res.json({ token, user: publicUser(user, tenant) });
+    const cafes = await getAuthorizedCafesForEmail(user.email);
+    return res.json({ token, accessToken: token, refreshToken: newRefreshToken, user: publicUser(user, tenant, cafes) });
   } catch (error) {
     return res.status(500).json({ error: 'Unable to refresh the admin session.' });
   }
@@ -356,13 +649,22 @@ router.post('/refresh', async (req, res) => {
 
 // GET /api/auth/me
 router.get('/me', protect, async (req, res) => {
-  const tenant = req.user?.tenantId
-    ? await runWithSystemTenantAccess(async () => Tenant.findById(req.user.tenantId).lean())
-    : null;
+  res.set({
+    'Cache-Control': 'no-store, no-cache, must-revalidate, private',
+    Pragma: 'no-cache',
+    Expires: '0',
+  });
+  const [tenant, cafes] = await Promise.all([
+    req.user?.tenantId
+      ? runWithSystemTenantAccess(async () => Tenant.findById(req.user.tenantId).lean())
+      : Promise.resolve(null),
+    getAuthorizedCafesForEmail(req.user?.email),
+  ]);
   res.json({
     user: {
-      ...publicUser(req.user, tenant),
-      permissions: Array.isArray(req.user?.permissions) ? req.user.permissions : [], impersonatedBy: req.impersonatedBy || null,
+      ...publicUser(req.user, tenant, cafes),
+      permissions: Array.isArray(req.user?.permissions) ? req.user.permissions : [],
+      impersonatedBy: req.impersonatedBy || null,
     },
   });
 });

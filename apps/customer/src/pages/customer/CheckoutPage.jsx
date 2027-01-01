@@ -785,10 +785,10 @@ export default function CheckoutPage() {
                     disabled={couponLoading || !couponInput.trim()}
                     className={`px-5 py-2 text-xs font-sora font-bold shrink-0 rounded-full transition active:scale-95 ${
                       appliedCoupon
-                        ? 'bg-emerald-600 text-white'
+                        ? 'bg-[#16A34A] text-white'
                         : couponInput.trim()
-                          ? 'bg-[#7A3316] text-white hover:bg-[#7A3316]'
-                          : 'bg-[#F3E9DC] text-[#7B6B5F]/70 border border-[#EFE4D6] cursor-not-allowed'
+                          ? 'bg-[var(--primary,#075B43)] text-[var(--primary-foreground,#FFFFFF)] hover:bg-[var(--primary-hover,#065F46)]'
+                          : 'bg-[var(--surface-elevated,#F3E9DC)] text-[var(--text-secondary,#7B6B5F)] border border-[var(--border,#EFE4D6)] cursor-not-allowed'
                     }`}
                   >
                     {couponLoading ? 'Checking...' : appliedCoupon ? 'Applied ✓' : 'Apply'}

@@ -221,13 +221,13 @@ export default function RecipeMappingPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="font-display text-2xl font-bold text-espresso-900">Recipe / Bill of Materials (BOM)</h2>
-          <p className="mt-1 text-xs text-stone-500">
+          <p className="mt-1 text-xs text-[#64748B]">
             Map menu items to raw ingredients, cups, and packaging. Customer orders automatically deduct mapped quantities.
           </p>
         </div>
         <button
           onClick={fetchData}
-          className="flex items-center gap-2 rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-xs font-semibold text-stone-700 shadow-sm hover:bg-stone-50"
+          className="flex items-center gap-2 rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2 text-xs font-semibold text-[#334155] shadow-sm hover:bg-[#F8FAF9]"
         >
           <RefreshCw size={14} /> Refresh
         </button>
@@ -237,15 +237,15 @@ export default function RecipeMappingPage() {
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Left Column: Menu Items Picker (5 cols) */}
         <div className="lg:col-span-4 xl:col-span-4 space-y-4">
-          <div className="rounded-2xl border border-stone-200 bg-white p-4 shadow-soft">
+          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-4 shadow-soft">
             <div className="relative group">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 group-focus-within:text-[#0F3D2E] pointer-events-none transition-colors" size={16} />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8] group-focus-within:text-[#047857] pointer-events-none transition-colors" size={16} />
               <input
                 type="text"
                 placeholder="Search menu items..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full rounded-xl border border-stone-200 bg-stone-50/70 hover:bg-white py-2 pl-10 pr-3 text-xs text-stone-900 placeholder:text-stone-400 focus:border-[#0F3D2E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F3D2E]/15 transition"
+                className="w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAF9] hover:bg-white py-2 pl-10 pr-3 text-xs text-[#111827] placeholder:text-[#94A3B8] focus:border-[#047857] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#047857]/15 transition"
               />
             </div>
 
@@ -261,8 +261,8 @@ export default function RecipeMappingPage() {
                   onClick={() => setFilterType(t.key)}
                   className={`flex-1 rounded-lg py-1 text-[11px] font-semibold transition ${
                     filterType === t.key
-                      ? 'bg-[#0F3D2E] text-white shadow-xs'
-                      : 'bg-stone-100 text-stone-600 hover:bg-stone-200/80 hover:text-stone-900'
+                      ? 'bg-[#047857] text-white shadow-xs'
+                      : 'bg-[#F1F5F3] text-[#64748B] hover:bg-stone-200/80 hover:text-[#111827]'
                   }`}
                 >
                   {t.label}
@@ -274,7 +274,7 @@ export default function RecipeMappingPage() {
           {/* List of Products */}
           <div className="max-h-[600px] space-y-2 overflow-y-auto pr-1">
             {filteredProducts.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-stone-200 bg-white p-8 text-center text-xs text-stone-400">
+              <div className="rounded-2xl border border-dashed border-[#E5E7EB] bg-white p-8 text-center text-xs text-[#94A3B8]">
                 No menu items found.
               </div>
             ) : (
@@ -289,20 +289,20 @@ export default function RecipeMappingPage() {
                     className={`w-full flex items-center justify-between rounded-xl border p-3 text-left transition-all ${
                       isSelected
                         ? 'border-brew-600 bg-brew-50/50 shadow-sm ring-1 ring-brew-600'
-                        : 'border-stone-200 bg-white hover:border-stone-300 hover:bg-stone-50'
+                        : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB] hover:bg-[#F8FAF9]'
                     }`}
                   >
                     <div className="flex items-center gap-3 overflow-hidden">
                       {p.image ? (
                         <img src={p.image} alt={p.name} className="h-10 w-10 shrink-0 rounded-lg object-cover" />
                       ) : (
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-stone-100 text-stone-400">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#F1F5F3] text-[#94A3B8]">
                           <UtensilsCrossed size={18} />
                         </div>
                       )}
                       <div className="truncate">
-                        <div className="truncate text-xs font-semibold text-stone-900">{p.name}</div>
-                        <div className="text-[11px] text-stone-500">{formatMoney(p.price, tenant.currency)}</div>
+                        <div className="truncate text-xs font-semibold text-[#111827]">{p.name}</div>
+                        <div className="text-[11px] text-[#64748B]">{formatMoney(p.price, tenant.currency)}</div>
                       </div>
                     </div>
 
@@ -312,7 +312,7 @@ export default function RecipeMappingPage() {
                           {count} item{count > 1 ? 's' : ''}
                         </span>
                       ) : (
-                        <span className="inline-flex items-center rounded-full bg-stone-100 px-2 py-0.5 text-[10px] font-medium text-stone-400">
+                        <span className="inline-flex items-center rounded-full bg-[#F1F5F3] px-2 py-0.5 text-[10px] font-medium text-[#94A3B8]">
                           No recipe
                         </span>
                       )}
@@ -327,21 +327,21 @@ export default function RecipeMappingPage() {
         {/* Right Column: Recipe Details for Selected Product (8 cols) */}
         <div className="lg:col-span-8 xl:col-span-8">
           {!currentProduct ? (
-            <div className="flex h-96 flex-col items-center justify-center rounded-2xl border border-dashed border-stone-200 bg-white p-8 text-center">
+            <div className="flex h-96 flex-col items-center justify-center rounded-2xl border border-dashed border-[#E5E7EB] bg-white p-8 text-center">
               <UtensilsCrossed size={36} className="text-stone-300 mb-2" />
-              <p className="text-sm text-stone-500">Select a menu item to configure its recipe</p>
+              <p className="text-sm text-[#64748B]">Select a menu item to configure its recipe</p>
             </div>
           ) : (
             <div className="space-y-4">
               {/* Product Info Banner */}
-              <div className="rounded-2xl border border-stone-200 bg-white p-5 shadow-soft">
+              <div className="rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-soft">
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div className="flex items-center gap-4">
                     {currentProduct.image ? (
                       <img
                         src={currentProduct.image}
                         alt={currentProduct.name}
-                        className="h-14 w-14 rounded-xl object-cover border border-stone-200 shadow-sm"
+                        className="h-14 w-14 rounded-xl object-cover border border-[#E5E7EB] shadow-sm"
                       />
                     ) : (
                       <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-brew-50 text-brew-700 border border-brew-200">
@@ -350,12 +350,12 @@ export default function RecipeMappingPage() {
                     )}
                     <div>
                       <h3 className="font-display text-lg font-bold text-espresso-900">{currentProduct.name}</h3>
-                      <div className="flex items-center gap-3 text-xs text-stone-500 mt-0.5">
-                        <span>Price: <strong className="text-stone-700">{formatMoney(currentProduct.price, tenant.currency)}</strong></span>
+                      <div className="flex items-center gap-3 text-xs text-[#64748B] mt-0.5">
+                        <span>Price: <strong className="text-[#334155]">{formatMoney(currentProduct.price, tenant.currency)}</strong></span>
                         <span>• Status: {currentProduct.available ? (
                           <span className="font-medium text-emerald-600">Active</span>
                         ) : (
-                          <span className="font-medium text-stone-400">Disabled</span>
+                          <span className="font-medium text-[#94A3B8]">Disabled</span>
                         )}</span>
                       </div>
                     </div>
@@ -376,8 +376,8 @@ export default function RecipeMappingPage() {
 
                 {/* Stock Servings Estimator */}
                 {currentProductMappings.length > 0 && (
-                  <div className="mt-4 border-t border-stone-100 pt-4">
-                    <div className="flex items-center justify-between rounded-xl bg-stone-50 p-3.5 border border-stone-200">
+                  <div className="mt-4 border-t border-[#F1F5F9] pt-4">
+                    <div className="flex items-center justify-between rounded-xl bg-[#F8FAF9] p-3.5 border border-[#E5E7EB]">
                       <div className="flex items-center gap-2.5">
                         {servingsAnalysis.maxServings === 0 ? (
                           <XCircle className="text-red-500 shrink-0" size={18} />
@@ -387,38 +387,38 @@ export default function RecipeMappingPage() {
                           <CheckCircle2 className="text-emerald-500 shrink-0" size={18} />
                         )}
                         <div>
-                          <div className="text-xs font-semibold text-stone-900">
+                          <div className="text-xs font-semibold text-[#111827]">
                             Available Servings Estimate: {' '}
-                            <span className={servingsAnalysis.maxServings === 0 ? 'text-red-600 font-bold' : 'text-stone-900 font-bold'}>
+                            <span className={servingsAnalysis.maxServings === 0 ? 'text-red-600 font-bold' : 'text-[#111827] font-bold'}>
                               {servingsAnalysis.maxServings} portion{servingsAnalysis.maxServings === 1 ? '' : 's'}
                             </span>
                           </div>
                           {servingsAnalysis.bottleneck && (
-                            <div className="text-[11px] text-stone-500">
-                              Bottleneck ingredient: <strong className="text-stone-700">{servingsAnalysis.bottleneck.name}</strong>{' '}
+                            <div className="text-[11px] text-[#64748B]">
+                              Bottleneck ingredient: <strong className="text-[#334155]">{servingsAnalysis.bottleneck.name}</strong>{' '}
                               ({servingsAnalysis.bottleneck.available} {UNIT_LABELS[servingsAnalysis.bottleneck.unit] || servingsAnalysis.bottleneck.unit} in stock, needs {servingsAnalysis.bottleneck.required}/serving)
                             </div>
                           )}
                         </div>
                       </div>
-                      <span className="text-[11px] font-medium text-stone-400 hidden sm:inline">Auto-calculated</span>
+                      <span className="text-[11px] font-medium text-[#94A3B8] hidden sm:inline">Auto-calculated</span>
                     </div>
                   </div>
                 )}
               </div>
 
               {/* Mappings Table */}
-              <div className="rounded-2xl border border-stone-200 bg-white shadow-soft overflow-hidden">
-                <div className="border-b border-stone-200 px-5 py-3.5 flex items-center justify-between">
-                  <div className="text-xs font-bold uppercase tracking-wider text-stone-500">
+              <div className="rounded-2xl border border-[#E5E7EB] bg-white shadow-soft overflow-hidden">
+                <div className="border-b border-[#E5E7EB] px-5 py-3.5 flex items-center justify-between">
+                  <div className="text-xs font-bold uppercase tracking-wider text-[#64748B]">
                     Recipe Ingredients ({currentProductMappings.length})
                   </div>
-                  <span className="text-[11px] text-stone-400">Deducted per 1 unit ordered</span>
+                  <span className="text-[11px] text-[#94A3B8]">Deducted per 1 unit ordered</span>
                 </div>
 
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-sm">
-                    <thead className="bg-stone-50 text-[11px] font-semibold uppercase tracking-wider text-stone-500">
+                    <thead className="bg-[#F8FAF9] text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
                       <tr>
                         <th className="px-5 py-3">Ingredient / Item</th>
                         <th className="px-4 py-3 text-right">Required Qty</th>
@@ -427,10 +427,10 @@ export default function RecipeMappingPage() {
                         <th className="px-5 py-3 text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-stone-100 font-sans">
+                    <tbody className="divide-y divide-[#F1F5F9] font-sans">
                       {currentProductMappings.length === 0 ? (
                         <tr>
-                          <td colSpan={5} className="py-10 text-center text-xs text-stone-400">
+                          <td colSpan={5} className="py-10 text-center text-xs text-[#94A3B8]">
                             No ingredients or packaging items linked yet.<br />
                             Click <strong>"Add Ingredient / Packaging"</strong> above to link inventory.
                           </td>
@@ -444,16 +444,16 @@ export default function RecipeMappingPage() {
                           const isLowOrOut = inStock <= (m.quantityRequired || 1);
 
                           return (
-                            <tr key={m._id} className="hover:bg-stone-50/70 transition-colors">
+                            <tr key={m._id} className="hover:bg-[#F8FAF9] transition-colors">
                               <td className="px-5 py-3.5">
-                                <div className="font-medium text-stone-900">{inv?.name || 'Unknown Item'}</div>
-                                {m.notes && <div className="text-[11px] text-stone-400">{m.notes}</div>}
+                                <div className="font-medium text-[#111827]">{inv?.name || 'Unknown Item'}</div>
+                                {m.notes && <div className="text-[11px] text-[#94A3B8]">{m.notes}</div>}
                               </td>
-                              <td className="whitespace-nowrap px-4 py-3.5 text-right font-mono font-semibold text-stone-800">
-                                {m.quantityRequired} <span className="text-xs font-normal text-stone-500">{unitLabel}</span>
+                              <td className="whitespace-nowrap px-4 py-3.5 text-right font-mono font-semibold text-[#111827]">
+                                {m.quantityRequired} <span className="text-xs font-normal text-[#64748B]">{unitLabel}</span>
                               </td>
                               <td className="whitespace-nowrap px-4 py-3.5 text-right font-mono text-xs">
-                                <span className={inStock <= 0 ? 'text-red-600 font-bold' : isLowOrOut ? 'text-amber-600 font-semibold' : 'text-stone-700'}>
+                                <span className={inStock <= 0 ? 'text-red-600 font-bold' : isLowOrOut ? 'text-amber-600 font-semibold' : 'text-[#334155]'}>
                                   {inStock} {unitLabel}
                                 </span>
                               </td>
@@ -464,7 +464,7 @@ export default function RecipeMappingPage() {
                                   className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold border transition ${
                                     m.active
                                       ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                                      : 'bg-stone-100 text-stone-500 border-stone-200'
+                                      : 'bg-[#F1F5F3] text-[#64748B] border-[#E5E7EB]'
                                   }`}
                                 >
                                   {m.active ? 'Active' : 'Disabled'}
@@ -482,7 +482,7 @@ export default function RecipeMappingPage() {
                                       });
                                       setShowAddModal(true);
                                     }}
-                                    className="rounded-lg p-1.5 text-stone-500 hover:bg-stone-100 hover:text-stone-700"
+                                    className="rounded-lg p-1.5 text-[#64748B] hover:bg-[#F1F5F3] hover:text-[#334155]"
                                     title="Edit required quantity"
                                   >
                                     <Edit2 size={14} />
@@ -513,22 +513,22 @@ export default function RecipeMappingPage() {
       {showAddModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
           <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl animate-in fade-in zoom-in-95">
-            <h3 className="font-display text-lg font-bold text-stone-900">
+            <h3 className="font-display text-lg font-bold text-[#111827]">
               {editingMapping ? 'Edit Recipe Ingredient' : 'Link Ingredient / Material'}
             </h3>
-            <p className="mt-1 text-xs text-stone-500">
+            <p className="mt-1 text-xs text-[#64748B]">
               For menu item: <strong>{currentProduct?.name}</strong>
             </p>
 
             <form onSubmit={handleSaveMapping} className="mt-4 space-y-4">
               {!editingMapping ? (
                 <div>
-                  <label className="block text-xs font-semibold text-stone-600">Select Inventory Item *</label>
+                  <label className="block text-xs font-semibold text-[#64748B]">Select Inventory Item *</label>
                   <select
                     required
                     value={mappingForm.inventoryItemId}
                     onChange={(e) => setMappingForm({ ...mappingForm, inventoryItemId: e.target.value })}
-                    className="mt-1 w-full rounded-xl border border-stone-200 px-3 py-2 text-sm focus:border-brew-500 focus:outline-none"
+                    className="mt-1 w-full rounded-xl border border-[#E5E7EB] px-3 py-2 text-sm focus:border-brew-500 focus:outline-none"
                   >
                     <option value="">-- Choose Item --</option>
                     {availableItemsForProduct.map((item) => (
@@ -539,13 +539,13 @@ export default function RecipeMappingPage() {
                   </select>
                 </div>
               ) : (
-                <div className="text-xs text-stone-600">
-                  Item: <strong className="text-stone-900">{typeof editingMapping.inventoryItem === 'object' ? editingMapping.inventoryItem.name : ''}</strong>
+                <div className="text-xs text-[#64748B]">
+                  Item: <strong className="text-[#111827]">{typeof editingMapping.inventoryItem === 'object' ? editingMapping.inventoryItem.name : ''}</strong>
                 </div>
               )}
 
               <div>
-                <label className="block text-xs font-semibold text-stone-600">Required Quantity Per Portion *</label>
+                <label className="block text-xs font-semibold text-[#64748B]">Required Quantity Per Portion *</label>
                 <input
                   type="number"
                   step="any"
@@ -554,19 +554,19 @@ export default function RecipeMappingPage() {
                   placeholder="e.g. 1 (cup) or 50 (grams) or 1 (straw)"
                   value={mappingForm.quantityRequired}
                   onChange={(e) => setMappingForm({ ...mappingForm, quantityRequired: e.target.value })}
-                  className="mt-1 w-full rounded-xl border border-stone-200 px-3.5 py-2 text-sm focus:border-brew-500 focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-[#E5E7EB] px-3.5 py-2 text-sm focus:border-brew-500 focus:outline-none"
                 />
-                <p className="mt-1 text-[11px] text-stone-400">Amount automatically deducted each time 1 of this dish is ordered.</p>
+                <p className="mt-1 text-[11px] text-[#94A3B8]">Amount automatically deducted each time 1 of this dish is ordered.</p>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-stone-600">Notes (Optional)</label>
+                <label className="block text-xs font-semibold text-[#64748B]">Notes (Optional)</label>
                 <input
                   type="text"
                   placeholder="e.g. Medium size cup or 1 scoop"
                   value={mappingForm.notes}
                   onChange={(e) => setMappingForm({ ...mappingForm, notes: e.target.value })}
-                  className="mt-1 w-full rounded-xl border border-stone-200 px-3.5 py-2 text-sm focus:border-brew-500 focus:outline-none"
+                  className="mt-1 w-full rounded-xl border border-[#E5E7EB] px-3.5 py-2 text-sm focus:border-brew-500 focus:outline-none"
                 />
               </div>
 
@@ -577,7 +577,7 @@ export default function RecipeMappingPage() {
                     setShowAddModal(false);
                     setEditingMapping(null);
                   }}
-                  className="rounded-xl border border-stone-200 px-4 py-2 text-xs font-semibold text-stone-600 hover:bg-stone-50"
+                  className="rounded-xl border border-[#E5E7EB] px-4 py-2 text-xs font-semibold text-[#64748B] hover:bg-[#F8FAF9]"
                 >
                   Cancel
                 </button>

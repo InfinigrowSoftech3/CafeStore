@@ -187,6 +187,16 @@ export const normalizeCafeBranding = (tenant = {}) => {
       ? tenant.branding.primaryColor
       : palette.primaryColor;
 
+  const secondaryColor =
+    (tenant?.settings?.secondaryColor && HEX_COLOR_RE.test(tenant.settings.secondaryColor))
+      ? tenant.settings.secondaryColor
+      : palette.secondaryColor;
+
+  const backgroundColor =
+    (tenant?.settings?.backgroundColor && HEX_COLOR_RE.test(tenant.settings.backgroundColor))
+      ? tenant.settings.backgroundColor
+      : palette.backgroundColor;
+
   return {
     theme,
     appearance,
@@ -197,7 +207,8 @@ export const normalizeCafeBranding = (tenant = {}) => {
     hasPreviousLogo: Boolean(tenant?.branding?.previousLogo),
     tagline,
     primaryColor,
-    secondaryColor: palette.secondaryColor,
+    secondaryColor,
+    backgroundColor,
     accentColor: tenant?.settings?.accentColor || palette.accentColor,
   };
 };

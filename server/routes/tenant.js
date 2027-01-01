@@ -3,13 +3,20 @@ import mongoose from 'mongoose';
 import jwt from 'jsonwebtoken';
 import Tenant from '../models/Tenant.js';
 import { protect, authorizeRoles } from '../middleware/auth.js';
-import { decryptTenantCredentials, encryptTenantCredentials, publicTenantSettings } from '../utils/tenantSecrets.js';
-import { isLivePaymentKeyForbidden } from '../config/env.js';
+import { decryptTenantCredentials, publicTenantSettings } from '../utils/tenantSecrets.js';
 import { bumpCacheVersion } from '../utils/cache.js';
 import { verifyTableQrToken } from '../utils/tableQr.js';
 import { emitCafeBrandingUpdated } from '../services/socketServer.js';
 import { BACKEND_THEME_PALETTES, VALID_APPEARANCES, VALID_THEMES } from '../config/themes.js';
 import { validateTenantLogoAssetUrl } from '../utils/logoStorage.js';
+import {
+  applyAppearanceSettings,
+  applyPaymentGatewaySettings,
+  buildPaymentCredentialPatch,
+  formatPaymentStatus,
+  getPaymentGatewayStatus,
+  normalizeThemeInput,
+} from '../services/cafeSettingsService.js';
 
 const router = express.Router();
 
@@ -96,19 +103,8 @@ router.get('/public', async (req, res, next) => {
 
 router.get('/settings', protect, authorizeRoles('owner'), async (req, res, next) => {
   try {
-    const tenant = await Tenant.findById(req.tenantId).select('+paymentCredentialsEncrypted').lean();
-    let credentials;
-    try {
-      credentials = decryptTenantCredentials(tenant.paymentCredentialsEncrypted);
-    } catch {
-      credentials = { keyId: '', keySecret: '', webhookSecret: '' };
-    }
-    const keyId = credentials.keyId || '';
-    const configured = Boolean(credentials.keyId && credentials.keySecret && credentials.webhookSecret);
-    res.json({
-      tenant: publicTenantSettings(tenant),
-      payment: { keyId, configured },
-    });
+    const result = await getPaymentGatewayStatus(req.tenantId);
+    res.json(result);
   } catch (error) { next(error); }
 });
 
@@ -170,16 +166,38 @@ const updateTenantSettings = async (req, res, next, { isPartial = false } = {}) 
       patch['branding.primaryColor'] = primaryColor;
     }
 
-    if (input.theme !== undefined && VALID_THEMES.includes(input.theme)) {
-      const palette = BACKEND_THEME_PALETTES[input.theme];
-      patch['branding.theme'] = input.theme;
-      patch['branding.primaryColor'] = palette.primaryColor;
-      patch['settings.primaryColor'] = palette.primaryColor;
-      patch['settings.accentColor'] = palette.accentColor;
+    if (input.theme !== undefined) {
+      const normalizedTheme = normalizeThemeInput(input.theme);
+      if (VALID_THEMES.includes(normalizedTheme)) {
+        const palette = BACKEND_THEME_PALETTES[normalizedTheme];
+        patch['branding.theme'] = normalizedTheme;
+        patch['branding.primaryColor'] = palette.primaryColor;
+        patch['settings.primaryColor'] = palette.primaryColor;
+        patch['settings.secondaryColor'] = palette.secondaryColor;
+        patch['settings.backgroundColor'] = palette.backgroundColor;
+        patch['settings.accentColor'] = palette.accentColor;
+      }
     }
 
-    if (input.appearance !== undefined && VALID_APPEARANCES.includes(input.appearance)) {
-      patch['branding.appearance'] = input.appearance;
+    if (input.secondaryColor !== undefined) {
+      const secondaryColor = String(input.secondaryColor || '').trim();
+      if (!/^#[0-9a-f]{6}$/i.test(secondaryColor)) {
+        return res.status(400).json({ error: 'Brand colors must be six-digit hex colors.', field: 'secondaryColor' });
+      }
+      patch['settings.secondaryColor'] = secondaryColor;
+    }
+
+    if (input.backgroundColor !== undefined) {
+      const backgroundColor = String(input.backgroundColor || '').trim();
+      if (!/^#[0-9a-f]{6}$/i.test(backgroundColor)) {
+        return res.status(400).json({ error: 'Brand colors must be six-digit hex colors.', field: 'backgroundColor' });
+      }
+      patch['settings.backgroundColor'] = backgroundColor;
+    }
+
+    const rawAppearance = input.appearance !== undefined ? input.appearance : input.appearanceMode;
+    if (rawAppearance !== undefined && VALID_APPEARANCES.includes(String(rawAppearance).toLowerCase())) {
+      patch['branding.appearance'] = String(rawAppearance).toLowerCase();
     }
 
     if (input.accentColor !== undefined || (!isPartial && hasSettingsPayload)) {
@@ -263,66 +281,22 @@ const updateTenantSettings = async (req, res, next, { isPartial = false } = {}) 
       }
     }
 
-    // 4. Payment Credentials Handling
+    // 4. Payment Credentials Handling (executed ONLY when payment payload is explicitly provided)
     const payment = req.body?.payment;
     if (payment !== undefined && payment !== null && typeof payment === 'object') {
       const existingTenant = await Tenant.findById(req.tenantId).select('+paymentCredentialsEncrypted').lean();
-      let existingCredentials = {};
       try {
-        existingCredentials = decryptTenantCredentials(existingTenant?.paymentCredentialsEncrypted) || {};
-      } catch {
-        existingCredentials = {};
-      }
-
-      const rawKeyId = payment.keyId !== undefined ? String(payment.keyId).trim() : undefined;
-      const rawKeySecret = payment.keySecret !== undefined ? String(payment.keySecret).trim() : undefined;
-      const rawWebhookSecret = payment.webhookSecret !== undefined ? String(payment.webhookSecret).trim() : undefined;
-
-      const clearing = payment.clear === true ||
-        (rawKeyId === '' && rawKeySecret === '' && rawWebhookSecret === '' && !payment.preserveExisting);
-
-      if (clearing) {
-        // Optional Razorpay keys: saving empty/cleared is allowed
-        patch.paymentCredentialsEncrypted = '';
-      } else {
-        const finalKeyId = rawKeyId !== undefined
-          ? rawKeyId
-          : (payment.preserveExisting ? (existingCredentials.keyId || '') : '');
-
-        const isChangingKey = rawKeyId !== undefined && existingCredentials.keyId && rawKeyId !== existingCredentials.keyId;
-
-        const finalKeySecret = rawKeySecret !== undefined
-          ? rawKeySecret
-          : (!isChangingKey && payment.preserveExisting ? (existingCredentials.keySecret || '') : '');
-
-        const finalWebhookSecret = rawWebhookSecret !== undefined
-          ? rawWebhookSecret
-          : (!isChangingKey && payment.preserveExisting ? (existingCredentials.webhookSecret || '') : '');
-
-        // Keys provided: enforce format & completeness
-        if (!finalKeyId) {
-          return res.status(400).json({ error: 'Razorpay Key ID is required when configuring payments.', field: 'keyId' });
-        }
-        if (!/^rzp_(?:test|live)_[a-zA-Z0-9]+$/.test(finalKeyId)) {
-          return res.status(400).json({ error: 'Razorpay Key ID must start with rzp_test_ or rzp_live_.', field: 'keyId' });
-        }
-        if (isLivePaymentKeyForbidden(finalKeyId)) {
-          return res.status(400).json({ error: 'Live Razorpay keys (rzp_live_*) cannot be configured in staging or test payment mode.', field: 'keyId' });
-        }
-        if (isLivePaymentKeyForbidden(finalKeyId)) {
-          return res.status(400).json({ error: 'Live Razorpay keys (rzp_live_*) cannot be configured in staging or test payment mode.', field: 'keyId' });
-        }
-        if (!finalKeySecret) {
-          return res.status(400).json({ error: 'Razorpay Key Secret is required when configuring payments.', field: 'keySecret' });
-        }
-        if (!finalWebhookSecret) {
-          return res.status(400).json({ error: 'Razorpay Webhook Secret is required when configuring payments.', field: 'webhookSecret' });
-        }
-
-        patch.paymentCredentialsEncrypted = encryptTenantCredentials({
-          keyId: finalKeyId,
-          keySecret: finalKeySecret,
-          webhookSecret: finalWebhookSecret,
+        Object.assign(
+          patch,
+          buildPaymentCredentialPatch({
+            existingEncrypted: existingTenant?.paymentCredentialsEncrypted,
+            paymentInput: payment,
+          })
+        );
+      } catch (validationErr) {
+        return res.status(validationErr.status || 400).json({
+          error: validationErr.message,
+          ...(validationErr.field ? { field: validationErr.field } : {}),
         });
       }
     }
@@ -331,14 +305,7 @@ const updateTenantSettings = async (req, res, next, { isPartial = false } = {}) 
       ? await Tenant.findByIdAndUpdate(req.tenantId, { $set: patch }, { new: true, runValidators: true }).select('+paymentCredentialsEncrypted').lean()
       : await Tenant.findById(req.tenantId).select('+paymentCredentialsEncrypted').lean();
 
-    let credentials;
-    try {
-      credentials = decryptTenantCredentials(tenant.paymentCredentialsEncrypted);
-    } catch {
-      credentials = { keyId: '', keySecret: '', webhookSecret: '' };
-    }
-    const keyId = credentials.keyId || '';
-    const configured = Boolean(credentials.keyId && credentials.keySecret && credentials.webhookSecret);
+    const paymentStatus = formatPaymentStatus(tenant.paymentCredentialsEncrypted);
 
     await Promise.all([
       bumpCacheVersion('cafe', 'global'),
@@ -352,7 +319,7 @@ const updateTenantSettings = async (req, res, next, { isPartial = false } = {}) 
 
     res.json({
       tenant: serialized,
-      payment: { keyId, configured },
+      payment: paymentStatus,
     });
   } catch (error) { next(error); }
 };
@@ -365,7 +332,25 @@ router.patch('/settings', protect, authorizeRoles('owner'), async (req, res, nex
   return updateTenantSettings(req, res, next, { isPartial: true });
 });
 
-// Dedicated step-level endpoints for onboarding wizard
+// Dedicated step-level endpoints for onboarding wizard & isolated modules
+router.patch('/settings/appearance', protect, authorizeRoles('owner'), async (req, res, next) => {
+  try {
+    const payload = req.body?.settings && typeof req.body.settings === 'object'
+      ? req.body.settings
+      : (req.body || {});
+    const result = await applyAppearanceSettings({ cafeId: req.tenantId, payload });
+    return res.json(result);
+  } catch (error) {
+    if (error?.status) {
+      return res.status(error.status).json({
+        error: error.message,
+        ...(error.field ? { field: error.field } : {}),
+      });
+    }
+    next(error);
+  }
+});
+
 router.patch('/settings/branding', protect, authorizeRoles('owner'), async (req, res, next) => {
   const settings = req.body?.settings || req.body || {};
   req.body = { settings };
@@ -373,10 +358,25 @@ router.patch('/settings/branding', protect, authorizeRoles('owner'), async (req,
 });
 
 router.patch('/settings/payments', protect, authorizeRoles('owner'), async (req, res, next) => {
-  const payment = req.body?.payment || req.body || {};
-  const wizardProgress = req.body?.wizardProgress;
-  req.body = { payment, wizardProgress };
-  return updateTenantSettings(req, res, next, { isPartial: true });
+  try {
+    const paymentPayload = req.body?.payment && typeof req.body.payment === 'object'
+      ? req.body.payment
+      : (req.body || {});
+    const result = await applyPaymentGatewaySettings({
+      cafeId: req.tenantId,
+      paymentPayload,
+      wizardProgress: req.body?.wizardProgress,
+    });
+    return res.json(result);
+  } catch (error) {
+    if (error?.status) {
+      return res.status(error.status).json({
+        error: error.message,
+        ...(error.field ? { field: error.field } : {}),
+      });
+    }
+    next(error);
+  }
 });
 
 router.patch('/settings/onboarding', protect, authorizeRoles('owner'), async (req, res, next) => {

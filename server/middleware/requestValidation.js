@@ -30,15 +30,12 @@ export const validateRequestEnvelope = (req, res, next) => {
   // Mass-assignment guards on POST, PUT, PATCH mutations
   if (['POST', 'PUT', 'PATCH'].includes(req.method) && req.body && typeof req.body === 'object') {
     const isPlatform = req.path.startsWith('/api/platform');
+    const isAuthCafeSelection = ['/api/auth/login', '/api/auth/select-cafe', '/api/auth/switch-cafe'].includes(req.path);
     const isBilling = req.path.startsWith('/api/billing') || req.path.startsWith('/api/tenant/billing');
     const isUsers = req.path.startsWith('/api/users');
-    const isCustomerOrderOrPayment =
-      req.path.startsWith('/api/orders') ||
-      req.path.startsWith('/api/payment') ||
-      req.path.startsWith('/api/session');
 
-    // 1. Tenant / Cafe isolation: clients cannot inject tenantId or cafeId in body unless platform route.
-    if (!isPlatform && (Object.prototype.hasOwnProperty.call(req.body, 'tenantId') || Object.prototype.hasOwnProperty.call(req.body, 'cafeId'))) {
+    // 1. Tenant / Cafe isolation: clients cannot inject tenantId or cafeId in body unless platform route or authorized cafe-selection auth endpoints.
+    if (!isPlatform && (Object.prototype.hasOwnProperty.call(req.body, 'tenantId') || (!isAuthCafeSelection && Object.prototype.hasOwnProperty.call(req.body, 'cafeId')))) {
       return sendApiError(res, 400, 'MASS_ASSIGNMENT_FORBIDDEN', 'Field tenantId/cafeId cannot be modified or injected via request body.');
     }
 

@@ -654,27 +654,35 @@ html[data-cafe-theme] body {
 html[data-cafe-theme] .bg-\[\#7A3316\],
 html[data-cafe-theme] .bg-\[\#193C32\],
 html[data-cafe-theme] .bg-\[\#064E35\],
+html[data-cafe-theme] .bg-\[\#047857\],
+html[data-cafe-theme] .bg-\[\#075B43\],
 html[data-cafe-theme] .bg-\[\#7A3316\]\/80 {
-  background-color: var(--primary) !important;
+  background-color: var(--color-primary, var(--primary)) !important;
 }
 
 html[data-cafe-theme] .bg-\[\#7A3316\]\/5,
-html[data-cafe-theme] .bg-\[\#7A3316\]\/10 {
-  background-color: var(--soft-bg) !important;
+html[data-cafe-theme] .bg-\[\#7A3316\]\/10,
+html[data-cafe-theme] .bg-\[\#ECFDF5\],
+html[data-cafe-theme] .hover\:bg-\[\#ECFDF5\]:hover {
+  background-color: var(--color-primary-soft, var(--soft-bg)) !important;
 }
 
 html[data-cafe-theme] .hover\:bg-\[\#5E2610\]:hover,
+html[data-cafe-theme] .hover\:bg-\[\#065F46\]:hover,
 html[data-cafe-theme] .hover\:bg-\[\#193C32\]\/90:hover {
-  background-color: var(--primary-hover) !important;
+  background-color: var(--color-primary-hover, var(--primary-hover)) !important;
 }
 
 html[data-cafe-theme] .text-\[\#7A3316\],
 html[data-cafe-theme] .text-\[\#193C32\],
 html[data-cafe-theme] .text-\[\#064E35\],
+html[data-cafe-theme] .text-\[\#047857\],
+html[data-cafe-theme] .text-\[\#075B43\],
 html[data-cafe-theme] .hover\:text-\[\#7A3316\]:hover,
+html[data-cafe-theme] .hover\:text-\[\#047857\]:hover,
 html[data-cafe-theme] .group:hover .group-hover\:text-\[\#7A3316\],
 html[data-cafe-theme] .hover\:text-\[\#5E2610\]:hover {
-  color: var(--primary) !important;
+  color: var(--color-primary, var(--primary)) !important;
 }
 
 html[data-cafe-theme] .bg-\[\#FBF6EF\],

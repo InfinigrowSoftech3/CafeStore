@@ -44,12 +44,12 @@ function PasswordInput({ id, label, value, onChange, placeholder }) {
           value={value}
           onChange={onChange}
           placeholder={placeholder}
-          className="w-full rounded-xl border border-stone-200 bg-stone-50 px-4 py-2.5 pr-11 text-sm text-stone-900 outline-none ring-brew-400 transition placeholder:text-stone-400 focus:border-brew-400 focus:ring-2"
+          className="w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAF9] px-4 py-2.5 pr-11 text-sm text-[#111827] outline-none ring-brew-400 transition placeholder:text-[#94A3B8] focus:border-brew-400 focus:ring-2"
         />
         <button
           type="button"
           onClick={() => setShow((s) => !s)}
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 transition hover:text-stone-600"
+          className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8] transition hover:text-[#64748B]"
           aria-label={show ? 'Hide password' : 'Show password'}
         >
           {show ? <EyeOff size={16} /> : <Eye size={16} />}
@@ -401,7 +401,7 @@ export default function ProfilePage() {
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.05 }}
-        className="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-soft sm:rounded-3xl sm:p-6 lg:p-7"
+        className="rounded-2xl border border-[#E5E7EB]/80 bg-white p-4 shadow-soft sm:rounded-3xl sm:p-6 lg:p-7"
       >
         <div className="mb-5 flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-brew-50 text-brew-600">
@@ -409,7 +409,7 @@ export default function ProfilePage() {
           </div>
           <div>
             <h3 className="font-display text-lg font-bold text-espresso-950">Personal Information</h3>
-            <p className="text-xs text-stone-500">Update your account name and contact email address</p>
+            <p className="text-xs text-[#64748B]">Update your account name and contact email address</p>
           </div>
         </div>
 
@@ -423,7 +423,7 @@ export default function ProfilePage() {
                 Full Name
               </label>
               <div className="relative">
-                <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400">
+                <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8]">
                   <User size={15} />
                 </span>
                 <input
@@ -432,7 +432,7 @@ export default function ProfilePage() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Your full name"
-                  className="w-full rounded-xl border border-stone-200 bg-stone-50 py-2.5 pl-9 pr-4 text-sm text-stone-900 outline-none ring-brew-400 transition placeholder:text-stone-400 focus:border-brew-400 focus:ring-2 focus:bg-white"
+                  className="w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAF9] py-2.5 pl-9 pr-4 text-sm text-[#111827] outline-none ring-brew-400 transition placeholder:text-[#94A3B8] focus:border-brew-400 focus:ring-2 focus:bg-white"
                 />
               </div>
             </div>
@@ -443,7 +443,7 @@ export default function ProfilePage() {
                 Email Address
               </label>
               <div className="relative">
-                <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400">
+                <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#94A3B8]">
                   <Mail size={15} />
                 </span>
                 <input
@@ -452,7 +452,7 @@ export default function ProfilePage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full rounded-xl border border-stone-200 bg-stone-50 py-2.5 pl-9 pr-4 text-sm text-stone-900 outline-none ring-brew-400 transition placeholder:text-stone-400 focus:border-brew-400 focus:ring-2 focus:bg-white"
+                  className="w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAF9] py-2.5 pl-9 pr-4 text-sm text-[#111827] outline-none ring-brew-400 transition placeholder:text-[#94A3B8] focus:border-brew-400 focus:ring-2 focus:bg-white"
                 />
               </div>
             </div>
@@ -476,7 +476,7 @@ export default function ProfilePage() {
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
-        className="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-soft sm:rounded-3xl sm:p-6 lg:p-7"
+        className="rounded-2xl border border-[#E5E7EB]/80 bg-white p-4 shadow-soft sm:rounded-3xl sm:p-6 lg:p-7"
       >
         <div className="mb-5 flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-amber-50 text-amber-600">
@@ -484,7 +484,7 @@ export default function ProfilePage() {
           </div>
           <div>
             <h3 className="font-display text-lg font-bold text-espresso-950">Change Security Password</h3>
-            <p className="text-xs text-stone-500">Ensure your administrative console is safeguarded with a strong password</p>
+            <p className="text-xs text-[#64748B]">Ensure your administrative console is safeguarded with a strong password</p>
           </div>
         </div>
 
@@ -511,9 +511,9 @@ export default function ProfilePage() {
               {/* strength bar */}
               {pwStrength && (
                 <div>
-                  <div className="mb-1 flex items-center justify-between text-[11px] font-medium text-stone-500">
+                  <div className="mb-1 flex items-center justify-between text-[11px] font-medium text-[#64748B]">
                     <span>Password Strength</span>
-                    <span className="font-semibold text-stone-700">{pwStrength.label}</span>
+                    <span className="font-semibold text-[#334155]">{pwStrength.label}</span>
                   </div>
                   <div className="h-1.5 w-full overflow-hidden rounded-full bg-stone-200">
                     <div
@@ -552,7 +552,7 @@ export default function ProfilePage() {
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.15 }}
-        className="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-soft sm:rounded-3xl sm:p-6 lg:p-7"
+        className="rounded-2xl border border-[#E5E7EB]/80 bg-white p-4 shadow-soft sm:rounded-3xl sm:p-6 lg:p-7"
       >
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
@@ -561,7 +561,7 @@ export default function ProfilePage() {
             </div>
             <div>
               <h3 className="font-display text-lg font-bold text-espresso-950">Two-Factor Authentication (2FA)</h3>
-              <p className="text-xs text-stone-500">Protect your café revenue and staff data with Google Authenticator or Authy</p>
+              <p className="text-xs text-[#64748B]">Protect your café revenue and staff data with Google Authenticator or Authy</p>
             </div>
           </div>
           <span
@@ -570,7 +570,7 @@ export default function ProfilePage() {
                 ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
                 : twoFactorStatus === 'disabled'
                 ? 'bg-amber-50 text-amber-700 border-amber-200'
-                : 'bg-stone-100 text-stone-600 border-stone-200'
+                : 'bg-[#F1F5F3] text-[#64748B] border-[#E5E7EB]'
             }`}
           >
             <span
@@ -590,8 +590,8 @@ export default function ProfilePage() {
 
         {/* State A: Not Configured */}
         {twoFactorStatus === 'not_configured' && !twoFactorSetup && (
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-stone-50 border border-stone-200/80">
-            <p className="text-xs text-stone-600 max-w-lg">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-2xl bg-[#F8FAF9] border border-[#E5E7EB]/80">
+            <p className="text-xs text-[#64748B] max-w-lg">
               Add a second verification code during login. Recommended for Owner and Manager accounts to prevent unauthorized access to payouts and billing.
             </p>
             <button
@@ -607,25 +607,25 @@ export default function ProfilePage() {
 
         {/* Setup flow in progress */}
         {twoFactorSetup && twoFactorStatus === 'not_configured' && (
-          <div className="space-y-4 rounded-2xl bg-stone-50 border border-stone-200/80 p-5 animate-in fade-in duration-200">
-            <p className="text-xs text-stone-700 font-medium">
+          <div className="space-y-4 rounded-2xl bg-[#F8FAF9] border border-[#E5E7EB]/80 p-5 animate-in fade-in duration-200">
+            <p className="text-xs text-[#334155] font-medium">
               1. Scan this QR code in Google Authenticator or Authy, then enter the generated 6-digit verification code below:
             </p>
             <div className="flex flex-col sm:flex-row items-center gap-6">
               <img
                 src={twoFactorSetup.qrCode}
                 alt="Authenticator QR code"
-                className="h-44 w-44 rounded-2xl border border-stone-200 bg-white p-2 shadow-xs"
+                className="h-44 w-44 rounded-2xl border border-[#E5E7EB] bg-white p-2 shadow-xs"
               />
               <div className="space-y-3 flex-1 w-full">
                 <div>
-                  <span className="text-[11px] font-semibold text-stone-500 uppercase tracking-wider">Manual Secret Key:</span>
-                  <div className="mt-1 flex items-center justify-between gap-2 rounded-xl bg-white p-2.5 font-mono text-xs text-stone-800 border border-stone-200">
+                  <span className="text-[11px] font-semibold text-[#64748B] uppercase tracking-wider">Manual Secret Key:</span>
+                  <div className="mt-1 flex items-center justify-between gap-2 rounded-xl bg-white p-2.5 font-mono text-xs text-[#111827] border border-[#E5E7EB]">
                     <span className="break-all">{twoFactorSetup.secret}</span>
                     <button
                       type="button"
                       onClick={() => copySecretToClipboard(twoFactorSetup.secret)}
-                      className="shrink-0 p-1 rounded-md text-stone-400 hover:text-stone-700 hover:bg-stone-100 transition"
+                      className="shrink-0 p-1 rounded-md text-[#94A3B8] hover:text-[#334155] hover:bg-[#F1F5F3] transition"
                       title="Copy Secret"
                     >
                       {copiedSecret ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} />}
@@ -633,7 +633,7 @@ export default function ProfilePage() {
                   </div>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-stone-700 mb-1">
+                  <label className="block text-xs font-semibold text-[#334155] mb-1">
                     Enter 6-digit Code:
                   </label>
                   <input
@@ -642,7 +642,7 @@ export default function ProfilePage() {
                     value={twoFactorCode}
                     onChange={(e) => setTwoFactorCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                     placeholder="000000"
-                    className="w-full max-w-xs rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm font-mono tracking-widest focus:outline-none focus:border-brew-500"
+                    className="w-full max-w-xs rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-sm font-mono tracking-widest focus:outline-none focus:border-brew-500"
                     maxLength={6}
                   />
                 </div>
@@ -730,7 +730,7 @@ export default function ProfilePage() {
               <button
                 type="button"
                 onClick={() => openActionModal('remove')}
-                className="rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50 transition cursor-pointer shadow-2xs"
+                className="rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2 text-xs font-semibold text-[#334155] hover:bg-[#F8FAF9] transition cursor-pointer shadow-2xs"
               >
                 Remove Authenticator
               </button>
@@ -742,7 +742,7 @@ export default function ProfilePage() {
       {/* ── 2FA Action Confirmation Modal (Disable / Remove / Enable) ──────── */}
       {modalType && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="w-full max-w-md rounded-2xl border border-stone-200 bg-white p-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-md rounded-2xl border border-[#E5E7EB] bg-white p-6 shadow-2xl space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
                 <div
@@ -757,12 +757,12 @@ export default function ProfilePage() {
                   {modalType === 'remove' ? <Trash2 size={20} /> : modalType === 'disable' ? <AlertTriangle size={20} /> : <ShieldCheck size={20} />}
                 </div>
                 <div>
-                  <h3 className="font-display text-base sm:text-lg font-bold text-stone-900">
+                  <h3 className="font-display text-base sm:text-lg font-bold text-[#111827]">
                     {modalType === 'disable' && 'Disable Two-Factor Authentication'}
                     {modalType === 'remove' && 'Remove Authenticator'}
                     {modalType === 'enable' && 'Enable Two-Factor Authentication'}
                   </h3>
-                  <p className="text-xs text-stone-500 mt-0.5">
+                  <p className="text-xs text-[#64748B] mt-0.5">
                     {modalType === 'disable' && 'Enter your password and current 6-digit code to turn off 2FA.'}
                     {modalType === 'remove' && 'Detaches authenticator, wipes stored secret, and invalidates recovery codes.'}
                     {modalType === 'enable' && 'Enter your password and current 6-digit code to reactivate 2FA.'}
@@ -771,7 +771,7 @@ export default function ProfilePage() {
               </div>
               <button
                 onClick={closeActionModal}
-                className="p-1 rounded-md text-stone-400 hover:bg-stone-100 hover:text-stone-700 transition"
+                className="p-1 rounded-md text-[#94A3B8] hover:bg-[#F1F5F3] hover:text-[#334155] transition"
               >
                 <X size={18} />
               </button>
@@ -785,7 +785,7 @@ export default function ProfilePage() {
 
             <form onSubmit={handleModalSubmit} className="space-y-3.5 pt-1">
               <div>
-                <label className="block text-xs font-semibold text-stone-700 mb-1">
+                <label className="block text-xs font-semibold text-[#334155] mb-1">
                   Account Password:
                 </label>
                 <input
@@ -793,14 +793,14 @@ export default function ProfilePage() {
                   value={modalPassword}
                   onChange={(e) => setModalPassword(e.target.value)}
                   placeholder="Enter your current password"
-                  className="w-full rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2 text-sm text-stone-900 outline-none focus:border-brew-500 focus:bg-white"
+                  className="w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAF9] px-3.5 py-2 text-sm text-[#111827] outline-none focus:border-brew-500 focus:bg-white"
                   autoFocus
                 />
               </div>
 
               {(modalType === 'disable' || modalType === 'enable' || modalType === 'remove') && (
                 <div>
-                  <label className="block text-xs font-semibold text-stone-700 mb-1">
+                  <label className="block text-xs font-semibold text-[#334155] mb-1">
                     6-digit Authenticator Code:
                   </label>
                   <input
@@ -810,17 +810,17 @@ export default function ProfilePage() {
                     value={modalCode}
                     onChange={(e) => setModalCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
                     placeholder="000000"
-                    className="w-full rounded-xl border border-stone-200 bg-stone-50 px-3.5 py-2 text-sm font-mono tracking-widest text-center text-stone-900 outline-none focus:border-brew-500 focus:bg-white"
+                    className="w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAF9] px-3.5 py-2 text-sm font-mono tracking-widest text-center text-[#111827] outline-none focus:border-brew-500 focus:bg-white"
                   />
                 </div>
               )}
 
-              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-stone-100">
+              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[#F1F5F9]">
                 <button
                   type="button"
                   onClick={closeActionModal}
                   disabled={modalBusy}
-                  className="rounded-xl border border-stone-200 px-4 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50 transition cursor-pointer"
+                  className="rounded-xl border border-[#E5E7EB] px-4 py-2 text-xs font-semibold text-[#334155] hover:bg-[#F8FAF9] transition cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -832,7 +832,7 @@ export default function ProfilePage() {
                       ? 'bg-red-600 hover:bg-red-700'
                       : modalType === 'disable'
                       ? 'bg-amber-600 hover:bg-amber-700'
-                      : 'bg-[#0F3D2E] hover:bg-[#15503d]'
+                      : 'bg-[#047857] hover:bg-[#065F46]'
                   }`}
                 >
                   {modalBusy
@@ -852,32 +852,32 @@ export default function ProfilePage() {
       {/* ── Recovery Codes Modal (After Initial Setup) ─────────────── */}
       {recoveryCodes && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs animate-in fade-in duration-150">
-          <div className="w-full max-w-md rounded-2xl border border-stone-200 bg-white p-6 shadow-2xl space-y-4">
+          <div className="w-full max-w-md rounded-2xl border border-[#E5E7EB] bg-white p-6 shadow-2xl space-y-4">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
                   <KeyRound size={20} />
                 </div>
                 <div>
-                  <h3 className="font-display text-base sm:text-lg font-bold text-stone-900">
+                  <h3 className="font-display text-base sm:text-lg font-bold text-[#111827]">
                     Save Your Recovery Codes
                   </h3>
-                  <p className="text-xs text-stone-500 mt-0.5">
+                  <p className="text-xs text-[#64748B] mt-0.5">
                     Store these emergency backup codes in a safe place. Each code can be used once if you lose access to your authenticator app.
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setRecoveryCodes(null)}
-                className="p-1 rounded-md text-stone-400 hover:bg-stone-100 hover:text-stone-700 transition"
+                className="p-1 rounded-md text-[#94A3B8] hover:bg-[#F1F5F3] hover:text-[#334155] transition"
               >
                 <X size={18} />
               </button>
             </div>
 
-            <div className="grid grid-cols-2 gap-2 p-3 rounded-xl bg-stone-50 border border-stone-200">
+            <div className="grid grid-cols-2 gap-2 p-3 rounded-xl bg-[#F8FAF9] border border-[#E5E7EB]">
               {recoveryCodes.map((c, i) => (
-                <div key={i} className="font-mono text-xs font-bold text-stone-800 bg-white p-2 rounded-lg border border-stone-200/80 text-center select-all">
+                <div key={i} className="font-mono text-xs font-bold text-[#111827] bg-white p-2 rounded-lg border border-[#E5E7EB]/80 text-center select-all">
                   {c}
                 </div>
               ))}
@@ -887,7 +887,7 @@ export default function ProfilePage() {
               <button
                 type="button"
                 onClick={() => copyRecoveryCodes(recoveryCodes)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 px-3.5 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50 transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5E7EB] px-3.5 py-2 text-xs font-semibold text-[#334155] hover:bg-[#F8FAF9] transition cursor-pointer"
               >
                 {copiedRecovery ? <Check size={14} className="text-emerald-600" /> : <Copy size={14} />}
                 <span>{copiedRecovery ? 'Copied!' : 'Copy Codes'}</span>
@@ -909,7 +909,7 @@ export default function ProfilePage() {
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.2 }}
-        className="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-soft sm:rounded-3xl sm:p-6 lg:p-7"
+        className="rounded-2xl border border-[#E5E7EB]/80 bg-white p-4 shadow-soft sm:rounded-3xl sm:p-6 lg:p-7"
       >
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -918,7 +918,7 @@ export default function ProfilePage() {
             </div>
             <div>
               <h3 className="font-display text-lg font-bold text-espresso-950">Active Sessions & Devices</h3>
-              <p className="text-xs text-stone-500">Currently authenticated terminals, cashier tablets, and web sessions</p>
+              <p className="text-xs text-[#64748B]">Currently authenticated terminals, cashier tablets, and web sessions</p>
             </div>
           </div>
 
@@ -934,18 +934,18 @@ export default function ProfilePage() {
           )}
         </div>
 
-        <div className="divide-y divide-stone-100 border border-stone-200/80 rounded-2xl overflow-hidden bg-white">
+        <div className="divide-y divide-[#F1F5F9] border border-[#E5E7EB]/80 rounded-2xl overflow-hidden bg-white">
           {sessions.map((sess) => {
             const IconComponent = sess.icon;
             return (
-              <div key={sess.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 hover:bg-stone-50/60 transition">
+              <div key={sess.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 hover:bg-[#F8FAF9] transition">
                 <div className="flex items-center gap-3.5">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-stone-100 text-stone-600">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F1F5F3] text-[#64748B]">
                     <IconComponent size={18} />
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold text-stone-900">{sess.device}</span>
+                      <span className="text-xs font-bold text-[#111827]">{sess.device}</span>
                       {sess.isCurrent && (
                         <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 border border-emerald-200">
                           <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -953,17 +953,17 @@ export default function ProfilePage() {
                         </span>
                       )}
                     </div>
-                    <div className="flex flex-wrap items-center gap-3 text-[11px] text-stone-500 mt-0.5">
+                    <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#64748B] mt-0.5">
                       <span>{sess.location}</span>
                       <span>•</span>
-                      <span className="font-mono text-stone-400">IP: {sess.ip}</span>
+                      <span className="font-mono text-[#94A3B8]">IP: {sess.ip}</span>
                     </div>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2 self-end sm:self-center">
-                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-stone-500">
-                    <Clock size={12} className="text-stone-400" />
+                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#64748B]">
+                    <Clock size={12} className="text-[#94A3B8]" />
                     {sess.lastActive}
                   </span>
                 </div>
@@ -978,7 +978,7 @@ export default function ProfilePage() {
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.25 }}
-        className="rounded-2xl border border-stone-200/80 bg-white p-4 shadow-soft sm:rounded-3xl sm:p-6 lg:p-7"
+        className="rounded-2xl border border-[#E5E7EB]/80 bg-white p-4 shadow-soft sm:rounded-3xl sm:p-6 lg:p-7"
       >
         <div className="mb-5 flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-violet-50 text-violet-600">
@@ -986,7 +986,7 @@ export default function ProfilePage() {
           </div>
           <div>
             <h3 className="font-display text-lg font-bold text-espresso-950">Tenant Metadata</h3>
-            <p className="text-xs text-stone-500">Read-only account and subscription identifier references</p>
+            <p className="text-xs text-[#64748B]">Read-only account and subscription identifier references</p>
           </div>
         </div>
 
@@ -997,8 +997,8 @@ export default function ProfilePage() {
             { label: 'Primary Contact Email', value: user?.email || '—' },
             { label: 'Platform Registration Date', value: memberSince },
           ].map(({ label, value }) => (
-            <div key={label} className="rounded-2xl bg-stone-50 p-4 border border-stone-200/60">
-              <dt className="text-[10px] font-bold uppercase tracking-wider text-stone-400">{label}</dt>
+            <div key={label} className="rounded-2xl bg-[#F8FAF9] p-4 border border-[#E5E7EB]/60">
+              <dt className="text-[10px] font-bold uppercase tracking-wider text-[#94A3B8]">{label}</dt>
               <dd className="mt-1 break-all text-xs font-semibold text-espresso-950 font-mono">{value}</dd>
             </div>
           ))}

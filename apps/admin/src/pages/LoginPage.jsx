@@ -21,7 +21,7 @@ import { CafeLogo } from '@cafe/shared';
 
 export default function LoginPage() {
   const tenant = useTenant();
-  const { login } = useAuth();
+  const { login, pendingCafeSelection, selectCafe, cancelCafeSelection } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -29,6 +29,7 @@ export default function LoginPage() {
   const [requiresTwoFactor, setRequiresTwoFactor] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [selectingCafeId, setSelectingCafeId] = useState('');
   const [error, setError] = useState('');
   const [rateLimitCountdown, setRateLimitCountdown] = useState(0);
   const [isWaking, setIsWaking] = useState(false);
@@ -37,7 +38,12 @@ export default function LoginPage() {
   // Wake up server silently on page mount
   useEffect(() => {
     wakeServer();
-  }, []);
+    if (typeof document !== 'undefined') {
+      document.title = tenant?.id && tenant?.name && tenant.name !== 'Café'
+        ? `${tenant.name} Admin · Sign In`
+        : 'Café Admin · Sign In';
+    }
+  }, [tenant?.id, tenant?.name]);
 
   // Active countdown timer when rate limited (429)
   useEffect(() => {
@@ -73,9 +79,12 @@ export default function LoginPage() {
     }, 4000);
 
     try {
-      await login(email, password, twoFactorCode);
+      const result = await login(email, password, twoFactorCode);
       clearTimeout(wakeTimer);
       setIsWaking(false);
+      if (result?.requiresCafeSelection) {
+        return;
+      }
       navigate('/dashboard', { replace: true });
     } catch (err) {
       clearTimeout(wakeTimer);
@@ -112,7 +121,7 @@ export default function LoginPage() {
   const isButtonDisabled = loading || rateLimitCountdown > 0;
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center px-4 py-10 sm:px-6 lg:px-8 bg-[#FAFAF7] font-body overflow-hidden">
+    <div className="relative min-h-screen flex items-center justify-center px-4 py-10 sm:px-6 lg:px-8 bg-[#F8FAF9] font-body overflow-hidden">
       {/* Top-Left Decorative Dark-Green Curves with Golden Accent Lines */}
       <svg
         aria-hidden="true"
@@ -123,11 +132,11 @@ export default function LoginPage() {
       >
         <path
           d="M0 0 H370 C325 78, 250 118, 178 168 C108 216, 78 292, 0 365 Z"
-          fill="#0B3D2E"
+          fill="#065F46"
         />
         <path
           d="M0 0 H285 C245 68, 182 104, 125 148 C68 192, 46 254, 0 305 Z"
-          fill="#064E3B"
+          fill="#047857"
           opacity="0.92"
         />
         <path
@@ -156,11 +165,11 @@ export default function LoginPage() {
       >
         <path
           d="M420 420 H50 C95 342, 170 302, 242 252 C312 204, 342 128, 420 55 Z"
-          fill="#0B3D2E"
+          fill="#065F46"
         />
         <path
           d="M420 420 H135 C175 352, 238 316, 295 272 C352 228, 374 166, 420 115 Z"
-          fill="#064E3B"
+          fill="#047857"
           opacity="0.92"
         />
         <path
@@ -189,7 +198,7 @@ export default function LoginPage() {
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.3, ease: 'easeOut' }}
-        className="relative z-10 w-full max-w-[440px] rounded-3xl border border-[#064E3B]/10 bg-[#FFFFFF] p-7 sm:p-10 shadow-[0_24px_60px_-18px_rgba(6,78,59,0.14),0_4px_20px_-6px_rgba(23,43,39,0.06)]"
+        className="relative z-10 w-full max-w-[440px] rounded-3xl border border-[#047857]/10 bg-[#FFFFFF] p-7 sm:p-10 shadow-[0_24px_60px_-18px_rgba(6,78,59,0.14),0_4px_20px_-6px_rgba(23,43,39,0.06)]"
       >
         {/* Subtle top gold hairline accent */}
         <div
@@ -203,23 +212,86 @@ export default function LoginPage() {
             <CafeLogo tenant={tenant} size={56} roundedClass="rounded-2xl" />
           </div>
 
-          <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-[#064E3B]/15 bg-[#064E3B]/[0.06] px-3.5 py-1 text-[11px] font-semibold tracking-wide text-[#064E3B]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#064E3B]" />
+          <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-[#047857]/15 bg-[#047857]/[0.06] px-3.5 py-1 text-[11px] font-semibold tracking-wide text-[#047857]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#047857]" />
             <span>Café Operations Console</span>
           </div>
 
-          <h1 className="font-display text-2xl sm:text-[28px] font-bold tracking-tight text-[#172B27]">
-            {tenant.name || 'Café'} Admin
+          <h1 className="font-display text-2xl sm:text-[28px] font-bold tracking-tight text-[#111827]">
+            {pendingCafeSelection
+              ? 'Select Your Café'
+              : tenant?.id && tenant?.name && tenant.name !== 'Café'
+              ? `${tenant.name} Admin`
+              : 'Café Admin'}
           </h1>
-          <p className="mt-1.5 text-xs sm:text-[13px] leading-relaxed text-[#718096]">
-            Sign in to manage orders, kitchen flow, and live sales
+          <p className="mt-1.5 text-xs sm:text-[13px] leading-relaxed text-[#64748B]">
+            {pendingCafeSelection
+              ? 'Choose which authorized café workspace to open'
+              : 'Sign in to manage orders, kitchen flow, and live sales'}
           </p>
         </div>
 
+        {pendingCafeSelection ? (
+          <div className="space-y-3">
+            {pendingCafeSelection.cafes.map((cafe) => (
+              <button
+                key={cafe.id}
+                type="button"
+                disabled={Boolean(selectingCafeId)}
+                onClick={async () => {
+                  setSelectingCafeId(cafe.id);
+                  setError('');
+                  try {
+                    await selectCafe(cafe.id);
+                    navigate('/dashboard', { replace: true });
+                  } catch (err) {
+                    setError(err.message || 'Unable to open selected café.');
+                  } finally {
+                    setSelectingCafeId('');
+                  }
+                }}
+                className="flex w-full items-center justify-between gap-3 rounded-2xl border border-[#047857]/15 bg-[#F8FAF9] p-4 text-left transition hover:border-[#047857] hover:bg-emerald-50/50 cursor-pointer disabled:opacity-60"
+              >
+                <div className="min-w-0">
+                  <div className="truncate font-display text-base font-bold text-[#111827]">
+                    {cafe.name}
+                  </div>
+                  <div className="text-xs font-medium text-[#64748B]">
+                    Role: {cafe.role}
+                  </div>
+                </div>
+                {selectingCafeId === cafe.id ? (
+                  <Loader2 size={18} className="animate-spin text-[#047857] shrink-0" />
+                ) : (
+                  <ArrowRight size={18} className="text-[#047857] shrink-0" />
+                )}
+              </button>
+            ))}
+
+            {error && (
+              <div role="alert" className="rounded-xl border border-rose-200 bg-rose-50/90 p-3 text-xs font-medium text-rose-900">
+                {error}
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={() => {
+                cancelCafeSelection();
+                setError('');
+              }}
+              className="mt-2 w-full rounded-xl border border-slate-200 py-2.5 text-xs font-semibold text-[#64748B] hover:bg-slate-50 cursor-pointer"
+            >
+              Use a different account
+            </button>
+          </div>
+        ) : (
+        <>
+
         {/* Slow connection / cold start waking notice */}
         {isWaking && loading && (
-          <div className="mb-5 flex items-center gap-3 rounded-xl border border-[#064E3B]/20 bg-[#064E3B]/[0.05] p-3.5 text-xs text-[#172B27]">
-            <Loader2 size={17} className="animate-spin shrink-0 text-[#064E3B]" />
+          <div className="mb-5 flex items-center gap-3 rounded-xl border border-[#047857]/20 bg-[#047857]/[0.05] p-3.5 text-xs text-[#111827]">
+            <Loader2 size={17} className="animate-spin shrink-0 text-[#047857]" />
             <span className="font-medium leading-relaxed">
               Waking up the server, this can take up to a minute on first load…
             </span>
@@ -232,11 +304,11 @@ export default function LoginPage() {
             <label htmlFor="admin-login-email" className="sr-only">
               Email Address
             </label>
-            <div className="relative flex items-center border-b border-slate-300/90 transition-colors duration-200 focus-within:border-[#064E3B]">
+            <div className="relative flex items-center border-b border-slate-300/90 transition-colors duration-200 focus-within:border-[#047857]">
               <Mail
                 size={17}
                 strokeWidth={1.8}
-                className="shrink-0 text-[#718096] transition-colors duration-200 group-focus-within:text-[#064E3B]"
+                className="shrink-0 text-[#64748B] transition-colors duration-200 group-focus-within:text-[#047857]"
               />
               <input
                 id="admin-login-email"
@@ -246,12 +318,12 @@ export default function LoginPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 autoComplete="email"
                 disabled={loading || rateLimitCountdown > 0}
-                className="admin-login-input w-full border-0 bg-transparent py-3 pl-3 pr-2 text-sm text-[#172B27] placeholder:text-[#718096]/80 focus:outline-none focus:ring-0 disabled:cursor-not-allowed disabled:opacity-60"
+                className="admin-login-input w-full border-0 bg-transparent py-3 pl-3 pr-2 text-sm text-[#111827] placeholder:text-[#64748B]/80 focus:outline-none focus:ring-0 disabled:cursor-not-allowed disabled:opacity-60"
                 placeholder="Email Address"
               />
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute -bottom-px left-0 h-[2px] w-full origin-center scale-x-0 bg-[#064E3B] transition-transform duration-200 group-focus-within:scale-x-100"
+                className="pointer-events-none absolute -bottom-px left-0 h-[2px] w-full origin-center scale-x-0 bg-[#047857] transition-transform duration-200 group-focus-within:scale-x-100"
               />
             </div>
           </div>
@@ -261,11 +333,11 @@ export default function LoginPage() {
             <label htmlFor="admin-login-password" className="sr-only">
               Password
             </label>
-            <div className="relative flex items-center border-b border-slate-300/90 transition-colors duration-200 focus-within:border-[#064E3B]">
+            <div className="relative flex items-center border-b border-slate-300/90 transition-colors duration-200 focus-within:border-[#047857]">
               <Lock
                 size={17}
                 strokeWidth={1.8}
-                className="shrink-0 text-[#718096] transition-colors duration-200 group-focus-within:text-[#064E3B]"
+                className="shrink-0 text-[#64748B] transition-colors duration-200 group-focus-within:text-[#047857]"
               />
               <input
                 id="admin-login-password"
@@ -275,20 +347,20 @@ export default function LoginPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 autoComplete="current-password"
                 disabled={loading || rateLimitCountdown > 0}
-                className="admin-login-input w-full border-0 bg-transparent py-3 pl-3 pr-9 text-sm text-[#172B27] placeholder:text-[#718096]/80 focus:outline-none focus:ring-0 disabled:cursor-not-allowed disabled:opacity-60"
+                className="admin-login-input w-full border-0 bg-transparent py-3 pl-3 pr-9 text-sm text-[#111827] placeholder:text-[#64748B]/80 focus:outline-none focus:ring-0 disabled:cursor-not-allowed disabled:opacity-60"
                 placeholder="Password"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-0 top-1/2 -translate-y-1/2 p-1.5 text-[#718096] hover:text-[#064E3B] focus-visible:outline-none focus-visible:text-[#064E3B] transition-colors"
+                className="absolute right-0 top-1/2 -translate-y-1/2 p-1.5 text-[#64748B] hover:text-[#047857] focus-visible:outline-none focus-visible:text-[#047857] transition-colors"
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
                 {showPassword ? <EyeOff size={17} strokeWidth={1.8} /> : <Eye size={17} strokeWidth={1.8} />}
               </button>
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute -bottom-px left-0 h-[2px] w-full origin-center scale-x-0 bg-[#064E3B] transition-transform duration-200 group-focus-within:scale-x-100"
+                className="pointer-events-none absolute -bottom-px left-0 h-[2px] w-full origin-center scale-x-0 bg-[#047857] transition-transform duration-200 group-focus-within:scale-x-100"
               />
             </div>
           </div>
@@ -299,11 +371,11 @@ export default function LoginPage() {
               <label htmlFor="two-factor-code" className="sr-only">
                 Two-Factor Code
               </label>
-              <div className="relative flex items-center border-b border-slate-300/90 transition-colors duration-200 focus-within:border-[#064E3B]">
+              <div className="relative flex items-center border-b border-slate-300/90 transition-colors duration-200 focus-within:border-[#047857]">
                 <ShieldCheck
                   size={17}
                   strokeWidth={1.8}
-                  className="shrink-0 text-[#718096] transition-colors duration-200 group-focus-within:text-[#064E3B]"
+                  className="shrink-0 text-[#64748B] transition-colors duration-200 group-focus-within:text-[#047857]"
                 />
                 <input
                   id="two-factor-code"
@@ -312,12 +384,12 @@ export default function LoginPage() {
                   value={twoFactorCode}
                   onChange={(event) => setTwoFactorCode(event.target.value.replace(/\D/g, '').slice(0, 6))}
                   disabled={loading || rateLimitCountdown > 0}
-                  className="admin-login-input w-full border-0 bg-transparent py-3 pl-3 pr-2 font-mono text-sm tracking-[0.35em] text-[#172B27] placeholder:font-sans placeholder:tracking-normal placeholder:text-[#718096]/80 focus:outline-none focus:ring-0 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="admin-login-input w-full border-0 bg-transparent py-3 pl-3 pr-2 font-mono text-sm tracking-[0.35em] text-[#111827] placeholder:font-sans placeholder:tracking-normal placeholder:text-[#64748B]/80 focus:outline-none focus:ring-0 disabled:cursor-not-allowed disabled:opacity-60"
                   placeholder="Two-Factor Code (6 digits)"
                 />
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute -bottom-px left-0 h-[2px] w-full origin-center scale-x-0 bg-[#064E3B] transition-transform duration-200 group-focus-within:scale-x-100"
+                  className="pointer-events-none absolute -bottom-px left-0 h-[2px] w-full origin-center scale-x-0 bg-[#047857] transition-transform duration-200 group-focus-within:scale-x-100"
                 />
               </div>
             </div>
@@ -352,7 +424,7 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={(e) => handleSubmit(e)}
-                  className="mt-1 inline-flex items-center justify-center gap-1.5 self-start rounded-lg bg-[#064E3B] hover:bg-[#0B3D2E] px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs transition cursor-pointer"
+                  className="mt-1 inline-flex items-center justify-center gap-1.5 self-start rounded-lg bg-[#047857] hover:bg-[#065F46] px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs transition cursor-pointer"
                 >
                   <RotateCw size={13} />
                   <span>Retry</span>
@@ -366,7 +438,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={isButtonDisabled}
-              className="group flex w-full items-center justify-center gap-2 rounded-xl bg-[#064E3B] hover:bg-[#0B3D2E] px-5 py-3.5 text-xs sm:text-[13px] font-bold uppercase tracking-wider text-white shadow-[0_8px_20px_-6px_rgba(6,78,59,0.4)] hover:-translate-y-0.5 hover:shadow-[0_14px_26px_-8px_rgba(6,78,59,0.5)] active:translate-y-0 transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:translate-y-0"
+              className="group flex w-full items-center justify-center gap-2 rounded-xl bg-[#047857] hover:bg-[#065F46] px-5 py-3.5 text-xs sm:text-[13px] font-bold uppercase tracking-wider text-white shadow-[0_8px_20px_-6px_rgba(6,78,59,0.4)] hover:-translate-y-0.5 hover:shadow-[0_14px_26px_-8px_rgba(6,78,59,0.5)] active:translate-y-0 transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:translate-y-0"
             >
               {loading ? (
                 <>
@@ -395,23 +467,23 @@ export default function LoginPage() {
 
           {/* Footer Links */}
           <div className="pt-2 text-center space-y-3.5">
-            <div className="text-xs text-[#718096] font-normal">
+            <div className="text-xs text-[#64748B] font-normal">
               Opening a new café?{' '}
               <Link
                 to="/signup"
-                className="font-semibold text-[#064E3B] hover:text-[#0B3D2E] hover:underline underline-offset-4 transition-colors"
+                className="font-semibold text-[#047857] hover:text-[#065F46] hover:underline underline-offset-4 transition-colors"
               >
                 Start 14-day free trial
               </Link>
             </div>
 
-            <div className="pt-3.5 border-t border-slate-100 flex flex-wrap items-center justify-center gap-1.5 text-xs text-[#718096] font-normal">
+            <div className="pt-3.5 border-t border-slate-100 flex flex-wrap items-center justify-center gap-1.5 text-xs text-[#64748B] font-normal">
               <span>Looking for customer ordering?</span>
               <a
                 href={env.customerUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-semibold text-[#064E3B] hover:text-[#0B3D2E] hover:underline underline-offset-4 transition-colors"
+                className="inline-flex items-center gap-1 font-semibold text-[#047857] hover:text-[#065F46] hover:underline underline-offset-4 transition-colors"
               >
                 <span>Live Menu</span>
                 <ArrowRight size={12} />
@@ -419,6 +491,8 @@ export default function LoginPage() {
             </div>
           </div>
         </form>
+        </>
+        )}
       </motion.div>
     </div>
   );

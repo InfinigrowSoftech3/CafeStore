@@ -13,9 +13,9 @@ const TYPE_META = {
   new: {
     label: 'New Order',
     icon: BellRing,
-    wrapClass: 'border-[#86EFAC] bg-[#ECFDF5]/60',
-    iconClass: 'bg-[#064E35] text-white',
-    badgeClass: 'bg-[#DCFCE7] text-[#064E35]',
+    wrapClass: 'border-[var(--color-primary-border,#86EFAC)] bg-[var(--color-primary-soft,#ECFDF5)]/70',
+    iconClass: 'bg-[var(--color-primary,#047857)] text-[var(--color-primary-foreground,#FFFFFF)]',
+    badgeClass: 'bg-[var(--color-primary-soft,#DCFCE7)] text-[var(--color-primary,#047857)]',
   },
   delayed: {
     label: 'Delayed Alert',
@@ -60,7 +60,7 @@ export default function NotificationsView({
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="font-display text-2xl font-extrabold tracking-tight text-[#102A20]">
+          <h2 className="font-display text-2xl font-extrabold tracking-tight text-[#111827]">
             Kitchen Notifications
           </h2>
           <p className="mt-1 text-xs font-medium text-[#64748B] sm:text-sm">
@@ -72,7 +72,7 @@ export default function NotificationsView({
           <button
             type="button"
             onClick={onMarkAllRead}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#064E35] px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-[#087443] cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-xl bg-[var(--color-primary,#047857)] px-4 py-2 text-xs font-bold text-[var(--color-primary-foreground,#FFFFFF)] shadow-xs transition hover:bg-[var(--color-primary-hover,#065F46)] cursor-pointer"
           >
             <CheckCheck size={14} />
             Mark All Read ({unreadCount})
@@ -81,7 +81,7 @@ export default function NotificationsView({
       </div>
 
       {/* Category Filter Tabs */}
-      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[#DCE8DF] bg-white p-2 shadow-xs">
+      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[var(--color-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)] p-2 shadow-xs">
         {[
           { id: 'all', label: 'All Alerts' },
           { id: 'new', label: 'New Orders' },
@@ -95,8 +95,8 @@ export default function NotificationsView({
             onClick={() => setFilterType(tab.id)}
             className={`rounded-xl px-3.5 py-1.5 text-xs font-bold transition cursor-pointer ${
               filterType === tab.id
-                ? 'bg-[#064E35] text-white'
-                : 'text-[#64748B] hover:bg-[#F4F8F5] hover:text-[#064E35]'
+                ? 'bg-[var(--color-primary,#047857)] text-[var(--color-primary-foreground,#FFFFFF)]'
+                : 'text-[var(--color-text-secondary,#64748B)] hover:bg-[var(--color-background,#F8FAF9)] hover:text-[var(--color-primary,#047857)]'
             }`}
           >
             {tab.label}
@@ -106,11 +106,11 @@ export default function NotificationsView({
 
       {/* Notification List */}
       {filtered.length === 0 ? (
-        <div className="rounded-3xl border border-[#DCE8DF] bg-white px-6 py-16 text-center shadow-xs">
-          <p className="font-display text-base font-bold text-[#102A20]">
+        <div className="rounded-3xl border border-[var(--color-border,#E5E7EB)] bg-[var(--color-card,#FFFFFF)] px-6 py-16 text-center shadow-xs">
+          <p className="font-display text-base font-bold text-[var(--color-text-primary,#111827)]">
             No kitchen alerts in this category
           </p>
-          <p className="mt-1 text-xs text-[#64748B]">
+          <p className="mt-1 text-xs text-[var(--color-text-secondary,#64748B)]">
             Incoming tickets, delays, cancellations, and preparation notes will appear here automatically.
           </p>
         </div>
@@ -129,7 +129,7 @@ export default function NotificationsView({
                 onClick={() => onMarkRead?.(notif.id)}
                 className={`flex flex-col gap-3 rounded-2xl border p-4 transition sm:flex-row sm:items-center sm:justify-between ${
                   meta.wrapClass
-                } ${!notif.read ? 'ring-1 ring-[#087443]/30' : 'opacity-85'}`}
+                } ${!notif.read ? 'ring-1 ring-[var(--color-primary,#047857)]/40' : 'opacity-85'}`}
               >
                 <div className="flex items-start gap-3 min-w-0">
                   <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${meta.iconClass}`}>
@@ -140,17 +140,17 @@ export default function NotificationsView({
                       <span className={`rounded-md px-2 py-0.5 text-[10px] font-extrabold uppercase ${meta.badgeClass}`}>
                         {meta.label}
                       </span>
-                      <span className="text-[11px] font-mono text-[#64748B]">
+                      <span className="text-[11px] font-mono text-[var(--color-text-secondary,#64748B)]">
                         {formatOrderTime(notif.createdAt)}
                       </span>
                       {!notif.read && (
                         <span className="h-2 w-2 rounded-full bg-[#16A34A]" title="Unread" />
                       )}
                     </div>
-                    <h3 className="mt-1 text-sm font-bold text-[#102A20]">
+                    <h3 className="mt-1 text-sm font-bold text-[var(--color-text-primary,#111827)]">
                       {notif.title}
                     </h3>
-                    <p className="mt-0.5 text-xs text-[#475569]">
+                    <p className="mt-0.5 text-xs text-[var(--color-text-secondary,#475569)]">
                       {notif.message}
                     </p>
                   </div>
@@ -164,7 +164,7 @@ export default function NotificationsView({
                       onMarkRead?.(notif.id);
                       onInspectOrder?.(linkedOrder);
                     }}
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[#DCE8DF] bg-white px-3.5 py-2 text-xs font-bold text-[#064E35] transition hover:border-[#087443]/40 hover:bg-[#DCFCE7]/40 cursor-pointer"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[var(--color-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)] px-3.5 py-2 text-xs font-bold text-[var(--color-primary,#047857)] transition hover:border-[var(--color-primary,#047857)] hover:bg-[var(--color-primary-soft,#DCFCE7)] cursor-pointer"
                   >
                     <Eye size={14} />
                     Inspect Ticket

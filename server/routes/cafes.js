@@ -27,6 +27,7 @@ import { publicTenantSettings } from '../utils/tenantSecrets.js';
 import { bumpCacheVersion } from '../utils/cache.js';
 import { ensureMainBranch } from './branches.js';
 import { emitCafeBrandingUpdated } from '../services/socketServer.js';
+import { applyAppearanceSettings } from '../services/cafeSettingsService.js';
 import {
   ALLOWED_LOGO_EXTENSIONS,
   ALLOWED_LOGO_MIME_TYPES,
@@ -131,106 +132,15 @@ router.put('/current/branding', protect, canEditBranding, async (req, res, next)
     if (!req.tenantId) {
       return sendApiError(res, 404, 'TENANT_NOT_FOUND', 'Café context not found.');
     }
-
-    const body = req.body || {};
-    const patch = {};
-
-    const rawName = body.cafeDisplayName !== undefined ? body.cafeDisplayName : body.cafeName;
-    if (rawName !== undefined) {
-      const trimmedName = String(rawName || '').trim();
-      if (!trimmedName || trimmedName.length > 100) {
-        return sendApiError(res, 400, 'VALIDATION_ERROR', 'Café name must be between 1 and 100 characters.');
-      }
-      patch.name = trimmedName;
-      patch['settings.cafeName'] = trimmedName;
-      patch['branding.cafeDisplayName'] = trimmedName;
-    }
-
-    if (body.tagline !== undefined) {
-      const cleanTagline = String(body.tagline || '').trim().slice(0, 200);
-      patch['settings.tagline'] = cleanTagline;
-      patch['branding.tagline'] = cleanTagline;
-    }
-
-    const rawLogo = body.logo !== undefined ? body.logo : body.logoUrl;
-    if (rawLogo !== undefined) {
-      const checkedLogo = validateTenantLogoAssetUrl(rawLogo, req.tenantId);
-      if (!checkedLogo.valid) {
-        return sendApiError(res, checkedLogo.status || 400, checkedLogo.code || 'VALIDATION_ERROR', checkedLogo.error);
-      }
-      patch['settings.logoUrl'] = checkedLogo.url;
-      patch['branding.logo'] = checkedLogo.url;
-      if (checkedLogo.url) {
-        patch['branding.logoConfig.type'] = 'custom';
-        patch['branding.logoConfig.imageUrl'] = checkedLogo.url;
-      }
-    }
-
-    if (body.theme !== undefined) {
-      if (!VALID_THEMES.includes(body.theme)) {
-        return sendApiError(res, 400, 'INVALID_THEME', `Theme must be one of: ${VALID_THEMES.join(', ')}`);
-      }
-      const palette = BACKEND_THEME_PALETTES[body.theme];
-      patch['branding.theme'] = body.theme;
-      patch['branding.primaryColor'] = palette.primaryColor;
-      patch['settings.primaryColor'] = palette.primaryColor;
-      patch['settings.accentColor'] = palette.accentColor;
-    } else if (body.primaryColor !== undefined) {
-      const hex = String(body.primaryColor || '').trim();
-      if (!/^#[0-9a-fA-F]{6}$/.test(hex)) {
-        return sendApiError(res, 400, 'VALIDATION_ERROR', 'Primary color must be a valid 6-digit hex code.');
-      }
-      patch['branding.primaryColor'] = hex;
-      patch['settings.primaryColor'] = hex;
-    }
-
-    if (body.appearance !== undefined) {
-      if (!VALID_APPEARANCES.includes(body.appearance)) {
-        return sendApiError(res, 400, 'INVALID_APPEARANCE', `Appearance must be one of: ${VALID_APPEARANCES.join(', ')}`);
-      }
-      patch['branding.appearance'] = body.appearance;
-    }
-
-    // Optional branch name update scoped strictly to the authenticated café
-    if (body.branchId && body.branchName !== undefined) {
-      if (!mongoose.isValidObjectId(body.branchId)) {
-        return sendApiError(res, 400, 'VALIDATION_ERROR', 'Invalid branch ID.');
-      }
-      const cleanBranchName = String(body.branchName || '').trim().slice(0, 100);
-      if (!cleanBranchName) {
-        return sendApiError(res, 400, 'VALIDATION_ERROR', 'Branch name cannot be empty.');
-      }
-      const updatedBranch = await runWithTenant(req.tenantId, async () =>
-        Branch.findOneAndUpdate(
-          { _id: body.branchId },
-          { $set: { name: cleanBranchName } },
-          { new: true }
-        ).lean()
-      );
-      if (!updatedBranch) {
-        return sendApiError(res, 404, 'BRANCH_NOT_FOUND', 'Branch not found for this café.');
-      }
-    }
-
-    const updatedTenant = Object.keys(patch).length > 0
-      ? await Tenant.findByIdAndUpdate(req.tenantId, { $set: patch }, { new: true, runValidators: true }).lean()
-      : await Tenant.findById(req.tenantId).lean();
-
-    if (!updatedTenant) {
-      return sendApiError(res, 404, 'TENANT_NOT_FOUND', 'Café not found.');
-    }
-
-    await bumpCacheVersion('cafe', 'global');
-    const serialized = publicTenantSettings(updatedTenant);
-    emitCafeBrandingUpdated(req.tenantId, serialized.branding);
-
-    return res.json({
-      success: true,
-      cafeId: serialized.id,
-      branding: serialized.branding,
-      tenant: serialized,
+    const result = await applyAppearanceSettings({
+      cafeId: req.tenantId,
+      payload: req.body || {},
     });
+    return res.json(result);
   } catch (error) {
+    if (error?.status) {
+      return sendApiError(res, error.status, error.code || 'VALIDATION_ERROR', error.message);
+    }
     next(error);
   }
 });
@@ -241,44 +151,23 @@ router.patch('/current/branding/theme', protect, canEditBranding, async (req, re
     if (!req.tenantId) {
       return sendApiError(res, 404, 'TENANT_NOT_FOUND', 'Café context not found.');
     }
-    const { theme, appearance } = req.body || {};
-    if (!VALID_THEMES.includes(theme)) {
+    const { theme, appearance, appearanceMode } = req.body || {};
+    if (!theme) {
       return sendApiError(res, 400, 'INVALID_THEME', `Theme must be one of: ${VALID_THEMES.join(', ')}`);
     }
-    if (appearance !== undefined && !VALID_APPEARANCES.includes(appearance)) {
-      return sendApiError(res, 400, 'INVALID_APPEARANCE', `Appearance must be one of: ${VALID_APPEARANCES.join(', ')}`);
-    }
-
-    const palette = BACKEND_THEME_PALETTES[theme];
-    const patch = {
-      'branding.theme': theme,
-      'branding.primaryColor': palette.primaryColor,
-      'settings.primaryColor': palette.primaryColor,
-      'settings.accentColor': palette.accentColor,
-      ...(appearance ? { 'branding.appearance': appearance } : {}),
-    };
-
-    const updatedTenant = await Tenant.findByIdAndUpdate(
-      req.tenantId,
-      { $set: patch },
-      { new: true, runValidators: true }
-    ).lean();
-
-    if (!updatedTenant) {
-      return sendApiError(res, 404, 'TENANT_NOT_FOUND', 'Café not found.');
-    }
-
-    await bumpCacheVersion('cafe', 'global');
-    const serialized = publicTenantSettings(updatedTenant);
-    emitCafeBrandingUpdated(req.tenantId, serialized.branding);
-
-    return res.json({
-      success: true,
-      cafeId: serialized.id,
-      branding: serialized.branding,
-      tenant: serialized,
+    const result = await applyAppearanceSettings({
+      cafeId: req.tenantId,
+      payload: {
+        theme,
+        ...(appearance !== undefined ? { appearance } : {}),
+        ...(appearanceMode !== undefined ? { appearanceMode } : {}),
+      },
     });
+    return res.json(result);
   } catch (error) {
+    if (error?.status) {
+      return sendApiError(res, error.status, error.code || 'VALIDATION_ERROR', error.message);
+    }
     next(error);
   }
 });

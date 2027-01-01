@@ -29,6 +29,7 @@ const VIEW_TITLES = {
 export default function KDSHeader({
   activeView,
   onSelectView,
+  tenantName = '',
   branchName,
   assignedStation,
   audioEnabled,
@@ -67,15 +68,15 @@ export default function KDSHeader({
     .toUpperCase();
 
   return (
-    <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-[#DCE8DF] bg-white px-4 shadow-xs sm:px-6">
-      {/* Left: Mobile Trigger + View Title + Station Context */}
+    <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-[var(--color-border,#E5E7EB)] bg-[var(--header-bg,#FFFFFF)] px-4 shadow-[0_1px_2px_rgba(17,24,39,0.03)] sm:px-6">
+      {/* Left: Mobile Trigger + View Title + LIVE Badge + Context */}
       <div className="flex items-center gap-3 min-w-0">
         {onOpenMobileMenu && (
           <button
             type="button"
             onClick={onOpenMobileMenu}
             aria-label="Open kitchen sidebar menu"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#DCE8DF] bg-white text-[#064E35] transition hover:bg-[#DCFCE7]/50 cursor-pointer lg:hidden"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--color-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)] text-[var(--sidebar-icon,#334155)] transition hover:bg-[var(--color-primary-soft)] hover:text-[var(--color-primary)] hover:border-[var(--color-primary-border)] cursor-pointer lg:hidden"
           >
             <Menu size={18} />
           </button>
@@ -83,31 +84,37 @@ export default function KDSHeader({
 
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <h1 className="font-display text-sm font-extrabold tracking-tight text-[#102A20] truncate sm:text-base">
-              {VIEW_TITLES[activeView] || 'Kitchen Display'}
+            <h1 className="font-display text-sm font-bold tracking-tight text-[var(--color-text-primary,#111827)] truncate sm:text-base">
+              {tenantName
+                ? `${tenantName} · ${VIEW_TITLES[activeView] || 'Kitchen Display'}`
+                : VIEW_TITLES[activeView] || 'Kitchen Display'}
             </h1>
             <span
-              className={`hidden sm:inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+              className={`hidden sm:inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
                 !isOnline
-                  ? 'border-red-200 bg-red-50 text-red-700'
+                  ? 'border-red-200 bg-red-50 text-[#DC2626]'
                   : sseConnected
-                  ? 'border-[#22C55E]/30 bg-[#DCFCE7] text-[#16A34A]'
+                  ? 'border-[var(--success-border,#86EFAC)] bg-[var(--success-bg,#DCFCE7)] text-[var(--success-text,#166534)]'
                   : 'border-amber-200 bg-amber-50 text-amber-800'
               }`}
             >
-              {isOnline ? <Wifi size={10} /> : <WifiOff size={10} />}
-              {!isOnline ? 'Offline' : sseConnected ? 'Live' : 'Syncing'}
+              {isOnline ? (
+                <Wifi size={10} className={sseConnected ? 'text-[#16A34A]' : 'text-amber-700'} />
+              ) : (
+                <WifiOff size={10} />
+              )}
+              {!isOnline ? 'Offline' : sseConnected ? 'LIVE' : 'Syncing'}
             </span>
           </div>
 
-          <div className="hidden md:flex items-center gap-3 text-[11px] font-medium text-[#64748B]">
+          <div className="hidden md:flex items-center gap-3 text-[11px] font-medium text-[var(--color-text-secondary,#64748B)]">
             <span className="inline-flex items-center gap-1 truncate">
-              <MapPin size={11} className="text-[#087443]" />
+              <MapPin size={11} className="text-[var(--color-primary)]" />
               {branchName || 'Main Branch'}
             </span>
-            <span className="text-[#CBD5E1]">•</span>
-            <span className="inline-flex items-center gap-1 truncate text-[#064E35] font-semibold">
-              <ChefHat size={11} className="text-[#087443]" />
+            <span className="text-[var(--color-border-strong,#CBD5E1)]">•</span>
+            <span className="inline-flex items-center gap-1 truncate text-[var(--color-primary)] font-semibold">
+              <ChefHat size={11} className="text-[var(--color-primary)]" />
               {stationLabel}
             </span>
           </div>
@@ -121,10 +128,10 @@ export default function KDSHeader({
           type="button"
           onClick={() => onSelectView('notifications')}
           aria-label="Open kitchen notifications"
-          className={`relative flex h-9 w-9 items-center justify-center rounded-xl border transition-all duration-200 cursor-pointer ${
+          className={`relative flex h-9 w-9 items-center justify-center rounded-xl border transition-colors duration-150 cursor-pointer ${
             activeView === 'notifications'
-              ? 'border-[#064E35] bg-[#064E35] text-white'
-              : 'border-[#DCE8DF] bg-white text-[#064E35] hover:border-[#087443]/40 hover:bg-[#DCFCE7]/40'
+              ? 'border-[var(--color-primary)] bg-[var(--color-primary)] text-[var(--color-primary-foreground,#FFFFFF)]'
+              : 'border-[var(--color-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)] text-[var(--sidebar-icon,#334155)] hover:border-[var(--color-primary-border)] hover:bg-[var(--color-primary-soft)] hover:text-[var(--color-primary)]'
           }`}
         >
           <Bell size={16} />
@@ -140,18 +147,18 @@ export default function KDSHeader({
           type="button"
           onClick={onToggleAudio}
           aria-label={audioEnabled ? 'Mute sound alerts' : 'Enable sound alerts'}
-          className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-all duration-200 cursor-pointer ${
+          className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition-colors duration-150 cursor-pointer ${
             audioEnabled
-              ? 'border-[#22C55E]/30 bg-[#DCFCE7] text-[#064E35] hover:bg-[#DCFCE7]/80'
-              : 'border-[#DCE8DF] bg-white text-[#64748B] hover:border-[#087443]/30 hover:text-[#102A20]'
+              ? 'border-[var(--color-primary-border)] bg-[var(--color-primary-soft)] text-[var(--color-primary)] hover:brightness-95'
+              : 'border-[var(--color-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)] text-[var(--color-text-secondary,#64748B)] hover:border-[var(--color-primary-border)] hover:bg-[var(--color-primary-soft)] hover:text-[var(--color-primary)]'
           }`}
         >
           {audioEnabled ? (
-            <Volume2 size={15} className="text-[#16A34A]" />
+            <Volume2 size={15} className="text-[var(--color-primary)]" />
           ) : (
-            <VolumeX size={15} />
+            <VolumeX size={15} className="text-[var(--color-text-secondary,#64748B)]" />
           )}
-          <span className="hidden sm:inline">{audioEnabled ? 'Sound On' : 'Muted'}</span>
+          <span className="hidden sm:inline">{audioEnabled ? 'Sound On' : 'Sound Off'}</span>
         </button>
 
         {/* Fullscreen Toggle */}
@@ -159,7 +166,7 @@ export default function KDSHeader({
           type="button"
           onClick={onToggleFullscreen}
           aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
-          className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#DCE8DF] bg-white px-2.5 text-xs font-semibold text-[#064E35] transition-all duration-200 hover:border-[#087443]/40 hover:bg-[#DCFCE7]/40 cursor-pointer"
+          className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--color-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)] px-2.5 text-xs font-semibold text-[var(--color-text-primary,#111827)] transition-colors duration-150 hover:border-[var(--color-primary-border)] hover:bg-[var(--color-primary-soft)] hover:text-[var(--color-primary)] cursor-pointer"
         >
           {isFullscreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
           <span className="hidden xl:inline">{isFullscreen ? 'Exit Full' : 'Fullscreen'}</span>
@@ -171,9 +178,9 @@ export default function KDSHeader({
           onClick={onRefresh}
           disabled={loading}
           aria-label="Refresh kitchen orders"
-          className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#DCE8DF] bg-white text-[#064E35] transition-all duration-200 hover:border-[#087443]/40 hover:bg-[#DCFCE7]/40 disabled:opacity-50 cursor-pointer"
+          className="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--color-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)] text-[var(--sidebar-icon,#334155)] transition-colors duration-150 hover:border-[var(--color-primary-border)] hover:bg-[var(--color-primary-soft)] hover:text-[var(--color-primary)] disabled:opacity-50 cursor-pointer"
         >
-          <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
+          <RefreshCw size={15} className={loading ? 'animate-spin text-[var(--color-primary)]' : ''} />
         </button>
 
         {/* User Profile Pill */}
@@ -181,27 +188,28 @@ export default function KDSHeader({
           <button
             type="button"
             onClick={() => setUserMenuOpen((prev) => !prev)}
-            className="flex h-9 items-center gap-2 rounded-xl border border-[#DCE8DF] bg-[#F4F8F5] pl-1.5 pr-2.5 text-xs font-semibold text-[#102A20] transition hover:border-[#087443]/40 hover:bg-[#DCFCE7]/40 cursor-pointer"
+            aria-label="Open kitchen user menu"
+            className="flex h-9 items-center gap-2 rounded-xl border border-[var(--color-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)] pl-1.5 pr-2.5 text-xs font-semibold text-[var(--color-text-primary,#111827)] transition-colors duration-150 hover:border-[var(--color-primary-border)] hover:bg-[var(--color-primary-soft)] cursor-pointer"
           >
-            <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#064E35] text-[10px] font-bold text-white">
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--color-primary)] text-[10px] font-bold text-[var(--color-primary-foreground,#FFFFFF)]">
               {initials}
             </span>
             <span className="hidden md:inline max-w-[110px] truncate">
               {user?.name || 'Kitchen Staff'}
             </span>
-            <ChevronDown size={13} className="text-[#64748B]" />
+            <ChevronDown size={13} className="text-[var(--color-text-secondary,#64748B)]" />
           </button>
 
           {userMenuOpen && (
-            <div className="absolute right-0 mt-2 w-60 rounded-2xl border border-[#DCE8DF] bg-white p-2 shadow-xl z-40">
-              <div className="border-b border-[#DCE8DF] px-3 py-2.5 mb-1">
-                <p className="text-xs font-bold text-[#102A20] truncate">
+            <div className="absolute right-0 mt-2 w-60 rounded-2xl border border-[var(--color-border,#E5E7EB)] bg-[var(--color-surface,#FFFFFF)] p-2 shadow-xl z-40">
+              <div className="border-b border-[var(--color-border,#E5E7EB)] px-3 py-2.5 mb-1">
+                <p className="text-xs font-bold text-[var(--color-text-primary,#111827)] truncate">
                   {user?.name || 'Kitchen Staff'}
                 </p>
-                <p className="text-[11px] font-medium text-[#64748B] truncate">
+                <p className="text-[11px] font-medium text-[var(--color-text-secondary,#64748B)] truncate">
                   {roleLabel} · {stationLabel}
                 </p>
-                <p className="mt-0.5 text-[10px] font-semibold text-[#087443] truncate">
+                <p className="mt-0.5 text-[10px] font-semibold text-[var(--color-primary)] truncate">
                   {branchName || 'Main Branch'}
                 </p>
               </div>
@@ -212,9 +220,9 @@ export default function KDSHeader({
                   setUserMenuOpen(false);
                   onSelectView('kds-settings');
                 }}
-                className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-[#102A20] transition hover:bg-[#F4F8F5] cursor-pointer"
+                className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-[var(--color-text-primary,#111827)] transition hover:bg-[var(--color-primary-soft)] hover:text-[var(--color-primary)] cursor-pointer"
               >
-                KDS Preferences & Terminal Info
+                KDS Preferences &amp; Terminal Info
               </button>
 
               <button
@@ -223,7 +231,7 @@ export default function KDSHeader({
                   setUserMenuOpen(false);
                   onLogout();
                 }}
-                className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-bold text-red-600 transition hover:bg-red-50 cursor-pointer"
+                className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-bold text-[#DC2626] transition hover:bg-red-50 cursor-pointer"
               >
                 <LogOut size={14} />
                 Sign Out
