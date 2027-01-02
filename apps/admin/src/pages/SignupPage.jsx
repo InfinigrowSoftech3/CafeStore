@@ -370,12 +370,11 @@ export default function SignupPage() {
         {/* Header */}
         <div className="mb-7 sm:mb-8 text-center">
           <div className="mx-auto mb-4 flex flex-col items-center">
-            <div className="h-14 w-14 overflow-hidden rounded-2xl border border-theme-accent/60 bg-gradient-to-br from-theme-primary to-theme-primary-hover shadow-[0_10px_24px_-8px_rgba(var(--theme-primary-rgb),0.45)]">
+            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-transparent">
               <BuiltInLogoSvg
                 templateId="classic-coffee-cup"
                 cafeName="CafeStore"
-                backgroundColor="var(--theme-primary-hover)"
-                symbolColor="var(--theme-primary-foreground)"
+                transparentBg
                 title="CafeStore logo"
               />
             </div>

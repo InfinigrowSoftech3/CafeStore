@@ -14,6 +14,7 @@ export function CafeThemeProvider({
   branding = null,
   cacheKey = 'default',
   userId = '',
+  persistCache = true,
   onRemoteThemeUpdate,
   children,
 }) {
@@ -26,23 +27,34 @@ export function CafeThemeProvider({
     return initial;
   });
 
+  const logoSignature = JSON.stringify({
+    logo: branding?.logo || '',
+    logoConfig: branding?.logoConfig || null,
+    logoSettings: branding?.logoSettings || null,
+    updatedAt: branding?.updatedAt || '',
+  });
+
   useEffect(() => {
     if (!branding) return;
     const resolvedTheme = resolveThemeId(branding.theme);
     const appearance = branding.appearance === 'dark' ? 'dark' : 'light';
     const presetPrimary = getThemeTokens(resolvedTheme, appearance).palette.primary;
+    const existingCached =
+      cacheKey && cacheKey !== 'default' ? readCachedBranding(cacheKey, userId) : null;
     const normalized = {
+      ...(existingCached || {}),
+      ...branding,
       theme: resolvedTheme,
       appearance,
       primaryColor: branding.primaryColor || presetPrimary,
       useCustomPrimary: branding.useCustomPrimary,
       cafeDisplayName: branding.cafeDisplayName || '',
-      logo: branding.logo || '',
-      tagline: branding.tagline || '',
+      logo: branding.logo !== undefined ? branding.logo : (existingCached?.logo || ''),
+      tagline: branding.tagline !== undefined ? branding.tagline : (existingCached?.tagline || ''),
     };
     setActiveBranding(normalized);
     applyThemeToDocument(normalized);
-    if (cacheKey && cacheKey !== 'default') {
+    if (persistCache && cacheKey && cacheKey !== 'default') {
       writeCachedBranding(cacheKey, normalized, userId);
     }
   }, [
@@ -53,8 +65,10 @@ export function CafeThemeProvider({
     branding?.cafeDisplayName,
     branding?.logo,
     branding?.tagline,
+    logoSignature,
     cacheKey,
     userId,
+    persistCache,
   ]);
 
   // BroadcastChannel multi-tab live synchronization scoped strictly by cafe cacheKey
@@ -68,8 +82,11 @@ export function CafeThemeProvider({
       channel.onmessage = (event) => {
         const msg = event?.data;
         if (!msg || String(msg.cafeKey) !== String(cacheKey) || !msg.branding) return;
-        setActiveBranding(msg.branding);
-        applyThemeToDocument(msg.branding);
+        setActiveBranding((prev) => {
+          const merged = { ...(prev || {}), ...msg.branding };
+          applyThemeToDocument(merged);
+          return merged;
+        });
         onRemoteThemeUpdate?.(msg.branding);
       };
     } catch {

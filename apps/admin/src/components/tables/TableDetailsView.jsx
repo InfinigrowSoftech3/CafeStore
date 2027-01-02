@@ -643,7 +643,7 @@ export default function TableDetailsView({
                               </div>
                               <div
                                 className={`mt-0.5 text-[11px] leading-snug ${
-                                  isSelected ? 'text-theme-primary-foreground/85' : 'text-theme-text-secondary'
+                                  isSelected ? 'text-theme-primary-foreground opacity-85' : 'text-theme-text-secondary'
                                 }`}
                               >
                                 {description}
@@ -835,7 +835,7 @@ export default function TableDetailsView({
                         />
                       ) : (
                         <div className="flex h-44 w-44 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-theme-border bg-theme-surface-elevated text-theme-text-secondary sm:h-48 sm:w-48">
-                          <QrCode size={48} className="text-theme-primary-text/50" />
+                          <QrCode size={48} className="text-theme-primary-text opacity-50" />
                           <span className="text-xs font-medium">QR Unavailable</span>
                         </div>
                       )}

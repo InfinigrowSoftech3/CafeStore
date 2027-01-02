@@ -93,6 +93,7 @@ router.get('/current/branding', protect, async (req, res, next) => {
       resolvedBranches = main ? [main.toObject ? main.toObject() : main] : [];
     }
 
+    res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
     const serialized = publicTenantSettings(tenant);
     return res.json({
       success: true,
@@ -262,6 +263,11 @@ router.put('/current/logo', protect, canEditBranding, async (req, res, next) => 
           existingNormalized.logoConfig.customization?.cafeName ??
           existingNormalized.cafeDisplayName
         ).trim().slice(0, 100) || existingNormalized.cafeDisplayName,
+        tagline: String(
+          rawLogoConfig.customization?.tagline ??
+          existingNormalized.logoConfig.customization?.tagline ??
+          ''
+        ).trim().slice(0, 80),
         initials: String(
           rawLogoConfig.customization?.initials ??
           deriveCafeInitials(
@@ -280,10 +286,19 @@ router.put('/current/logo', protect, canEditBranding, async (req, res, next) => 
           : existingNormalized.logoConfig.customization.textColor,
         typography: VALID_LOGO_TYPOGRAPHIES.includes(rawLogoConfig.customization?.typography)
           ? rawLogoConfig.customization.typography
-          : (existingNormalized.logoConfig.customization.typography || 'display'),
+          : (existingNormalized.logoConfig.customization.typography || 'serif'),
         customColors: rawLogoConfig.customization?.customColors !== undefined
           ? Boolean(rawLogoConfig.customization.customColors)
           : Boolean(existingNormalized.logoConfig.customization.customColors),
+        transparentBg: rawLogoConfig.customization?.transparentBg !== undefined
+          ? Boolean(rawLogoConfig.customization.transparentBg)
+          : Boolean(existingNormalized.logoConfig.customization.transparentBg ?? true),
+        letterSpacing: Number.isFinite(Number(rawLogoConfig.customization?.letterSpacing))
+          ? Math.min(16, Math.max(-2, Number(rawLogoConfig.customization.letterSpacing)))
+          : Number(existingNormalized.logoConfig.customization.letterSpacing ?? 2),
+        showBorder: rawLogoConfig.customization?.showBorder !== undefined
+          ? Boolean(rawLogoConfig.customization.showBorder)
+          : Boolean(existingNormalized.logoConfig.customization.showBorder),
       },
     };
 
@@ -370,6 +385,7 @@ router.put('/current/logo', protect, canEditBranding, async (req, res, next) => 
       });
     }
 
+    res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
     return res.json({
       success: true,
       cafeId: serialized.id,
@@ -440,6 +456,7 @@ router.post('/current/logo/restore-previous', protect, canEditBranding, async (r
     const serialized = publicTenantSettings(updatedTenant);
     emitCafeBrandingUpdated(req.tenantId, serialized.branding);
 
+    res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
     return res.json({
       success: true,
       cafeId: serialized.id,
@@ -478,12 +495,16 @@ router.delete('/current/logo', protect, canEditBranding, async (req, res, next) 
       templateId: 'classic-coffee-cup',
       customization: {
         cafeName: currentNormalized.cafeDisplayName,
+        tagline: '',
         initials: deriveCafeInitials(currentNormalized.cafeDisplayName),
-        backgroundColor: resolvedBgColor,
-        symbolColor: '#FFFFFF',
-        textColor: '#FFFFFF',
-        typography: 'display',
+        backgroundColor: '#FFFFFF',
+        symbolColor: '#C89B3C',
+        textColor: resolvedBgColor,
+        typography: 'serif',
         customColors: false,
+        transparentBg: true,
+        letterSpacing: 2,
+        showBorder: false,
       },
     };
 
@@ -519,6 +540,7 @@ router.delete('/current/logo', protect, canEditBranding, async (req, res, next) 
       });
     }
 
+    res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
     return res.json({
       success: true,
       cafeId: serialized.id,

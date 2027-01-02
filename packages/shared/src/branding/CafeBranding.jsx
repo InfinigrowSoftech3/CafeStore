@@ -38,14 +38,23 @@ export function CafeLogo({
   const effectiveConfig = logoConfig || tenant?.branding?.logoConfig || null;
   const effectiveSettings = logoSettings || tenant?.branding?.logoSettings || null;
 
-  const resolvedUrl =
+  const rawResolvedUrl =
     effectiveConfig?.type === 'builtin'
       ? ''
       : (effectiveConfig?.imageUrl || logoUrl || tenant?.branding?.logo || tenant?.logoUrl || '');
 
+  const versionStamp = tenant?.branding?.updatedAt || '';
+  const resolvedUrl =
+    rawResolvedUrl &&
+    versionStamp &&
+    rawResolvedUrl.startsWith('/uploads/') &&
+    !rawResolvedUrl.includes('?')
+      ? `${rawResolvedUrl}?v=${encodeURIComponent(String(versionStamp))}`
+      : rawResolvedUrl;
+
   useEffect(() => {
     setImgFailed(false);
-  }, [resolvedUrl]);
+  }, [resolvedUrl, effectiveConfig?.type, effectiveConfig?.templateId]);
 
   const themeId = tenant?.branding?.theme || tenant?.theme || 'emerald';
   const themeVariant = variantOverride || effectiveSettings?.variant || tenant?.branding?.appearance || tenant?.appearance || 'light';
@@ -74,15 +83,19 @@ export function CafeLogo({
 
   const customization = effectiveConfig?.customization || {};
   const customColorsEnabled = Boolean(customization.customColors);
+  const transparentBg = customization.transparentBg !== undefined ? Boolean(customization.transparentBg) : true;
   const svgBg = customColorsEnabled && customization.backgroundColor
     ? customization.backgroundColor
-    : palette.primary;
+    : '#FFFFFF';
   const svgSymbol = customColorsEnabled && customization.symbolColor
     ? customization.symbolColor
-    : '#FFFFFF';
+    : '#C89B3C';
   const svgText = customColorsEnabled && customization.textColor
     ? customization.textColor
-    : '#FFFFFF';
+    : palette.primary;
+  const effectiveTagline = customization.tagline ?? tenant?.branding?.tagline ?? '';
+  const effectiveSpacing = Number.isFinite(Number(customization.letterSpacing)) ? Number(customization.letterSpacing) : 2;
+  const effectiveBorder = Boolean(customization.showBorder);
 
   const wordmarkTypo = LOGO_TYPOGRAPHY_OPTIONS.find((t) => t.id === customization.typography) || LOGO_TYPOGRAPHY_OPTIONS[0];
 
@@ -95,6 +108,8 @@ export function CafeLogo({
   const emblem = hasCustomImage ? (
     <div
       style={badgeStyle}
+      data-logo-type="custom"
+      data-logo-template=""
       className={`shrink-0 overflow-hidden flex items-center justify-center border border-white/15 bg-transparent shadow-xs ${badgeShapeClass} ${!showWordmark ? className : ''}`}
     >
       <img
@@ -111,17 +126,25 @@ export function CafeLogo({
   ) : (
     <div
       style={{ width: size, height: size }}
-      className={`shrink-0 overflow-hidden flex items-center justify-center shadow-xs ${badgeShapeClass} ${!showWordmark ? className : ''}`}
+      data-logo-type="builtin"
+      data-logo-template={effectiveConfig?.templateId || 'classic-coffee-cup'}
+      className={`shrink-0 overflow-hidden flex items-center justify-center bg-transparent ${badgeShapeClass} ${!showWordmark ? className : ''}`}
     >
       <BuiltInLogoSvg
         templateId={effectiveConfig?.templateId || 'classic-coffee-cup'}
         cafeName={customization.cafeName || effectiveName}
+        tagline={effectiveTagline}
         initials={customization.initials || deriveCafeInitials(effectiveName)}
         backgroundColor={svgBg}
         symbolColor={svgSymbol}
         textColor={svgText}
-        typography={customization.typography || 'display'}
+        typography={customization.typography || 'serif'}
         shape={shape}
+        transparentBg={transparentBg}
+        showBorder={effectiveBorder}
+        letterSpacing={effectiveSpacing}
+        zoom={zoom}
+        variant="mark"
       />
     </div>
   );

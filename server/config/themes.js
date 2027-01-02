@@ -204,20 +204,29 @@ export const normalizeLogoConfig = (tenant = {}, themePalette = BACKEND_THEME_PA
     ? (String(rawConfig.format || resolvedImageUrl.split('.').pop()?.split('?')[0] || '').toLowerCase().slice(0, 16))
     : '';
 
+  const rawLetterSpacing = Number(rawCustom.letterSpacing);
+  const letterSpacing = Number.isFinite(rawLetterSpacing)
+    ? Math.min(16, Math.max(-2, rawLetterSpacing))
+    : 2;
+
   const customization = {
     cafeName: resolvedDisplayName,
+    tagline: String(rawCustom.tagline ?? '').trim().slice(0, 80),
     initials: resolvedInitials,
     backgroundColor: customColors && HEX_COLOR_RE.test(rawCustom.backgroundColor || '')
       ? rawCustom.backgroundColor
-      : themePalette.primaryColor,
+      : (HEX_COLOR_RE.test(rawCustom.backgroundColor || '') ? rawCustom.backgroundColor : '#FFFFFF'),
     symbolColor: customColors && HEX_COLOR_RE.test(rawCustom.symbolColor || '')
       ? rawCustom.symbolColor
-      : '#FFFFFF',
+      : (HEX_COLOR_RE.test(rawCustom.symbolColor || '') ? rawCustom.symbolColor : '#C89B3C'),
     textColor: customColors && HEX_COLOR_RE.test(rawCustom.textColor || '')
       ? rawCustom.textColor
-      : '#FFFFFF',
-    typography: VALID_LOGO_TYPOGRAPHIES.includes(rawCustom.typography) ? rawCustom.typography : 'display',
+      : (HEX_COLOR_RE.test(rawCustom.textColor || '') ? rawCustom.textColor : themePalette.primaryColor),
+    typography: VALID_LOGO_TYPOGRAPHIES.includes(rawCustom.typography) ? rawCustom.typography : 'serif',
     customColors,
+    transparentBg: rawCustom.transparentBg !== undefined ? Boolean(rawCustom.transparentBg) : true,
+    letterSpacing,
+    showBorder: rawCustom.showBorder !== undefined ? Boolean(rawCustom.showBorder) : false,
   };
 
   return {
@@ -310,5 +319,6 @@ export const normalizeCafeBranding = (tenant = {}) => {
     secondaryColor,
     backgroundColor,
     accentColor: tenant?.settings?.accentColor || palette.accentColor,
+    updatedAt: tenant?.updatedAt ? new Date(tenant.updatedAt).toISOString() : undefined,
   };
 };

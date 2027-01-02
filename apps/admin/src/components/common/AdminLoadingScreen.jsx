@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { BarChart3, Check, Loader2, Settings, Users } from 'lucide-react';
+import { AlertCircle, BarChart3, Check, LogOut, RefreshCw, Settings, Users } from 'lucide-react';
 import { CafeLogo } from '@cafe/shared';
 
 const DEFAULT_STAGE_META = [
@@ -15,25 +15,72 @@ const STAGE_ICON_MAP = {
   'store-settings': Settings,
 };
 
+const DEFAULT_LOGO_SRC = '/logo.png';
+const DEFAULT_BG_SRC = '/images/cafe-loading-bg.jpg';
+
+const SHAPE_CLASSES = {
+  circular: 'rounded-full',
+  square: 'rounded-2xl',
+  original: 'rounded-xl',
+  horizontal: 'rounded-xl',
+};
+
 /**
- * Clean White & Emerald Green loading screen for Café Admin.
+ * Resolves the tenant's uploaded logo URL when available and distinct from the built-in template.
+ * Always falls back cleanly to the premium transparent coffee logo (/logo.png).
+ */
+function resolveTenantCustomLogo(tenant, logoUrl) {
+  const logoConfig = tenant?.branding?.logoConfig;
+  if (logoConfig?.type === 'builtin') return '';
+
+  const candidate = String(
+    (logoConfig?.type === 'custom' ? logoConfig.imageUrl : '') ||
+      logoUrl ||
+      tenant?.branding?.logo ||
+      tenant?.logoUrl ||
+      ''
+  ).trim();
+
+  if (!candidate || candidate === DEFAULT_LOGO_SRC) return '';
+  return candidate;
+}
+
+/**
+ * Premium Café Admin full-screen loading experience.
+ * Clean white glass card over a softly blurred, naturally lit café interior.
  */
 export default function AdminLoadingScreen({
   progress = null,
   stages = null,
   tenant = null,
   logoUrl = '',
-  brandName = 'CAFÉ ADMIN',
   heading = 'Loading Back Office...',
   subtitle = 'Synchronizing analytics, staff permissions, and store settings',
+  error = '',
+  onRetry = null,
+  onSignOut = null,
 }) {
   const prefersReducedMotion = useReducedMotion();
-  const [resolvedLogo, setResolvedLogo] = useState(logoUrl || '');
-  const hasDynamicLogo = Boolean(
-    tenant?.branding?.logoConfig?.type === 'custom'
-      ? tenant.branding.logoConfig.imageUrl
-      : tenant?.branding?.logoConfig?.templateId
-  );
+  const customLogoCandidate = resolveTenantCustomLogo(tenant, logoUrl);
+  const [customLogoFailed, setCustomLogoFailed] = useState(false);
+
+  useEffect(() => {
+    setCustomLogoFailed(false);
+  }, [customLogoCandidate]);
+
+  const useCustomLogo = Boolean(customLogoCandidate) && !customLogoFailed;
+  const activeLogoSrc = useCustomLogo ? customLogoCandidate : DEFAULT_LOGO_SRC;
+  const tenantLogoConfig = tenant?.branding?.logoConfig || null;
+  const useDynamicBuiltInLogo =
+    !useCustomLogo &&
+    Boolean(tenant?.id) &&
+    tenantLogoConfig?.type === 'builtin' &&
+    Boolean(tenantLogoConfig?.templateId);
+  const logoSettings = tenant?.branding?.logoSettings || {};
+  const logoShape = SHAPE_CLASSES[logoSettings.shape] || SHAPE_CLASSES.original;
+  const zoom = Number(logoSettings.zoom || 1);
+  const offsetX = Number(logoSettings.offsetX || 0);
+  const offsetY = Number(logoSettings.offsetY || 0);
 
   const resolvedStages = DEFAULT_STAGE_META.map((meta, index) => {
     const incoming = Array.isArray(stages) ? stages[index] : null;
@@ -46,101 +93,141 @@ export default function AdminLoadingScreen({
     };
   });
 
-  const hasNumericProgress = typeof progress === 'number' && Number.isFinite(progress);
-  const clampedProgress = hasNumericProgress ? Math.max(0, Math.min(100, Math.round(progress))) : null;
+  const hasError = Boolean(error) || resolvedStages.some((s) => s.status === 'failed');
+  const hasNumericProgress =
+    typeof progress === 'number' && Number.isFinite(progress) && progress > 0;
+  const clampedProgress = hasNumericProgress
+    ? Math.max(0, Math.min(100, Math.round(progress)))
+    : null;
+  const allCompleted = resolvedStages.every((s) => s.status === 'completed');
 
-  const activeStage =
-    resolvedStages.find((stage) => stage.status === 'current') ||
-    resolvedStages[resolvedStages.length - 1];
+  const statusLeftLabel = hasError ? 'Initialization paused' : 'Initializing workspace...';
+  const statusRightLabel = hasError
+    ? 'Action required'
+    : allCompleted && clampedProgress === 100
+    ? 'Ready'
+    : 'Syncing...';
 
   return (
     <main
       role="status"
-      aria-live="polite"
-      aria-busy="true"
-      aria-label={`${brandName} — ${heading}`}
-      className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-theme-background px-4 py-8 text-theme-text-primary font-body sm:px-6"
+      aria-live={hasError ? 'assertive' : 'polite'}
+      aria-busy={!hasError}
+      aria-label={heading}
+      className="admin-loading-screen relative flex min-h-[100dvh] w-full items-center justify-center overflow-x-hidden overflow-y-auto px-4 py-6 sm:px-6 sm:py-10"
     >
-      {/* Subtle Ambient Theme Wash */}
+      {/* Full-screen realistic café interior background with soft DOF blur and bright white veil */}
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
         <div
-          className="absolute -top-24 left-1/2 h-[360px] w-[540px] -translate-x-1/2 rounded-full blur-3xl opacity-50"
+          className={`admin-loading-bg-image absolute -inset-4 bg-cover bg-center bg-no-repeat ${
+            prefersReducedMotion ? '' : 'admin-loading-bg-drift'
+          }`}
           style={{
-            background: 'radial-gradient(circle, var(--theme-primary-subtle) 0%, transparent 72%)',
+            backgroundImage: `url('${DEFAULT_BG_SRC}')`,
           }}
         />
+        <div className="admin-loading-bg-overlay absolute inset-0" />
       </div>
 
-      {/* Central Clean Card */}
+      {/* Centered white glass-style loading card */}
       <motion.section
-        initial={prefersReducedMotion ? false : { opacity: 0, y: 12, scale: 0.99 }}
+        initial={prefersReducedMotion ? false : { opacity: 0, y: 18, scale: 0.99 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: prefersReducedMotion ? 0 : 0.35, ease: [0.22, 1, 0.36, 1] }}
-        className="relative z-10 w-full max-w-[490px] rounded-[24px] border border-theme-border bg-theme-card px-5 py-7 sm:px-9 sm:py-10"
-        style={{ boxShadow: '0 20px 50px -15px var(--theme-focus-ring)' }}
+        transition={{
+          duration: prefersReducedMotion ? 0 : 0.45,
+          ease: [0.22, 1, 0.36, 1],
+        }}
+        className="admin-loading-card relative z-10 w-full max-w-[750px] rounded-[28px] px-5 py-8 text-center sm:px-10 sm:py-11 md:px-14 md:py-12"
       >
-        <div
-          aria-hidden="true"
-          className="mx-auto mb-6 h-[3px] w-14 rounded-full"
-          style={{ background: 'linear-gradient(90deg, var(--theme-primary), var(--theme-primary-hover))' }}
-        />
-
-        {/* Branding Header */}
-        <div className="flex flex-col items-center text-center">
-          <div className="relative mb-5">
-            <div className="relative flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl border border-theme-primary-border bg-theme-primary-subtle p-2 shadow-xs sm:h-[72px] sm:w-[72px]">
-              {hasDynamicLogo ? (
-                <CafeLogo
-                  tenant={tenant}
-                  logoUrl={logoUrl}
-                  name={brandName}
-                  size={52}
-                />
-              ) : resolvedLogo ? (
-                <img
-                  src={resolvedLogo}
-                  alt="Café Logo"
-                  onError={() => {
-                    setResolvedLogo('');
-                  }}
-                  className="h-full w-full object-contain"
-                />
-              ) : (
-                <Loader2 size={26} className="animate-spin text-theme-primary-text" />
-              )}
+        {/* Single premium coffee logo (replaceable via tenant logo settings) */}
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.94, y: 6 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{
+            duration: prefersReducedMotion ? 0 : 0.45,
+            delay: prefersReducedMotion ? 0 : 0.05,
+            ease: [0.22, 1, 0.36, 1],
+          }}
+          className="mx-auto mb-4 flex items-center justify-center sm:mb-5"
+        >
+          {useCustomLogo ? (
+            <div
+              className={`flex h-24 w-24 items-center justify-center overflow-hidden bg-transparent sm:h-28 sm:w-28 md:h-32 md:w-32 ${logoShape}`}
+            >
+              <img
+                src={activeLogoSrc}
+                alt={tenant?.name ? `${tenant.name} logo` : 'Café logo'}
+                style={{
+                  transform: `translate(${offsetX}%, ${offsetY}%) scale(${zoom})`,
+                  transformOrigin: 'center center',
+                }}
+                onError={() => setCustomLogoFailed(true)}
+                className="h-full w-full object-contain"
+              />
             </div>
-          </div>
+          ) : useDynamicBuiltInLogo ? (
+            <div className="flex h-24 w-24 items-center justify-center bg-transparent sm:h-28 sm:w-28 md:h-32 md:w-32">
+              <CafeLogo
+                tenant={tenant}
+                logoUrl={logoUrl}
+                name={tenant?.name || 'Café'}
+                size={112}
+                roundedClass={logoShape}
+              />
+            </div>
+          ) : (
+            <img
+              src={DEFAULT_LOGO_SRC}
+              alt="Café logo"
+              className="admin-loading-logo h-24 w-auto max-w-[140px] object-contain sm:h-28 sm:max-w-[164px] md:h-32 md:max-w-[180px]"
+            />
+          )}
+        </motion.div>
 
-          <motion.h1
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: prefersReducedMotion ? 0 : 0.3, delay: prefersReducedMotion ? 0 : 0.06 }}
-            className="font-display text-2xl font-bold tracking-tight text-theme-text-primary sm:text-[26px]"
-          >
-            {heading}
-          </motion.h1>
+        {/* Loading Heading */}
+        <motion.h1
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{
+            duration: prefersReducedMotion ? 0 : 0.4,
+            delay: prefersReducedMotion ? 0 : 0.1,
+            ease: [0.22, 1, 0.36, 1],
+          }}
+          className="admin-loading-heading font-display text-[28px] font-bold leading-[1.15] tracking-[-0.025em] sm:text-[38px] md:text-[46px]"
+        >
+          {heading}
+        </motion.h1>
 
-          <motion.p
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: prefersReducedMotion ? 0 : 0.3, delay: prefersReducedMotion ? 0 : 0.1 }}
-            className="mt-2 max-w-[340px] text-xs leading-relaxed text-theme-text-secondary sm:text-[13px]"
-          >
-            {subtitle}
-          </motion.p>
-        </div>
+        {/* Loading Description */}
+        <motion.p
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{
+            duration: prefersReducedMotion ? 0 : 0.4,
+            delay: prefersReducedMotion ? 0 : 0.16,
+            ease: [0.22, 1, 0.36, 1],
+          }}
+          className="admin-loading-subtitle mx-auto mt-3 max-w-[600px] text-balance text-[14px] leading-[1.55] sm:mt-4 sm:text-[17px] md:text-[19px]"
+        >
+          {subtitle}
+        </motion.p>
 
-        {/* Progress Bar */}
-        <div className="mt-7">
-          <div className="mb-2 flex items-center justify-between gap-3 text-xs">
-            <span className="font-medium text-theme-text-secondary">
-              {activeStage ? `Syncing ${activeStage.label}...` : 'Initializing workspace...'}
+        {/* Progress Section */}
+        <div className="mx-auto mt-8 w-full max-w-[600px] sm:mt-10">
+          <div className="mb-2.5 flex items-center justify-between gap-3 text-[13px] sm:text-[15px]">
+            <span
+              className={`font-medium ${
+                hasError ? 'admin-loading-error-text' : 'admin-loading-label-left'
+              }`}
+            >
+              {statusLeftLabel}
             </span>
             <span
-              className="tabular-nums font-semibold tracking-wide text-theme-primary-text"
-              aria-label={hasNumericProgress ? `${clampedProgress} percent complete` : 'Synchronizing'}
+              className={`shrink-0 font-semibold tabular-nums ${
+                hasError ? 'admin-loading-error-text' : 'admin-loading-label-right'
+              }`}
             >
-              {hasNumericProgress ? `${clampedProgress}%` : 'Syncing'}
+              {statusRightLabel}
             </span>
           </div>
 
@@ -150,109 +237,109 @@ export default function AdminLoadingScreen({
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={hasNumericProgress ? clampedProgress : undefined}
-            className="relative h-2.5 w-full overflow-hidden rounded-full border border-theme-border bg-theme-surface-muted p-[1px]"
+            className="admin-loading-track relative h-3.5 w-full overflow-hidden rounded-full sm:h-4"
           >
             {hasNumericProgress ? (
-              <>
-                {clampedProgress === 0 && (
-                  <div
-                    aria-hidden="true"
-                    className="admin-bar-indeterminate h-full w-1/4 rounded-full opacity-60 bg-theme-primary"
-                  />
+              <div
+                className={`relative flex h-full items-center justify-end overflow-hidden rounded-full transition-[width] duration-500 ease-out ${
+                  hasError ? 'admin-loading-fill-error' : 'admin-loading-fill'
+                }`}
+                style={{ width: `${clampedProgress}%` }}
+              >
+                {clampedProgress >= 18 && (
+                  <span className="pr-2 text-[10px] font-bold leading-none text-white tabular-nums sm:text-[11px]">
+                    {clampedProgress}%
+                  </span>
                 )}
-                {clampedProgress > 0 && (
-                  <div
-                    className="relative h-full overflow-hidden rounded-full transition-[width] duration-500 ease-out"
-                    style={{
-                      width: `${clampedProgress}%`,
-                      background: 'linear-gradient(90deg, var(--theme-primary) 0%, var(--theme-secondary) 100%)',
-                    }}
-                  />
-                )}
-              </>
+              </div>
+            ) : hasError ? (
+              <div className="admin-loading-fill-error h-full w-full rounded-full opacity-35" />
             ) : (
               <div
                 aria-hidden="true"
-                className="admin-bar-indeterminate h-full w-2/5 rounded-full"
-                style={{
-                  background: 'linear-gradient(90deg, var(--theme-primary) 0%, var(--theme-secondary) 100%)',
-                }}
+                className="admin-loading-fill admin-bar-indeterminate h-full w-2/5 rounded-full"
               />
             )}
           </div>
         </div>
 
-        {/* Stages */}
+        {/* Loading Stages */}
         <div
           aria-label="Initialization stages"
-          className="mt-7 rounded-2xl border border-theme-border bg-theme-background px-3 py-4 sm:px-5"
+          className="admin-loading-stages mx-auto mt-7 w-full max-w-[600px] rounded-[20px] px-3 py-5 sm:mt-8 sm:px-7 sm:py-6"
         >
           <div className="flex items-start justify-between">
             {resolvedStages.map((stage, index) => {
               const isCompleted = stage.status === 'completed';
               const isCurrent = stage.status === 'current';
-              const isPending = !isCompleted && !isCurrent;
+              const isFailed = stage.status === 'failed';
+              const isPending = !isCompleted && !isCurrent && !isFailed;
               const StageIcon = stage.Icon;
               const showConnectorAfter = index < resolvedStages.length - 1;
+
+              const connectorStateClass = isCompleted
+                ? 'w-full admin-loading-connector-done'
+                : isFailed
+                ? 'w-1/2 admin-loading-connector-failed'
+                : isCurrent
+                ? 'w-1/2 admin-loading-connector-active'
+                : 'w-0';
+
+              const statusWord = isCompleted
+                ? 'completed'
+                : isFailed
+                ? 'failed'
+                : isCurrent
+                ? 'in progress'
+                : 'pending';
 
               return (
                 <div
                   key={stage.id}
-                  className={`flex items-start ${showConnectorAfter ? 'flex-1' : 'shrink-0'}`}
+                  className={`flex min-w-0 items-start ${showConnectorAfter ? 'flex-1' : 'shrink-0'}`}
                 >
                   <div
-                    aria-label={`${stage.label}: ${
-                      isCompleted ? 'completed' : isCurrent ? 'in progress' : 'pending'
-                    }`}
-                    className={`flex flex-col items-center text-center transition-opacity duration-300 ${
-                      isPending ? 'opacity-50' : 'opacity-100'
-                    }`}
+                    aria-label={`${stage.label}: ${statusWord}`}
+                    className="flex min-w-[66px] flex-col items-center text-center sm:min-w-[88px]"
                   >
-                    <div className="relative flex h-10 w-10 items-center justify-center sm:h-11 sm:w-11">
-                      {isCurrent && (
-                        <span
-                          aria-hidden="true"
-                          className="absolute inset-0 rounded-full border-2 border-theme-primary-border border-t-theme-primary animate-spin"
-                        />
+                    <div
+                      className={`relative flex h-11 w-11 items-center justify-center rounded-full border-2 transition-all duration-300 sm:h-[52px] sm:w-[52px] ${
+                        isCompleted
+                          ? 'admin-stage-circle-done'
+                          : isFailed
+                          ? 'admin-stage-circle-failed'
+                          : isCurrent
+                          ? `admin-stage-circle-active ${
+                              prefersReducedMotion ? '' : 'admin-stage-glow'
+                            }`
+                          : 'admin-stage-circle-pending'
+                      }`}
+                    >
+                      {isFailed ? (
+                        <AlertCircle size={20} strokeWidth={2} />
+                      ) : (
+                        <StageIcon size={20} strokeWidth={1.9} />
                       )}
-
-                      <div
-                        className={`flex h-9 w-9 items-center justify-center rounded-full border transition-all duration-300 sm:h-10 sm:w-10 ${
-                          isCompleted
-                            ? 'border-theme-primary-border bg-theme-primary-subtle text-theme-primary-text'
-                            : isCurrent
-                            ? 'border-theme-primary bg-theme-primary text-theme-primary-foreground'
-                            : 'border-theme-border bg-theme-surface text-theme-text-secondary'
-                        }`}
-                      >
-                        <StageIcon size={16} strokeWidth={2} />
-                      </div>
 
                       {isCompleted && (
                         <span
                           aria-hidden="true"
-                          className="absolute -bottom-0.5 -right-0.5 flex h-4.5 w-4.5 items-center justify-center rounded-full border border-theme-surface bg-theme-primary text-theme-primary-foreground shadow-xs"
+                          className="admin-stage-check-badge absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full border-2 border-white text-white shadow-sm"
                         >
-                          <Check size={10} strokeWidth={3} />
-                        </span>
-                      )}
-                      {isCurrent && (
-                        <span
-                          aria-hidden="true"
-                          className="absolute -bottom-0.5 -right-0.5 flex h-4.5 w-4.5 items-center justify-center rounded-full border border-theme-surface bg-theme-primary-subtle text-theme-primary-text shadow-xs"
-                        >
-                          <Loader2 size={10} strokeWidth={2.5} className="animate-spin" />
+                          <Check size={11} strokeWidth={3} />
                         </span>
                       )}
                     </div>
 
                     <span
-                      className={`mt-2 max-w-[64px] text-[11px] font-semibold leading-tight transition-colors duration-300 sm:max-w-none sm:text-xs ${
-                        isCompleted
-                          ? 'text-theme-primary-text'
-                          : isCurrent
-                          ? 'text-theme-text-primary'
-                          : 'text-theme-text-secondary'
+                      className={`mt-2.5 text-[11px] leading-tight transition-colors duration-300 sm:mt-3 sm:text-[14px] ${
+                        isCompleted || isCurrent
+                          ? 'font-semibold admin-stage-label-active'
+                          : isFailed
+                          ? 'font-semibold admin-loading-error-text'
+                          : isPending
+                          ? 'font-medium admin-stage-label-pending'
+                          : 'font-medium admin-stage-label-pending'
                       }`}
                     >
                       {stage.label}
@@ -260,16 +347,10 @@ export default function AdminLoadingScreen({
                   </div>
 
                   {showConnectorAfter && (
-                    <div className="mx-1.5 mt-5 flex-1 sm:mx-2.5" aria-hidden="true">
-                      <div className="h-[2px] w-full overflow-hidden rounded-full bg-theme-border">
+                    <div className="mx-1.5 mt-[21px] flex-1 sm:mx-3 sm:mt-[25px]" aria-hidden="true">
+                      <div className="admin-loading-connector-track h-[2.5px] w-full overflow-hidden rounded-full">
                         <div
-                          className={`h-full rounded-full transition-all duration-500 ease-out ${
-                            isCompleted
-                              ? 'w-full bg-theme-primary'
-                              : isCurrent
-                              ? 'w-1/2 bg-theme-secondary'
-                              : 'w-0'
-                          }`}
+                          className={`h-full rounded-full transition-all duration-500 ease-out ${connectorStateClass}`}
                         />
                       </div>
                     </div>
@@ -279,6 +360,37 @@ export default function AdminLoadingScreen({
             })}
           </div>
         </div>
+
+        {/* Error / Timeout Recovery State */}
+        {hasError && (
+          <div className="mx-auto mt-6 flex w-full max-w-[600px] flex-col items-center gap-3 rounded-2xl border border-red-200/80 bg-red-50/85 px-4 py-4 text-center sm:px-5">
+            <p className="text-xs font-medium leading-relaxed text-red-800 sm:text-sm">
+              {error || 'We could not finish loading your workspace. Please try again.'}
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-2.5">
+              {typeof onRetry === 'function' && (
+                <button
+                  type="button"
+                  onClick={onRetry}
+                  className="admin-loading-retry-btn inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold text-white transition hover:brightness-105 focus-visible:outline-none sm:text-sm"
+                >
+                  <RefreshCw size={15} />
+                  Retry
+                </button>
+              )}
+              {typeof onSignOut === 'function' && (
+                <button
+                  type="button"
+                  onClick={onSignOut}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline-none sm:text-sm"
+                >
+                  <LogOut size={14} />
+                  Sign Out
+                </button>
+              )}
+            </div>
+          </div>
+        )}
       </motion.section>
     </main>
   );

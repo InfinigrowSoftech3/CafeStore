@@ -35,16 +35,20 @@ const fallback = {
       templateId: 'classic-coffee-cup',
       customization: {
         cafeName: 'Café',
+        tagline: '',
         initials: 'C',
-        backgroundColor: '#075B43',
-        symbolColor: '#FFFFFF',
-        textColor: '#FFFFFF',
-        typography: 'display',
+        backgroundColor: '#FFFFFF',
+        symbolColor: '#C89B3C',
+        textColor: '#1E2923',
+        typography: 'serif',
         customColors: false,
+        transparentBg: true,
+        letterSpacing: 2,
+        showBorder: false,
       },
     },
     logoSettings: {
-      shape: 'square',
+      shape: 'original',
       variant: 'light',
       backgroundColor: '#FFFFFF',
       symbolColor: '#075B43',
@@ -91,9 +95,17 @@ export function TenantProvider({ children }) {
     syncTenantTheme(previewBranding || savedBrandingRef.current || fallback.branding);
   }, [location.pathname, previewBranding]);
   const [tenantError, setTenantError] = useState(null);
+  const [tenantFetchError, setTenantFetchError] = useState('');
   const [tenantLoading, setTenantLoading] = useState(false);
+  const [tenantRetryCount, setTenantRetryCount] = useState(0);
   const savedBrandingRef = useRef(fallback.branding);
   const isPreviewingRef = useRef(false);
+
+  const retryTenant = useCallback(() => {
+    setTenantFetchError('');
+    setTenantError(null);
+    setTenantRetryCount((c) => c + 1);
+  }, []);
 
   const commitTenantBranding = useCallback((nextTenantOrBranding, { broadcast = false } = {}) => {
     setTenant((prev) => {
@@ -223,6 +235,7 @@ export function TenantProvider({ children }) {
     if (user) {
       if (!user.tenantId) return undefined;
       setTenantLoading(true);
+      setTenantFetchError('');
       api
         .get('/cafes/current/branding', { headers: { 'Cache-Control': 'no-cache' } })
         .then(({ data }) => {
@@ -233,6 +246,7 @@ export function TenantProvider({ children }) {
           }
           commitTenantBranding(t);
           setTenantError(null);
+          setTenantFetchError('');
           const displayName = t.name || user?.tenantName || 'Café';
           if (typeof document !== 'undefined') {
             document.title = `${displayName} Admin`;
@@ -249,6 +263,11 @@ export function TenantProvider({ children }) {
             setTenantError({ status: 423, title: 'Café Account Suspended', message: rawMsg || 'This café account is suspended.' });
             return;
           }
+          setTenantFetchError(
+            error?.isTimeout
+              ? 'Loading store settings timed out. Please try again.'
+              : (rawMsg || 'Unable to load store settings. Please try again.')
+          );
           if (!user?.tenant) {
             setTenantError({
               status: status || 500,
@@ -298,7 +317,7 @@ export function TenantProvider({ children }) {
     return () => {
       active = false;
     };
-  }, [authLoading, user?.id, user?.tenantId, commitTenantBranding]);
+  }, [authLoading, user?.id, user?.tenantId, tenantRetryCount, commitTenantBranding]);
 
   // 3. Real-time Socket.IO & BroadcastChannel listeners for multi-tab / multi-panel sync
   useEffect(() => {
@@ -318,9 +337,31 @@ export function TenantProvider({ children }) {
         commitTenantBranding({ branding: brandingPayload });
       }
     });
+
+    // Revalidate branding on tab focus/visibility so cross-port panels stay in sync even after reconnects
+    let lastSyncAt = Date.now();
+    const refreshBranding = () => {
+      if (document.visibilityState === 'hidden') return;
+      if (isPreviewingRef.current) return;
+      if (Date.now() - lastSyncAt < 3000) return;
+      lastSyncAt = Date.now();
+      api
+        .get('/cafes/current/branding', { headers: { 'Cache-Control': 'no-cache' } })
+        .then(({ data }) => {
+          if (data?.tenant && !isPreviewingRef.current) {
+            commitTenantBranding(data.tenant);
+          }
+        })
+        .catch(() => {});
+    };
+    window.addEventListener('focus', refreshBranding);
+    document.addEventListener('visibilitychange', refreshBranding);
+
     return () => {
       ctrl.close();
       unsubBroadcast();
+      window.removeEventListener('focus', refreshBranding);
+      document.removeEventListener('visibilitychange', refreshBranding);
     };
   }, [user?.tenantId, commitTenantBranding]);
 
@@ -376,6 +417,8 @@ export function TenantProvider({ children }) {
     isPreviewing: Boolean(previewBranding),
     currency: tenant?.currency || tenant?.settings?.currency || '₹',
     tenantLoading,
+    tenantFetchError,
+    retryTenant,
     setBranding,
     commitTenantBranding,
     setBrandingPreview,
@@ -385,4 +428,4 @@ export function TenantProvider({ children }) {
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }
 
-export const useTenant = () => useContext(Context) || { ...fallback, currency: '₹', tenantLoading: false };
+export const useTenant = () => useContext(Context) || { ...fallback, currency: '₹', tenantLoading: false, tenantFetchError: '', retryTenant: () => {} };

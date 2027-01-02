@@ -121,78 +121,21 @@ export default function LoginPage() {
   const isButtonDisabled = loading || rateLimitCountdown > 0;
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center px-4 py-10 sm:px-6 lg:px-8 bg-theme-background font-body overflow-hidden">
-      {/* Top-Left Decorative Theme Curves with Accent Lines */}
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 420 420"
-        fill="none"
-        className="pointer-events-none fixed top-0 left-0 z-0 h-48 w-48 sm:h-72 sm:w-72 lg:h-[400px] lg:w-[400px]"
-        preserveAspectRatio="none"
-      >
-        <path
-          d="M0 0 H370 C325 78, 250 118, 178 168 C108 216, 78 292, 0 365 Z"
-          fill="var(--theme-primary-hover)"
-        />
-        <path
-          d="M0 0 H285 C245 68, 182 104, 125 148 C68 192, 46 254, 0 305 Z"
-          fill="var(--theme-primary)"
-          opacity="0.92"
-        />
-        <path
-          d="M392 0 C342 86, 266 132, 190 184 C118 234, 86 314, 0 390"
-          stroke="var(--theme-accent)"
-          strokeWidth="1.5"
-          strokeOpacity="0.8"
-          strokeLinecap="round"
-        />
-        <path
-          d="M332 0 C288 74, 222 115, 155 162 C92 206, 65 276, 0 338"
-          stroke="var(--theme-accent)"
-          strokeWidth="0.9"
-          strokeOpacity="0.45"
-          strokeLinecap="round"
-        />
-      </svg>
-
-      {/* Bottom-Right Decorative Theme Curves with Accent Lines */}
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 420 420"
-        fill="none"
-        className="pointer-events-none fixed bottom-0 right-0 z-0 h-48 w-48 sm:h-72 sm:w-72 lg:h-[400px] lg:w-[400px]"
-        preserveAspectRatio="none"
-      >
-        <path
-          d="M420 420 H50 C95 342, 170 302, 242 252 C312 204, 342 128, 420 55 Z"
-          fill="var(--theme-primary-hover)"
-        />
-        <path
-          d="M420 420 H135 C175 352, 238 316, 295 272 C352 228, 374 166, 420 115 Z"
-          fill="var(--theme-primary)"
-          opacity="0.92"
-        />
-        <path
-          d="M28 420 C78 334, 154 288, 230 236 C302 186, 334 106, 420 30"
-          stroke="var(--theme-accent)"
-          strokeWidth="1.5"
-          strokeOpacity="0.8"
-          strokeLinecap="round"
-        />
-        <path
-          d="M88 420 C132 346, 198 305, 265 258 C328 214, 355 144, 420 82"
-          stroke="var(--theme-accent)"
-          strokeWidth="0.9"
-          strokeOpacity="0.45"
-          strokeLinecap="round"
-        />
-      </svg>
-
-      {/* Subtle warm radial glow behind card */}
+    <div className="admin-login-shell relative min-h-[100dvh] flex items-center justify-center px-4 py-10 sm:px-6 lg:px-8 font-body overflow-hidden">
+      {/* Full-screen realistic roasted coffee bean background on warm ivory */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(circle_at_center,rgba(var(--theme-accent-rgb),0.08)_0%,transparent_60%)]"
-      />
+        className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#FDF6F0]"
+      >
+        <div
+          className="admin-login-beans-bg absolute inset-0 bg-cover bg-center bg-no-repeat"
+          style={{
+            backgroundImage: "url('/images/coffee-beans-login-bg.webp')",
+          }}
+        />
+        {/* Subtle center ivory cushion keeps mobile/tablet edges balanced and card crisp */}
+        <div className="admin-login-center-veil absolute inset-0" />
+      </div>
 
       <motion.div
         initial={{ opacity: 0, y: 16 }}

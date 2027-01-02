@@ -234,14 +234,15 @@ export const clearApiCache = (url) => {
   }
 };
 
-let wakeStatus = 'idle'; // 'idle' | 'pending' | 'ready'
+let wakeStatus = 'idle'; // 'idle' | 'pending' | 'ready' | 'error'
+let wakeError = '';
 let wakePromise = null;
 const wakeListeners = new Set();
 
 const notifyWakeListeners = () => {
   wakeListeners.forEach((listener) => {
     try {
-      listener(wakeStatus);
+      listener(wakeStatus, wakeError);
     } catch {
       // Ignore listener errors
     }
@@ -250,35 +251,57 @@ const notifyWakeListeners = () => {
 
 export const getServerWakeStatus = () => wakeStatus;
 
+export const getServerWakeError = () => wakeError;
+
 export const subscribeServerWake = (listener) => {
   wakeListeners.add(listener);
   return () => wakeListeners.delete(listener);
 };
 
-export const wakeServer = () => {
-  if (wakeStatus === 'ready') return Promise.resolve('ready');
-  if (wakePromise) return wakePromise;
+export const wakeServer = ({ force = false, timeoutMs = 12000 } = {}) => {
+  if (!force && wakeStatus === 'ready') return Promise.resolve('ready');
+  if (!force && wakePromise) return wakePromise;
   try {
     const base = String(env.apiUrl || '').trim().replace(/\/+$/, '');
     const url = base.endsWith('/api') ? `${base}/health` : `${base}/api/health`;
     if (typeof window !== 'undefined' && typeof fetch === 'function') {
       wakeStatus = 'pending';
+      wakeError = '';
       notifyWakeListeners();
-      wakePromise = fetch(url, { method: 'GET', cache: 'no-store' })
-        .then(() => {
+
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timeoutId = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+
+      wakePromise = fetch(url, {
+        method: 'GET',
+        cache: 'no-store',
+        ...(controller ? { signal: controller.signal } : {}),
+      })
+        .then((res) => {
+          if (!res.ok) {
+            throw new Error(`Health check failed (${res.status})`);
+          }
           wakeStatus = 'ready';
+          wakeError = '';
         })
-        .catch(() => {
-          wakeStatus = 'ready';
+        .catch((err) => {
+          wakeStatus = 'error';
+          wakeError =
+            err?.name === 'AbortError'
+              ? 'Server connection timed out. Please try again.'
+              : 'Unable to reach the server. Please check your connection and try again.';
         })
         .finally(() => {
+          if (timeoutId) clearTimeout(timeoutId);
           wakePromise = null;
           notifyWakeListeners();
         });
       return wakePromise;
     }
   } catch {
-    // Silent
+    wakeStatus = 'error';
+    wakeError = 'Unable to reach the server. Please try again.';
+    notifyWakeListeners();
   }
   return Promise.resolve(wakeStatus);
 };

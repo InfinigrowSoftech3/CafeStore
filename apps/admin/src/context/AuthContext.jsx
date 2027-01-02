@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   clearAllBrandingCaches,
   clearTabSession,
@@ -22,17 +22,21 @@ const resetClientSessionCaches = () => {
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [authError, setAuthError] = useState('');
   const [pendingCafeSelection, setPendingCafeSelection] = useState(null);
+  const activeVerifyIdRef = useRef(0);
 
-  useEffect(() => {
+  const verifySession = useCallback(async ({ skipSso = false } = {}) => {
+    const verifyId = ++activeVerifyIdRef.current;
     const isSignup = typeof window !== 'undefined' && window.location.pathname.startsWith('/signup');
     if (isSignup) {
+      setAuthError('');
       setLoading(false);
       return;
     }
 
     // Support seamless SSO handoff from another panel if provided
-    if (typeof window !== 'undefined') {
+    if (!skipSso && typeof window !== 'undefined') {
       try {
         const urlParams = new URLSearchParams(window.location.search);
         const ssoToken = urlParams.get('sso');
@@ -50,35 +54,55 @@ export function AuthProvider({ children }) {
 
     const token = getAccessToken();
     if (!token) {
+      setAuthError('');
       setUser(null);
       setLoading(false);
       return;
     }
 
-    let active = true;
-    getOnce('/auth/me')
-      .then((res) => {
-        if (active) {
-          const authUser = res.data.user;
-          setSessionIdentity({ userId: authUser?.id, tenantId: authUser?.tenantId });
-          setUser(authUser);
-        }
-      })
-      .catch(() => {
-        if (active) {
-          clearTabSession();
-          resetClientSessionCaches();
-          setUser(null);
-        }
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+    setLoading(true);
+    setAuthError('');
 
-    return () => {
-      active = false;
-    };
+    try {
+      const res = await getOnce('/auth/me');
+      if (activeVerifyIdRef.current !== verifyId) return;
+      const authUser = res.data.user;
+      setSessionIdentity({ userId: authUser?.id, tenantId: authUser?.tenantId });
+      setUser(authUser);
+      setAuthError('');
+    } catch (err) {
+      if (activeVerifyIdRef.current !== verifyId) return;
+      const status = err?.status || err?.response?.status;
+      if (status === 401 || status === 403) {
+        clearTabSession();
+        resetClientSessionCaches();
+        setUser(null);
+        setAuthError('');
+      } else {
+        setAuthError(
+          err?.isTimeout
+            ? 'Verifying staff access timed out. Please try again.'
+            : (err?.message || 'Unable to verify your session. Please try again.')
+        );
+      }
+    } finally {
+      if (activeVerifyIdRef.current === verifyId) {
+        setLoading(false);
+      }
+    }
   }, []);
+
+  useEffect(() => {
+    verifySession();
+    return () => {
+      activeVerifyIdRef.current += 1;
+    };
+  }, [verifySession]);
+
+  const retryAuth = useCallback(() => {
+    clearApiCache('/auth/me');
+    return verifySession({ skipSso: true });
+  }, [verifySession]);
 
   const applyAuthenticatedSession = (data) => {
     resetClientSessionCaches();
@@ -168,6 +192,8 @@ export function AuthProvider({ children }) {
   const value = useMemo(() => ({
     user,
     loading,
+    authError,
+    retryAuth,
     pendingCafeSelection,
     login,
     selectCafe,
@@ -177,7 +203,7 @@ export function AuthProvider({ children }) {
     updateUser,
     setAuthSession,
     isAuthenticated: Boolean(user),
-  }), [user, loading, pendingCafeSelection]);
+  }), [user, loading, authError, retryAuth, pendingCafeSelection]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

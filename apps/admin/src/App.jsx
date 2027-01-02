@@ -1,11 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Navigate, Outlet, Route, Routes } from 'react-router-dom';
 import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import { useAuth } from './context/AuthContext';
 import { useTenant } from './context/TenantContext';
 import { UnauthorizedScreen } from '@cafe/shared';
-import { getServerWakeStatus, subscribeServerWake, wakeServer } from './services/api';
+import {
+  clearApiCache,
+  getOnce,
+  getServerWakeError,
+  getServerWakeStatus,
+  subscribeServerWake,
+  wakeServer,
+} from './services/api';
 import AdminLoadingScreen from './components/common/AdminLoadingScreen';
 import AdminLayout from './layouts/AdminLayout';
 import LoginPage from './pages/LoginPage';
@@ -40,54 +47,24 @@ import SuperAdminDashboard from './pages/super-admin/SuperAdminDashboard';
 import { effectiveRole, hasUserPermission, CafeThemeProvider } from '@cafe/shared';
 import { LightModeProvider } from './context/LightModeContext';
 
+const INIT_TIMEOUT_MS = 15000;
+
 function ProtectedRoute({ children, allowedRoles, requiredPermission }) {
-  const { isAuthenticated, loading, user, logout } = useAuth();
+  const { isAuthenticated, loading, authError, retryAuth, user, logout } = useAuth();
   const tenant = useTenant();
   const [wakeStatus, setWakeStatus] = useState(() => getServerWakeStatus());
+  const [wakeError, setWakeError] = useState(() => getServerWakeError());
+  const [analyticsInit, setAnalyticsInit] = useState({ status: 'idle', error: '', tenantKey: '' });
+  const [timedOut, setTimedOut] = useState(false);
 
   useEffect(() => {
     setWakeStatus(getServerWakeStatus());
-    return subscribeServerWake(setWakeStatus);
+    setWakeError(getServerWakeError());
+    return subscribeServerWake((status, err) => {
+      setWakeStatus(status);
+      setWakeError(err || '');
+    });
   }, []);
-
-  if (loading || (isAuthenticated && tenant.tenantLoading && (!tenant.id || String(tenant.id) !== String(user?.tenantId)))) {
-    const analyticsDone = wakeStatus === 'ready';
-    const staffDone = !loading;
-    const settingsDone = !loading && !tenant.tenantLoading;
-
-    const stages = [
-      {
-        id: 'analytics',
-        label: 'Analytics',
-        status: analyticsDone ? 'completed' : 'current',
-      },
-      {
-        id: 'staff-access',
-        label: 'Staff Access',
-        status: staffDone ? 'completed' : analyticsDone ? 'current' : 'pending',
-      },
-      {
-        id: 'store-settings',
-        label: 'Store Settings',
-        status: settingsDone ? 'completed' : staffDone ? 'current' : 'pending',
-      },
-    ];
-
-    const completedCount = [analyticsDone, staffDone, settingsDone].filter(Boolean).length;
-    const realProgress = Math.round((completedCount / stages.length) * 100);
-
-    return (
-      <AdminLoadingScreen
-        progress={realProgress}
-        stages={stages}
-        tenant={isAuthenticated ? tenant : null}
-        logoUrl={isAuthenticated ? (tenant.logoUrl || '') : ''}
-        brandName={isAuthenticated && tenant.name && tenant.name !== 'Café' ? `${tenant.name.toUpperCase()} ADMIN` : 'CAFÉ ADMIN'}
-      />
-    );
-  }
-
-  if (!isAuthenticated) return <Navigate to="/login" replace />;
 
   const effective = effectiveRole(user?.role);
   const normalizedAllowed = allowedRoles?.includes('owner') && !allowedRoles.includes('admin')
@@ -95,6 +72,185 @@ function ProtectedRoute({ children, allowedRoles, requiredPermission }) {
     : allowedRoles;
   const roleAllowed = !normalizedAllowed || normalizedAllowed.includes(effective);
   const permAllowed = requiredPermission && hasUserPermission(user, requiredPermission);
+  const canLoadAnalytics = ['owner', 'manager', 'admin'].includes(effective);
+
+  const tenantMismatch = Boolean(
+    isAuthenticated && user?.tenantId && (!tenant.id || String(tenant.id) !== String(user.tenantId))
+  );
+  const tenantKey = isAuthenticated && user?.tenantId ? `${user.id || ''}:${user.tenantId}` : '';
+
+  const runAnalyticsInit = useCallback((key, force = false) => {
+    if (!key) return undefined;
+    let active = true;
+    if (force) clearApiCache('/analytics/summary');
+    setAnalyticsInit((prev) =>
+      !force && prev.tenantKey === key && prev.status === 'pending'
+        ? prev
+        : { status: 'pending', error: '', tenantKey: key }
+    );
+
+    getOnce('/analytics/summary', 15000)
+      .then(() => {
+        if (active) {
+          setAnalyticsInit({ status: 'ready', error: '', tenantKey: key });
+        }
+      })
+      .catch((err) => {
+        if (!active) return;
+        const status = err?.status || err?.response?.status;
+        if (status === 401 || status === 403) {
+          // Do not block role/unauthorized gates on analytics permissions
+          setAnalyticsInit({ status: 'ready', error: '', tenantKey: key });
+          return;
+        }
+        setAnalyticsInit({
+          status: 'error',
+          error: err?.isTimeout
+            ? 'Loading analytics timed out. Please try again.'
+            : (err?.message || 'Unable to load analytics data. Please try again.'),
+          tenantKey: key,
+        });
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isAuthenticated || loading || !tenantKey || !canLoadAnalytics || tenant.tenantLoading || tenantMismatch) {
+      return undefined;
+    }
+    if (analyticsInit.tenantKey === tenantKey && (analyticsInit.status === 'ready' || analyticsInit.status === 'error')) {
+      return undefined;
+    }
+    return runAnalyticsInit(tenantKey);
+  }, [
+    isAuthenticated,
+    loading,
+    tenantKey,
+    canLoadAnalytics,
+    tenant.tenantLoading,
+    tenantMismatch,
+    analyticsInit.tenantKey,
+    analyticsInit.status,
+    runAnalyticsInit,
+  ]);
+
+  const analyticsReadyForTenant = !canLoadAnalytics || (analyticsInit.tenantKey === tenantKey && analyticsInit.status === 'ready');
+  const analyticsFailedForTenant = canLoadAnalytics && analyticsInit.tenantKey === tenantKey && analyticsInit.status === 'error';
+
+  const isInitializing =
+    loading ||
+    Boolean(authError) ||
+    (isAuthenticated &&
+      (tenant.tenantLoading ||
+        tenantMismatch ||
+        Boolean(tenant.tenantFetchError) ||
+        (roleAllowed && canLoadAnalytics && !analyticsReadyForTenant)));
+
+  useEffect(() => {
+    if (!isInitializing) {
+      setTimedOut(false);
+      return undefined;
+    }
+    const timer = setTimeout(() => setTimedOut(true), INIT_TIMEOUT_MS);
+    return () => clearTimeout(timer);
+  }, [isInitializing, wakeStatus, loading, tenant.tenantLoading, analyticsInit.status]);
+
+  const handleRetry = useCallback(() => {
+    setTimedOut(false);
+    wakeServer({ force: true });
+    if (authError || (!loading && !isAuthenticated)) {
+      retryAuth?.();
+    }
+    if (tenant.tenantFetchError || tenantMismatch) {
+      tenant.retryTenant?.();
+    }
+    if (isAuthenticated && tenantKey && canLoadAnalytics && !tenantMismatch && !tenant.tenantLoading) {
+      runAnalyticsInit(tenantKey, true);
+    }
+  }, [authError, loading, isAuthenticated, retryAuth, tenant, tenantMismatch, tenantKey, canLoadAnalytics, runAnalyticsInit]);
+
+  if (isInitializing) {
+    const serverReady = wakeStatus === 'ready';
+    const serverFailed = wakeStatus === 'error';
+    const staffDone = !loading && !authError && isAuthenticated;
+    const staffFailed = Boolean(authError);
+    const settingsDone = staffDone && !tenant.tenantLoading && !tenantMismatch && !tenant.tenantFetchError;
+    const settingsFailed = Boolean(tenant.tenantFetchError) && staffDone;
+    const analyticsDone = serverReady && staffDone && settingsDone && analyticsReadyForTenant;
+    const analyticsFailed = analyticsFailedForTenant || (serverFailed && !analyticsReadyForTenant);
+
+    const isStuckTimedOut = timedOut && !analyticsFailed && !staffFailed && !settingsFailed;
+
+    const stages = [
+      {
+        id: 'analytics',
+        label: 'Analytics',
+        status: analyticsFailed
+          ? 'failed'
+          : analyticsDone
+          ? 'completed'
+          : isStuckTimedOut && !analyticsDone
+          ? 'failed'
+          : 'current',
+      },
+      {
+        id: 'staff-access',
+        label: 'Staff Access',
+        status: staffFailed
+          ? 'failed'
+          : staffDone
+          ? 'completed'
+          : isStuckTimedOut && !staffDone
+          ? 'failed'
+          : !loading
+          ? 'current'
+          : analyticsDone || serverReady
+          ? 'current'
+          : 'pending',
+      },
+      {
+        id: 'store-settings',
+        label: 'Store Settings',
+        status: settingsFailed
+          ? 'failed'
+          : settingsDone
+          ? 'completed'
+          : isStuckTimedOut && !settingsDone
+          ? 'failed'
+          : staffDone
+          ? 'current'
+          : 'pending',
+      },
+    ];
+
+    const completedCount = [analyticsDone, staffDone, settingsDone].filter(Boolean).length;
+    const realProgress = completedCount > 0 ? Math.round((completedCount / stages.length) * 100) : null;
+
+    const errorMessage =
+      authError ||
+      tenant.tenantFetchError ||
+      (analyticsFailedForTenant ? analyticsInit.error : '') ||
+      (serverFailed ? wakeError : '') ||
+      (isStuckTimedOut ? 'Initialization is taking longer than expected. Please check your connection and try again.' : '');
+
+    return (
+      <AdminLoadingScreen
+        progress={realProgress}
+        stages={stages}
+        tenant={isAuthenticated ? tenant : null}
+        logoUrl={isAuthenticated ? (tenant.logoUrl || '') : ''}
+        error={errorMessage}
+        onRetry={errorMessage ? handleRetry : null}
+        onSignOut={errorMessage && isAuthenticated ? logout : null}
+      />
+    );
+  }
+
+  if (!isAuthenticated) return <Navigate to="/login" replace />;
+
   if (!roleAllowed && !permAllowed) {
     return (
       <UnauthorizedScreen
@@ -119,6 +275,7 @@ function CafeAdminLayout() {
         branding={tenant?.branding}
         cacheKey={tenant?.id || tenant?.slug || 'default'}
         userId={user?.id || ''}
+        persistCache={!tenant?.isPreviewing}
         onRemoteThemeUpdate={(remoteBranding) => tenant?.commitTenantBranding?.({ branding: remoteBranding })}
       >
         <div className="cafe-admin-theme min-h-full bg-[var(--color-background,#F8FAF9)] text-[var(--color-text-primary,#111827)]">

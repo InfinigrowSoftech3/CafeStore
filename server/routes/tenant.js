@@ -93,7 +93,7 @@ router.get('/public', async (req, res, next) => {
       });
     }
 
-    return res.set('Cache-Control', 'private, no-cache').json({
+    return res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private').json({
       tenant: publicTenantSettings(tenant),
     });
   } catch (error) {

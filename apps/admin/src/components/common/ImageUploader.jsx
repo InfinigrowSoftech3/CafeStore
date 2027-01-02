@@ -113,7 +113,7 @@ export default function ImageUploader({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="w-full flex flex-col items-center justify-center rounded-xl border border-dashed border-theme-border bg-theme-surface-elevated/60 p-6 text-center cursor-pointer hover:border-theme-primary hover:bg-theme-primary-subtle/40 transition group"
+              className="w-full flex flex-col items-center justify-center rounded-xl border border-dashed border-theme-border bg-theme-surface-elevated/60 p-6 text-center cursor-pointer hover:border-theme-primary hover:bg-theme-primary-subtle transition group"
             >
               <div className="h-10 w-10 rounded-lg bg-theme-primary-subtle text-theme-primary-text flex items-center justify-center mb-2">
                 <UploadCloud size={18} />

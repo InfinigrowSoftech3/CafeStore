@@ -1,48 +1,92 @@
+import classicCoffeeCupImg from './assets/classic-coffee-cup.png';
+import modernCoffeeBeanImg from './assets/modern-coffee-bean.png';
+import luxuryCafeEmblemImg from './assets/luxury-cafe-emblem.png';
+import modernMonogramImg from './assets/modern-monogram.png';
+import botanicalCafeImg from './assets/botanical-cafe.png';
+
+export const BUILTIN_LOGO_ASSETS = {
+  'classic-coffee-cup': classicCoffeeCupImg,
+  'modern-coffee-bean': modernCoffeeBeanImg,
+  'luxury-cafe-emblem': luxuryCafeEmblemImg,
+  'modern-monogram': modernMonogramImg,
+  'botanical-cafe': botanicalCafeImg,
+};
+
 export const BUILTIN_LOGO_TEMPLATES = [
   {
     id: 'classic-coffee-cup',
     name: 'Classic Coffee Cup',
-    styleTag: 'Classic & Professional',
-    description: 'Minimal coffee cup & saucer with rising aromatic steam in a clean circular seal.',
+    category: 'Signature Café',
+    styleTag: 'Classic & Artisan',
+    description: 'Illustrated espresso cup with rosetta latte art, golden steam, coffee leaf, and roasted beans in a refined seal.',
+    defaultTagline: 'ARTISAN COFFEE HOUSE',
+    defaultTypography: 'serif',
+    defaultBg: '#FFFFFF',
+    defaultSymbolColor: '#C89B3C',
+    defaultTextColor: '#1E2923',
   },
   {
     id: 'modern-coffee-bean',
     name: 'Modern Coffee Bean',
-    styleTag: 'Minimal & Contemporary',
-    description: 'Architectural split coffee bean centered inside crisp geometric badge framing.',
+    category: 'Specialty Roastery',
+    styleTag: 'Minimal & Geometric',
+    description: 'Sculpted faceted coffee bean framed in art-deco gold geometry with clean contemporary typography.',
+    defaultTagline: 'SMALL-BATCH ROASTERS',
+    defaultTypography: 'modern',
+    defaultBg: '#FFFFFF',
+    defaultSymbolColor: '#C89B3C',
+    defaultTextColor: '#2B1B12',
   },
   {
     id: 'luxury-cafe-emblem',
     name: 'Luxury Café Emblem',
-    styleTag: 'Luxury & Heritage',
-    description: 'Concentric crest borders, diamond flourishes, and refined roastery insignia.',
+    category: 'Heritage Crest',
+    styleTag: 'Luxury & Royal',
+    description: 'Deep forest-green shield crowned with antique gold filigree, espresso cup artwork, and symmetrical coffee laurels.',
+    defaultTagline: 'FINE ESPRESSO & BAKERY',
+    defaultTypography: 'serif',
+    defaultBg: '#FFFFFF',
+    defaultSymbolColor: '#C89B3C',
+    defaultTextColor: '#0F3D2E',
   },
   {
     id: 'modern-monogram',
     name: 'Modern Monogram',
-    styleTag: 'Modern & Corporate',
-    description: 'Custom geometric initials monogram paired with an understated espresso crest.',
+    category: 'Editorial Seal',
+    styleTag: 'Minimal Luxury',
+    description: 'Double-hairline Parisian medallion crest cradling custom serif initials beneath a delicate gold coffee bean.',
+    defaultTagline: 'CAFÉ & PATISSERIE',
+    defaultTypography: 'serif',
+    defaultBg: '#FFFFFF',
+    defaultSymbolColor: '#C89B3C',
+    defaultTextColor: '#0F3D2E',
   },
   {
     id: 'botanical-cafe',
     name: 'Botanical Café',
-    styleTag: 'Fresh & Organic',
-    description: 'Artisan coffee cup cradled by graceful curving coffee-leaf botanical stems.',
+    category: 'Organic Hospitality',
+    styleTag: 'Fresh & Natural',
+    description: 'Porcelain cappuccino cup with rosetta foam cradled by lush coffee-plant leaves, blossoms, and ripe cherries.',
+    defaultTagline: 'ORGANIC COFFEE & TEA',
+    defaultTypography: 'display',
+    defaultBg: '#FFFFFF',
+    defaultSymbolColor: '#2E6F4E',
+    defaultTextColor: '#173A2B',
   },
 ];
 
 export const LOGO_SHAPE_OPTIONS = [
   { id: 'original', label: 'Original', description: 'Preserves natural aspect ratio without cropping' },
-  { id: 'square', label: 'Square', description: 'Balanced 1:1 badge for sidebars & favicons' },
-  { id: 'circular', label: 'Circular', description: 'Precision medallion avatar framing' },
-  { id: 'horizontal', label: 'Horizontal', description: 'Badge paired with clean café wordmark' },
+  { id: 'square', label: 'Square', description: 'Balanced 1:1 mark for sidebars & favicons' },
+  { id: 'circular', label: 'Circular', description: 'Precision medallion framing' },
+  { id: 'horizontal', label: 'Horizontal', description: 'Emblem paired with clean café wordmark' },
 ];
 
 export const LOGO_TYPOGRAPHY_OPTIONS = [
-  { id: 'display', label: 'Display Sans', fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif", letterSpacing: '0.02em' },
   { id: 'serif', label: 'Luxury Serif', fontFamily: "'Georgia', 'Playfair Display', 'Times New Roman', serif", letterSpacing: '0.06em' },
-  { id: 'modern', label: 'Modern Geometric', fontFamily: "'Sora', 'DM Sans', system-ui, sans-serif", letterSpacing: '0.08em' },
-  { id: 'mono', label: 'Roastery Mono', fontFamily: "'JetBrains Mono', 'Fira Code', monospace", letterSpacing: '0.1em' },
+  { id: 'display', label: 'Display Sans', fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif", letterSpacing: '0.03em' },
+  { id: 'modern', label: 'Modern Geometric', fontFamily: "'Sora', 'Plus Jakarta Sans', system-ui, sans-serif", letterSpacing: '0.1em' },
+  { id: 'mono', label: 'Roastery Mono', fontFamily: "'JetBrains Mono', 'Fira Code', monospace", letterSpacing: '0.12em' },
 ];
 
 export const deriveCafeInitials = (name = '') => {
@@ -52,138 +96,253 @@ export const deriveCafeInitials = (name = '') => {
   return `${words[0][0]}${words[1][0]}`.toUpperCase();
 };
 
-const getTypographyStyle = (typography = 'display') =>
+const getTypographyStyle = (typography = 'serif') =>
   LOGO_TYPOGRAPHY_OPTIONS.find((item) => item.id === typography) || LOGO_TYPOGRAPHY_OPTIONS[0];
 
+const getTemplateMeta = (templateId = 'classic-coffee-cup') =>
+  BUILTIN_LOGO_TEMPLATES.find((t) => t.id === templateId) || BUILTIN_LOGO_TEMPLATES[0];
+
+/**
+ * Reusable professional café brand logo renderer.
+ * Composes real high-resolution transparent PNG illustration artwork with crisp,
+ * live-editable vector frames, custom monogram initials, café name, tagline,
+ * typography, colors, background transparency, size, and letter-spacing.
+ *
+ * Modes:
+ * - variant="mark" (default): crisp emblem mark optimized for sidebars, headers, avatars & cards
+ * - variant="lockup": full horizontal/stacked business brand lockup (emblem + café name + tagline)
+ *   for logo studio previews, menus, invoices, receipts, landing pages, and login headers.
+ */
 export function BuiltInLogoSvg({
   templateId = 'classic-coffee-cup',
   cafeName = 'Café',
+  tagline = '',
   initials = '',
-  backgroundColor = '#075B43',
-  symbolColor = '#FFFFFF',
-  textColor = '#FFFFFF',
-  typography = 'display',
-  shape = 'square',
+  backgroundColor = '#FFFFFF',
+  symbolColor = '#C89B3C',
+  textColor = '#0F3D2E',
+  typography = 'serif',
+  shape = 'original',
+  transparentBg = true,
+  showBorder = false,
+  letterSpacing = 2,
+  zoom = 1,
+  variant = 'mark',
   className = '',
   title = '',
 }) {
-  const safeInitials = String(initials || deriveCafeInitials(cafeName)).trim().toUpperCase().slice(0, 3) || 'C';
-  const typo = getTypographyStyle(typography);
-  const bgRx = shape === 'circular' ? 50 : shape === 'original' ? 16 : 22;
+  const tpl = getTemplateMeta(templateId);
+  const artSrc = BUILTIN_LOGO_ASSETS[tpl.id] || BUILTIN_LOGO_ASSETS['classic-coffee-cup'];
+  const safeName = String(cafeName || 'Café').trim();
+  const safeTagline = String(tagline || '').trim();
+  const safeInitials = String(initials || deriveCafeInitials(safeName)).trim().toUpperCase().slice(0, 3) || 'C';
+  const typo = getTypographyStyle(typography || tpl.defaultTypography);
+  const safeZoom = Math.min(2.2, Math.max(0.55, Number(zoom) || 1));
+  const spacingPx = Number.isFinite(Number(letterSpacing)) ? Number(letterSpacing) : 2;
+  const effectiveBg = transparentBg ? 'none' : (backgroundColor || '#FFFFFF');
+  const isCircular = shape === 'circular';
+  const cornerRx = isCircular ? 50 : shape === 'original' ? 14 : 18;
+  const resolvedAccent = symbolColor || tpl.defaultSymbolColor || '#C89B3C';
+  const resolvedText = textColor || tpl.defaultTextColor || '#0F3D2E';
+  const isMonogram = tpl.id === 'modern-monogram';
+  const isClassicSeal = tpl.id === 'classic-coffee-cup';
+
+  // Full vertical brand lockup (ideal for Logo Studio cards, final preview, receipts, invoices, landing hero)
+  if (variant === 'lockup') {
+    const viewW = 240;
+    const viewH = safeTagline ? 236 : 216;
+    const artSize = isMonogram ? 142 : 146;
+    const artX = (viewW - artSize) / 2;
+    const artY = 12;
+    const nameFontSize = safeName.length > 20 ? 15 : safeName.length > 14 ? 17.5 : 20;
+    const nameLetterSpacing = `${(spacingPx * 0.015).toFixed(3)}em`;
+    const tagLetterSpacing = `${Math.max(0.14, 0.14 + spacingPx * 0.018).toFixed(3)}em`;
+
+    return (
+      <svg
+        viewBox={`0 0 ${viewW} ${viewH}`}
+        role="img"
+        aria-label={title || `${safeName} brand logo`}
+        className={`h-full w-full select-none ${className}`}
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        {!transparentBg && (
+          <rect
+            x="2"
+            y="2"
+            width={viewW - 4}
+            height={viewH - 4}
+            rx={isCircular ? 116 : 22}
+            fill={effectiveBg}
+          />
+        )}
+
+        {showBorder && (
+          <>
+            <rect
+              x="7"
+              y="7"
+              width={viewW - 14}
+              height={viewH - 14}
+              rx={isCircular ? 110 : 18}
+              fill="none"
+              stroke={resolvedAccent}
+              strokeOpacity="0.65"
+              strokeWidth="1.25"
+            />
+            <rect
+              x="12"
+              y="12"
+              width={viewW - 24}
+              height={viewH - 24}
+              rx={isCircular ? 105 : 14}
+              fill="none"
+              stroke={resolvedAccent}
+              strokeOpacity="0.28"
+              strokeWidth="0.75"
+            />
+          </>
+        )}
+
+        {/* Artwork Layer (scaled around its center via zoom) */}
+        <g transform={`translate(${viewW / 2} ${artY + artSize / 2}) scale(${safeZoom}) translate(${-viewW / 2} ${-(artY + artSize / 2)})`}>
+          {isClassicSeal && (
+            <g fill="none">
+              <circle cx={viewW / 2} cy={artY + artSize / 2} r={artSize * 0.49} stroke={resolvedAccent} strokeOpacity="0.45" strokeWidth="1.15" />
+              <circle cx={viewW / 2} cy={artY + artSize / 2} r={artSize * 0.455} stroke={resolvedAccent} strokeOpacity="0.2" strokeWidth="0.75" strokeDasharray="2.5 3.5" />
+            </g>
+          )}
+
+          <image
+            href={artSrc}
+            x={artX}
+            y={artY}
+            width={artSize}
+            height={artSize}
+            preserveAspectRatio="xMidYMid meet"
+          />
+
+          {/* Live-editable monogram initials inside the blank Parisian medallion */}
+          {isMonogram && (
+            <text
+              x={viewW / 2}
+              y={artY + artSize * 0.565}
+              textAnchor="middle"
+              fill={resolvedText}
+              fontSize={safeInitials.length >= 3 ? '28' : safeInitials.length === 2 ? '36' : '42'}
+              fontWeight="700"
+              style={{
+                fontFamily: typo.fontFamily,
+                letterSpacing: `${Math.max(0.02, spacingPx * 0.012).toFixed(3)}em`,
+              }}
+            >
+              {safeInitials}
+            </text>
+          )}
+        </g>
+
+        {/* Ornamental subtle divider dot/lines */}
+        <g aria-hidden="true" opacity="0.65">
+          <line x1={viewW / 2 - 42} y1={168} x2={viewW / 2 - 8} y2={168} stroke={resolvedAccent} strokeWidth="0.9" strokeLinecap="round" />
+          <path d={`M${viewW / 2} 165.4 L${viewW / 2 + 2.6} 168 L${viewW / 2} 170.6 L${viewW / 2 - 2.6} 168 Z`} fill={resolvedAccent} />
+          <line x1={viewW / 2 + 8} y1={168} x2={viewW / 2 + 42} y2={168} stroke={resolvedAccent} strokeWidth="0.9" strokeLinecap="round" />
+        </g>
+
+        {/* Live-editable Café Name */}
+        <text
+          x={viewW / 2}
+          y={192}
+          textAnchor="middle"
+          fill={resolvedText}
+          fontSize={nameFontSize}
+          fontWeight="700"
+          style={{
+            fontFamily: typo.fontFamily,
+            letterSpacing: nameLetterSpacing,
+          }}
+        >
+          {safeName}
+        </text>
+
+        {/* Live-editable Tagline */}
+        {safeTagline && (
+          <text
+            x={viewW / 2}
+            y={212}
+            textAnchor="middle"
+            fill={resolvedAccent}
+            fontSize="8.5"
+            fontWeight="600"
+            style={{
+              fontFamily: "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif",
+              letterSpacing: tagLetterSpacing,
+              textTransform: 'uppercase',
+            }}
+          >
+            {safeTagline.toUpperCase()}
+          </text>
+        )}
+      </svg>
+    );
+  }
+
+  // Compact mark mode (for sidebars, headers, mobile avatars, POS/KDS/Customer badges)
+  const markSize = isMonogram ? 88 : 90;
+  const markOffset = (100 - markSize) / 2;
 
   return (
     <svg
       viewBox="0 0 100 100"
       role="img"
-      aria-label={title || `${cafeName} logo`}
+      aria-label={title || `${safeName} logo`}
       className={`h-full w-full select-none ${className}`}
       xmlns="http://www.w3.org/2000/svg"
     >
-      <rect x="2" y="2" width="96" height="96" rx={bgRx} fill={backgroundColor} />
-
-      {templateId === 'classic-coffee-cup' && (
-        <g fill="none" stroke={symbolColor} strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="50" cy="50" r="40" strokeOpacity="0.24" strokeWidth="2" />
-          {/* Steam paths */}
-          <path d="M40 31c-2.2-3.2 2.2-5.8 0-9" strokeWidth="2.8" />
-          <path d="M50 29c-2.4-3.6 2.4-6.4 0-10" strokeWidth="2.8" />
-          <path d="M60 31c-2.2-3.2 2.2-5.8 0-9" strokeWidth="2.8" />
-          {/* Cup body */}
-          <path
-            d="M30 40h34v14a17 17 0 0 1-34 0V40Z"
-            fill={symbolColor}
-            fillOpacity="0.16"
-            strokeWidth="3.2"
-          />
-          {/* Handle */}
-          <path d="M64 43h5.5a6.5 6.5 0 0 1 0 13H64" strokeWidth="3.2" />
-          {/* Saucer */}
-          <path d="M25 74h48" strokeWidth="3.4" />
-          <path d="M33 78.5h32" strokeWidth="2.2" strokeOpacity="0.6" />
-        </g>
+      {!transparentBg && (
+        <rect x="2" y="2" width="96" height="96" rx={cornerRx} fill={effectiveBg} />
       )}
 
-      {templateId === 'modern-coffee-bean' && (
-        <g fill="none" stroke={symbolColor} strokeLinecap="round" strokeLinejoin="round">
-          {/* Geometric Corner Frame */}
-          <path d="M22 30v-8h8M70 22h8v8M78 70v8h-8M30 78h-8v-8" strokeOpacity="0.45" strokeWidth="2.5" />
-          {/* Sculpted Rotated Bean */}
-          <g transform="rotate(-24 50 50)">
-            <ellipse cx="50" cy="50" rx="19" ry="28" fill={symbolColor} fillOpacity="0.14" strokeWidth="3.5" />
-            <path d="M49 23c-6.5 11 7.5 19 1 31-3.5 6.5-3.2 13.5 0 22" strokeWidth="3.2" />
-          </g>
-        </g>
+      {showBorder && (
+        <rect
+          x="3.5"
+          y="3.5"
+          width="93"
+          height="93"
+          rx={isCircular ? 46.5 : Math.max(8, cornerRx - 2)}
+          fill="none"
+          stroke={resolvedAccent}
+          strokeOpacity="0.6"
+          strokeWidth="1.5"
+        />
       )}
 
-      {templateId === 'luxury-cafe-emblem' && (
-        <g fill="none" stroke={symbolColor} strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="50" cy="50" r="41" strokeWidth="2.2" strokeOpacity="0.85" />
-          <circle cx="50" cy="50" r="35" strokeWidth="1.2" strokeOpacity="0.45" strokeDasharray="3 3" />
-          {/* Cardinal Filigree Dots */}
-          <circle cx="50" cy="11.5" r="1.8" fill={symbolColor} stroke="none" />
-          <circle cx="50" cy="88.5" r="1.8" fill={symbolColor} stroke="none" />
-          <circle cx="11.5" cy="50" r="1.8" fill={symbolColor} stroke="none" />
-          <circle cx="88.5" cy="50" r="1.8" fill={symbolColor} stroke="none" />
-          {/* Central Bean & Halo */}
-          <path d="M45 31c-1.5-2.5 1.5-4.5 0-7" strokeWidth="2.2" />
-          <path d="M55 31c-1.5-2.5 1.5-4.5 0-7" strokeWidth="2.2" />
-          <path d="M37 38h26v10a13 13 0 0 1-26 0V38Z" strokeWidth="2.8" fill={symbolColor} fillOpacity="0.14" />
-          <path d="M63 40h4.5a4.8 4.8 0 0 1 0 9.6H63" strokeWidth="2.6" />
+      <g transform={`translate(50 50) scale(${safeZoom}) translate(-50 -50)`}>
+        <image
+          href={artSrc}
+          x={markOffset}
+          y={markOffset}
+          width={markSize}
+          height={markSize}
+          preserveAspectRatio="xMidYMid meet"
+        />
+
+        {isMonogram && (
           <text
             x="50"
-            y="74.5"
+            y="55.5"
             textAnchor="middle"
-            fill={textColor}
-            stroke="none"
-            fontSize="11.5"
-            fontWeight="800"
-            style={{ fontFamily: typo.fontFamily, letterSpacing: '0.16em' }}
+            fill={resolvedText}
+            fontSize={safeInitials.length >= 3 ? '17.5' : safeInitials.length === 2 ? '22.5' : '26'}
+            fontWeight="700"
+            style={{
+              fontFamily: typo.fontFamily,
+              letterSpacing: `${Math.max(0.01, spacingPx * 0.01).toFixed(3)}em`,
+            }}
           >
             {safeInitials}
           </text>
-        </g>
-      )}
-
-      {templateId === 'modern-monogram' && (
-        <g fill="none" stroke={symbolColor} strokeLinecap="round" strokeLinejoin="round">
-          <rect x="14" y="14" width="72" height="72" rx={shape === 'circular' ? 36 : 16} strokeWidth="2" strokeOpacity="0.55" />
-          <rect x="20" y="20" width="60" height="60" rx={shape === 'circular' ? 30 : 12} strokeWidth="1.2" strokeOpacity="0.28" />
-          {/* Subtle Espresso Crown Bean */}
-          <g transform="translate(50 28) rotate(-20)">
-            <ellipse cx="0" cy="0" rx="5.5" ry="3.8" fill={symbolColor} stroke="none" />
-          </g>
-          <text
-            x="50"
-            y="61"
-            textAnchor="middle"
-            fill={textColor}
-            stroke="none"
-            fontSize={safeInitials.length >= 3 ? '24' : '30'}
-            fontWeight="800"
-            style={{ fontFamily: typo.fontFamily, letterSpacing: typo.letterSpacing }}
-          >
-            {safeInitials}
-          </text>
-        </g>
-      )}
-
-      {templateId === 'botanical-cafe' && (
-        <g fill="none" stroke={symbolColor} strokeLinecap="round" strokeLinejoin="round">
-          {/* Botanical Organic Leaf Stem */}
-          <path d="M27 72c6-18 14-31 28-44" strokeWidth="2.6" strokeOpacity="0.7" />
-          <path d="M35 37c-9-1-13 5-10 12 7 1 12-5 10-12Z" fill={symbolColor} fillOpacity="0.24" strokeWidth="2.2" />
-          <path d="M62 28c10-2 15 4 11 12-8 1-14-5-11-12Z" fill={symbolColor} fillOpacity="0.24" strokeWidth="2.2" />
-          {/* Minimal Artisan Cup */}
-          <path
-            d="M36 46h26v13a13 13 0 0 1-26 0V46Z"
-            fill={symbolColor}
-            fillOpacity="0.16"
-            strokeWidth="3"
-          />
-          <path d="M62 49h4.5a5 5 0 0 1 0 10H62" strokeWidth="2.8" />
-          <path d="M31 76h38" strokeWidth="2.8" />
-        </g>
-      )}
+        )}
+      </g>
     </svg>
   );
 }

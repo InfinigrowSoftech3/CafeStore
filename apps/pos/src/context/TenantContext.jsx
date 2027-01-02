@@ -180,9 +180,28 @@ export function TenantProvider({ children }) {
         applyAndStoreTenant({ branding: brandingPayload });
       }
     });
+
+    // Revalidate branding when tab regains focus so cross-origin Admin logo changes always propagate
+    let lastSyncAt = Date.now();
+    const refreshBranding = () => {
+      if (document.visibilityState === 'hidden') return;
+      if (Date.now() - lastSyncAt < 2500) return;
+      lastSyncAt = Date.now();
+      api
+        .get('/cafes/current/branding', { headers: { 'Cache-Control': 'no-cache' } })
+        .then(({ data }) => {
+          if (data?.tenant) applyAndStoreTenant(data.tenant);
+        })
+        .catch(() => {});
+    };
+    window.addEventListener('focus', refreshBranding);
+    document.addEventListener('visibilitychange', refreshBranding);
+
     return () => {
       ctrl.close();
       unsubBroadcast();
+      window.removeEventListener('focus', refreshBranding);
+      document.removeEventListener('visibilitychange', refreshBranding);
     };
   }, [user?.tenantId, applyAndStoreTenant]);
 

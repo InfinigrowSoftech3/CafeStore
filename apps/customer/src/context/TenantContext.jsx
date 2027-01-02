@@ -306,10 +306,30 @@ export function TenantProvider({ children }) {
       ? subscribeBrandingBroadcast(tenant.slug, applyBrandingUpdate)
       : () => {};
 
+    let lastSyncAt = Date.now();
+    const refreshPublicBranding = () => {
+      if (document.visibilityState === 'hidden' || !tenant.slug) return;
+      if (Date.now() - lastSyncAt < 3000) return;
+      lastSyncAt = Date.now();
+      api
+        .get(`/public/cafes/${encodeURIComponent(tenant.slug)}`, {
+          headers: { 'Cache-Control': 'no-cache' },
+        })
+        .then(({ data }) => {
+          const cafeData = data?.data?.cafe || data?.data || data?.tenant;
+          if (cafeData?.branding) applyBrandingUpdate(cafeData.branding);
+        })
+        .catch(() => {});
+    };
+    window.addEventListener('focus', refreshPublicBranding);
+    document.addEventListener('visibilitychange', refreshPublicBranding);
+
     return () => {
       socketCtrl.close();
       unsubById();
       unsubBySlug();
+      window.removeEventListener('focus', refreshPublicBranding);
+      document.removeEventListener('visibilitychange', refreshPublicBranding);
     };
   }, [tenantState.status, tenant?.id, tenant?.slug]);
 

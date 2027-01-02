@@ -870,63 +870,250 @@ html, body {
   transition: background-color 5000s ease-in-out 0s;
 }
 
+/* Scoped roasted coffee bean background for Café Admin LoginPage */
+.admin-login-shell {
+  background-color: #FDF6F0;
+}
+
+.admin-login-beans-bg {
+  transform: scale(1);
+  will-change: transform;
+  animation: adminLoginBgDrift 26s ease-in-out infinite;
+}
+
+.admin-login-center-veil {
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(253, 246, 240, 0.28) 0%,
+    rgba(253, 246, 240, 0.06) 46%,
+    rgba(253, 246, 240, 0) 76%
+  );
+}
+
+@media (max-width: 639px) {
+  .admin-login-beans-bg {
+    background-size: cover;
+    transform: scale(1.02);
+  }
+  .admin-login-center-veil {
+    background: radial-gradient(
+      ellipse at 50% 50%,
+      rgba(253, 246, 240, 0.62) 0%,
+      rgba(253, 246, 240, 0.22) 54%,
+      rgba(253, 246, 240, 0.04) 85%
+    );
+  }
+}
+
+@keyframes adminLoginBgDrift {
+  0%, 100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.015) translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-login-beans-bg {
+    animation: none !important;
+  }
+}
+
 /* ============================================================
-   ADMIN LOADING SCREEN KEYFRAMES
+   PREMIUM CAFÉ ADMIN LOADING SCREEN (WHITE THEME & GLASS CARD)
+   Scoped strictly to .admin-loading-screen so Super Admin stays isolated.
    ============================================================ */
-@keyframes adminLogoPulse {
+.admin-loading-screen {
+  --loading-primary: var(--theme-primary, #1B5E3F);
+  --loading-primary-dark: #0F3D2E;
+  --loading-accent: #2E8555;
+  --loading-accent-light: #4DA875;
+  --loading-subtitle: #5B6B63;
+  --loading-muted: #7C8983;
+  --loading-border: rgba(134, 197, 158, 0.45);
+  --loading-stage-border: rgba(196, 219, 205, 0.85);
+  --loading-track: #E5EDE8;
+  --loading-gold: #C8A25A;
+  --loading-danger: #DC2626;
+  --loading-danger-bg: #FEE2E2;
+  background-color: #F4F7F4;
+  color: var(--loading-primary-dark);
+}
+
+.admin-loading-bg-image {
+  filter: blur(4px) brightness(1.03) saturate(0.96);
+  transform: scale(1.04);
+}
+
+.admin-loading-bg-overlay {
+  background:
+    radial-gradient(ellipse at 50% 48%, rgba(255, 255, 255, 0.32) 0%, rgba(248, 251, 248, 0.16) 62%, rgba(255, 255, 255, 0.1) 100%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(248, 250, 247, 0.16) 50%, rgba(244, 247, 243, 0.22) 100%);
+}
+
+.admin-loading-card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(252, 253, 252, 0.87) 100%);
+  border: 1.5px solid var(--loading-border);
+  backdrop-filter: blur(18px) saturate(118%);
+  -webkit-backdrop-filter: blur(18px) saturate(118%);
+  box-shadow:
+    0 24px 64px -18px rgba(15, 61, 46, 0.16),
+    0 10px 26px -10px rgba(15, 61, 46, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+.admin-loading-logo {
+  filter: drop-shadow(0 8px 16px rgba(92, 58, 28, 0.14));
+}
+
+.admin-loading-heading {
+  color: var(--loading-primary-dark);
+}
+
+.admin-loading-subtitle {
+  color: var(--loading-subtitle);
+}
+
+.admin-loading-label-left {
+  color: var(--loading-subtitle);
+}
+
+.admin-loading-label-right {
+  color: var(--loading-accent);
+}
+
+.admin-loading-error-text {
+  color: #B91C1C;
+}
+
+.admin-loading-track {
+  background-color: var(--loading-track);
+  box-shadow: inset 0 1px 2px rgba(15, 61, 46, 0.06);
+}
+
+.admin-loading-fill {
+  background: linear-gradient(90deg, var(--loading-primary) 0%, var(--loading-accent) 55%, var(--loading-accent-light) 100%);
+  box-shadow: 0 2px 8px rgba(27, 94, 63, 0.24);
+}
+
+.admin-loading-fill-error {
+  background: linear-gradient(90deg, #B91C1C 0%, #DC2626 100%);
+}
+
+.admin-loading-stages {
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid var(--loading-stage-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.admin-loading-connector-track {
+  background-color: #DFE7E2;
+}
+
+.admin-loading-connector-active {
+  background: linear-gradient(90deg, var(--loading-accent) 0%, var(--loading-accent-light) 100%);
+}
+
+.admin-loading-connector-done {
+  background-color: var(--loading-accent);
+}
+
+.admin-loading-connector-failed {
+  background-color: var(--loading-danger);
+}
+
+.admin-stage-circle-pending {
+  background-color: #EFF2F0;
+  border-color: #E2E7E4;
+  color: #8E9A94;
+}
+
+.admin-stage-circle-active {
+  background-color: #E7F4EC;
+  border-color: var(--loading-accent);
+  color: var(--loading-primary);
+  box-shadow: 0 0 0 4px rgba(46, 133, 85, 0.12);
+}
+
+.admin-stage-circle-done {
+  background: linear-gradient(145deg, var(--loading-accent) 0%, var(--loading-primary) 100%);
+  border-color: var(--loading-primary);
+  color: #FFFFFF;
+  box-shadow: 0 6px 14px -4px rgba(27, 94, 63, 0.35);
+}
+
+.admin-stage-circle-failed {
+  background-color: var(--loading-danger-bg);
+  border-color: var(--loading-danger);
+  color: var(--loading-danger);
+}
+
+.admin-stage-check-badge {
+  background-color: var(--loading-accent);
+}
+
+.admin-stage-label-active {
+  color: var(--loading-primary-dark);
+}
+
+.admin-stage-label-pending {
+  color: var(--loading-muted);
+}
+
+.admin-loading-retry-btn {
+  background: linear-gradient(135deg, var(--loading-primary) 0%, var(--loading-accent) 100%);
+  box-shadow: 0 6px 16px -6px rgba(27, 94, 63, 0.45);
+}
+
+@keyframes adminBgDrift {
   0%, 100% {
-    opacity: 0.55;
-    transform: scale(0.98);
+    transform: scale(1.04) translate3d(0, 0, 0);
   }
   50% {
-    opacity: 0.95;
-    transform: scale(1.06);
+    transform: scale(1.065) translate3d(-0.6%, -0.4%, 0);
   }
 }
 
-@keyframes adminAmbientDrift {
+@keyframes adminStageGlow {
   0%, 100% {
-    opacity: 0.65;
-    transform: translate3d(0, 0, 0) scale(1);
+    box-shadow: 0 0 0 4px rgba(46, 133, 85, 0.12);
   }
   50% {
-    opacity: 0.9;
-    transform: translate3d(0, -10px, 0) scale(1.04);
-  }
-}
-
-@keyframes adminBarShimmer {
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(220%);
+    box-shadow: 0 0 0 8px rgba(46, 133, 85, 0.06), 0 0 18px rgba(46, 133, 85, 0.24);
   }
 }
 
 @keyframes adminIndeterminateSweep {
   0% {
-    transform: translateX(-120%);
+    transform: translateX(-85%);
+  }
+  50% {
+    transform: translateX(70%);
   }
   100% {
-    transform: translateX(320%);
+    transform: translateX(225%);
   }
 }
 
-.admin-logo-glow {
-  animation: adminLogoPulse 3.2s ease-in-out infinite;
+.admin-loading-bg-drift {
+  animation: adminBgDrift 20s ease-in-out infinite;
 }
 
-.admin-ambient-glow {
-  animation: adminAmbientDrift 7s ease-in-out infinite;
-}
-
-.admin-bar-shimmer {
-  animation: adminBarShimmer 2.1s ease-in-out infinite;
+.admin-stage-glow {
+  animation: adminStageGlow 2.4s ease-in-out infinite;
 }
 
 .admin-bar-indeterminate {
-  animation: adminIndeterminateSweep 1.6s ease-in-out infinite;
+  animation: adminIndeterminateSweep 1.65s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-loading-bg-drift,
+  .admin-stage-glow,
+  .admin-bar-indeterminate {
+    animation: none !important;
+  }
 }
 
 /* ============================================================

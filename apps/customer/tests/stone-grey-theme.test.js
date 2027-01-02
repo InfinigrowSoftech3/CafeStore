@@ -43,10 +43,24 @@ test('Stone Grey theme configuration, CSS variables, persistence, and multi-cafe
     },
   };
 
-  await t.test('preserves all 5 existing themes and adds Stone Grey', () => {
-    assert.deepEqual(THEME_IDS, ['emerald', 'ocean', 'purple', 'sunset', 'rose', 'stone']);
-    assert.deepEqual(VALID_THEMES, ['emerald', 'ocean', 'purple', 'sunset', 'rose', 'stone']);
-    assert.equal(CAFE_THEME_LIST.length, 6);
+  await t.test('preserves all 12 presets (plus custom on backend) and Stone Grey', () => {
+    const expectedPresets = [
+      'emerald',
+      'ocean',
+      'purple',
+      'sunset',
+      'rose',
+      'stone',
+      'green',
+      'teal',
+      'cyan',
+      'amber',
+      'red',
+      'pink',
+    ];
+    assert.deepEqual(THEME_IDS, expectedPresets);
+    assert.deepEqual(VALID_THEMES, [...expectedPresets, 'custom']);
+    assert.equal(CAFE_THEME_LIST.length, 12);
 
     const stone = CAFE_THEMES.stone;
     assert.equal(stone.name, 'Stone Grey');

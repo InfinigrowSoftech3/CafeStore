@@ -660,8 +660,158 @@ html, body {
 .kds-login-input:-webkit-autofill:hover,
 .kds-login-input:-webkit-autofill:focus {
   -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
-  -webkit-text-fill-color: #111827 !important;
+  -webkit-text-fill-color: #252525 !important;
   transition: background-color 5000s ease-in-out 0s;
+}
+
+/* ============================================================
+   PREMIUM KDS LOGIN PAGE (WARM CREAM & ROASTED COFFEE THEME)
+   Supports tenant theme overrides cleanly via inline CSS vars.
+   ============================================================ */
+.kds-login-page {
+  --kds-login-bg: #FEF1E7;
+  --kds-login-card: #FFFFFF;
+  --kds-login-text: #17251F;
+  --kds-login-muted: #556860;
+  --kds-login-primary: var(--theme-primary, #075B43);
+  --kds-login-primary-hover: var(--theme-primary-hover, #064A37);
+  --kds-login-primary-rgb: var(--theme-primary-rgb, 7 91 67);
+  --kds-login-accent: var(--theme-primary, #075B43);
+  --kds-login-border: #B9B2A9;
+  background-color: var(--kds-login-bg);
+  color: var(--kds-login-text);
+}
+
+.kds-login-bg-image {
+  transform: scale(1);
+  will-change: transform;
+}
+
+.kds-login-center-veil {
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(254, 241, 231, 0.2) 0%,
+    rgba(254, 241, 231, 0.04) 48%,
+    rgba(254, 241, 231, 0) 76%
+  );
+}
+
+.kds-login-card {
+  background-color: rgba(255, 255, 255, 0.97);
+  border-color: #E7E0D7;
+  box-shadow:
+    0 24px 64px -20px rgba(61, 35, 14, 0.16),
+    0 8px 22px -10px rgba(37, 37, 37, 0.06);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.kds-login-brand,
+.kds-login-heading {
+  color: var(--kds-login-text);
+}
+
+.kds-login-subtitle {
+  color: var(--kds-login-muted);
+}
+
+.kds-login-accent-text {
+  color: var(--kds-login-accent);
+}
+
+.kds-login-rule {
+  background: linear-gradient(90deg, transparent, var(--kds-login-accent), transparent);
+  opacity: 0.72;
+}
+
+.kds-login-field {
+  border-bottom: 1.5px solid var(--kds-login-border);
+}
+
+.kds-login-icon,
+.kds-login-eye {
+  color: var(--kds-login-muted);
+}
+
+.group:focus-within .kds-login-icon,
+.kds-login-eye:hover {
+  color: var(--kds-login-accent);
+}
+
+.kds-login-underline {
+  pointer-events: none;
+  position: absolute;
+  bottom: -1.5px;
+  left: 0;
+  height: 2px;
+  width: 100%;
+  background-color: var(--kds-login-accent);
+  transform: scaleX(0);
+  transform-origin: center;
+  opacity: 0;
+  transition: transform 220ms ease, opacity 220ms ease;
+}
+
+.group:focus-within .kds-login-underline {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+.kds-login-submit {
+  background-color: var(--kds-login-primary);
+  box-shadow: 0 10px 24px -8px rgb(var(--kds-login-primary-rgb) / 0.42);
+}
+
+.kds-login-submit:hover:not(:disabled) {
+  background-color: var(--kds-login-primary-hover);
+  box-shadow: 0 14px 28px -8px rgb(var(--kds-login-primary-rgb) / 0.5);
+}
+
+.kds-login-navlink {
+  color: var(--kds-login-text);
+}
+
+.kds-login-navicon {
+  color: var(--kds-login-primary);
+  transition: color 180ms ease;
+}
+
+.kds-login-navlink:hover,
+.kds-login-navlink:hover .kds-login-navicon {
+  color: var(--kds-login-accent);
+}
+
+@media (max-width: 639px) {
+  .kds-login-bg-image {
+    transform: scale(1.02);
+  }
+  .kds-login-center-veil {
+    background: radial-gradient(
+      ellipse at 50% 50%,
+      rgba(254, 241, 231, 0.58) 0%,
+      rgba(254, 241, 231, 0.2) 58%,
+      rgba(254, 241, 231, 0.04) 86%
+    );
+  }
+}
+
+@keyframes kdsLoginBgDrift {
+  0%, 100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.015) translate3d(0, 0, 0);
+  }
+}
+
+.kds-login-bg-drift {
+  animation: kdsLoginBgDrift 26s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kds-login-bg-drift {
+    animation: none !important;
+  }
 }
 
 /* ============================================================

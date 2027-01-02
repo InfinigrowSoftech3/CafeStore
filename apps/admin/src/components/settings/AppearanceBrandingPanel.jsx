@@ -48,6 +48,8 @@ const buildFormFromBranding = (b = {}, t = {}) => {
   return {
     cafeDisplayName: b.cafeDisplayName || t.name || '',
     logo: b.logo ?? t.logoUrl ?? '',
+    logoConfig: b.logoConfig || null,
+    logoSettings: b.logoSettings || null,
     tagline: b.tagline ?? t.tagline ?? '',
     theme,
     appearance,
@@ -128,6 +130,8 @@ export default function AppearanceBrandingPanel({ onSaved, onDirtyChange, onSavi
       tenant.setBrandingPreview?.({
         cafeDisplayName: next.cafeDisplayName,
         logo: next.logo,
+        ...(next.logoConfig ? { logoConfig: next.logoConfig } : {}),
+        ...(next.logoSettings ? { logoSettings: next.logoSettings } : {}),
         tagline: next.tagline,
         theme: next.theme,
         appearance: next.appearance,
@@ -238,7 +242,7 @@ export default function AppearanceBrandingPanel({ onSaved, onDirtyChange, onSavi
 
       const payload = {
         cafeDisplayName: form.cafeDisplayName.trim(),
-        logo: form.logo || '',
+        ...(form.logo !== savedSnapshot.logo ? { logo: form.logo || '' } : {}),
         tagline: form.tagline.trim(),
         theme: form.theme,
         appearance: form.appearance,
@@ -296,16 +300,22 @@ export default function AppearanceBrandingPanel({ onSaved, onDirtyChange, onSavi
 
   const handleSavedLogoSync = (data) => {
     const b = data?.branding || data?.tenant?.branding || {};
-    const nextLogo = b.logo ?? form.logo;
+    const nextLogo = b.logo !== undefined ? b.logo : form.logo;
     const nextName = b.cafeDisplayName || form.cafeDisplayName;
+    const nextLogoConfig = b.logoConfig || form.logoConfig;
+    const nextLogoSettings = b.logoSettings || form.logoSettings;
     setForm((prev) => ({
       ...prev,
       logo: nextLogo,
+      logoConfig: nextLogoConfig,
+      logoSettings: nextLogoSettings,
       cafeDisplayName: nextName,
     }));
     setSavedSnapshot((prev) => ({
       ...prev,
       logo: nextLogo,
+      logoConfig: nextLogoConfig,
+      logoSettings: nextLogoSettings,
       cafeDisplayName: nextName,
     }));
     onSaved?.(data);
@@ -409,9 +419,14 @@ export default function AppearanceBrandingPanel({ onSaved, onDirtyChange, onSavi
             <CafeBranding
               tenant={{
                 name: form.cafeDisplayName || 'Café',
-                logoUrl: tenant.logoUrl || form.logo,
+                logoUrl: form.logoConfig?.type === 'builtin' ? '' : (form.logo || ''),
                 tagline: form.tagline,
-                branding: { ...tenant.branding, ...form },
+                branding: {
+                  ...tenant.branding,
+                  ...form,
+                  logoConfig: form.logoConfig || tenant.branding?.logoConfig,
+                  logoSettings: form.logoSettings || tenant.branding?.logoSettings,
+                },
               }}
               branchName={branchNameInput || activeBranchObj?.name || 'Main Branch'}
               branchCode={activeBranchObj?.code || ''}
